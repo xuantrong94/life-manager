@@ -1,0 +1,4 @@
+- Cho `src/lib/i18n/vi.ts`, khi một component cần chữ, thì lấy theo khóa qua `t(key)`, khóa sai lỗi lúc biên dịch; ngày định dạng bằng `Intl` locale `vi-VN` ("Chủ nhật, 22 tháng 11, 2026").
+- Cho `src/lib/dates.ts` nhận `now` và múi giờ, khi quy ngày theo `Asia/Ho_Chi_Minh`, thì đúng ở biên nửa đêm; tuần bắt đầu thứ Hai.
+- Cho các hàm thuần trên, khi chạy Vitest, thì có test cho biên đổi ngày, đổi tuần, đổi tháng và chuyển múi giờ.
+- `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh; `const:vi`, `const:DEFAULT_TIMEZONE`, `mod:lib-dates` ở trạng thái active.

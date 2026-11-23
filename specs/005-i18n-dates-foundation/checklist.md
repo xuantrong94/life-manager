@@ -1,0 +1,7 @@
+- [ ] Cài date-fns và @date-fns/tz; ghi phiên bản thật vào mục Stack của ARCHITECTURE-SPINE.md
+- [ ] src/lib/i18n/vi.ts với vi (as const) và t(key) an toàn kiểu; test Vitest
+- [ ] src/lib/dates.ts: DEFAULT_TIMEZONE, toLocalDate, startOfWeek, startOfMonth, formatLongDate
+- [ ] Test dates: biên nửa đêm, đổi tuần (Chủ nhật → thứ Hai), đổi tháng, chuyển múi giờ, định dạng vi-VN
+- [ ] Không gọi new Date() trong hàm nghiệp vụ; không thêm hàm ngoài phạm vi
+- [ ] Registry: const:vi, const:DEFAULT_TIMEZONE, mod:lib-dates planned → active; add fn:t, toLocalDate, startOfWeek, startOfMonth, formatLongDate
+- [ ] Kiểm: pnpm test, pnpm lint, pnpm build, registry check, validate

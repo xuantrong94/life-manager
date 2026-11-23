@@ -38,3 +38,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0008](epic-1-nen-tang-va-tai-khoan/story-1.1-khoi-tao-du-an/feat-0008-khoi-tao-du-an-next-js-16.md) | feat | done | 10/10 | AR1, AR12 | Khởi tạo dự án Next.js 16 |
+
+### Story 1.2 — Chuỗi giao diện và ngày giờ nền tảng
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0009](epic-1-nen-tang-va-tai-khoan/story-1.2-chuoi-giao-dien-va-ngay-gio-nen-tang/feat-0009-chuoi-giao-dien-va-ngay-gio-nen-tang.md) | feat | ready | 0/7 | AR6, AR10, NFR-5, NFR-6 | Chuỗi giao diện và ngày giờ nền tảng |

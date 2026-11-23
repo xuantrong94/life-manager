@@ -1,0 +1,2 @@
+Phiên 2026-11-23 (Spec Kit làm rõ, người dùng trả lời): trùng registry (const:vi, const:DEFAULT_TIMEZONE, mod:lib-dates, đều planned) → Tái sử dụng; thư viện ngày → date-fns + @date-fns/tz; phạm vi dates.ts → tối thiểu theo story (toLocalDate, startOfWeek, startOfMonth, formatLongDate, DEFAULT_TIMEZONE); dạng vi.ts → object lồng as const + hàm t(key) an toàn kiểu.
+Đối chiếu trùng lặp (registry find: chuỗi, i18n, ngày, dates, múi giờ, Intl, tuần, vi.ts): có 3 mục planned nêu trên; không có hàm ngày giờ hay t() nào đã tồn tại.
