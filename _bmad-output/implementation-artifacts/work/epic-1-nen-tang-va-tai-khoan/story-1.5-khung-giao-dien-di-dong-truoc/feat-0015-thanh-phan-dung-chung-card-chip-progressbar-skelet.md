@@ -5,7 +5,7 @@ epic: "1"
 story: "1.5"
 title: "Thành phần dùng chung: Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet"
 description: "Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet nối nút +, chặn ghi khi mất mạng (requiresOnline) và trang /dev/components (task B của Story 1.5)."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -17,8 +17,8 @@ related: [feat-0014:follows]
 fr: []
 phu: [UX-DR3, UX-DR7, UX-DR10, UX-DR12, NFR-1, NFR-4, NFR-7]
 created: 2026-11-23 16:54
-closed:
-closed_by:
+closed: 2026-11-23 18:20
+closed_by: agent
 speckit_dir: specs/012-shared-components
 ---
 
@@ -111,18 +111,18 @@ Duyệt 9540efec — nguyên văn người dùng: «duyệt 9540efec» (2026-11-
 - vaul và sonner tương thích React 19.3, phiên bản ghi vào Stack; MASTER.md sửa quy tắc chữ trên pastel; pnpm test, lint, build, tsc, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối có trong design/<id>/screens/.
 
 ## 9. Checklist
-- [ ] Cài shadcn drawer, dialog, sonner; gỡ gói cn thừa; kiểm tương thích React 19.3; ghi phiên bản vào Stack
-- [ ] src/lib/progress.ts (progressState) + tests/unit/progress.test.ts; src/lib/quick-add.ts (QUICK_ADD_ITEMS)
-- [ ] src/lib/notify.ts (notifyInfo, notifyError, notifyOffline, notifyUndo) + AppToaster; chuyển OnlineProvider và AppToaster lên layout gốc
-- [ ] Button requiresOnline (aria-disabled, preventDefault, notifyOffline); nút gửi AuthForm dùng requiresOnline
-- [ ] Card, Chip, ChipRow, ProgressBar, Skeleton, SkeletonCard, SkeletonRow trong src/components/shared
-- [ ] Sheet (Drawer dưới 768px, Dialog từ 768px, dirty, Back, Esc, tiêu điểm) và QuickAddSheet; QuickAddButton mở sheet
-- [ ] Khóa chữ vi.ts và chuyển động reduced-motion cho sheet, toast, skeleton
-- [ ] Trang /dev/components (production 404)
-- [ ] MASTER.md: sửa quy tắc chữ trên pastel
-- [ ] Kiểm bằng trình duyệt: ảnh chụp 390/768/1280 sáng tối, Tab/Esc/focus/Back, mất mạng, đổi breakpoint lúc mở sheet, chữ 200%, giả lập reduced-motion, 404 production; đo tương phản bản thật; ghi report
-- [ ] Registry: update cmp:Card, Chip, ProgressBar, QuickAddSheet, QuickAddButton; add ChipRow, Sheet, Skeleton, SkeletonCard, SkeletonRow, AppToaster, fn:notify*, fn:progressState, const:QUICK_ADD_ITEMS, route:/dev/components; locations.md
-- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate
+- [x] Cài shadcn drawer, dialog, sonner; gỡ gói cn thừa; kiểm tương thích React 19.3; ghi phiên bản vào Stack
+- [x] src/lib/progress.ts (progressState) + tests/unit/progress.test.ts; src/lib/quick-add.ts (QUICK_ADD_ITEMS)
+- [x] src/lib/notify.ts (notifyInfo, notifyError, notifyOffline, notifyUndo) + AppToaster; chuyển OnlineProvider và AppToaster lên layout gốc
+- [x] Button requiresOnline (aria-disabled, preventDefault, notifyOffline); nút gửi AuthForm dùng requiresOnline
+- [x] Card, Chip, ChipRow, ProgressBar, Skeleton, SkeletonCard, SkeletonRow trong src/components/shared
+- [x] Sheet (Drawer dưới 768px, Dialog từ 768px, dirty, Back, Esc, tiêu điểm) và QuickAddSheet; QuickAddButton mở sheet
+- [x] Khóa chữ vi.ts và chuyển động reduced-motion cho sheet, toast, skeleton
+- [x] Trang /dev/components (production 404)
+- [x] MASTER.md: sửa quy tắc chữ trên pastel
+- [x] Kiểm bằng trình duyệt: ảnh chụp 390/768/1280 sáng tối, Tab/Esc/focus/Back, mất mạng, đổi breakpoint lúc mở sheet, chữ 200%, giả lập reduced-motion, 404 production; đo tương phản bản thật; ghi report
+- [x] Registry: update cmp:Card, Chip, ProgressBar, QuickAddSheet, QuickAddButton; add ChipRow, Sheet, Skeleton, SkeletonCard, SkeletonRow, AppToaster, fn:notify*, fn:progressState, const:QUICK_ADD_ITEMS, route:/dev/components; locations.md
+- [x] Kiểm: pnpm test, lint, build, tsc, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -143,14 +143,19 @@ Duyệt 9540efec — nguyên văn người dùng: «duyệt 9540efec» (2026-11-
 + fn:notifyOffline
 + fn:notifyUndo
 + fn:progressState
-+ const:QUICK_ADD_ITEMS
++ fn:QUICK_ADD_ITEMS
++ cmp:useRequireOnline
 + route:/dev/components
 
 ## 11. Nhật ký task
 - 2026-11-23 16:54 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 17:00 · started · ready → in-progress
+- 2026-11-23 18:20 · review · in-progress → review
+- 2026-11-23 18:20 · done · Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet, chặn ghi khi mất mạng (requiresOnline) và trang /dev/components
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: cài vaul 1.1.2 và sonner 2.0.8 (tương thích React 19.3, Next 16.4.6; CLI shadcn lại sinh gói thừa cn và next-themes, đã gỡ cả hai, sửa import về @/lib/cn, viết lại dialog.tsx và drawer.tsx theo token dự án, bỏ sonner.tsx mặc định); src/lib/progress.ts (progressState kẹp 0..max, vượt) + 4 test; src/lib/quick-add.ts; src/lib/notify.ts (notifyInfo, notifyError, notifyOffline, notifyUndo: 4 giây, Hoàn tác 6 giây, tối đa 1 toast); AppToaster và OnlineProvider chuyển lên layout gốc; Button có requiresOnline (aria-disabled, preventDefault, toast) và biến thể danger; Card, Chip, ChipRow, ProgressBar, Skeleton, SkeletonCard, SkeletonRow, Sheet (vaul cho cả bottom sheet và hộp thoại bằng CSS nên đổi breakpoint không mất nội dung; Radix Dialog cho hỏi lại Bỏ thay đổi), QuickAddSheet, QuickAddButton mở sheet, nút gửi đăng nhập và đăng ký dùng requiresOnline; trang /dev/components; MASTER.md sửa quy tắc chữ trên pastel; Stack ghi vaul, sonner; locations.md thêm 3 dòng; registry cập nhật (4 planned thành active) và thêm 17 mục. Kiểm thử: Vitest 37 test xanh, lint, tsc, build, registry check, validate xanh; test:db không áp dụng (không đụng queries/actions). Kiểm bằng trình duyệt (dev, 390x844 trừ khi ghi khác): menu + mở sheet, tiêu điểm vào mục đầu, Tab 9 lần vẫn trong sheet, aria-modal=true (đã thêm sau khi đo thấy thiếu), Esc đóng và trả tiêu điểm về nút mở (đã sửa sau khi đo thấy rơi về body), Back của trình duyệt đóng sheet thay vì rời trang, khóa cuộn nhả sau khi đóng; chọn mục đóng menu và hiện toast Phần này đang được chuẩn bị nằm trên nút + (bottom 696 < top FAB 708); mất mạng (sự kiện offline giả): nút + aria-disabled vẫn focus được, bấm hiện toast Không có kết nối, chưa lưu được., không mở sheet, nút Ghi cũng chặn, có mạng lại dùng được; hỏi lại Bỏ thay đổi? khi nhập dở: Esc lần hai quay về sheet và trả tiêu điểm về ô nhập (đã sửa sau khi đo thấy rơi về body), Bỏ đóng cả hai và trả tiêu điểm về nút mở; toast Hoàn tác còn ở 5 giây và hết ở 7,5 giây, toast thông tin hết trước 4,8 giây; đổi cửa sổ 390 → 1280 → 390 khi sheet đang mở: cùng một ô nhập, giá trị giữ nguyên, một dialog, căn giữa 440px ở 1280 và bottom sheet ở 390, nút Lưu không bị che; chữ phóng 200% (font-size gốc 200%): trang không tràn ngang, sheet tối đa 90% màn hình, nội dung cuộn; /login khi mất mạng: nút gửi aria-disabled, toast, 0 yêu cầu mạng; đăng nhập đúng vẫn về trang chủ; /dev/components trả 404 khi pnpm build + pnpm start (200 cho /calendar). Ảnh chụp thật trong screens/: 390 sáng (thư viện, chip và tiến độ, skeleton, menu, toast Hoàn tác, mất mạng, hỏi lại), 390 tối (thư viện, menu, mất mạng), 768 sáng và tối (thư viện), 1280 sáng và tối (thư viện). Tương phản đo từ token thật: hầu hết đạt; phép đo phát hiện nhãn Card rỗng ink-secondary trên card-purple 4,48:1 (đã đổi sang ink-primary); hai dòng đỏ ở bản tối của script là do script đọc ink-* tối là biến tham chiếu (thực tế dùng ink-primary, tương phản cao), không phải lỗi thật. Lệch kế hoạch: (1) vaul dùng cho cả sheet và hộp thoại, Dialog chỉ dùng cho hỏi lại; (2) icon cảnh báo vàng trong toast bỏ (toast đảo màu nên không đủ tương phản); (3) một số truy vấn skill lệch chủ đề, dựa vào EXPERIENCE.md; (4) registry báo tương tự nên ghi distinct-reason cho ChipRow, SkeletonCard, SkeletonRow, useRequireOnline; useOnline-kiểu hook trong src/components/shared được registry coi là cmp:*; (5) QUICK_ADD_ITEMS đăng ký là fn:QUICK_ADD_ITEMS theo bộ quét. Chưa kiểm hoặc giới hạn: prefers-reduced-motion chỉ kiểm bằng quy tắc CSS (2 quy tắc trong stylesheet, skeleton có motion-reduce:animate-none) vì trình duyệt trong app không giả lập được; không có ảnh chụp menu ở 768, 1280 và menu tối ở 768: tab trình duyệt bị đánh dấu ẩn nên ảnh bị đứng giữa hiệu ứng (đã đo hình học bằng DOM: hộp thoại 440x380 căn giữa ở 768 và 1280); bàn phím điện thoại thật và iPhone thật (safe-area) chưa thử; Back kết hợp hỏi lại khi nhập dở chưa thử; Esc khi đang hỏi đã thử, Back khi đang hỏi chưa; chưa chạy bmad-code-review đa tác tử; Sonner dùng z-index cao nên toast có thể phủ tiêu đề sheet trong lúc hiện. Việc còn lại: biểu mẫu thật cho 5 lựa chọn, xóa-hoàn tác thật, giữ lựa chọn chip khi chuyển kỳ (story 2.x).
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+

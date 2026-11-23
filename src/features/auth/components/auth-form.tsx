@@ -135,6 +135,7 @@ export function AuthForm({
         <Button
           type="submit"
           variant="outline"
+          requiresOnline
           className="mt-2 min-h-11 px-4 text-sm"
         >
           {t("auth.errors.retry")}
@@ -251,7 +252,12 @@ export function AuthForm({
           error={fieldErrors.confirmPassword}
         />
       )}
-      <Button type="submit" disabled={pending} className="mt-1.5 w-full">
+      <Button
+        type="submit"
+        disabled={pending}
+        requiresOnline
+        className="mt-1.5 w-full"
+      >
         {pending && (
           <LoaderCircle
             aria-hidden="true"

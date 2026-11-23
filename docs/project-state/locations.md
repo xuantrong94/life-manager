@@ -31,6 +31,9 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việ
 | Gộp tên lớp CSS (`cn`) | `src/lib/cn.ts` | alias shadcn (`components.json`); không dùng `utils.ts` |
 | Tài nguyên tĩnh (ảnh, banner) | `public/<khu vực>/` | ví dụ `public/auth/banner-wide.webp`; WebP, khai báo width/height, kèm `next/image` |
 | Dữ liệu điều hướng (`NAV_ITEMS`, `isActive`) | `src/lib/navigation.ts` | một nơi cho tab bar, thanh bên và /more |
+| Toast và thông báo (`notifyInfo`, `notifyUndo`, `notifyOffline`) | `src/lib/notify.ts` | bọc Sonner; AppToaster ở layout gốc |
+| Trạng thái tiến độ (`progressState`) | `src/lib/progress.ts` | hàm thuần có Vitest |
+| Lựa chọn menu thêm nhanh (`QUICK_ADD_ITEMS`) | `src/lib/quick-add.ts` | biểu mẫu thật ở các story sau |
 | Test | `tests/unit`, `tests/e2e` hoặc cạnh file (`*.test.ts`) | |
 
 Khu vực: `calendar`, `todo`, `finance`, `habits`, `meals`, `notes`, `dashboard`, `search` (tên tiếng Anh trong code).

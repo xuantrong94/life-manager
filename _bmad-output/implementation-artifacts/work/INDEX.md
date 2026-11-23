@@ -69,4 +69,4 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0014](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0014-khung-dieu-huong-di-dong-truoc-token-va-banner-mat.md) | feat | done | 11/11 | UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7 | Khung điều hướng di động trước, token và banner mất mạng |
-| [feat-0015](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0015-thanh-phan-dung-chung-card-chip-progressbar-skelet.md) | feat | ready | 0/12 | UX-DR3, UX-DR7, UX-DR10, UX-DR12, NFR-1, NFR-4, NFR-7 | Thành phần dùng chung: Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet |
+| [feat-0015](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0015-thanh-phan-dung-chung-card-chip-progressbar-skelet.md) | feat | done | 12/12 | UX-DR3, UX-DR7, UX-DR10, UX-DR12, NFR-1, NFR-4, NFR-7 | Thành phần dùng chung: Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet |

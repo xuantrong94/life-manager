@@ -120,6 +120,20 @@ body {
   }
 }
 
+/* Toast: điện thoại nổi trên tab bar và nút "+" (64px + khoảng cách + 56px + safe-area); từ 768px ở dưới giữa. */
+[data-sonner-toaster] {
+  --offset-bottom: calc(9.25rem + env(safe-area-inset-bottom)) !important;
+  --mobile-offset-bottom: calc(
+    9.25rem + env(safe-area-inset-bottom)
+  ) !important;
+}
+@media (min-width: 768px) {
+  [data-sonner-toaster] {
+    --offset-bottom: 1.5rem !important;
+    --mobile-offset-bottom: 1.5rem !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -46,7 +46,7 @@ Area colors (pastel card background + stronger ink for taglines/progress):
 
 Dark-mode ink for the yellow area (banner icons such as offline): `#E8C75A` (`ink-yellow-dark`). Other `ink-*` have no dark value yet; in dark mode they fall back to `ink-primary` until DESIGN.md defines them.
 
-Rules: text on pastel is `ink-primary` or `ink-*` (AA contrast ≥ 4.5:1). Red only for today / danger. No gradients. Do not use an area's color for another area.
+Rules: text on pastel is always `ink-primary` (≥ 12:1). The area `ink-*` colors are for icons and progress fills only (non-text, ≥ 3:1): measured on their pastel, `ink-green` 4.27:1, `ink-orange` 3.79:1 and `ink-yellow` 4.42:1 fail 4.5:1 for 13px text, and `ink-secondary` on purple is 4.48:1. Over-budget labels stay `ink-primary` bold (`danger` on pastel is 4.25:1); the bar turns `danger`. Red only for today / danger. No gradients. Do not use an area's color for another area.
 
 ### Typography
 

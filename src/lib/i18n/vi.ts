@@ -11,6 +11,12 @@ export const vi = {
     showPassword: "Hiện mật khẩu",
     hidePassword: "Ẩn mật khẩu",
     comingSoon: "Khu vực này đang được chuẩn bị. Bạn quay lại sau nhé.",
+    noData: "Chưa có dữ liệu",
+    loading: "Đang tải…",
+    undo: "Hoàn tác",
+    close: "Đóng",
+    comingSoonToast: "Phần này đang được chuẩn bị.",
+    offlineToast: "Không có kết nối, chưa lưu được.",
     offlineTitle: "Không có kết nối.",
     offlineDetail: "Bạn xem được dữ liệu cũ nhưng chưa lưu được thay đổi.",
     errors: {
@@ -19,6 +25,19 @@ export const vi = {
       invalidId: "Mục này không hợp lệ.",
       generic: "Có lỗi xảy ra, bạn thử lại nhé.",
     },
+  },
+  quickAdd: {
+    todo: "Việc",
+    event: "Sự kiện",
+    transaction: "Giao dịch",
+    habit: "Ghi nhận thói quen",
+    note: "Ghi chú",
+  },
+  sheet: {
+    discardTitle: "Bỏ thay đổi?",
+    discardBody: "Bạn đã nhập dở. Bỏ đi thì không khôi phục được.",
+    keepEditing: "Tiếp tục chỉnh sửa",
+    discard: "Bỏ",
   },
   nav: {
     skipToContent: "Bỏ qua tới nội dung",
