@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("trang giữ chỗ hiển thị tên Life Manager", async ({ page }) => {
+test("chưa đăng nhập thì chuyển về /login", async ({ page }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Life Manager" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/login\?next=%2F/);
 });

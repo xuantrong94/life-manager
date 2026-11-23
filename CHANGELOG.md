@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- DB Postgres + Drizzle, đăng ký/đăng nhập email (Better Auth), proxy bảo vệ route, requireUser, đăng xuất (feat-0010)
 - Chuỗi giao diện t(key) và hàm ngày giờ nền tảng (múi giờ VN, tuần thứ Hai, định dạng vi-VN) (feat-0009)
 - Khởi tạo dự án Next.js 16 (TS strict, Tailwind 4, ESLint+Prettier, Vitest, Playwright, cn(), font Be Vietnam Pro, trang giữ chỗ) (feat-0008)
 - Luật phủ yêu cầu: trường phu, mã thuộc story theo bảng phủ, kiểm epics.md trong validate.py (feat-0007)

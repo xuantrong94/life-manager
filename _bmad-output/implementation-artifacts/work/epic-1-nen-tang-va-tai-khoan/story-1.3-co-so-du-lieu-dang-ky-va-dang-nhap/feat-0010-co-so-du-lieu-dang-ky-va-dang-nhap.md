@@ -5,7 +5,7 @@ epic: "1"
 story: "1.3"
 title: "Cơ sở dữ liệu, đăng ký và đăng nhập"
 description: "Docker Postgres 17, Drizzle + migration 4 bảng Better Auth, đăng ký/đăng nhập email + mật khẩu, proxy.ts bảo vệ route, requireUser(), đăng xuất."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -15,8 +15,8 @@ related: []
 fr: [FR-1]
 phu: [AR2, AR3, AR11, AR12, NFR-3, UX-DR14]
 created: 2026-11-23 13:47
-closed:
-closed_by:
+closed: 2026-11-23 13:52
+closed_by: agent
 speckit_dir: specs/006-db-auth
 ---
 
@@ -74,17 +74,17 @@ Xác nhận, tạo task (Recommended) — người dùng, 2026-11-23, sau khi Sp
 - `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh.
 
 ## 9. Checklist
-- [ ] docker-compose.yml + .env.example (giá trị dev giả); docker compose up -d chạy được
-- [ ] Cài drizzle-orm, drizzle-kit, driver Postgres, better-auth, zod; scripts db:generate/db:migrate; ghi phiên bản vào Stack
-- [ ] src/db/schema.ts 4 bảng + migration đầu bằng drizzle-kit generate; pnpm db:migrate tạo bảng
-- [ ] src/lib/db.ts kết nối DB
-- [ ] src/lib/auth.ts (Better Auth, cookie an toàn) + requireUser() + handler /api/auth/[...all]
-- [ ] src/proxy.ts: chuyển /login, quay lại trang cũ, chặn open redirect
-- [ ] Trang /register và /login (Zod, lỗi chung, mobile-first 390px, token màu, chuỗi qua t())
-- [ ] Đăng xuất hủy phiên
-- [ ] Vitest cho Zod/logic; kiểm tay curl: đăng ký, đăng nhập, sai mật khẩu, redirect, đăng xuất
-- [ ] Registry: bảng, requireUser, route planned → active; cập nhật feat:FR-1
-- [ ] Kiểm: pnpm test, lint, build, registry check, validate
+- [x] docker-compose.yml + .env.example (giá trị dev giả); docker compose up -d chạy được
+- [x] Cài drizzle-orm, drizzle-kit, driver Postgres, better-auth, zod; scripts db:generate/db:migrate; ghi phiên bản vào Stack
+- [x] src/db/schema.ts 4 bảng + migration đầu bằng drizzle-kit generate; pnpm db:migrate tạo bảng
+- [x] src/lib/db.ts kết nối DB
+- [x] src/lib/auth.ts (Better Auth, cookie an toàn) + requireUser() + handler /api/auth/[...all]
+- [x] src/proxy.ts: chuyển /login, quay lại trang cũ, chặn open redirect
+- [x] Trang /register và /login (Zod, lỗi chung, mobile-first 390px, token màu, chuỗi qua t())
+- [x] Đăng xuất hủy phiên
+- [x] Vitest cho Zod/logic; kiểm tay curl: đăng ký, đăng nhập, sai mật khẩu, redirect, đăng xuất
+- [x] Registry: bảng, requireUser, route planned → active; cập nhật feat:FR-1
+- [x] Kiểm: pnpm test, lint, build, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -97,13 +97,23 @@ Xác nhận, tạo task (Recommended) — người dùng, 2026-11-23, sau khi Sp
 ~ route:/login
 ~ route:/register
 ~ route:/api/auth/[...all]
-~ feat:FR-1
++ fn:auth
++ fn:db
++ fn:safeNext
++ fn:isPublicPath
++ act:loginAction
++ act:registerAction
++ act:logoutAction
 
 ## 11. Nhật ký task
 - 2026-11-23 13:47 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 13:47 · started · ready → in-progress
+- 2026-11-23 13:51 · review · in-progress → review
+- 2026-11-23 13:52 · done · DB Postgres + Drizzle, đăng ký/đăng nhập email (Better Auth), proxy bảo vệ route, requireUser, đăng xuất
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: docker-compose.yml (postgres:17) + .env.example (.env dev đã ignore); drizzle-orm/postgres/better-auth/zod/drizzle-kit, scripts db:generate/db:migrate; src/db/schema.ts 4 bảng + migration 0000 (drizzle-kit generate); src/lib/db.ts; src/lib/auth.ts (Better Auth + requireUser); handler /api/auth/[...all]; src/proxy.ts (chuyển /login?next=, chặn open redirect); server actions login/register/logout, trang /login /register mobile-first, token màu thêm vào globals.css, chuỗi auth trong vi.ts; trang chủ có nút Đăng xuất; e2e smoke đổi sang kiểm chuyển hướng /login. Kiểm thử: Vitest 16 test xanh, lint, tsc, build, registry check, validate xanh; docker compose up + migrate tạo đủ 4 bảng; curl: đăng ký, sai mật khẩu và email lạ cùng thông báo chung 401, cookie HttpOnly SameSite=Lax, mật khẩu băm trong DB, /todo chưa đăng nhập → 307 /login?next=%2Ftodo, đăng xuất hủy phiên (sessions=0); trình duyệt 390px: đăng nhập sai báo lỗi chung, đúng thì quay lại /todo, đăng xuất về /login. Lệch kế hoạch: cột bảng theo tên chuẩn Better Auth (account_id, provider_id, password…) thay vì tên trong data-model.md; Secure bật ở production (dev http). Việc còn lại: bàn phím thật trên điện thoại chưa thử (chỉ giả lập 390px, nút nằm sticky đáy); e2e Playwright chưa chạy; cột data-model.md chưa cập nhật theo tên Better Auth.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+
