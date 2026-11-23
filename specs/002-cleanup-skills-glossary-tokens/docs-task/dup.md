@@ -1,0 +1,1 @@
+Không có: skill, màu token giao diện, thuật ngữ, registry (registry không phủ tài liệu/cấu hình skill; hit tra được là mục feat/const không liên quan; người dùng đã chốt cách xử lý skill và vị trí thuật ngữ ngày 2026-11-23).

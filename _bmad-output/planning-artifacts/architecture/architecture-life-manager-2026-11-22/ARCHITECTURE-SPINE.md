@@ -1,0 +1,204 @@
+---
+name: 'Life Manager'
+type: architecture-spine
+purpose: build-substrate
+altitude: initiative
+paradigm: 'Feature-sliced modular monolith (Next.js App Router): route → server action/query → feature module → Drizzle → PostgreSQL'
+scope: 'Toàn bộ website Life Manager (MVP): Tài khoản, Dashboard, Lịch, To-do, Thu chi, Thói quen, Thực đơn, Ghi chú, tìm kiếm chung, xuất dữ liệu'
+status: draft
+created: '2026-11-22'
+updated: '2026-11-22'
+binds: ['FR-1..FR-42', 'NFR-1..NFR-9']
+sources:
+  - '../../prds/prd-life-manager-2026-11-22/prd.md'
+  - '../../ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md'
+  - '../../ux-designs/ux-life-manager-2026-11-22/DESIGN.md'
+companions:
+  - 'data-model.md'
+---
+
+# Architecture Spine — Life Manager
+
+> Dự thảo tiếng Việt để Kyle duyệt. Phiên bản thư viện bên dưới là **mục tiêu**; khi scaffold phải kiểm tra phiên bản ổn định hiện hành và ghi lại số chính xác (xem mục Stack).
+
+## Design Paradigm
+
+**Modular monolith theo tính năng**, một ứng dụng Next.js duy nhất, không có dịch vụ riêng. Các lớp:
+
+| Lớp | Thư mục | Trách nhiệm |
+|---|---|---|
+| Route (mỏng) | `src/app/(site)/<khu-vực>/` | Render, đọc `searchParams`, gọi query/action của feature. Không chứa logic nghiệp vụ. |
+| Feature | `src/features/<khu-vực>/` | `queries.ts` (đọc), `actions.ts` (Server Actions, ghi), `schema.ts` (Zod), `logic.ts` (hàm thuần), `components/`. |
+| Hạ tầng | `src/lib/` | `auth`, `db`, `money`, `dates`, `i18n`. |
+| Dữ liệu | `src/db/schema.ts`, `src/db/migrations/` | Bảng Drizzle và migration. |
+
+Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` công khai của nhau (ví dụ Lịch gọi `finance/queries.listBillsDueInRange`). Không import `components/` hay hàm nội bộ của feature khác.
+
+## Invariants & Rules
+
+### AD-1 — Mọi truy cập dữ liệu đi qua người dùng đã xác thực
+
+- **Binds:** FR-2, NFR-3, mọi feature
+- **Prevents:** rò rỉ dữ liệu giữa hai tài khoản
+- **Rule:** mọi hàm trong `queries.ts`/`actions.ts` bắt đầu bằng `const user = await requireUser()` và **mọi** truy vấn lọc `eq(table.userId, user.id)`. Hàm query nhận `userId` làm tham số tường minh khi gọi chéo feature. Cấm `db.select()` ngoài `queries.ts`/`actions.ts`. Có test cách ly (hai người dùng) cho mọi feature.
+
+### AD-2 — Server Components + Server Actions là mặc định
+
+- **Binds:** NFR-2, mọi feature
+- **Prevents:** lan rộng API trần và state client không cần thiết
+- **Rule:** đọc dữ liệu trong Server Component; ghi bằng Server Action, kiểm tra đầu vào bằng Zod, rồi `revalidatePath`/`revalidateTag`. Client Component chỉ cho tương tác (tick lạc quan, bottom sheet, lịch chọn ngày). Chỉ thêm Route Handler khi cần (auth, xuất JSON).
+
+### AD-3 — Tiền là số nguyên VND
+
+- **Binds:** FR-18, FR-20, FR-22, FR-24, FR-25, NFR-6
+- **Prevents:** sai số làm tròn
+- **Rule:** cột tiền là `bigint` (đơn vị: đồng), kiểu TS `number` nguyên an toàn (< 2^53). Không dùng số thực. Mọi hiển thị đi qua `lib/money.ts` (`formatVnd`, `formatVndShort`, `parseVnd`).
+
+### AD-4 — Thời gian lưu UTC, ngày theo múi giờ người dùng
+
+- **Binds:** FR-8, FR-14, FR-28, NFR-6
+- **Prevents:** lệch ngày, lệch chuỗi ngày
+- **Rule:** thời điểm lưu `timestamptz` (UTC). "Ngày" của Việc/Bản ghi/Giao dịch lưu kiểu `date` đã quy theo múi giờ người dùng (mặc định `Asia/Ho_Chi_Minh`) bằng `lib/dates.ts`. Tuần bắt đầu thứ Hai. Không gọi `new Date()` trực tiếp trong logic nghiệp vụ; nhận `now` làm tham số để kiểm thử được.
+
+### AD-5 — Mục gộp (Việc gộp, Mục lịch) qua hàm tổng hợp công khai
+
+- **Binds:** FR-11, FR-16
+- **Prevents:** Lịch và To-do biết chi tiết nội bộ của Thu chi/Thói quen/Thực đơn
+- **Rule:** mỗi feature nguồn xuất `listCalendarItems(userId, range)` và/hoặc `listTodoItems(userId, date)` trả về kiểu chuẩn `CalendarItem`/`TodoItem` (`src/lib/aggregate-types.ts`) gồm `source`, `sourceId`, `title`, `date`, `href`, và với Việc gộp có thêm `complete(userId, sourceId, done)` được gọi qua một bảng ánh xạ `source → handler` ở `features/todo/aggregate.ts`. Lịch/To-do chỉ gọi các hàm này.
+
+### AD-6 — Logic nghiệp vụ là hàm thuần, có test đơn vị
+
+- **Binds:** FR-10, FR-20, FR-23, FR-28, FR-36
+- **Prevents:** lỗi khó thấy ở chuỗi ngày, lặp hóa đơn, gộp nguyên liệu
+- **Rule:** các phép tính (mở rộng sự kiện lặp, kỳ hóa đơn kế tiếp, tiến độ kỳ, chuỗi ngày, gộp nguyên liệu, tính ngân sách) nằm trong `logic.ts` của feature, không chạm DB, nhận `now`/múi giờ làm tham số, có Vitest.
+
+### AD-7 — Giao diện dùng token và thành phần chung
+
+- **Binds:** NFR-1, NFR-4, NFR-7, DESIGN.md
+- **Prevents:** lệch giao diện giữa các khu vực
+- **Rule:** màu, cỡ chữ, bo góc lấy từ token Tailwind (`@theme`) sinh từ DESIGN.md/design-system; không hard-code mã màu trong component. Thành phần dùng chung ở `src/components/ui/` (shadcn) và `src/components/shared/` (Card, Chip, ProgressBar, QuickAddSheet, EmptyState). Mobile-first: viết kiểu mặc định cho điện thoại, mở rộng bằng `sm:`/`lg:`.
+
+### AD-8 — Chuỗi giao diện tách khỏi code
+
+- **Binds:** NFR-5
+- **Prevents:** chuỗi tiếng Việt rải rác khó sửa
+- **Rule:** văn bản hiển thị đặt trong `src/lib/i18n/vi.ts` (hoặc cạnh feature) và gọi bằng khóa; ngày/số định dạng qua `Intl` với locale `vi-VN`.
+
+### AD-9 — Migration là nguồn sự thật của lược đồ
+
+- **Binds:** mọi bảng
+- **Prevents:** lệch lược đồ giữa môi trường
+- **Rule:** thay đổi lược đồ chỉ qua `drizzle-kit generate` + migration được commit; không sửa DB bằng tay. Xóa mềm bằng `archivedAt` cho Thói quen; các bảng khác xóa cứng (có hoàn tác ở tầng UI trong 6 giây bằng cách trì hoãn lệnh xóa hoặc khôi phục từ bản chụp trong bộ nhớ).
+
+## Consistency Conventions
+
+| Concern | Convention |
+| --- | --- |
+| Đặt tên | Thư mục/file `kebab-case`; component `PascalCase`; bảng DB `snake_case` số nhiều; cột `snake_case` trong DB, `camelCase` trong TS (Drizzle map). Tên khu vực dùng tiếng Anh trong code (`calendar`, `todo`, `finance`, `habits`, `meals`, `notes`), tiếng Việt trong giao diện. |
+| Mã định danh | `id` kiểu `uuid` (v7 nếu có) cho mọi bảng nghiệp vụ; Better Auth giữ kiểu id của nó. |
+| Ngày & số | `date` cho ngày, `timestamptz` cho thời điểm, tiền `bigint` (đồng). JSON xuất dùng ISO 8601. |
+| Lỗi | Server Action trả `{ ok: true, data } \| { ok: false, error: { code, message } }`; `message` là tiếng Việt thân thiện. Không ném lỗi thô ra giao diện. |
+| Xác thực | Better Auth cookie phiên; `proxy.ts` chặn route chưa đăng nhập; `requireUser()` kiểm tra lần nữa ở server. |
+| Kiểm tra đầu vào | Zod ở mọi Server Action; schema đặt cạnh feature. |
+| Đồng thời | Tick và ghi nhanh dùng cập nhật lạc quan ở client; server là nguồn sự thật. |
+| Ghi log | `console` có cấu trúc ở server, không log dữ liệu cá nhân hay mật khẩu. |
+| Kiểm thử | Vitest cho `logic.ts` và cách ly dữ liệu; Playwright cho luồng chính ở khung nhìn điện thoại (390×844) và desktop. |
+
+## Stack
+
+<!-- Phiên bản mục tiêu; ghi số chính xác khi scaffold (story 1.1). -->
+
+| Name | Version |
+| --- | --- |
+| Node.js | 24 LTS (máy phát triển: v26.11.1) |
+| pnpm | 12.3.4 |
+| Next.js (App Router, Turbopack) | 16.4.6 |
+| React | 19.3.0 |
+| TypeScript | 5.9.3 (strict) |
+| Tailwind CSS | 4.3.3 |
+| shadcn/ui + Radix | bản mới nhất tương thích Tailwind 4 |
+| PostgreSQL | 17 |
+| Drizzle ORM + drizzle-kit | bản ổn định mới nhất |
+| Better Auth | bản ổn định mới nhất |
+| Zod | 4.x |
+| date-fns (+ @date-fns/tz) | 4.x |
+| Vitest, Playwright | Vitest 5.1.1, Playwright 1.65.1 |
+| ESLint, Prettier | ESLint 9.x (eslint-config-next 16.4.6), Prettier 3.10.1 |
+| Font | Be Vietnam Pro (qua `next/font`) |
+| Biểu tượng | lucide-react 1.77.0 |
+
+## Structural Seed
+
+```text
+life-manager/
+  AGENTS.md                      # quy ước cho agent
+  docs/                          # tri thức dự án (BMAD project_knowledge)
+  _bmad/ _bmad-output/           # BMAD
+  design-system/life-manager/    # UI UX Pro Max (--persist)
+  docker-compose.yml             # Postgres local
+  drizzle.config.ts
+  proxy.ts                       # chặn route chưa đăng nhập (Next 16)
+  src/
+    app/
+      (auth)/login, register
+      (site)/layout.tsx          # tab bar dưới (mobile) / thanh bên (desktop), nút "+"
+      (site)/page.tsx            # Dashboard
+      (site)/{calendar,todo,finance,habits,meals,notes,search,settings}/
+      api/auth/[...all]/route.ts
+      api/export/route.ts        # FR-42
+    features/{calendar,todo,finance,habits,meals,notes,dashboard,search}/
+    components/{ui,shared}/
+    lib/{auth.ts,db.ts,money.ts,dates.ts,aggregate-types.ts,i18n/vi.ts}
+    db/{schema.ts,migrations/}
+  tests/{unit,e2e}/
+```
+
+```mermaid
+flowchart LR
+  Browser -->|RSC / Server Action| Route["app/(site)/…"]
+  Route --> Feature["features/<khu vực>"]
+  Feature -->|queries / logic công khai| Feature2["features/<khu vực khác>"]
+  Feature --> DB[(PostgreSQL)]
+  Route --> Auth["lib/auth (Better Auth)"]
+  Auth --> DB
+```
+
+```mermaid
+flowchart TD
+  Todo[features/todo] -->|listTodoItems| Finance[features/finance]
+  Todo -->|listTodoItems| Habits[features/habits]
+  Calendar[features/calendar] -->|listCalendarItems| Finance
+  Calendar -->|listCalendarItems| Habits
+  Calendar -->|listCalendarItems| Meals[features/meals]
+  Dashboard[features/dashboard] -->|getSummary| Finance
+  Dashboard -->|getSummary| Habits
+  Dashboard -->|getSummary| Meals
+  Dashboard -->|getSummary| Notes[features/notes]
+  Dashboard --> Todo
+  Dashboard --> Calendar
+```
+
+Triển khai: local = Next dev + Postgres Docker Compose; production = Vercel + Neon Postgres (một database, biến môi trường `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`).
+
+## Capability → Architecture Map
+
+| Khu vực / FR | Nằm ở | Chịu ràng buộc |
+| --- | --- | --- |
+| Tài khoản FR-1..3 | `lib/auth`, `app/(auth)`, `proxy.ts` | AD-1, AD-2 |
+| Dashboard FR-4..7 | `features/dashboard` | AD-5, AD-7 |
+| Lịch FR-8..12 | `features/calendar` | AD-4, AD-5, AD-6 |
+| To-do FR-13..17 | `features/todo` | AD-4, AD-5 |
+| Thu chi FR-18..25 | `features/finance` | AD-3, AD-6 |
+| Thói quen FR-26..33 | `features/habits` | AD-4, AD-6 |
+| Thực đơn FR-34..36 | `features/meals` | AD-6 |
+| Ghi chú FR-37..39 | `features/notes` | AD-2 |
+| Toàn cục FR-40..42 | `components/shared/QuickAddSheet`, `features/search`, `app/api/export` | AD-1, AD-7 |
+| NFR-1, NFR-4, NFR-7 | toàn bộ UI | AD-7 |
+
+## Deferred
+
+- Đăng nhập Google, quên mật khẩu qua email: v2 (cần nhà cung cấp email).
+- Thông báo nhắc việc, ngoại tuyến/PWA: không thuộc MVP.
+- Tìm kiếm toàn văn nâng cao (Postgres FTS/`pg_trgm`): MVP dùng `ILIKE` kèm chỉ mục `pg_trgm` nếu cần hiệu năng; quyết định ở epic Hoàn thiện.
+- Bộ soạn thảo rich-text cho Ghi chú: MVP dùng markdown + xem trước.
+- Giới hạn tốc độ/chống brute-force đăng nhập chi tiết: dùng mặc định của Better Auth ở MVP.

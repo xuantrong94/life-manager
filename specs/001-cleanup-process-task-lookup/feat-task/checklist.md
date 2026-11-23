@@ -1,0 +1,12 @@
+- [ ] common.py: prd_frs, epic_info (story + bản đồ FR→story), check_fr, fr_status (4 trạng thái)
+- [ ] Mẫu task + new_task.py: trường fr, --fr, luật epic 1–6 bắt buộc, epic 0 được rỗng
+- [ ] validate.py: kiểm trường fr
+- [ ] tasks.py: find (story, epic, fr, status, type, từ khóa) và show
+- [ ] rebuild_index nhóm theo epic/story, thêm cột fr; log.py cũng gọi rebuild_index
+- [ ] registry.py sync-features sinh 42 dòng; mở rộng STATUS cho feat; stats đúng
+- [ ] registry.py check: FR thừa/thiếu, story lệch, features.md lệch so với sync; loại feat khỏi task_consistency
+- [ ] set_status.py và close_task.py tự gọi sync-features
+- [ ] Test: tasks.py find, luật fr, sync-features, check lệch (PRD giả thêm FR)
+- [ ] Cập nhật docs/quy-trinh-task.md, project-state/INDEX.md, bmad-task/SKILL.md (thao tác/link)
+- [ ] Chạy registry.py check, validate.py, test_workflow.py: xanh
+- [ ] Mục 10: ghi none kèm lý do (features.md dẫn xuất) và khớp

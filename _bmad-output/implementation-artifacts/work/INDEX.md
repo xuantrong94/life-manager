@@ -1,0 +1,40 @@
+# Chỉ mục task
+
+_File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.py find …`._
+
+## Epic 0 — Quy trình và công cụ
+
+### Story 0.1 — Nguồn luật duy nhất và gỡ số liệu cứng
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [docs-0001](epic-0-quy-trinh-va-cong-cu/story-0.1-nguon-luat-duy-nhat-va-go-so-lieu-cung/docs-0001-nguon-luat-duy-nhat-sua-muc-luc-go-so-lieu-cung.md) | docs | done | 10/10 | — | Nguồn luật duy nhất, sửa mục lục, gỡ số liệu cứng |
+
+### Story 0.2 — Tra cứu task và đồng bộ FR
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [docs-0006](epic-0-quy-trinh-va-cong-cu/story-0.2-tra-cuu-task-va-dong-bo-fr/docs-0006-thay-epics-md-bang-ban-da-ra-soat.md) | docs | done | 5/5 | — | Thay epics.md bằng bản đã rà soát |
+| [feat-0003](epic-0-quy-trinh-va-cong-cu/story-0.2-tra-cuu-task-va-dong-bo-fr/feat-0003-tra-cuu-task-index-theo-story-truong-fr-va-feature.md) | feat | done | 12/12 | — | Tra cứu task, INDEX theo story, trường fr và features cấp FR |
+| [feat-0007](epic-0-quy-trinh-va-cong-cu/story-0.2-tra-cuu-task-va-dong-bo-fr/feat-0007-luat-phu-yeu-cau-truong-phu-ma-thuoc-story-kiem-ep.md) | feat | done | 7/7 | — | Luật phủ yêu cầu: trường phu, mã thuộc story, kiểm epics |
+
+### Story 0.3 — Mục giữ chỗ registry hợp lệ
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [bug-0002](epic-0-quy-trinh-va-cong-cu/story-0.3-muc-giu-cho-registry-hop-le/bug-0002-muc-giu-cho-registry-hop-le-va-kiem-tra-kieu-type.md) | bug | done | 9/9 | — | Mục giữ chỗ registry hợp lệ và kiểm tra kiểu type |
+
+### Story 0.4 — Dọn skill thừa, thuật ngữ và kiểm tra token giao diện
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [docs-0004](epic-0-quy-trinh-va-cong-cu/story-0.4-don-skill-thua-thuat-ngu-va-token-giao-dien/docs-0004-chuyen-skill-thua-link-bang-mau-them-thuat-ngu.md) | docs | done | 8/8 | — | Chuyển skill thừa, link bảng màu, thêm thuật ngữ |
+| [feat-0005](epic-0-quy-trinh-va-cong-cu/story-0.4-don-skill-thua-thuat-ngu-va-token-giao-dien/feat-0005-kiem-tra-tap-ma-hex-design-md-va-master-md-trong-v.md) | feat | done | 4/4 | — | Kiểm tra tập mã hex DESIGN.md và MASTER.md trong validate.py |
+
+## Epic 1 — Nền tảng và Tài khoản
+
+### Story 1.1 — Khởi tạo dự án
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0008](epic-1-nen-tang-va-tai-khoan/story-1.1-khoi-tao-du-an/feat-0008-khoi-tao-du-an-next-js-16.md) | feat | done | 10/10 | AR1, AR12 | Khởi tạo dự án Next.js 16 |

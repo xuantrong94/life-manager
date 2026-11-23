@@ -1,0 +1,2 @@
+Phiên 2026-11-23: luật `fr` cần mở rộng (nguyên nhân: FR là sợi dây truy vết duy nhất). Người dùng chốt: giữ fr + thêm phu; bảng phủ là nguồn, các nơi khác kiểm khớp; cần ≥ 1 mã và mã thuộc story của task; thay epics.md bằng bản nháp (lệnh: "đổi luật phủ fr, thay thế epics.md").
+Đối chiếu trùng lặp: mở rộng common.epic_info/check_fr_story, new_task, validate, tasks.py, task template (không tạo công cụ mới).

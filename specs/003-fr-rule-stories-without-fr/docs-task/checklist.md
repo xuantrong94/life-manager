@@ -1,0 +1,5 @@
+- [ ] Sao lưu epics.md cũ ra thư mục tạm và ghi đường dẫn
+- [ ] Thay epics.md bằng bản nháp, chỉnh tiêu đề và chú thích đầu file
+- [ ] Cập nhật Story 0.2 và đoạn mở đầu Epic 0 (fr/phu)
+- [ ] Chuyển epics-draft.md ra khỏi dự án
+- [ ] Chạy sync-features, registry check, validate, test_workflow, kiểm liên kết

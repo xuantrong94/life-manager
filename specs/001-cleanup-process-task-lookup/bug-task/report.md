@@ -1,0 +1,4 @@
+Đã làm: registry.py thêm loại type: và id có hậu tố @feature (tên export là phần trước @; khớp theo tên + file); check kiểm mục type active còn export type/interface; cảnh báo mục planned có tên không phải tên export hợp lệ; gỡ 10 mục giữ chỗ sai và thêm 17 mục đúng bằng chính registry.py; cập nhật constants.md và INDEX.md.
+Kiểm thử: test_workflow.py 11/11 (thêm test_type_and_scoped_ids, test_scoped_rules, test_planned_invalid_id_warns; sửa setUp để thay mã task thật bằng mã giả); validate.py và registry.py check xanh. Reviewer độc lập vòng 1 có 6 phát hiện (đã sửa hết), vòng 2 xác nhận đủ.
+Lệch kế hoạch: chưa chạy bmad-code-review đầy đủ (dự án chưa có git nên không có diff), dùng reviewer độc lập; kiểm tra mutation chưa chạy.
+Việc còn lại: nhánh thăng cấp planned có file "-" chỉ bị check bắt sau; vài chỗ còn dùng split(":") thay hàm chung (thẩm mỹ).

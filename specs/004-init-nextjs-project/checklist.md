@@ -1,0 +1,10 @@
+- [ ] Xác nhận pnpm 12.3.4 (Homebrew) dùng được với PATH ưu tiên Homebrew; không cài pnpm toàn cục
+- [ ] Scaffold Next.js 16 ở thư mục tạm và chép có chọn lọc (không ghi đè tài liệu và cấu hình quy trình)
+- [ ] TypeScript strict, packageManager, scripts (dev, build, start, lint, format, test, test:e2e)
+- [ ] ESLint + Prettier cấu hình; pnpm lint xanh
+- [ ] shadcn/ui (components.json, alias utils → @/lib/cn); src/lib/cn.ts và test Vitest
+- [ ] Vitest chạy; Playwright cấu hình + test khói (không tải trình duyệt)
+- [ ] Font Be Vietnam Pro qua next/font, layout html lang="vi", trang giữ chỗ (site)/page.tsx
+- [ ] .gitignore; ghi phiên bản thật vào mục Stack của ARCHITECTURE-SPINE.md
+- [ ] Registry: add fn:cn, add route:/ (planned → active); thêm dòng cn vào locations.md
+- [ ] Kiểm: pnpm dev tải được trang, pnpm test, pnpm lint, pnpm build, registry check, validate

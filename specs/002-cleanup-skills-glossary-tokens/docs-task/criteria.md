@@ -1,0 +1,5 @@
+- `.claude/skills/` không còn 7 skill; `.claude/skills-disabled/` có đủ 7 thư mục nguyên vẹn kèm README hướng dẫn bật lại.
+- `ui-ux-pro-max`, skill bmad-*, speckit-*, bmad-task còn nguyên trong `.claude/skills/`.
+- ngu-canh-ui-ux-pro-max.md không còn mã hex pastel; có link tới DESIGN.md.
+- quy-trinh-task.md có mục Thuật ngữ; INDEX.md của project-state dùng tên "registry".
+- epics.md có Story 0.4; mọi link trong docs/, agents/, AGENTS.md hợp lệ; validate.py, test_workflow.py xanh.

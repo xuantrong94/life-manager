@@ -1,0 +1,13 @@
+# Ghi đè của dự án Life Manager cho bmad-build: chỉ chạy trong khuôn khổ task.
+[workflow]
+activation_steps_prepend = [
+  "Kiểm tra quy trình task: phải có file task trong _bmad-output/implementation-artifacts/work/ ở trạng thái in-progress (interview_done, registry_checked, confirmed_by_user đều true) và việc đang làm khớp task đó. Nếu không có, DỪNG và gọi skill bmad-task; không viết code.",
+  "Trước khi tạo hàm/hằng/route/module/bảng/component mới, chạy `python3 scripts/work/registry.py find <từ khóa>` và đọc mục 5–6 của task; tái sử dụng theo quyết định đã chốt, đặt file theo docs/project-state/locations.md.",
+]
+persistent_facts = [
+  "file:{project-root}/.specify/memory/constitution.md",
+  "file:{project-root}/docs/project-state/INDEX.md",
+  "file:{project-root}/docs/project-state/locations.md",
+  "Task là spec duy nhất: đọc toàn bộ file task trước khi làm; tick checklist bằng scripts/work/set_status.py <id> --tick N; ghi nhật ký bằng scripts/work/log.py; đăng ký mục mới bằng scripts/work/registry.py add --task <id>.",
+]
+on_complete = "Chạy `python3 scripts/work/registry.py check`; chuyển task sang review bằng `python3 scripts/work/set_status.py <id> review`; sau code-review xanh đóng bằng `python3 scripts/work/close_task.py <id> --report … --review-summary … --open-findings 0 --summary …`; cuối cùng chạy `python3 scripts/work/validate.py`."

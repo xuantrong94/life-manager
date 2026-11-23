@@ -1,0 +1,5 @@
+- Mọi mục planned có id hợp lệ cho loại của nó; không còn mục nào có id gạch ngang ở loại fn/const, hay đường dẫn chứa <khu-vực>.
+- Với mã giả có đủ export, chuyển từng mục planned mới sang active và registry.py check xanh.
+- Mục type: active được kiểm tra đúng (có export type/interface; mất export thì báo lỗi).
+- Cùng tên hàm ở hai feature khác nhau đăng ký được nhờ hậu tố @feature; trùng (tên, file) bị từ chối.
+- test_workflow.py và validate.py xanh.

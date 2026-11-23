@@ -1,0 +1,4 @@
+- [ ] validate.py: hàm ui_token_errors (so tập hex) và gọi trong validate_all
+- [ ] Test: khớp, lệch (nêu mã), thiếu file
+- [ ] Ghi một dòng vào docs/quy-trinh-task.md
+- [ ] Chạy validate.py trên dữ liệu thật và test_workflow.py: xanh

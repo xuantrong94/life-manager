@@ -1,0 +1,12 @@
+.next
+node_modules
+pnpm-lock.yaml
+_bmad
+_bmad-output
+docs
+specs
+agents
+.claude
+.specify
+design-system
+*.md

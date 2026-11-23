@@ -1,0 +1,6 @@
+- `tasks.py find --story X`, `--fr FR-Y`, `--status`, `--type`, từ khóa trả đúng tập task; không có kết quả thì báo rõ; dưới 5 giây.
+- INDEX.md của task nhóm theo epic rồi story, tự cập nhật sau mọi thao tác đổi task.
+- Task epic 1–6 thiếu fr hoặc fr chứa mã không có trong PRD bị từ chối; epic 0 cho phép fr rỗng.
+- features.md có 42 dòng FR khớp PRD (tên), epics.md (story), task (trạng thái theo quy tắc 4 trạng thái).
+- Thêm FR giả vào PRD (bản thử trong test) làm registry.py check báo thiếu; sau sync-features thì xanh.
+- test_workflow.py, validate.py, registry.py check xanh.

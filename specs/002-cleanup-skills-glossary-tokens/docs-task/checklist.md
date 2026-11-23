@@ -1,0 +1,8 @@
+- [ ] Thêm Story 0.4 vào Epic 0 trong epics.md
+- [ ] Chuyển 7 skill sang .claude/skills-disabled/ và viết README bật lại
+- [ ] Kiểm tra ui-ux-pro-max và các skill còn lại không đổi
+- [ ] ngu-canh-ui-ux-pro-max.md: thay bảng màu bằng link DESIGN.md
+- [ ] quy-trinh-task.md: thêm mục Thuật ngữ; INDEX.md project-state: tiêu đề registry
+- [ ] Cập nhật docs/index.md (cây thư mục) và docs/spec-kit.md
+- [ ] Kiểm tra mọi liên kết và quét tên gọi lạc chuẩn cho registry
+- [ ] Chạy validate.py và test_workflow.py

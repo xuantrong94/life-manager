@@ -1,0 +1,6 @@
+- Cho máy sạch, khi chạy `pnpm install && pnpm dev`, thì trang mặc định tải được ở `localhost` (kiểm bằng yêu cầu HTTP tới trang).
+- Cho dự án vừa khởi tạo, khi chạy `pnpm test`, `pnpm lint`, `pnpm build`, thì cả ba xanh.
+- Cho cấu trúc thư mục, khi so với Structural Seed ở phần đã có file, thì khớp; font Be Vietnam Pro nạp qua `next/font`; không có thư mục `utils/`, `helpers/`, `common/`, `misc/`.
+- Cho phiên bản thư viện đã cài, khi hoàn tất, thì số thật được ghi vào mục Stack của ARCHITECTURE-SPINE.md.
+- Cho `cn()` ở `src/lib/cn.ts`, khi chạy Vitest, thì test xanh; registry có `fn:cn` và `route:/` ở trạng thái active; `registry.py check` xanh.
+- Không ghi đè AGENTS.md, docs/, _bmad*, .claude/, .specify/; Playwright chưa tải trình duyệt.

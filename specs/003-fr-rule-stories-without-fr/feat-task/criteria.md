@@ -1,0 +1,4 @@
+- Task Story 1.1 với phu: [AR1, AR12] tạo được; thiếu cả fr và phu bị từ chối; mã không thuộc story bị từ chối; epic 0 phải rỗng.
+- validate.py báo story epic 1–6 không phủ và chú thích lệch bảng; trên epics.md thật xanh.
+- tasks.py find --phu và INDEX có cột yêu cầu; features.md không đổi (chỉ tính từ fr).
+- validate.py, registry.py check, test_workflow.py xanh.

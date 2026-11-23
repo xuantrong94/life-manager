@@ -1,0 +1,10 @@
+- [ ] Thêm Epic 0 (Story 0.1, 0.2, 0.3) vào epics.md
+- [ ] Rút gọn AGENTS.md: mỗi luật một dòng + link, giữ bảng agent
+- [ ] Rút gọn bmad-task/SKILL.md: bỏ bản chép luật/bảng, giữ thao tác lệnh
+- [ ] Thay câu luật chép lại trong agents/*.md bằng link
+- [ ] Rút gọn docs/spec-kit.md và phần Quy tắc của docs/project-state/INDEX.md
+- [ ] Cập nhật docs/index.md: cây thư mục, bỏ số đếm, bỏ dòng thuyết trình
+- [ ] Chuyển docs/trinh-bay/ sang thư mục tạm của phiên và ghi đường dẫn vào report
+- [ ] Quét tìm phát biểu đầy đủ của 3 luật: còn đúng một nguồn
+- [ ] Kiểm tra mọi liên kết trong docs/, agents/, AGENTS.md
+- [ ] Chạy validate.py và test_workflow.py

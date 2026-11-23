@@ -1,0 +1,6 @@
+- Mỗi luật trong 3 luật cứng có phát biểu đầy đủ ở đúng một file (constitution); file khác chỉ có link hoặc tóm tắt một dòng kèm link.
+- docs/index.md khớp thư mục thật; không còn số đếm do viết tay; không còn liên kết tới docs/trinh-bay/.
+- docs/trinh-bay/ không còn trong dự án; mọi liên kết trong docs/, agents/, AGENTS.md vẫn hợp lệ.
+- epics.md có Epic 0 với Story 0.1, 0.2, 0.3; bảng phủ FR không đổi.
+- AGENTS.md vẫn đủ để một agent mới biết 3 luật cứng và nơi đọc tiếp.
+- validate.py và test_workflow.py xanh.

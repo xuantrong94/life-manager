@@ -1,0 +1,1 @@
+Phân tích: (1) thứ tự docs → feat vì feat cần định dạng epics.md mới; (2) bản nháp có 3 nơi ghi quan hệ nên cần kiểm khớp (một nguồn: bảng phủ); (3) rủi ro thay epics.md: script đọc theo tiêu đề `### Story N.M — tên` và hai bảng; đã kiểm bản nháp (51 story, 42 FR); (4) sao lưu bản cũ vì không có git; (5) task docs thuộc Story 0.2 (đã có), không cần --allow-unknown-story.

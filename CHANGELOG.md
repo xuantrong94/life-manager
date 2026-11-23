@@ -1,0 +1,19 @@
+# Changelog
+
+Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/). Mỗi dòng gắn mã task; do `scripts/work/close_task.py` thêm khi đóng task.
+
+## [Chưa phát hành]
+
+### Thêm
+- Khởi tạo dự án Next.js 16 (TS strict, Tailwind 4, ESLint+Prettier, Vitest, Playwright, cn(), font Be Vietnam Pro, trang giữ chỗ) (feat-0008)
+- Luật phủ yêu cầu: trường phu, mã thuộc story theo bảng phủ, kiểm epics.md trong validate.py (feat-0007)
+- validate.py so tập mã hex DESIGN.md với MASTER.md (feat-0005)
+- Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
+
+### Sửa
+- Mục giữ chỗ registry hợp lệ: loại type:, hậu tố @feature, kiểm tra kiểu type (bug-0002)
+
+### Tài liệu
+- Thay epics.md bằng bản đã rà soát (7 epic, 51 story, tiêu chí Cho/Khi/Thì, kho AR/UX-DR) (docs-0006)
+- Chuyển 7 skill thừa sang skills-disabled, link bảng màu về DESIGN.md, thêm mục Thuật ngữ và Story 0.4 (docs-0004)
+- Nguồn luật duy nhất (constitution), sửa mục lục, gỡ thư mục thuyết trình, thêm Epic 0 (docs-0001)

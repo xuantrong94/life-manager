@@ -1,0 +1,3 @@
+- epics.md là bản mới (7 epic, 51 story); không còn epics-draft.md trong planning-artifacts; bản cũ có sao lưu.
+- Bảng phủ FR giữ 42 FR; features.md sync xong vẫn 42 dòng, validate.py, registry.py check, test_workflow.py xanh.
+- Chú thích đầu file nêu bảng phủ là nguồn duy nhất; Story 0.2 và Epic 0 mô tả `fr`/`phu`.

@@ -1,0 +1,2 @@
+- [x] Đủ mục bắt buộc, không [NEEDS CLARIFICATION]
+- [x] Yêu cầu kiểm thử được

@@ -1,0 +1,122 @@
+---
+name: Life Manager
+type: experience-spine
+status: draft
+created: 2026-11-22
+updated: 2026-11-22
+---
+
+# Life Manager — Experience Spine
+
+> Phần "trông thế nào" nằm ở [DESIGN.md](DESIGN.md). Tài liệu này mô tả **cách hoạt động**: cấu trúc điều hướng, hành vi, trạng thái, tương tác, trợ năng và các luồng chính. Dự thảo để Kyle duyệt.
+
+## Foundation
+
+- **Hình thức:** website responsive, **thiết kế điện thoại trước** (375px), mở rộng lên tablet và desktop. Không PWA, không ngoại tuyến.
+- **Hệ giao diện:** Tailwind CSS v4 + shadcn/ui; token màu và chữ lấy từ DESIGN.md.
+- **Thao tác chính:** một tay, ngón cái. Mọi hành động thường dùng nằm trong nửa dưới màn hình (thanh tab dưới, nút "+", bottom sheet).
+- **Ngôn ngữ:** tiếng Việt; ngày dạng "Chủ nhật, 22 tháng 11, 2026"; tiền VND `17,6tr` / `17.600.000đ`; tuần bắt đầu thứ Hai.
+
+## Information Architecture
+
+Các **Khu vực** (mỗi khu vực là một trang):
+
+```
+/                 Dashboard (Trang chủ)
+/calendar         Lịch
+/todo             To-do
+/finance          Thu chi & hóa đơn   (tab: Tổng quan · Giao dịch · Ngân sách · Hóa đơn · Tiết kiệm)
+/habits           Thói quen           (Hôm nay · Danh sách · Chi tiết · Kệ sách · Bài tập)
+/meals            Thực đơn            (Tuần · Công thức · Đi chợ)
+/notes            Ghi chú             (Ghi chú · Câu nói hay)
+/search           Tìm kiếm chung
+/settings         Hồ sơ, giao diện, xuất dữ liệu
+/login, /register
+```
+
+**Điều hướng điện thoại:** thanh tab dưới 4 mục cố định (Trang chủ, Lịch, To-do, Thu chi) + mục "Thêm" mở danh sách các khu vực còn lại (Thói quen, Thực đơn, Ghi chú, Tìm kiếm, Cài đặt). Nút "+" nổi mở menu thêm nhanh.
+**Điều hướng desktop:** thanh bên trái liệt kê mọi Khu vực, ô tìm kiếm ở thanh trên, nút "+ Thêm" ở thanh trên.
+
+**Liên hệ giữa khu vực** (điều hướng chéo có chủ đích):
+- Mục lịch từ khu vực khác → chạm mở khu vực gốc (hóa đơn → Thu chi/Hóa đơn; bài tập → Thói quen/Bài tập; đi chợ → Thực đơn/Đi chợ).
+- Việc gộp trong To-do hiện nhãn nguồn nhỏ ("Hóa đơn", "Học tập"); chạm vào phần chữ mở khu vực gốc, chạm hộp kiểm để tick.
+- Thẻ tổng quan trên Dashboard → khu vực tương ứng.
+
+## Voice and Tone
+
+Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai", "Chưa có việc nào hôm nay — thêm việc đầu tiên nhé", "Đã chi 35,2tr / 17,6tr". Lỗi nói rõ việc cần làm tiếp ("Không lưu được. Thử lại"), không đổ lỗi, không dùng mã lỗi. Không dùng ngôn ngữ ép buộc ("Bạn sắp mất chuỗi!").
+
+## Component Patterns
+
+- **Thêm/sửa nhanh:** bottom sheet trên điện thoại, hộp thoại giữa màn hình trên desktop. Ô đầu tiên tự lấy tiêu điểm; nút chính "Lưu" dính đáy; vuốt xuống hoặc "Hủy" để đóng, có hỏi lại nếu đã nhập dở.
+- **Danh sách có hành động:** chạm vào hàng để mở chi tiết; hộp kiểm bên trái để tick; thao tác sửa/xóa ở menu "⋯" (vuốt ngang không phải cách duy nhất).
+- **Chip lọc:** cuộn ngang, giữ lựa chọn khi chuyển tháng/ngày.
+- **Chuyển kỳ (‹ Hôm nay ›):** dùng cho ngày (To-do), tháng (Lịch, Thu chi), tuần (Thực đơn).
+- **Thanh tiến độ:** luôn kèm nhãn chữ ("5/13 việc đã xong") để không chỉ dựa vào màu.
+- **Nhập tiền:** bàn phím số; hiển thị phân cách nghìn ngay khi gõ; chip gợi ý số tiền thường dùng.
+- **Xóa:** xóa bằng hoàn tác (toast "Đã xóa · Hoàn tác" 6 giây) thay vì hỏi xác nhận, trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử → hỏi xác nhận).
+
+## State Patterns
+
+| Trạng thái | Hành vi |
+|---|---|
+| Đang tải | Skeleton cùng hình dạng thẻ/hàng; không spinner toàn trang. |
+| Rỗng | Biểu tượng nhỏ + câu mời + nút hành động chính (ví dụ "Thêm việc đầu tiên"). Thẻ Dashboard hiện "Chưa có dữ liệu", không hiện "0" gây hiểu lầm. |
+| Lỗi tải | Khối lỗi ngay tại vị trí + nút "Thử lại"; phần còn lại của trang vẫn dùng được. |
+| Lỗi lưu | Hoàn tác thay đổi lạc quan, toast báo lỗi, giữ nguyên dữ liệu đã nhập trong biểu mẫu. |
+| Mất mạng | Banner "Không có kết nối"; thao tác ghi bị chặn rõ ràng (v1 không ngoại tuyến). |
+| Vượt ngân sách / quá hạn | Thanh/nhãn đổi `danger` kèm chữ ("Vượt 1,2tr"). |
+| Chưa đăng nhập | Chuyển đến /login, sau khi đăng nhập quay lại trang đang muốn vào. |
+
+## Interaction Primitives
+
+- **Tick:** cập nhật lạc quan ngay, tiến độ nhích tức thì; thất bại thì hoàn lại + toast.
+- **Thêm nhanh "+":** menu 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mở thẳng biểu mẫu; mặc định ngày = hôm nay hoặc ngày đang xem.
+- **Chọn ngày trên lịch (điện thoại):** chạm ô ngày → danh sách mục của ngày hiện ở nửa dưới màn hình; chạm "+" để thêm vào ngày đó.
+- **Kéo thả (chỉ desktop và nơi cần):** sắp xếp Việc, gán công thức vào ô Thực đơn; trên điện thoại có cách thay thế bằng nút "Chọn công thức".
+- **Tự lưu Ghi chú:** lưu sau 800ms ngừng gõ, hiện "Đã lưu" nhỏ.
+- **Pull-to-refresh** không bắt buộc; dữ liệu tự làm mới khi quay lại trang.
+
+## Accessibility Floor
+
+- Tương phản chữ ≥ 4.5:1 (AA) ở cả hai chế độ sáng/tối; trạng thái không chỉ biểu thị bằng màu.
+- Vùng chạm ≥ 44×44px; khoảng cách giữa các vùng chạm ≥ 8px.
+- Mọi chức năng dùng được bằng bàn phím: lưới lịch di chuyển bằng phím mũi tên, Enter mở ngày; hộp kiểm bằng Space.
+- Nhãn `aria-label` cho nút chỉ có biểu tượng; thanh tiến độ có `role="progressbar"` + giá trị.
+- Tôn trọng `prefers-reduced-motion` và cỡ chữ hệ thống; bố cục không vỡ khi chữ to 200%.
+- Bottom sheet giữ tiêu điểm trong sheet, đóng bằng Esc, trả tiêu điểm về nút mở.
+
+## Responsive & Platform
+
+| Thành phần | Điện thoại | Tablet | Desktop |
+|---|---|---|---|
+| Điều hướng | Tab bar dưới + "+" nổi | Tab bar hoặc thanh bên thu gọn | Thanh bên + "+ Thêm" ở thanh trên |
+| Thẻ tổng quan | Lưới 2 cột | 3 cột | 5 cột |
+| Dashboard | Lời chào → To-do hôm nay → Thẻ → Lịch (xếp dọc) | Thẻ → hai cột Lịch/To-do | Thẻ → Lịch (trái, rộng) + To-do (phải) |
+| Lịch | Lưới tháng chấm màu + danh sách ngày bên dưới | Lưới tháng nhãn ngắn | Lưới tháng nhãn đầy đủ |
+| Biểu mẫu | Bottom sheet | Bottom sheet/hộp thoại | Hộp thoại |
+| Thực đơn tuần | Chọn ngày (dải 7 ngày), danh sách 3 bữa | Lưới 7×3 cuộn ngang | Lưới 7×3 |
+
+## Inspiration & Anti-patterns
+
+**Tham chiếu:** dashboard Notion trong `docs/tham-khao/dashboard.webp` (thẻ pastel, lịch tháng, To-do bên phải).
+**Tránh:** menu ẩn sau hamburger cho điều hướng chính trên điện thoại; bảng dữ liệu rộng buộc cuộn ngang; popup chào mừng/quảng cáo; streak gây áp lực.
+
+## Key Flows
+
+### Flow 1 — Buổi sáng của Mai (UJ-1)
+Mai mở trang chủ trên iPhone. Thấy "Chào buổi sáng, Mai" và ngày. Ngay dưới, To-do hôm nay: "2/9 việc đã xong". Cô chạm hộp kiểm "Skincare tối" ở dưới để lướt xem, rồi tick "Ôn tài liệu" — thanh tiến độ nhích lên 3/9 ngay lập tức. Lướt xuống thấy thẻ Thu chi "Đã chi 4,2tr / 12tr", thẻ Thói quen "0,5/10 giờ tuần này". Chạm thẻ Thói quen để vào trang đó.
+**Cao trào:** tick và thấy tiến độ đổi tức thì. **Biên:** tài khoản mới → các thẻ hiện "Chưa có dữ liệu" kèm nút thêm.
+
+### Flow 2 — Trả hóa đơn (UJ-2)
+Trong To-do hôm nay có "Hóa đơn tiền điện · 650.000đ" gắn nhãn "Hóa đơn". Mai trả qua ứng dụng ngân hàng, quay lại tick hộp kiểm. Hiện bottom sheet "Ghi giao dịch chi 650.000đ vào Điện nước?" với nút "Ghi" và "Bỏ qua". Mai chạm "Ghi". Toast "Đã trả · hạn kế tiếp 05/12".
+**Cao trào:** một lần tick xử lý cả To-do, Hóa đơn và Giao dịch. **Biên:** chọn "Bỏ qua" → chỉ đánh dấu đã trả.
+
+### Flow 3 — Ghi nhanh một khoản chi (SM-2)
+Từ bất kỳ trang, chạm "+" → "Giao dịch". Bàn phím số mở sẵn, gõ "45000", chọn chip danh mục "Ăn uống", nút "Lưu". Tổng ≤ 3 thao tác.
+
+### Flow 4 — Học 30 phút (UJ-3)
+Thói quen → "Hôm nay" → hàng "Học tập · 0,5/10 giờ" → chạm "+30 phút". Thanh tiến độ tuần và chuỗi ngày cập nhật; Việc "Học tập" trong To-do tự đánh dấu xong.
+
+### Flow 5 — Đi chợ (UJ-4)
+Thực đơn → Tuần → chạm ô "Tối thứ Ba" → "Chọn công thức" → chọn "Thịt ba chỉ kho trứng cút". Sau khi xếp đủ tuần, tab Đi chợ hiện nguyên liệu đã gộp trùng; Mai tick dần khi mua. Thẻ Dashboard "đi chợ 6/22 món".

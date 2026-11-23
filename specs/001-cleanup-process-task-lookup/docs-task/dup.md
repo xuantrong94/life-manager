@@ -1,0 +1,1 @@
+Không có: thuyết trình, luật quy trình, nguồn duy nhất, mục lục (registry không phủ tài liệu quy trình; trùng lặp cấp tài liệu đã được hỏi và chốt: constitution = luật, quy-trinh-task = quy trình, agents/* = vai trò; người dùng chọn "constitution=luật, quy-trinh-task=quy trình" ngày 2026-11-23).

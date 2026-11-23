@@ -1,0 +1,7 @@
+- [ ] common.py: req_story, story_reqs, check_req_story, check_phu
+- [ ] Mẫu task và new_task.py: trường phu, luật fr + phu ≥ 1, mã thuộc story
+- [ ] validate.py: kiểm phu và epics_errors (chỉ khi chạy validate.py)
+- [ ] tasks.py --phu và INDEX cột Yêu cầu
+- [ ] Test cho các trường hợp (OK, thiếu, sai story, epic 0, epics_errors, --phu)
+- [ ] docs/quy-trinh-task.md: mô tả phu và luật
+- [ ] Chạy validate.py, registry.py check, test_workflow.py: xanh

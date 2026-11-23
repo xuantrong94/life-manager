@@ -1,0 +1,4 @@
+Đã làm: sao lưu epics.md cũ (bản 47 story) ra thư mục tạm của phiên (scratchpad/epics-v1-backup.md, có thể bị dọn); thay epics.md bằng bản đã dựng lại và được người dùng rà soát (7 epic, 51 story, tiêu chí Cho/Khi/Thì, kho AR/UX-DR, bảng phủ NFR/AR/UX-DR, story nền mới 1.2, 6.8 chia thành 6.8–6.11, khai báo "không FR"); viết lại chú thích đầu file (bảng phủ là nguồn duy nhất, chú thích tiêu đề và dòng Phủ chỉ diễn giải); cập nhật Story 0.2 và đoạn mở đầu Epic 0 (fr và phu); epics-draft.md không còn trong dự án.
+Kiểm thử: registry sync-features giữ 42 FR, registry check, validate.py, test_workflow.py (19/19) xanh; epic_info đọc 7 epic, 51 story, 42 FR; liên kết hợp lệ.
+Lệch kế hoạch: không có reviewer độc lập cho task này (nội dung đã được người dùng rà soát ở bản nháp, cấu trúc kiểm bằng script).
+Việc còn lại: task feat đổi luật phủ (fr + phu) và epics_errors; chưa có task Story 1.1.

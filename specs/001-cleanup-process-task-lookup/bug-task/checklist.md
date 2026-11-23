@@ -1,0 +1,9 @@
+- [ ] Thêm loại type: vào registry.py (FILES, add/update/remove, check)
+- [ ] Hỗ trợ id có hậu tố @feature trong add và check (khớp theo tên + file)
+- [ ] Check: mục type active kiểm export type/interface; planned không bị đòi export
+- [ ] Gỡ 10 mục giữ chỗ sai bằng registry.py remove
+- [ ] Thêm 17 mục giữ chỗ đúng bằng registry.py add --status planned
+- [ ] Cập nhật tiêu đề constants.md và INDEX/locations nếu cần (qua script hoặc task docs)
+- [ ] Thêm test: type active, hậu tố @, promote planned, trùng (tên, file)
+- [ ] Chạy registry.py check, validate.py, test_workflow.py: xanh
+- [ ] Mục 10 khớp registry

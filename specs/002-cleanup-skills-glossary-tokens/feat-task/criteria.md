@@ -1,0 +1,3 @@
+- validate.py báo lỗi nêu mã hex khi DESIGN.md và MASTER.md lệch (thiếu hoặc thừa); xanh khi khớp; bỏ qua khi thiếu một trong hai file.
+- Dữ liệu thật hiện xanh (cùng 32 mã).
+- Có test cho ba trường hợp; test_workflow.py, validate.py xanh.

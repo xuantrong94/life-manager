@@ -1,0 +1,426 @@
+---
+title: Life Manager — Epic và Story
+status: draft
+created: 2026-11-22
+updated: 2026-11-23
+inputs:
+  - prds/prd-life-manager-2026-11-22/prd.md
+  - architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md
+  - architecture/architecture-life-manager-2026-11-22/data-model.md
+  - ux-designs/ux-life-manager-2026-11-22/DESIGN.md
+  - ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md
+---
+
+# Life Manager — Epic và Story
+
+> Dựng lại ngày 2026-11-23 theo các bước kiểm của `bmad-create-epics-and-stories` và được Kyle rà soát; thay bản cũ. **Chưa có code.** FR và NFR không chép lại ở đây (nguồn gốc là PRD).
+>
+> **Truy vết yêu cầu:** hai bảng phủ — "Bản đồ phủ yêu cầu" (FR → story) và "Bản đồ phủ NFR, AR và UX-DR" — là **nguồn duy nhất** cho quan hệ story ↔ yêu cầu; script chỉ đọc hai bảng này. Chú thích `*(FR-n)*` ở tiêu đề story và dòng *Phủ: …* trong story chỉ là diễn giải cho người đọc; `validate.py` báo lỗi khi chúng lệch bảng. Mỗi story epic 1–6 phủ ít nhất một yêu cầu (FR, NFR, AR hoặc UX-DR); `*(không FR)*` nghĩa là story không phủ FR nào (phủ NFR/AR/UX-DR). Task của story nêu yêu cầu qua trường `fr` (mã FR) và `phu` (mã NFR/AR/UX-DR).
+>
+> Quy ước: tiêu chí chấp nhận dạng **Cho / Khi / Thì**; mỗi story nêu bảng và migration nó tạo.
+
+## Kho yêu cầu bổ sung
+
+### Yêu cầu từ kiến trúc (AR)
+- **AR1** Next.js 16 App Router, TypeScript strict, Tailwind v4 + shadcn/ui, pnpm, Vitest, Playwright, lint; cấu trúc thư mục theo Structural Seed; font Be Vietnam Pro qua `next/font`; ghi phiên bản thật vào mục Stack.
+- **AR2** PostgreSQL 17 local bằng Docker Compose; Drizzle + drizzle-kit; `.env.example` không chứa bí mật; production Vercel + Neon.
+- **AR3** (AD-1) Mọi truy cập dữ liệu qua `requireUser()` và lọc `user_id`; cấm `db.select()` ngoài `queries.ts`/`actions.ts`; test cách ly hai người dùng cho mọi feature.
+- **AR4** (AD-2) Đọc ở Server Component, ghi bằng Server Action kiểm Zod, trả `{ ok: true, data } | { ok: false, error: { code, message } }` với `message` tiếng Việt.
+- **AR5** (AD-3) Tiền là số nguyên VND (`bigint`), hiển thị qua `lib/money.ts`.
+- **AR6** (AD-4) Thời điểm lưu UTC, "ngày" theo múi giờ người dùng (mặc định Asia/Ho_Chi_Minh) qua `lib/dates.ts`, tuần bắt đầu thứ Hai, logic nhận `now` làm tham số.
+- **AR7** (AD-5) `listCalendarItems`/`listTodoItems` theo feature nguồn; kiểu chuẩn ở `lib/aggregate-types.ts`; bảng ánh xạ `source → handler` ở `features/todo/aggregate.ts`.
+- **AR8** (AD-6) Logic nghiệp vụ là hàm thuần trong `logic.ts`, không chạm DB, có Vitest.
+- **AR9** (AD-7) Màu, cỡ chữ, bo góc từ token Tailwind (`@theme`) sinh từ DESIGN.md; không hard-code; mobile-first.
+- **AR10** (AD-8) Chuỗi giao diện ở `src/lib/i18n/vi.ts`; ngày/số định dạng `Intl` locale `vi-VN`.
+- **AR11** `proxy.ts` chặn route chưa đăng nhập; Better Auth cookie phiên; biến môi trường `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`.
+- **AR12** (AD-9) Lược đồ chỉ đổi qua migration `drizzle-kit generate` được commit; quy ước đặt tên kebab-case/PascalCase, bảng `snake_case`.
+
+### Yêu cầu UX (UX-DR)
+- **UX-DR1** Token màu pastel theo khu vực, chữ Be Vietnam Pro, bo góc, spacing từ DESIGN.md vào `@theme`; chế độ sáng/tối theo hệ thống.
+- **UX-DR2** Điều hướng: điện thoại tab bar dưới 4 mục + "Thêm" + nút "+" nổi (chừa safe-area, không che nội dung); tablet tab bar hoặc thanh bên thu gọn; desktop thanh bên + "+ Thêm" ở thanh trên. Không hamburger cho điều hướng chính.
+- **UX-DR3** Thêm/sửa nhanh bằng bottom sheet (điện thoại) / hộp thoại (desktop): ô đầu tự lấy tiêu điểm, nút "Lưu" dính đáy, vuốt xuống hoặc "Hủy" đóng (hỏi lại nếu nhập dở), giữ tiêu điểm trong sheet, Esc đóng, trả tiêu điểm về nút mở.
+- **UX-DR4** Danh sách có hành động: chạm hàng mở chi tiết, hộp kiểm bên trái, sửa/xóa ở menu "⋯" (vuốt ngang không phải cách duy nhất).
+- **UX-DR5** Chip lọc cuộn ngang, giữ lựa chọn khi chuyển tháng/ngày.
+- **UX-DR6** Chuyển kỳ ‹ Hôm nay › cho ngày (To-do), tháng (Lịch, Thu chi), tuần (Thực đơn).
+- **UX-DR7** Thanh tiến độ luôn kèm nhãn chữ và `role="progressbar"` có giá trị; không chỉ dựa vào màu.
+- **UX-DR8** Nhập tiền: bàn phím số, phân cách nghìn ngay khi gõ, chip gợi ý số tiền thường dùng.
+- **UX-DR9** Xóa bằng hoàn tác (toast "Đã xóa · Hoàn tác" 6 giây) thay vì hỏi xác nhận; trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử) thì hỏi xác nhận.
+- **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng; rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + toast, giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
+- **UX-DR11** Tương tác: tick lạc quan; menu "+" 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mặc định ngày hôm nay/ngày đang xem; lịch điện thoại chạm ngày → danh sách ngày nửa dưới; kéo thả chỉ desktop và có cách thay thế trên điện thoại; tự lưu Ghi chú sau 800ms kèm "Đã lưu".
+- **UX-DR12** Trợ năng: tương phản ≥ 4.5:1 hai chế độ; vùng chạm ≥ 44×44px, khoảng cách ≥ 8px; bàn phím (lưới lịch mũi tên + Enter, hộp kiểm Space); `aria-label` cho nút biểu tượng; tôn trọng `prefers-reduced-motion`; bố cục không vỡ ở chữ 200%.
+- **UX-DR13** Responsive: thẻ tổng quan 2/3/5 cột; Dashboard điện thoại (lời chào → To-do → Thẻ → Lịch), tablet (Thẻ → Lịch/To-do hai cột), desktop (Thẻ → Lịch trái + To-do phải); Lịch điện thoại chấm màu + danh sách ngày; Thực đơn tuần điện thoại là dải 7 ngày + danh sách 3 bữa.
+- **UX-DR14** Giọng điệu tiếng Việt thân thiện ("bạn"), lỗi nói rõ việc cần làm tiếp, không đổ lỗi, không ngôn ngữ ép buộc; không popup chào mừng, không bảng cuộn ngang, không streak gây áp lực.
+
+## Bản đồ phủ yêu cầu
+
+| FR | Story | FR | Story |
+|---|---|---|---|
+| FR-1 | 1.3 | FR-22 | 3.5 |
+| FR-2 | 1.4 | FR-23 | 3.6 |
+| FR-3 | 1.6 | FR-24 | 3.7 |
+| FR-4 | 6.1 | FR-25 | 3.1 |
+| FR-5 | 6.2 | FR-26 | 4.1 |
+| FR-6 | 6.3 | FR-27 | 4.2 |
+| FR-7 | 6.4 | FR-28 | 4.3 |
+| FR-8 | 2.6 | FR-29 | 4.4 |
+| FR-9 | 2.5 | FR-30 | 4.5 |
+| FR-10 | 2.7 | FR-31 | 4.6 |
+| FR-11 | 3.8, 4.9, 5.3 | FR-32 | 4.7 |
+| FR-12 | 2.6 | FR-33 | 4.8 |
+| FR-13 | 2.1 | FR-34 | 5.1 |
+| FR-14 | 2.2 | FR-35 | 5.2 |
+| FR-15 | 2.3 | FR-36 | 5.3 |
+| FR-16 | 3.8, 4.9 | FR-37 | 5.4 |
+| FR-17 | 2.4 | FR-38 | 5.5 |
+| FR-18 | 3.2 | FR-39 | 5.6 |
+| FR-19 | 3.1 | FR-40 | 6.5 |
+| FR-20 | 3.4 | FR-41 | 6.6 |
+| FR-21 | 3.3 | FR-42 | 6.7 |
+
+## Bản đồ phủ NFR, AR và UX-DR
+
+| Yêu cầu | Story |
+|---|---|
+| NFR-1 Mobile-first | 1.5 và tiêu chí di động của mọi story giao diện |
+| NFR-2 Hiệu năng | 2.2, 6.8 |
+| NFR-3 Bảo mật | 1.3, 1.4 |
+| NFR-4 Trợ năng | 1.5, 2.6, 6.9 |
+| NFR-5 Tiếng Việt | 1.2 |
+| NFR-6 Thời gian và tiền | 1.2, 3.1 |
+| NFR-7 Giao diện sáng/tối | 1.5 |
+| NFR-8 Trình duyệt | 6.11 |
+| NFR-9 Di chuyển dữ liệu | 6.7 |
+| AR1 | 1.1, 6.10 |
+| AR2 | 1.3, 6.11 |
+| AR3 | 1.3, 1.4 |
+| AR4 | 1.4 |
+| AR5 | 3.1, 3.2 |
+| AR6 | 1.2, 4.3 |
+| AR7 | 2.1, 2.2, 3.8, 4.9, 6.2 |
+| AR8 | 2.4, 2.7, 3.5, 4.3, 5.3 |
+| AR9 | 1.5 |
+| AR10 | 1.2 |
+| AR11 | 1.3, 6.11 |
+| AR12 | 1.1, 1.3 |
+| UX-DR1 | 1.5 |
+| UX-DR2 | 1.5 |
+| UX-DR3 | 1.5, 2.1, 2.5, 6.5 |
+| UX-DR4 | 2.1 |
+| UX-DR5 | 2.3, 2.6 |
+| UX-DR6 | 2.3, 3.3, 5.2 |
+| UX-DR7 | 1.5, 2.2, 3.4 |
+| UX-DR8 | 3.2 |
+| UX-DR9 | 2.1, 2.5, 4.8 |
+| UX-DR10 | 1.5, 3.4, 6.2 |
+| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5 |
+| UX-DR12 | 1.5, 2.6, 4.4, 6.9 |
+| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2 |
+| UX-DR14 | 1.3, 6.1 |
+
+---
+
+## Epic 1 — Nền tảng và Tài khoản
+**Mục tiêu:** có khung website chạy được, người dùng đăng ký/đăng nhập, dữ liệu mỗi người cách ly, giao diện di động trước. **Phụ thuộc:** không.
+
+### Story 1.1 — Khởi tạo dự án *(không FR)*
+Là lập trình viên, tôi có một dự án Next.js chạy được cùng công cụ kiểm tra để mọi story sau làm trên cùng một nền. *Phủ: AR1, AR12.*
+- **Cho** máy sạch, **khi** chạy `pnpm install && pnpm dev`, **thì** trang mặc định tải được ở `localhost`.
+- **Cho** dự án vừa khởi tạo, **khi** chạy `pnpm test`, `pnpm lint`, `pnpm build`, **thì** cả ba xanh.
+- **Cho** cấu trúc thư mục, **khi** so với "Structural Seed" của kiến trúc, **thì** khớp; font Be Vietnam Pro nạp qua `next/font`; không có thư mục `utils/`, `helpers/`, `common/`, `misc/`.
+- **Cho** phiên bản thư viện đã cài, **khi** hoàn tất, **thì** số phiên bản thật được ghi vào mục Stack của ARCHITECTURE-SPINE.md.
+
+### Story 1.2 — Chuỗi giao diện và ngày giờ nền tảng *(không FR)*
+Là lập trình viên, tôi có một nơi duy nhất cho chuỗi tiếng Việt và hàm ngày giờ để mọi story sau dùng chung, không viết lại. *Phủ: AR6, AR10, NFR-5, NFR-6.*
+- **Cho** `src/lib/i18n/vi.ts`, **khi** một component cần chữ, **thì** lấy theo khóa, không hard-code; ngày và số định dạng bằng `Intl` locale `vi-VN` ("Chủ nhật, 22 tháng 11, 2026").
+- **Cho** `src/lib/dates.ts` nhận `now` và múi giờ, **khi** quy ngày theo múi giờ `Asia/Ho_Chi_Minh`, **thì** đúng ở biên nửa đêm; tuần bắt đầu thứ Hai.
+- **Cho** các hàm thuần trên, **khi** chạy Vitest, **thì** có test cho biên đổi ngày, đổi tuần, đổi tháng và chuyển múi giờ.
+
+### Story 1.3 — Cơ sở dữ liệu, đăng ký và đăng nhập *(FR-1)*
+Là người dùng mới, tôi đăng ký và đăng nhập bằng email để có không gian dữ liệu riêng. *Phủ: AR2, AR3, AR11, AR12, NFR-3, UX-DR14. Bảng/migration: `users`, `sessions`, `accounts`, `verifications` (migration đầu tiên).*
+- **Cho** Docker Compose và `.env.example` (không chứa bí mật thật), **khi** chạy `docker compose up -d && pnpm db:migrate`, **thì** có bốn bảng trên và `lib/db.ts` kết nối được.
+- **Cho** trang đăng ký, **khi** nhập email và mật khẩu hợp lệ, **thì** tạo tài khoản và đăng nhập; mật khẩu được băm, không lưu dạng rõ.
+- **Cho** người chưa đăng nhập, **khi** vào bất kỳ Khu vực nào, **thì** `proxy.ts` chuyển về `/login` rồi quay lại trang đó sau đăng nhập; `requireUser()` kiểm tra lại ở server.
+- **Cho** thông tin đăng nhập sai, **khi** gửi biểu mẫu, **thì** báo lỗi chung không tiết lộ email có tồn tại; cookie phiên `HttpOnly`, `Secure`, `SameSite`.
+- **Cho** điện thoại 390px, **khi** mở biểu mẫu, **thì** bàn phím không che nút chính; **khi** đăng xuất, **thì** phiên bị hủy.
+
+### Story 1.4 — Cách ly dữ liệu giữa người dùng *(FR-2)*
+Là người dùng, tôi chỉ thấy dữ liệu của chính mình để thông tin cá nhân không bị lộ. *Phủ: AR3, AR4, NFR-3.*
+- **Cho** khuôn truy vấn (`requireUser()` + lọc `user_id`) và khuôn Server Action (kiểm Zod, trả `{ ok, data | error }` với `message` tiếng Việt), **khi** một feature mới viết, **thì** dùng đúng các khuôn này làm mẫu.
+- **Cho** hai tài khoản A và B, **khi** A truy vấn hoặc đoán id bản ghi của B, **thì** không đọc hay ghi được; có test tự động dùng lại cho các epic sau.
+- **Cho** mã nguồn, **khi** kiểm tra, **thì** không có `db.select()` ngoài `queries.ts`/`actions.ts`.
+
+### Story 1.5 — Khung giao diện di động trước *(không FR)*
+Là người dùng điện thoại, tôi có khung điều hướng một tay và giao diện nhất quán để mọi khu vực dùng chung. *Phủ: UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7.*
+- **Cho** layout `(site)` ở điện thoại, **khi** mở trang, **thì** có tab bar dưới 4 mục + "Thêm" + nút "+" nổi, chừa safe-area iPhone, nút "+" không che nội dung; desktop có thanh bên; tablet tab bar hoặc thanh bên thu gọn.
+- **Cho** token từ DESIGN.md trong `@theme`, **khi** hệ thống ở chế độ tối, **thì** dùng bộ màu tối; không có mã màu hard-code trong component.
+- **Cho** các thành phần dùng chung Card, Chip, ProgressBar (kèm nhãn chữ, `role="progressbar"`), EmptyState, Sheet (bottom sheet/hộp thoại), Skeleton, Toast, **khi** dùng ở bất kỳ trang, **thì** hành vi theo mục State Patterns của EXPERIENCE.md, kể cả banner "Không có kết nối" và chặn ghi khi mất mạng.
+- **Cho** màn hình 375px hoặc chữ phóng 200%, **khi** xem, **thì** bố cục không vỡ, vùng chạm ≥ 44px, khoảng cách ≥ 8px; `prefers-reduced-motion` được tôn trọng.
+
+### Story 1.6 — Hồ sơ và cài đặt *(FR-3)*
+Là người dùng, tôi đổi tên hiển thị, múi giờ và giao diện để website hợp thói quen của tôi. *Bảng/migration: `user_settings`.*
+- **Cho** trang `/settings`, **khi** đổi tên hiển thị, múi giờ, giao diện sáng/tối/hệ thống, **thì** lưu vào `user_settings` và áp dụng ngay; mặc định `Asia/Ho_Chi_Minh`, tuần bắt đầu thứ Hai.
+- **Cho** múi giờ vừa đổi, **khi** quy ngày bằng `lib/dates.ts`, **thì** dùng múi giờ mới.
+
+---
+
+## Epic 2 — Lịch và To-do
+**Mục tiêu:** trục thời gian của website; nền cho việc gộp từ các khu vực khác. **Phụ thuộc:** Epic 1.
+
+### Story 2.1 — Tạo, sửa, xóa Việc *(FR-13)*
+Là người dùng, tôi ghi các việc cần làm trong ngày để nhớ và theo dõi. *Phủ: AR7, UX-DR3, UX-DR4, UX-DR9. Bảng/migration: `todos`.*
+- **Cho** bottom sheet thêm Việc, **khi** nhập tiêu đề, ngày, giờ tùy chọn, thời lượng tùy chọn, thẻ (ví dụ Routine), **thì** lưu vào `todos` và hiện trong danh sách ngày.
+- **Cho** một Việc, **khi** sửa hoặc xóa từ menu "⋯", **thì** cập nhật; xóa hiện toast "Đã xóa · Hoàn tác" 6 giây và Hoàn tác khôi phục lại.
+- **Cho** `lib/aggregate-types.ts`, **khi** một khu vực khác cần đưa mục vào Lịch hoặc To-do, **thì** có kiểu chuẩn `TodoItem`, `CalendarItem`.
+
+### Story 2.2 — Tick và tiến độ *(FR-14)*
+Là người dùng, tôi tick việc xong và thấy tiến độ đổi ngay để có động lực. *Phủ: AR7, UX-DR7, UX-DR11, NFR-2.*
+- **Cho** một Việc, **khi** tick hoặc bỏ tick, **thì** "x/y việc đã xong" và thanh tiến độ đổi ngay (lạc quan, thấy được ≤ 100ms); lưu lỗi thì hoàn lại và báo toast.
+- **Cho** `features/todo/aggregate.ts`, **khi** tick một Việc gộp, **thì** gọi handler của nguồn qua bảng ánh xạ `source → handler`; Việc của chính To-do có handler riêng; thêm nguồn mới không phải sửa To-do.
+
+### Story 2.3 — Chuyển ngày và lọc *(FR-15)*
+Là người dùng, tôi xem việc theo ngày và lọc để tìm đúng việc. *Phủ: UX-DR5, UX-DR6, UX-DR11.*
+- **Cho** trang To-do, **khi** chuyển ‹ Hôm nay ›, **thì** hiện việc của ngày đó.
+- **Cho** trang đầy đủ, **khi** lọc Hôm nay / Sắp tới / Quá hạn / Đã xong, **thì** đúng tập việc; lựa chọn lọc được giữ.
+- **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop.
+
+### Story 2.4 — Việc lặp (Routine) *(FR-17)*
+Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để không phải tạo lại. *Phủ: AR8. Bảng/migration: `todo_completions`.*
+- **Cho** một Việc lặp hằng ngày hoặc hằng tuần, **khi** tick một ngày, **thì** chỉ ngày đó hoàn thành (`todo_completions`, mỗi ngày độc lập).
+- **Cho** hàm mở rộng lặp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở biên đổi tuần, đổi tháng và múi giờ.
+
+### Story 2.5 — Tạo, sửa, xóa Sự kiện *(FR-9)*
+Là người dùng, tôi ghi sự kiện vào lịch để không bỏ lỡ. *Phủ: UX-DR3, UX-DR9. Bảng/migration: `events`.*
+- **Cho** bottom sheet, **khi** nhập tiêu đề, giờ (hoặc cả ngày), màu, ghi chú, **thì** lưu vào `events`.
+- **Cho** một Sự kiện, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác 6 giây.
+
+### Story 2.6 — Lịch tháng và tuần, lọc theo loại *(FR-8, FR-12)*
+Là người dùng, tôi xem lịch tháng và tuần để biết mình có gì. *Phủ: UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4.*
+- **Cho** trang Lịch, **khi** mở, **thì** mặc định chế độ tháng, có chế độ tuần, nút "Hôm nay", chuyển tháng/tuần, ngày hôm nay được đánh dấu.
+- **Cho** điện thoại, **khi** chạm một ô ngày, **thì** danh sách mục của ngày hiện ở nửa dưới (ô là chấm màu); desktop hiện nhãn trong ô.
+- **Cho** chip lọc theo loại Mục lịch, **khi** bật/tắt hoặc chuyển tháng, **thì** hiển thị đúng và giữ lựa chọn.
+- **Cho** lưới lịch, **khi** dùng bàn phím, **thì** mũi tên di chuyển, Enter mở ngày; Lịch gọi `listCalendarItems` của các feature nguồn khi chúng đã có.
+
+### Story 2.7 — Sự kiện lặp *(FR-10)*
+Là người dùng, tôi lặp sự kiện theo chu kỳ để không tạo từng lần. *Phủ: AR8.*
+- **Cho** một Sự kiện, **khi** chọn lặp không/ngày/tuần/tháng/năm và ngày kết thúc tùy chọn, **thì** các lần lặp hiện đúng trên lịch, mở rộng khi đọc.
+- **Cho** sửa một lần lặp, **khi** lưu, **thì** áp dụng cho cả chuỗi và giao diện ghi rõ điều đó.
+- **Cho** hàm mở rộng sự kiện lặp, **khi** chạy Vitest, **thì** đúng ở biên cuối tháng và năm nhuận.
+
+---
+
+## Epic 3 — Thu chi và hóa đơn
+**Mục tiêu:** quản lý tiền cá nhân, hóa đơn liên thông với Lịch và To-do. **Phụ thuộc:** Epic 1, Epic 2 (Story 3.8).
+
+### Story 3.1 — Ví, Danh mục và định dạng tiền *(FR-19, FR-25)*
+Là người dùng, tôi có sẵn Ví và Danh mục và thấy tiền hiển thị nhất quán. *Phủ: AR5, NFR-6. Bảng/migration: `fin_accounts`, `fin_categories`.*
+- **Cho** `lib/money.ts` (`formatVnd`, `formatVndShort`, `parseVnd`), **khi** chạy Vitest, **thì** 17.600.000đ ↔ 17,6tr đúng và không dùng số thực.
+- **Cho** tài khoản mới, **khi** vào Thu chi, **thì** có bộ Danh mục mặc định.
+- **Cho** Ví và Danh mục, **khi** thêm, sửa hoặc ẩn, **thì** lưu đúng; mục đã ẩn không hiện ở danh sách chọn nhưng giữ lịch sử.
+
+### Story 3.2 — Ghi Giao dịch *(FR-18)*
+Là người dùng, tôi ghi nhanh một khoản thu chi để biết tiền đi đâu. *Phủ: AR5, UX-DR8. Bảng/migration: `fin_transactions`.*
+- **Cho** nút "+" ở bất kỳ trang, **khi** chọn "Giao dịch", **thì** bàn phím số mở sẵn; gõ số tiền, chọn Danh mục, bấm Lưu: tổng ≤ 3 thao tác.
+- **Cho** số tiền nhập, **khi** gõ, **thì** hiện phân cách nghìn; số tiền lưu `bigint` đồng, không số thực.
+- **Cho** một Giao dịch, **khi** sửa hoặc xóa, **thì** cập nhật; thu hoặc chi, Ví, ngày và ghi chú được lưu.
+
+### Story 3.3 — Tổng quan tháng và danh sách Giao dịch *(FR-21)*
+Là người dùng, tôi xem tổng thu, chi và còn lại theo tháng để nắm tình hình. *Phủ: UX-DR6.*
+- **Cho** một tháng, **khi** mở Tổng quan, **thì** hiện tổng thu, tổng chi, còn lại đúng.
+- **Cho** danh sách Giao dịch, **khi** lọc theo tháng, Danh mục, Ví, **thì** đúng tập; ‹ Hôm nay › đổi tháng.
+
+### Story 3.4 — Ngân sách tháng *(FR-20)*
+Là người dùng, tôi đặt ngân sách để biết khi nào chi quá tay. *Phủ: UX-DR7, UX-DR10. Bảng/migration: `fin_budgets`.*
+- **Cho** một tháng, **khi** đặt ngân sách tổng và/hoặc theo Danh mục, **thì** lưu (mỗi tháng và Danh mục một hạn mức).
+- **Cho** chi tiêu trong tháng, **khi** xem, **thì** hiện "đã chi / hạn mức" kèm thanh tiến độ có nhãn chữ.
+- **Cho** chi vượt hạn mức, **khi** hiển thị, **thì** thanh và nhãn đổi `danger` kèm chữ ("Vượt 1,2tr").
+
+### Story 3.5 — Hóa đơn định kỳ *(FR-22)*
+Là người dùng, tôi theo dõi hóa đơn định kỳ để không trễ hạn. *Phủ: AR8. Bảng/migration: `fin_bills`.*
+- **Cho** Hóa đơn (tên, số tiền, chu kỳ tuần/tháng/năm, hạn kế tiếp), **khi** tạo, **thì** lưu vào `fin_bills`.
+- **Cho** danh sách Hóa đơn, **khi** xem, **thì** chia Sắp đến hạn / Quá hạn / Đã trả.
+- **Cho** hàm tính kỳ kế tiếp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở tháng 28–31 ngày và năm nhuận.
+
+### Story 3.6 — Trả hóa đơn *(FR-23)*
+Là người dùng, tôi đánh dấu đã trả để hạn tự dời sang kỳ sau. *Bảng/migration: `fin_bill_payments`.*
+- **Cho** một Hóa đơn, **khi** đánh dấu đã trả, **thì** ghi lần trả, tùy chọn tạo Giao dịch chi tương ứng và dời hạn sang kỳ kế tiếp trong một thao tác nguyên tử.
+- **Cho** bottom sheet "Ghi giao dịch chi … ?", **khi** chọn "Bỏ qua", **thì** chỉ đánh dấu đã trả, không tạo Giao dịch.
+- **Cho** lỗi giữa chừng, **khi** lưu thất bại, **thì** không có thay đổi dở dang.
+
+### Story 3.7 — Mục tiêu tiết kiệm *(FR-24)*
+Là người dùng, tôi đặt mục tiêu tiết kiệm để theo dõi mức tích lũy. *Bảng/migration: `fin_savings_goals`.*
+- **Cho** mục tiêu (tên, số tiền đích, hạn tùy chọn), **khi** tạo, **thì** lưu.
+- **Cho** số đã tích lũy, **khi** cập nhật, **thì** thanh tiến độ có nhãn chữ đổi theo.
+
+### Story 3.8 — Hóa đơn xuất hiện trên Lịch và To-do *(FR-11, FR-16)*
+Là người dùng, tôi thấy hóa đơn đến hạn trên Lịch và To-do để không phải mở Thu chi. *Phủ: AR7.*
+- **Cho** Hóa đơn đến hạn, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc; chạm mở Thu chi/Hóa đơn.
+- **Cho** Hóa đơn đến hạn hôm nay hoặc trễ hạn chưa trả, **khi** xem To-do hôm nay, **thì** hiện như Việc gộp có nhãn "Hóa đơn".
+- **Cho** Việc gộp Hóa đơn, **khi** tick, **thì** chạy luồng của Story 3.6 qua handler đã đăng ký (Flow 2) và To-do, Hóa đơn, Giao dịch cùng cập nhật.
+
+---
+
+## Epic 4 — Thói quen (Học tập + Đọc sách)
+**Mục tiêu:** một khung thói quen chung, hai mẫu có sẵn. **Phụ thuộc:** Epic 1; Story 4.9 cần Epic 2.
+
+### Story 4.1 — Tạo Thói quen tùy chỉnh *(FR-26)*
+Là người dùng, tôi tạo thói quen theo cách mình muốn mà không cần sửa code. *Bảng/migration: `habits`.*
+- **Cho** biểu mẫu Thói quen, **khi** nhập tên, Kiểu theo dõi (check/duration/count/progress), Kỳ, mục tiêu, đơn vị, màu, **thì** lưu vào `habits`.
+- **Cho** Thói quen vừa tạo, **khi** mở danh sách, **thì** hiện đủ thông tin đã nhập.
+
+### Story 4.2 — Ghi nhận nhanh *(FR-27)*
+Là người dùng, tôi ghi một lần thực hiện chỉ bằng một chạm. *Bảng/migration: `habit_logs`.*
+- **Cho** màn "Hôm nay", **khi** chạm để check, hoặc +15/+30 phút, hoặc +1 lần, **thì** thêm Bản ghi vào `habit_logs`.
+- **Cho** Bản ghi, **khi** thêm ghi chú tùy chọn, **thì** lưu cùng Bản ghi; tiến độ cập nhật ngay.
+
+### Story 4.3 — Tiến độ kỳ và Chuỗi ngày *(FR-28)*
+Là người dùng, tôi thấy tiến độ trong kỳ và chuỗi ngày để giữ nhịp. *Phủ: AR8, AR6.*
+- **Cho** hàm thuần `periodProgress`, `currentStreak`, `longestStreak` (tuần bắt đầu thứ Hai, múi giờ người dùng), **khi** chạy Vitest, **thì** đúng ở biên đổi tuần, đổi tháng và múi giờ.
+- **Cho** một Thói quen, **khi** xem chi tiết, **thì** hiện tiến độ kỳ hiện tại, chuỗi hiện tại và dài nhất (không dùng ngôn ngữ gây áp lực).
+
+### Story 4.4 — Biểu đồ nhiệt *(FR-29)*
+Là người dùng, tôi nhìn 12 tuần gần nhất để thấy xu hướng. *Phủ: UX-DR12.*
+- **Cho** chi tiết Thói quen, **khi** mở, **thì** có biểu đồ nhiệt 12 tuần gần nhất.
+- **Cho** biểu đồ nhiệt, **khi** dùng trình đọc màn hình, **thì** có nhãn chữ hoặc `alt`; trạng thái không chỉ biểu thị bằng màu.
+
+### Story 4.5 — Mẫu Học tập và Bài tập *(FR-30)*
+Là người học, tôi dùng mẫu Học tập và quản lý bài tập có hạn. *Bảng/migration: `habit_items`.*
+- **Cho** mẫu Học tập, **khi** tạo từ mẫu, **thì** Thói quen kiểu duration, kỳ tuần, mục tiêu 10 giờ.
+- **Cho** danh sách Bài tập (tên, hạn, trạng thái cần làm/đang làm/xong), **khi** thêm hoặc đổi trạng thái, **thì** lưu vào `habit_items`.
+
+### Story 4.6 — Mẫu Đọc sách và kệ sách *(FR-31)*
+Là người đọc, tôi theo dõi sách đã đọc theo năm. *Dùng `habit_items`.*
+- **Cho** mẫu Đọc sách, **khi** tạo từ mẫu, **thì** Thói quen kiểu progress, kỳ năm, mục tiêu 24 cuốn.
+- **Cho** kệ sách Đang đọc / Muốn đọc / Đã đọc, **khi** thêm sách (tác giả, tổng số trang, trang đã đọc, đánh giá), **thì** lưu đúng.
+- **Cho** một cuốn sách, **khi** đánh dấu Đã đọc, **thì** số đếm mục tiêu năm tăng.
+
+### Story 4.7 — Ghi chép khi học và đọc *(FR-32)*
+Là người dùng, tôi ghi chép khi học hoặc đọc để xem lại sau. *Bảng/migration: `habit_notes`.*
+- **Cho** Thói quen hoặc một Mục theo dõi (Bài tập/Cuốn sách), **khi** thêm Ghi chép, **thì** lưu vào `habit_notes` gắn đúng đối tượng.
+- **Cho** danh sách Ghi chép, **khi** xem lại, **thì** sắp theo thời gian.
+
+### Story 4.8 — Lưu trữ Thói quen *(FR-33)*
+Là người dùng, tôi ẩn thói quen không dùng nữa mà vẫn giữ lịch sử. *Phủ: UX-DR9.*
+- **Cho** một Thói quen, **khi** lưu trữ, **thì** đặt `archived_at`, ẩn khỏi danh sách chính, vẫn giữ Bản ghi.
+- **Cho** Thói quen có lịch sử, **khi** xóa, **thì** hỏi xác nhận trước; Thói quen đã lưu trữ khôi phục được.
+
+### Story 4.9 — Thói quen và Bài tập xuất hiện trên To-do và Lịch *(FR-11, FR-16)*
+Là người dùng, tôi thấy thói quen hôm nay và hạn bài tập ở To-do và Lịch. *Phủ: AR7.*
+- **Cho** Thói quen cần làm hôm nay, **khi** xem To-do hôm nay, **thì** hiện như Việc gộp; tick ghi Bản ghi (Flow 4).
+- **Cho** hạn Bài tập, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc; chạm mở Thói quen/Bài tập.
+
+---
+
+## Epic 5 — Thực đơn và Ghi chú
+**Mục tiêu:** lên kế hoạch ăn trong tuần và lưu ghi chú. **Phụ thuộc:** Epic 1; Story 5.3 cần Epic 2.
+
+### Story 5.1 — Công thức *(FR-34)*
+Là người dùng, tôi lưu công thức nấu ăn để dùng lại. *Bảng/migration: `meal_recipes`.*
+- **Cho** biểu mẫu Công thức, **khi** nhập tên, nguyên liệu (số lượng, đơn vị), cách làm, thời gian nấu, thẻ, **thì** lưu vào `meal_recipes`.
+- **Cho** một Công thức, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác.
+
+### Story 5.2 — Thực đơn tuần *(FR-35)*
+Là người dùng, tôi xếp bữa ăn trong tuần để khỏi phải nghĩ mỗi ngày. *Phủ: UX-DR6, UX-DR11, UX-DR13. Bảng/migration: `meal_plans`.*
+- **Cho** ô (ngày × bữa), **khi** gán Công thức hoặc văn bản tự do, **thì** lưu vào `meal_plans` (mỗi ô một mục).
+- **Cho** điện thoại, **khi** xếp bữa, **thì** dùng dải chọn ngày + nút "Chọn công thức"; desktop có kéo thả.
+- **Cho** một bữa, **khi** đánh dấu đã ăn, **thì** lưu; xem được hôm nay và cả tuần.
+
+### Story 5.3 — Danh sách đi chợ *(FR-36, FR-11)*
+Là người dùng, tôi có danh sách đi chợ tự sinh từ thực đơn tuần. *Phủ: AR8. Bảng/migration: `meal_shopping_items`.*
+- **Cho** Thực đơn của tuần, **khi** sinh danh sách, **thì** nguyên liệu được gộp trùng theo (tên chuẩn hóa, đơn vị) bằng hàm thuần có Vitest.
+- **Cho** danh sách, **khi** sửa tay, thêm, xóa hoặc tick đã mua, **thì** mục thêm tay không bị ghi đè khi sinh lại.
+- **Cho** Buổi đi chợ, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc (qua `listCalendarItems`).
+
+### Story 5.4 — Soạn Ghi chú *(FR-37)*
+Là người dùng, tôi viết ghi chú markdown mà không lo mất. *Phủ: UX-DR11. Bảng/migration: `notes`.*
+- **Cho** Ghi chú, **khi** tạo, sửa, xóa, **thì** lưu vào `notes`; có xem trước markdown.
+- **Cho** đang gõ, **khi** ngừng 800ms, **thì** tự lưu và hiện "Đã lưu" nhỏ.
+
+### Story 5.5 — Ghim, thẻ, tìm kiếm Ghi chú *(FR-38)*
+Là người dùng, tôi ghim, gắn thẻ và tìm ghi chú để lấy lại nhanh. *Bảng/migration: `note_tags`.*
+- **Cho** Ghi chú, **khi** ghim hoặc gắn thẻ, **thì** lưu (`note_tags`, mỗi cặp ghi chú–thẻ duy nhất).
+- **Cho** danh sách, **khi** lọc theo thẻ hoặc tìm theo nội dung và tiêu đề, **thì** đúng tập kết quả.
+
+### Story 5.6 — Câu nói hay *(FR-39)*
+Là người dùng, tôi lưu câu nói hay và thấy một câu ngẫu nhiên. *Bảng/migration: `quotes`.*
+- **Cho** Câu nói hay (nội dung, nguồn), **khi** lưu và đánh dấu yêu thích, **thì** lưu vào `quotes`.
+- **Cho** trang Ghi chú, **khi** mở, **thì** hiện một câu ngẫu nhiên; nếu chưa có câu nào thì hiện trạng thái rỗng.
+
+---
+
+## Epic 6 — Dashboard và Hoàn thiện
+**Mục tiêu:** trang chủ tổng hợp, các chức năng toàn cục, rồi kiểm chứng chất lượng và triển khai. **Phụ thuộc:** Epic 1–5.
+
+### Story 6.1 — Dashboard: khung và lời chào *(FR-4)*
+Là người dùng, tôi mở trang chủ và được chào theo giờ cùng ngày hôm nay. *Phủ: UX-DR13, UX-DR14.*
+- **Cho** trang chủ, **khi** mở, **thì** hiện lời chào theo giờ trong ngày và ngày đầy đủ tiếng Việt ("Chủ nhật, 22 tháng 11, 2026").
+- **Cho** điện thoại, **khi** xem, **thì** thứ tự là lời chào → To-do → Thẻ → Lịch.
+
+### Story 6.2 — Thẻ tổng quan *(FR-5)*
+Là người dùng, tôi thấy tóm tắt từng khu vực ngay ở trang chủ. *Phủ: AR7, UX-DR10, UX-DR13.*
+- **Cho** mỗi feature (Thu chi, Thói quen, Thực đơn, Ghi chú), **khi** Dashboard cần số liệu, **thì** gọi `getSummary(userId)` của feature đó.
+- **Cho** Thẻ, **khi** chạm, **thì** mở Khu vực tương ứng; lưới 2/3/5 cột theo điện thoại/tablet/desktop.
+- **Cho** khu vực chưa có dữ liệu, **khi** hiển thị, **thì** hiện "Chưa có dữ liệu" kèm nút thêm, không hiện "0".
+
+### Story 6.3 — To-do hôm nay trên Dashboard *(FR-6)*
+Là người dùng, tôi tick việc ngay tại trang chủ. *Phủ: UX-DR11.*
+- **Cho** khối To-do, **khi** xem, **thì** hiện Việc hôm nay (cả Việc gộp) và "x/y việc đã xong".
+- **Cho** một Việc, **khi** tick ngay tại Dashboard, **thì** tiến độ đổi ngay (như Story 2.2).
+
+### Story 6.4 — Lịch tháng trên Dashboard *(FR-7)*
+Là người dùng, tôi xem lịch tháng thu gọn ở trang chủ.
+- **Cho** khối Lịch, **khi** xem, **thì** hiện tháng hiện tại với dấu các Mục lịch.
+- **Cho** một ngày, **khi** chạm, **thì** mở Lịch ở ngày đó.
+
+### Story 6.5 — Thêm nhanh *(FR-40)*
+Là người dùng, tôi thêm nhanh từ bất kỳ trang mà không rời trang. *Phủ: UX-DR3, UX-DR11.*
+- **Cho** nút "+" ở mọi khu vực, **khi** chạm, **thì** mở menu: Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú.
+- **Cho** một lựa chọn, **khi** chọn, **thì** mở thẳng biểu mẫu, ngày mặc định là hôm nay hoặc ngày đang xem, và không rời trang hiện tại.
+
+### Story 6.6 — Tìm kiếm chung *(FR-41)*
+Là người dùng, tôi tìm một nơi cho mọi loại dữ liệu.
+- **Cho** ô tìm kiếm, **khi** nhập từ khóa, **thì** gộp kết quả từ Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách (mỗi feature xuất hàm `search`).
+- **Cho** kết quả, **khi** chạm, **thì** mở đúng mục; chỉ gồm dữ liệu của người dùng đăng nhập.
+
+### Story 6.7 — Xuất dữ liệu *(FR-42, NFR-9)*
+Là người dùng, tôi tải về toàn bộ dữ liệu của mình.
+- **Cho** người dùng đăng nhập, **khi** bấm xuất, **thì** tải về một tệp JSON chứa toàn bộ dữ liệu của họ.
+- **Cho** tệp xuất, **khi** kiểm thử với hai tài khoản, **thì** không chứa dữ liệu của người khác.
+
+### Story 6.8 — Kiểm chứng hiệu năng *(không FR)*
+Là người dùng, tôi thấy Dashboard hiện nhanh và thao tác phản hồi tức thì. *Phủ: NFR-2.*
+- **Cho** Dashboard trên 4G giả lập, **khi** đo LCP, **thì** ≤ 2,5 giây.
+- **Cho** tick và ghi nhanh, **khi** đo phản hồi, **thì** thấy được ≤ 100ms.
+
+### Story 6.9 — Kiểm chứng trợ năng *(không FR)*
+Là người dùng cần trợ năng, tôi dùng được toàn bộ website bằng bàn phím và trình đọc màn hình. *Phủ: NFR-4, UX-DR12.*
+- **Cho** mọi trang ở hai chế độ sáng/tối, **khi** kiểm tra, **thì** tương phản chữ ≥ 4.5:1 và trạng thái không chỉ bằng màu.
+- **Cho** mọi chức năng, **khi** dùng bàn phím, **thì** thao tác được; nút biểu tượng có `aria-label`, thanh tiến độ có `role="progressbar"`.
+- **Cho** chữ phóng 200% và `prefers-reduced-motion`, **khi** xem, **thì** không vỡ bố cục và không chuyển động thừa.
+
+### Story 6.10 — Kiểm thử e2e các luồng chính *(không FR)*
+Là nhóm phát triển, tôi có kiểm thử tự động cho các luồng chính để không hồi quy. *Phủ: AR1.*
+- **Cho** Flow 1–5 của EXPERIENCE.md, **khi** chạy Playwright ở 390×844 và desktop, **thì** đều xanh.
+- **Cho** hai tài khoản, **khi** chạy luồng chính, **thì** không có dữ liệu chéo.
+
+### Story 6.11 — Triển khai và kiểm tra trình duyệt *(không FR)*
+Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã chọn. *Phủ: NFR-8, AR2, AR11.*
+- **Cho** Vercel + Neon với `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, **khi** triển khai và chạy migration, **thì** website truy cập được và đăng nhập được.
+- **Cho** Safari iOS 16+ và Chrome Android/desktop hai bản mới nhất, **khi** kiểm tay các luồng chính, **thì** đều dùng được.
+
+---
+
+## Epic 0 — Quy trình và công cụ
+
+> Epic phục vụ quy trình làm việc (không thuộc MVP sản phẩm, không phủ yêu cầu nào trong hai bảng phủ). Task của epic này để `fr: []` và `phu: []`.
+
+### Story 0.1 — Nguồn luật duy nhất và gỡ số liệu cứng
+- Luật quy trình có một nguồn (constitution), quy trình có một nguồn (`docs/quy-trinh-task.md`); các file khác dẫn link. Mục lục đúng thực tế; không còn số liệu chép tay.
+
+### Story 0.2 — Tra cứu task và đồng bộ FR
+- `tasks.py` tra theo story/yêu cầu/trạng thái/từ khóa; INDEX nhóm theo epic/story; trường `fr` (FR) và `phu` (NFR/AR/UX-DR) trong task, mã phải thuộc story của task theo bảng phủ; `features.md` cấp FR sinh từ PRD + epics + task, có kiểm lệch.
+
+### Story 0.3 — Mục giữ chỗ registry hợp lệ
+- Mục `planned` có id hợp lệ, chuyển được sang `active`; hỗ trợ loại `type:` và hậu tố `@feature`; kiểm lệch hiểu kiểu `type`.
+
+### Story 0.4 — Dọn skill thừa, thuật ngữ và kiểm tra token giao diện
+- Bảy skill không dùng chuyển sang `.claude/skills-disabled/`; bảng màu trong tài liệu ngữ cảnh dẫn link tới DESIGN.md; `validate.py` so tập mã hex DESIGN.md với MASTER.md (task feat của story này); mục Thuật ngữ trong quy trình.
