@@ -1,0 +1,10 @@
+- Cho trang /settings, khi mở, thì có khối Hồ sơ (ô Tên hiển thị, email chỉ đọc, nút Lưu), khối Giao diện (chip Sáng, Tối, Hệ thống), nút Đăng xuất viền ở cuối; không có múi giờ; desktop rộng tối đa 640px.
+- Cho ô tên, khi lưu tên hợp lệ (1–80 ký tự sau trim), thì cập nhật tên, hiện toast Đã lưu, và tên mới hiện ở chân thanh bên và đầu /more kèm hình tròn chữ cái đầu; tên rỗng hoặc quá dài báo Tên cần từ 1 đến 80 ký tự dưới ô và server cũng từ chối.
+- Cho chip giao diện, khi chọn Sáng, Tối hoặc Hệ thống, thì áp dụng ngay (data-theme trên html), lưu vào user_settings (upsert theo user_id) và cookie; Hệ thống theo prefers-color-scheme; giá trị không hợp lệ bị server từ chối.
+- Cho lần tải lại trang, khi đã chọn giao diện, thì không nháy sai màu; root layout không gọi cookies() và build không vỡ.
+- Cho người dùng chưa có bản ghi user_settings, khi mở /settings, thì hiện mặc định Hệ thống và không lỗi; lưu lần đầu tạo bản ghi, hai lần lưu đồng thời không lỗi.
+- Cho hai người dùng A và B, khi A đọc hoặc ghi, thì không thấy hay đổi được cài đặt của B (kiểm trong pnpm test:db).
+- Cho đăng nhập và đăng xuất, khi đăng nhập thì cookie giao diện đồng bộ từ DB, khi đăng xuất thì cookie bị xóa.
+- Cho mất mạng, khi bấm Lưu hoặc chọn giao diện, thì bị chặn (requiresOnline) với toast, giao diện không đổi tại chỗ; lưu lỗi (DB) thì hoàn lại lựa chọn cũ, toast Không lưu được, thử lại, tên đã nhập được giữ.
+- Cho trợ năng, khi dùng bàn phím và trình đọc màn hình, thì chip có chữ + icon + dấu tích, role group và aria-pressed, vùng chạm từ 44px, lỗi tên gắn aria-describedby, toast aria-live polite, chữ phóng 200 phần trăm không vỡ, tương phản chip chọn đạt 4,5:1 sáng và tối đo từ token thật.
+- Cho tài liệu, khi task đóng, thì epics.md Story 1.6 và data-model.md khớp phạm vi (bỏ múi giờ, ghi lý do chỉ dùng ở Việt Nam).

@@ -36,7 +36,7 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việ
 | Lựa chọn menu thêm nhanh (`QUICK_ADD_ITEMS`) | `src/lib/quick-add.ts` | biểu mẫu thật ở các story sau |
 | Test | `tests/unit`, `tests/e2e` hoặc cạnh file (`*.test.ts`) | |
 
-Khu vực: `calendar`, `todo`, `finance`, `habits`, `meals`, `notes`, `dashboard`, `search` (tên tiếng Anh trong code).
+Khu vực: `calendar`, `todo`, `finance`, `habits`, `meals`, `notes`, `dashboard`, `search`, `settings` (tên tiếng Anh trong code).
 
 ## Tên bị cấm trong `src/`
 Thư mục hoặc file tên `utils`, `util`, `helpers`, `helper`, `common`, `misc`, `lib2`, `shared-utils`. `registry.py check` báo lỗi nếu gặp (trừ khi có dòng `- cho phép:` bên dưới).

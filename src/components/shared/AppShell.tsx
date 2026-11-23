@@ -1,11 +1,25 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/vi";
 import { OfflineBanner } from "./OfflineBanner";
 import { QuickAddButton } from "./QuickAddButton";
 import { SideNav } from "./SideNav";
+import { SkeletonRow } from "./Skeleton";
 import { TabBar } from "./TabBar";
+import { UserBadge } from "./UserBadge";
+
+async function SideNavUser() {
+  const user = await requireUser();
+  return (
+    <UserBadge
+      name={user.name}
+      compactOnTablet
+      className="px-1.5 py-1 lg:px-2"
+    />
+  );
+}
 
 /**
  * Khung trang (site): link bỏ qua, điều hướng (tab bar / thanh bên), thanh trên (desktop),
@@ -21,7 +35,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t("nav.skipToContent")}
       </a>
-      <SideNav />
+      <SideNav
+        userSlot={
+          <Suspense fallback={<SkeletonRow />}>
+            <SideNavUser />
+          </Suspense>
+        }
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="hidden items-center gap-3 border-b border-hairline px-6 py-4 lg:flex">
           <Link

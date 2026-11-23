@@ -1,8 +1,10 @@
 "use server";
 
 import { APIError } from "better-auth/api";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { THEME_COOKIE } from "@/features/settings/constants";
+import { getSettings } from "@/features/settings/queries";
 import { auth } from "@/lib/auth";
 import { safeNext, toFieldErrors } from "./logic";
 import { loginSchema, registerSchema } from "./schema";
@@ -31,7 +33,21 @@ export async function loginAction(
   if (!parsed.success)
     return { kind: "validation", fieldErrors: toFieldErrors(parsed.error) };
   try {
-    await auth.api.signInEmail({ body: parsed.data, headers: await headers() });
+    const res = await auth.api.signInEmail({
+      body: parsed.data,
+      headers: await headers(),
+    });
+    if (res?.user?.id) {
+      const { theme } = await getSettings(res.user.id);
+      const store = await cookies();
+      store.set(THEME_COOKIE, theme, {
+        httpOnly: false,
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        secure: process.env.NODE_ENV === "production",
+      });
+    }
   } catch (e) {
     // Sai email hay sai mật khẩu đều báo chung; lỗi khác (DB, mạng) báo lỗi kết nối.
     return { kind: e instanceof APIError ? "credentials" : "network" };
@@ -66,5 +82,7 @@ export async function registerAction(
 
 export async function logoutAction(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
+  const store = await cookies();
+  store.delete(THEME_COOKIE);
   redirect("/login");
 }

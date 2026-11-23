@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Trang /settings (đổi tên hiển thị, giao diện Sáng/Tối/Hệ thống, bảng user_settings + cookie không nháy màu, UserBadge ở SideNav và /more) (feat-0016)
 - Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet, chặn ghi khi mất mạng (requiresOnline) và trang /dev/components (feat-0015)
 - Khung điều hướng (tab bar, thanh bên, /more, nút +), token DESIGN.md sáng/tối, EmptyState, trang giữ chỗ và banner mất mạng (feat-0014)
 - Khuôn truy vấn/Server Action (requireUser, ownedBy, ActionResult), test cách ly hai tài khoản trên Postgres thật, luật ESLint cấm db ngoài queries/actions (feat-0013)

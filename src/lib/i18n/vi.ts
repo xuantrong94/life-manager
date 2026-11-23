@@ -113,6 +113,26 @@ export const vi = {
       confirmMismatch: "Mật khẩu nhập lại chưa khớp. Bạn gõ lại giúp mình nhé.",
     },
   },
+  settings: {
+    title: "Cài đặt",
+    subtitle: "Hồ sơ và giao diện của bạn",
+    profileTitle: "Hồ sơ",
+    nameLabel: "Tên hiển thị",
+    emailPrefix: "Email: ",
+    saving: "Đang lưu…",
+    saved: "Đã lưu",
+    appearanceTitle: "Giao diện",
+    themes: {
+      light: "Sáng",
+      dark: "Tối",
+      system: "Hệ thống",
+    },
+    systemHint: "Hệ thống: theo cài đặt của thiết bị.",
+    errors: {
+      nameLength: "Tên cần từ 1 đến 80 ký tự",
+      saveFailed: "Không lưu được, thử lại",
+    },
+  },
 } as const;
 
 type Path<T, P extends string = ""> = {

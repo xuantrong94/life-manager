@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
-/* Token từ DESIGN.md (AD-7, UX-DR1). Sáng là mặc định; tối theo cài đặt hệ thống. */
-:root {
+/* Token từ DESIGN.md (AD-7, UX-DR1). Một nguồn token sáng và một nguồn token tối; [data-theme] ghi đè hoặc theo cài đặt hệ thống. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #2b2a28;
   --surface-base: #ffffff;
@@ -30,32 +32,80 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1b1b1a;
-    --foreground: #f1efeb;
-    --surface-base: #1b1b1a;
-    --surface-subtle: #242423;
-    --ink-primary: #f1efeb;
-    --ink-secondary: #a8a39b;
-    --border-hairline: #34332f;
-    --border-field: #77736b;
-    --accent: #7cc096;
-    --on-accent: #10231a;
-    --danger: #e8736c;
-    --card-blue: #1f2d38;
-    --card-green: #1f2e25;
-    --card-purple: #2a2434;
-    --card-pink: #352230;
-    --card-orange: #35281d;
-    --card-yellow: #332d18;
-    /* DESIGN.md chỉ định nghĩa ink-yellow-dark; các ink-* khác tạm dùng ink-primary khi tối. */
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --background: var(--dark-background);
+    --foreground: var(--dark-foreground);
+    --surface-base: var(--dark-surface-base);
+    --surface-subtle: var(--dark-surface-subtle);
+    --ink-primary: var(--dark-ink-primary);
+    --ink-secondary: var(--dark-ink-secondary);
+    --border-hairline: var(--dark-border-hairline);
+    --border-field: var(--dark-border-field);
+    --accent: var(--dark-accent);
+    --on-accent: var(--dark-on-accent);
+    --danger: var(--dark-danger);
+    --card-blue: var(--dark-card-blue);
+    --card-green: var(--dark-card-green);
+    --card-purple: var(--dark-card-purple);
+    --card-pink: var(--dark-card-pink);
+    --card-orange: var(--dark-card-orange);
+    --card-yellow: var(--dark-card-yellow);
     --ink-blue: var(--ink-primary);
     --ink-green: var(--ink-primary);
     --ink-purple: var(--ink-primary);
     --ink-pink: var(--ink-primary);
     --ink-orange: var(--ink-primary);
-    --ink-yellow: #e8c75a;
+    --ink-yellow: var(--dark-ink-yellow);
   }
+}
+
+:root {
+  --dark-background: #1b1b1a;
+  --dark-foreground: #f1efeb;
+  --dark-surface-base: #1b1b1a;
+  --dark-surface-subtle: #242423;
+  --dark-ink-primary: #f1efeb;
+  --dark-ink-secondary: #a8a39b;
+  --dark-border-hairline: #34332f;
+  --dark-border-field: #77736b;
+  --dark-accent: #7cc096;
+  --dark-on-accent: #10231a;
+  --dark-danger: #e8736c;
+  --dark-card-blue: #1f2d38;
+  --dark-card-green: #1f2e25;
+  --dark-card-purple: #2a2434;
+  --dark-card-pink: #352230;
+  --dark-card-orange: #35281d;
+  --dark-card-yellow: #332d18;
+  --dark-ink-yellow: #e8c75a;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--dark-background);
+  --foreground: var(--dark-foreground);
+  --surface-base: var(--dark-surface-base);
+  --surface-subtle: var(--dark-surface-subtle);
+  --ink-primary: var(--dark-ink-primary);
+  --ink-secondary: var(--dark-ink-secondary);
+  --border-hairline: var(--dark-border-hairline);
+  --border-field: var(--dark-border-field);
+  --accent: var(--dark-accent);
+  --on-accent: var(--dark-on-accent);
+  --danger: var(--dark-danger);
+  --card-blue: var(--dark-card-blue);
+  --card-green: var(--dark-card-green);
+  --card-purple: var(--dark-card-purple);
+  --card-pink: var(--dark-card-pink);
+  --card-orange: var(--dark-card-orange);
+  --card-yellow: var(--dark-card-yellow);
+  --ink-blue: var(--ink-primary);
+  --ink-green: var(--ink-primary);
+  --ink-purple: var(--ink-primary);
+  --ink-pink: var(--ink-primary);
+  --ink-orange: var(--ink-primary);
+  --ink-yellow: var(--dark-ink-yellow);
 }
 
 @theme inline {
@@ -114,8 +164,11 @@ body {
 }
 
 /* Banner xác thực: tối chỉ giảm sáng, không gradient. */
+:root[data-theme="dark"] .auth-banner-img {
+  filter: brightness(0.72) saturate(0.9);
+}
 @media (prefers-color-scheme: dark) {
-  .auth-banner-img {
+  :root:not([data-theme="light"]) .auth-banner-img {
     filter: brightness(0.72) saturate(0.9);
   }
 }

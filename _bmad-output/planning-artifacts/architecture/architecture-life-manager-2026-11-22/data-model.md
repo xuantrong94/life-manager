@@ -22,7 +22,7 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 | `sessions` | id, user_id, token, expires_at, ip, user_agent | Better Auth |
 | `accounts` | id, user_id, provider, provider_account_id, password_hash | Better Auth (mật khẩu băm) |
 | `verifications` | id, identifier, value, expires_at | Better Auth |
-| `user_settings` | user_id pk, timezone (mặc định `Asia/Ho_Chi_Minh`), theme (`system\|light\|dark`), week_starts_on (mặc định 1) | FR-3 |
+| `user_settings` | user_id pk, theme (`system\|light\|dark`, mặc định `system`), created_at, updated_at | FR-3 (bỏ `timezone` và `week_starts_on` vì phiên bản chỉ sử dụng ở Việt Nam, cố định `Asia/Ho_Chi_Minh` và thứ Hai) |
 
 ## 2. Lịch (FR-8..12)
 

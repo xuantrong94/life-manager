@@ -157,9 +157,9 @@ Là người dùng điện thoại, tôi có khung điều hướng một tay v�
 - **Cho** màn hình 375px hoặc chữ phóng 200%, **khi** xem, **thì** bố cục không vỡ, vùng chạm ≥ 44px, khoảng cách ≥ 8px; `prefers-reduced-motion` được tôn trọng.
 
 ### Story 1.6 — Hồ sơ và cài đặt *(FR-3)*
-Là người dùng, tôi đổi tên hiển thị, múi giờ và giao diện để website hợp thói quen của tôi. *Bảng/migration: `user_settings`.*
-- **Cho** trang `/settings`, **khi** đổi tên hiển thị, múi giờ, giao diện sáng/tối/hệ thống, **thì** lưu vào `user_settings` và áp dụng ngay; mặc định `Asia/Ho_Chi_Minh`, tuần bắt đầu thứ Hai.
-- **Cho** múi giờ vừa đổi, **khi** quy ngày bằng `lib/dates.ts`, **thì** dùng múi giờ mới.
+Là người dùng, tôi đổi tên hiển thị và giao diện sáng/tối để website hợp thói quen của tôi (bỏ tùy chọn múi giờ và ngày đầu tuần vì phiên bản chỉ sử dụng ở Việt Nam, giữ cố định `Asia/Ho_Chi_Minh` và tuần bắt đầu thứ Hai). *Bảng/migration: `user_settings`.*
+- **Cho** trang `/settings`, **khi** đổi tên hiển thị hoặc giao diện sáng/tối/hệ thống, **thì** tên hiển thị cập nhật vào `users.name` (hiện ở thanh bên và `/more`), giao diện lưu vào `user_settings` cùng cookie để áp dụng ngay và không nháy màu khi tải lại.
+- **Cho** người dùng chưa có bản ghi `user_settings`, **khi** mở `/settings`, **thì** dùng mặc định giao diện Hệ thống; hai tài khoản cách ly dữ liệu theo `user_id`.
 
 ---
 

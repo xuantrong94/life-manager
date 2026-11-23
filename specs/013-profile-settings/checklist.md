@@ -1,0 +1,12 @@
+- [ ] Schema user_settings (user_id, theme, timestamps) + migration bằng drizzle-kit generate; áp dụng và kiểm
+- [ ] features/settings: logic.ts, schema.ts (Zod), queries.ts (getSettings theo ownedBy), actions.ts (updateProfileAction, updateThemeAction, safeAction)
+- [ ] loginAction đồng bộ cookie giao diện; logoutAction xóa cookie
+- [ ] CSS ghi đè [data-theme] một nguồn token; ThemeScript nội tuyến; root layout không gọi cookies(), suppressHydrationWarning
+- [ ] ProfileForm, ThemePicker, UserBadge; trang /settings (Suspense + Skeleton); UserBadge ở SideNav và /more
+- [ ] Chuỗi vi.ts cho settings; không chuỗi cứng trong code
+- [ ] Cách ly người dùng (AD-1): mọi query/action qua requireUser + ownedBy; pnpm test:db ghi vào report
+- [ ] Unit test settings + DB test settings (upsert, cách ly, đồng thời, mặc định)
+- [ ] Giao diện: token màu (không hex), mobile-first, vùng chạm 44px, đo tương phản chip chọn sáng/tối, ảnh chụp 375px và 1280px sáng tối, kiểm không nháy theme khi tải lại, chữ 200%
+- [ ] Sửa epics.md Story 1.6 và data-model.md (bỏ múi giờ, lý do chỉ dùng ở Việt Nam)
+- [ ] Registry: update tbl:user_settings (active), route:/settings, act:logoutAction, act:loginAction; add fn:getSettings, act:updateProfileAction, act:updateThemeAction, fn:normalizeTheme, fn:initialLetter, const:THEME_COOKIE, cmp:ProfileForm, cmp:ThemePicker, cmp:UserBadge, cmp:ThemeScript; locations.md nếu cần
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, tsc, build, registry check, validate

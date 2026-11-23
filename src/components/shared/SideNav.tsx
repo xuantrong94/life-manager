@@ -3,6 +3,7 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { logoutAction } from "@/features/auth/actions";
 import { NAV_ITEMS, isActive, type NavItem } from "@/lib/navigation";
 import { t } from "@/lib/i18n/vi";
@@ -38,7 +39,7 @@ function NavLink({ item }: { item: NavItem }) {
  * Điều hướng cho màn từ 768px: thanh bên thu gọn 96px (icon + nhãn) từ 768px,
  * thanh bên đầy đủ 240px từ 1024px. Chỉ khác nhau bằng CSS nên đổi breakpoint không mất trạng thái.
  */
-export function SideNav() {
+export function SideNav({ userSlot }: { userSlot?: ReactNode }) {
   return (
     <nav
       aria-label={t("nav.mainLabel")}
@@ -63,19 +64,22 @@ export function SideNav() {
           </li>
         ))}
       </ul>
-      <form action={logoutAction} className="mt-auto pt-3">
-        <button
-          type="submit"
-          className={`${itemClass(false)} w-full cursor-pointer`}
-        >
-          <LogOut
-            aria-hidden="true"
-            className="size-[22px] text-ink-secondary"
-            strokeWidth={1.75}
-          />
-          <span>{t("auth.logout")}</span>
-        </button>
-      </form>
+      <div className="mt-auto flex flex-col gap-1.5 border-t border-hairline pt-3">
+        {userSlot}
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className={`${itemClass(false)} w-full cursor-pointer`}
+          >
+            <LogOut
+              aria-hidden="true"
+              className="size-[22px] text-ink-secondary"
+              strokeWidth={1.75}
+            />
+            <span>{t("auth.logout")}</span>
+          </button>
+        </form>
+      </div>
     </nav>
   );
 }

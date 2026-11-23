@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { AppToaster } from "@/components/shared/AppToaster";
 import { OnlineProvider } from "@/components/shared/OnlineProvider";
+import { ThemeScript } from "@/components/shared/ThemeScript";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -25,7 +26,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} h-full antialiased`}>
+    <html
+      lang="vi"
+      suppressHydrationWarning
+      className={`${beVietnamPro.variable} h-full antialiased`}
+    >
+      <head>
+        <ThemeScript />
+      </head>
       <body className="min-h-full flex flex-col">
         <OnlineProvider>
           {children}
