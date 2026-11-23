@@ -1,0 +1,12 @@
+- [ ] Cài shadcn drawer, dialog, sonner; gỡ gói cn thừa; kiểm tương thích React 19.3; ghi phiên bản vào Stack
+- [ ] src/lib/progress.ts (progressState) + tests/unit/progress.test.ts; src/lib/quick-add.ts (QUICK_ADD_ITEMS)
+- [ ] src/lib/notify.ts (notifyInfo, notifyError, notifyOffline, notifyUndo) + AppToaster; chuyển OnlineProvider và AppToaster lên layout gốc
+- [ ] Button requiresOnline (aria-disabled, preventDefault, notifyOffline); nút gửi AuthForm dùng requiresOnline
+- [ ] Card, Chip, ChipRow, ProgressBar, Skeleton, SkeletonCard, SkeletonRow trong src/components/shared
+- [ ] Sheet (Drawer dưới 768px, Dialog từ 768px, dirty, Back, Esc, tiêu điểm) và QuickAddSheet; QuickAddButton mở sheet
+- [ ] Khóa chữ vi.ts và chuyển động reduced-motion cho sheet, toast, skeleton
+- [ ] Trang /dev/components (production 404)
+- [ ] MASTER.md: sửa quy tắc chữ trên pastel
+- [ ] Kiểm bằng trình duyệt: ảnh chụp 390/768/1280 sáng tối, Tab/Esc/focus/Back, mất mạng, đổi breakpoint lúc mở sheet, chữ 200%, giả lập reduced-motion, 404 production; đo tương phản bản thật; ghi report
+- [ ] Registry: update cmp:Card, Chip, ProgressBar, QuickAddSheet, QuickAddButton; add ChipRow, Sheet, Skeleton, SkeletonCard, SkeletonRow, AppToaster, fn:notify*, fn:progressState, const:QUICK_ADD_ITEMS, route:/dev/components; locations.md
+- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate

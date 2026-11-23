@@ -1,0 +1,11 @@
+- Cho Card, khi dùng ở bất kỳ trang, thì có 6 màu khu vực, icon, tiêu đề, câu phụ, một số, ProgressBar tùy chọn, cả thẻ là liên kết; chữ luôn ink-primary; thẻ rỗng hiện Chưa có dữ liệu, không hiện 0.
+- Cho Chip và ChipRow, khi dùng, thì chip cao 32px với vùng chạm 44px, chấm màu cộng nhãn, role group và aria-pressed, hàng cuộn ngang không cắt chữ.
+- Cho ProgressBar, khi hiển thị, thì 6px, luôn có nhãn chữ, role progressbar có aria-valuenow và aria-valuemax; vượt thì thanh danger và nhãn Vượt…; giá trị âm hoặc quá max được kẹp.
+- Cho Skeleton, khi đang tải, thì cùng hình dạng thẻ hoặc hàng, aria-busy, không spinner toàn trang, không nhấp nháy khi reduced-motion.
+- Cho Sheet, khi mở, thì dưới 768px là bottom sheet, từ 768px là hộp thoại giữa màn hình; tiêu điểm vào ô đầu và giữ trong sheet; Esc, Hủy hoặc vuốt xuống đóng; nhập dở thì hỏi Bỏ thay đổi? và Esc ở bước hỏi quay về sheet; trả tiêu điểm về nút mở; nút Lưu dính đáy, tối đa 90 phần trăm màn hình; Back của trình duyệt đóng sheet.
+- Cho nút cộng (FAB và nút thanh trên), khi bấm lúc có mạng, thì mở QuickAddSheet 5 lựa chọn; chọn một mục thì đóng menu và hiện toast Phần này đang được chuẩn bị.
+- Cho Toast, khi hiện, thì điện thoại nổi trên tab bar không che nút cộng, desktop dưới giữa, 4 giây (Hoàn tác thì 6 giây), tối đa 1 toast (mới thay cũ), icon cộng chữ, aria-live polite, không cướp focus, Hoàn tác là nút focus được.
+- Cho mất mạng, khi bấm nút có requiresOnline (nút cộng, QuickAddSheet, nút gửi đăng nhập và đăng ký), thì aria-disabled (vẫn focus được), hiện toast Không có kết nối, chưa lưu được., không mở sheet và không gọi server; có mạng lại thì dùng được ngay.
+- Cho /dev/components, khi chạy dev, thì trưng bày được mọi thành phần; khi build production thì trả 404.
+- Cho trợ năng, thì vùng chạm từ 44px và khoảng cách từ 8px, vòng focus rõ, tương phản từ 4.5:1 sáng và tối đo từ token thật, chữ phóng 200 phần trăm không vỡ, reduced-motion được tôn trọng (giả lập được thì kiểm, không thì nêu rõ).
+- vaul và sonner tương thích React 19.3, phiên bản ghi vào Stack; MASTER.md sửa quy tắc chữ trên pastel; pnpm test, lint, build, tsc, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối có trong design/<id>/screens/.
