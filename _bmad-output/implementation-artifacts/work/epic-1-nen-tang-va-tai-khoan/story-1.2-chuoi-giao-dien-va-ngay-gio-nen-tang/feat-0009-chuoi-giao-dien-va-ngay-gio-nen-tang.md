@@ -5,7 +5,7 @@ epic: "1"
 story: "1.2"
 title: "Chuỗi giao diện và ngày giờ nền tảng"
 description: "Tạo src/lib/i18n/vi.ts với t(key) an toàn kiểu và src/lib/dates.ts (múi giờ Asia/Ho_Chi_Minh, tuần bắt đầu thứ Hai, định dạng vi-VN) kèm Vitest."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -15,8 +15,8 @@ related: []
 fr: []
 phu: [AR6, AR10, NFR-5, NFR-6]
 created: 2026-11-23 13:30
-closed:
-closed_by:
+closed: 2026-11-23 13:32
+closed_by: agent
 speckit_dir: specs/005-i18n-dates-foundation
 ---
 
@@ -68,13 +68,13 @@ Xác nhận, tạo task (Recommended) — người dùng, 2026-11-23, sau khi Sp
 - `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh; `const:vi`, `const:DEFAULT_TIMEZONE`, `mod:lib-dates` ở trạng thái active.
 
 ## 9. Checklist
-- [ ] Cài date-fns và @date-fns/tz; ghi phiên bản thật vào mục Stack của ARCHITECTURE-SPINE.md
-- [ ] src/lib/i18n/vi.ts với vi (as const) và t(key) an toàn kiểu; test Vitest
-- [ ] src/lib/dates.ts: DEFAULT_TIMEZONE, toLocalDate, startOfWeek, startOfMonth, formatLongDate
-- [ ] Test dates: biên nửa đêm, đổi tuần (Chủ nhật → thứ Hai), đổi tháng, chuyển múi giờ, định dạng vi-VN
-- [ ] Không gọi new Date() trong hàm nghiệp vụ; không thêm hàm ngoài phạm vi
-- [ ] Registry: const:vi, const:DEFAULT_TIMEZONE, mod:lib-dates planned → active; add fn:t, toLocalDate, startOfWeek, startOfMonth, formatLongDate
-- [ ] Kiểm: pnpm test, pnpm lint, pnpm build, registry check, validate
+- [x] Cài date-fns và @date-fns/tz; ghi phiên bản thật vào mục Stack của ARCHITECTURE-SPINE.md
+- [x] src/lib/i18n/vi.ts với vi (as const) và t(key) an toàn kiểu; test Vitest
+- [x] src/lib/dates.ts: DEFAULT_TIMEZONE, toLocalDate, startOfWeek, startOfMonth, formatLongDate
+- [x] Test dates: biên nửa đêm, đổi tuần (Chủ nhật → thứ Hai), đổi tháng, chuyển múi giờ, định dạng vi-VN
+- [x] Không gọi new Date() trong hàm nghiệp vụ; không thêm hàm ngoài phạm vi
+- [x] Registry: const:vi, const:DEFAULT_TIMEZONE, mod:lib-dates planned → active; add fn:t, toLocalDate, startOfWeek, startOfMonth, formatLongDate
+- [x] Kiểm: pnpm test, pnpm lint, pnpm build, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -90,9 +90,13 @@ Xác nhận, tạo task (Recommended) — người dùng, 2026-11-23, sau khi Sp
 
 ## 11. Nhật ký task
 - 2026-11-23 13:30 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 13:31 · started · ready → in-progress
+- 2026-11-23 13:32 · review · in-progress → review
+- 2026-11-23 13:32 · done · Chuỗi giao diện t(key) và hàm ngày giờ nền tảng (múi giờ VN, tuần thứ Hai, định dạng vi-VN)
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: cài date-fns 4.4.0 và @date-fns/tz 1.5.0; src/lib/i18n/vi.ts (vi as const + t(key) an toàn kiểu); src/lib/dates.ts (DEFAULT_TIMEZONE, toLocalDate, startOfWeek thứ Hai, startOfMonth, formatLongDate vi-VN, chuẩn hóa "Chủ Nhật" → "Chủ nhật"); 2 file Vitest (11 test: biên nửa đêm, đổi tuần/tháng/năm, chuyển múi giờ, khóa sai lỗi biên dịch). Registry: const:vi, DEFAULT_TIMEZONE, mod:lib-dates → active; thêm 5 fn:*; Stack ghi phiên bản thật. Kiểm thử: pnpm test, lint, tsc, build, registry check, validate đều xanh. Lệch kế hoạch: không. Việc còn lại: chưa dùng t() trong trang (Story sau); vitest.config.ts báo cảnh báo ESM của Vite (không ảnh hưởng).
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện
+

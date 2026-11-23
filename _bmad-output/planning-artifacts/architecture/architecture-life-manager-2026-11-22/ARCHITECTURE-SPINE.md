@@ -121,7 +121,7 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 | Drizzle ORM + drizzle-kit | bản ổn định mới nhất |
 | Better Auth | bản ổn định mới nhất |
 | Zod | 4.x |
-| date-fns (+ @date-fns/tz) | 4.x |
+| date-fns (+ @date-fns/tz) | date-fns 4.4.0, @date-fns/tz 1.5.0 |
 | Vitest, Playwright | Vitest 5.1.1, Playwright 1.65.1 |
 | ESLint, Prettier | ESLint 9.x (eslint-config-next 16.4.6), Prettier 3.10.1 |
 | Font | Be Vietnam Pro (qua `next/font`) |

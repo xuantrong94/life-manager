@@ -43,4 +43,4 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0009](epic-1-nen-tang-va-tai-khoan/story-1.2-chuoi-giao-dien-va-ngay-gio-nen-tang/feat-0009-chuoi-giao-dien-va-ngay-gio-nen-tang.md) | feat | ready | 0/7 | AR6, AR10, NFR-5, NFR-6 | Chuỗi giao diện và ngày giờ nền tảng |
+| [feat-0009](epic-1-nen-tang-va-tai-khoan/story-1.2-chuoi-giao-dien-va-ngay-gio-nen-tang/feat-0009-chuoi-giao-dien-va-ngay-gio-nen-tang.md) | feat | done | 7/7 | AR6, AR10, NFR-5, NFR-6 | Chuỗi giao diện và ngày giờ nền tảng |
