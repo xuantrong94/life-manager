@@ -44,6 +44,10 @@ type Props = {
   onDiscard?: () => void;
 };
 
+let activeSheetCount = 0;
+let sheetHistoryPushed = false;
+let suppressNextPopState = 0;
+
 /**
  * Bottom sheet (dưới 768px) / hộp thoại giữa màn hình (từ 768px) cho thêm/sửa nhanh (UX-DR3).
  * Tiêu điểm vào ô đầu và giữ trong sheet, Esc đóng, trả tiêu điểm về nút mở, vuốt xuống hoặc nút Hủy đóng,
@@ -75,23 +79,38 @@ export function Sheet({
     dirtyRef.current = dirty;
   });
 
-  // Nút Back của trình duyệt đóng sheet: đẩy một mục lịch sử khi mở.
+  // Nút Back của trình duyệt đóng sheet: đẩy một mục lịch sử khi mở sheet đầu tiên;
+  // nếu một sheet khác mở ngay trong cùng tick khi sheet trước đóng thì tái sử dụng entry đó.
   useEffect(() => {
     if (!open) return;
-    let pushed = true;
-    window.history.pushState({ ...window.history.state, sheet: true }, "");
+    activeSheetCount += 1;
+    if (!sheetHistoryPushed) {
+      window.history.pushState({ ...window.history.state, sheet: true }, "");
+      sheetHistoryPushed = true;
+    }
     const onPop = () => {
-      pushed = false;
+      if (suppressNextPopState > 0) {
+        suppressNextPopState -= 1;
+        return;
+      }
+      sheetHistoryPushed = false;
       closeRef.current();
       if (dirtyRef.current) {
         window.history.pushState({ ...window.history.state, sheet: true }, "");
-        pushed = true;
+        sheetHistoryPushed = true;
       }
     };
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
-      if (pushed) window.history.back();
+      activeSheetCount = Math.max(0, activeSheetCount - 1);
+      setTimeout(() => {
+        if (activeSheetCount === 0 && sheetHistoryPushed) {
+          sheetHistoryPushed = false;
+          suppressNextPopState += 1;
+          window.history.back();
+        }
+      }, 0);
     };
   }, [open]);
 

@@ -1,0 +1,13 @@
+- [ ] Thêm done, done_at vào todos + migration bằng drizzle-kit generate; áp dụng và kiểm
+- [ ] logic.ts: taskProgress; schema.ts: toggleTodoSchema; queries trả done, doneAt
+- [ ] toggleTodoDoneAction (tuyệt đối, ownedById, chưa xóa mềm, revalidatePath)
+- [ ] aggregate.ts: TodoSource, TODO_HANDLERS, toggleItem; TodoItem thêm trường nếu thiếu
+- [ ] TodoCheckbox, TodoProgress; TodoList dùng useOptimistic, hoàn lại + notifyError; /todo thêm khối tiến độ
+- [ ] Xử lý nháy sau revalidate; kiểm bằng trình duyệt thật và ghi phương án vào report
+- [ ] Chuỗi vi.ts cho tiến độ và hộp kiểm; không chuỗi cứng trong code
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedById; pnpm test:db ghi vào report
+- [ ] Unit test (taskProgress, toggleItem) + DB test (toggle, idempotent, cách ly A/B, id lạ, việc đã xóa)
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, Space, mất mạng, chữ 200%, đo phản hồi ≤100ms
+- [ ] Cập nhật data-model.md (done, done_at)
+- [ ] Registry: add act:toggleTodoDoneAction, fn:taskProgress, cmp:TodoCheckbox, cmp:TodoProgress, type:TodoSource, const:TODO_HANDLERS, fn:toggleItem; update tbl:todos, cmp:TodoList, route:/todo, feat:FR-14; locations.md nếu cần
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, tsc, build, registry check, validate

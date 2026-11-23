@@ -179,9 +179,9 @@ Là người dùng, tôi tick việc xong và thấy tiến độ đổi ngay đ
 
 ### Story 2.3 — Chuyển ngày và lọc *(FR-15)*
 Là người dùng, tôi xem việc theo ngày và lọc để tìm đúng việc. *Phủ: UX-DR5, UX-DR6, UX-DR11.*
-- **Cho** trang To-do, **khi** chuyển ‹ Hôm nay ›, **thì** hiện việc của ngày đó.
-- **Cho** trang đầy đủ, **khi** lọc Hôm nay / Sắp tới / Quá hạn / Đã xong, **thì** đúng tập việc; lựa chọn lọc được giữ.
-- **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop.
+- **Cho** trang To-do, **khi** chuyển ‹ Hôm nay ›, **thì** hiện việc của ngày đó *(đã làm ở `feat-0019` qua tham số URL `?date=YYYY-MM-DD`)*.
+- **Cho** trang đầy đủ, **khi** lọc Hôm nay / Sắp tới / Quá hạn / Đã xong, **thì** đúng tập việc; lựa chọn lọc được giữ *(đã làm ở `feat-0019` qua tham số URL `?filter=today|upcoming|overdue|done`)*.
+- **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop *(tách thành task tiếp theo của Story 2.3 — cột `sort_order` + migration; Story 2.3 chưa đóng hoàn toàn)*.
 
 ### Story 2.4 — Việc lặp (Routine) *(FR-17)*
 Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để không phải tạo lại. *Phủ: AR8. Bảng/migration: `todo_completions`.*

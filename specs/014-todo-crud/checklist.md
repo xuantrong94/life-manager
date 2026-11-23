@@ -1,0 +1,14 @@
+- [ ] Schema todos + chỉ mục (user_id, due_date) + migration bằng drizzle-kit generate; áp dụng và kiểm
+- [ ] lib/aggregate-types.ts: TodoItem, CalendarItem (chỉ kiểu)
+- [ ] features/todo: schema.ts (Zod), logic.ts (sortTodos, formatTodoMeta), queries.ts (listTodosByDate theo ownedBy, loại deleted_at)
+- [ ] actions.ts: create, update, delete (xóa mềm), restore qua safeAction + ownedById; revalidatePath('/todo')
+- [ ] Thêm shadcn dropdown-menu (kiểm React 19.3, gỡ gói thừa, sửa import @/lib/cn, token dự án)
+- [ ] TodoSheet (thêm/sửa, dirty, requiresOnline), TodoList, TodoRowMenu (notifyUndo 6 giây); QuickAddSheet mục todo mở TodoSheet
+- [ ] /todo: Việc hôm nay + ngày dài, Suspense + SkeletonRow, rỗng EmptyState + Thêm việc
+- [ ] Chuỗi vi.ts cho todo; không chuỗi cứng trong code
+- [ ] Cách ly người dùng (AD-1): mọi query/action qua requireUser + ownedBy/ownedById; pnpm test:db ghi vào report
+- [ ] Unit test todo + DB test todo (CRUD, xóa mềm + khôi phục, cách ly A/B, id lạ)
+- [ ] Giao diện: token màu (không hex), mobile-first, vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, mất mạng, chữ 200%
+- [ ] Cập nhật data-model.md (cột todos story 2.1 + deleted_at)
+- [ ] Registry: add mod:todo, tbl:todos, type:TodoItem, type:CalendarItem, fn:listTodosByDate, fn:sortTodos, fn:formatTodoMeta, act:createTodoAction, act:updateTodoAction, act:deleteTodoAction, act:restoreTodoAction, cmp:TodoSheet, cmp:TodoList, cmp:TodoRowMenu, cmp:DropdownMenu; update route:/todo, cmp:QuickAddSheet; locations.md nếu cần
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, tsc, build, registry check, validate

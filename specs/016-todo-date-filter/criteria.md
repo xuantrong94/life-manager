@@ -1,0 +1,9 @@
+- Cho trang /todo không lọc, khi mở, thì hiện ‹ Hôm nay › (liên kết, vùng 44px, aria-label Ngày trước / Ngày sau), tiêu đề Việc hôm nay + ngày dài nếu đang xem hôm nay (ngày khác thì tiêu đề là ngày dài), x/y và ProgressBar của ngày đang xem; chạm ‹ › đổi ngày, Hôm nay về hôm nay.
+- Cho tham số URL, khi mở /todo?date=…&filter=…, thì hiển thị đúng ngày và bộ lọc; Back và F5 giữ lựa chọn; date hỏng hoặc ngoài 2000-01-01..2100-12-31 hoặc filter lạ thì về mặc định (hôm nay, không lọc) không lỗi trang; ‹ › vô hiệu ở biên 2000/2100.
+- Cho chip lọc, khi chọn Hôm nay, Sắp tới, Quá hạn hoặc Đã xong, thì hiện đúng tập việc (Sắp tới: due_date > hôm nay chưa xong; Quá hạn: due_date < hôm nay chưa xong; Đã xong: mọi ngày, mới nhất trước), ẩn ‹ ›, ngày dài và x/y, hiện tiêu đề theo lọc và "{n} việc"; chạm lại chip bỏ lọc và về xem theo ngày giữ nguyên date.
+- Cho lọc không có việc, khi mở, thì hiện Chưa có việc sắp tới / Chưa có việc quá hạn / Chưa có việc nào xong và nút Xem việc hôm nay; khi đang tải hiện skeleton.
+- Cho việc mới thêm từ nút +, khi đang xem ngày khác thì sheet mặc định ngày đang xem, khi có lọc thì mặc định hôm nay; hiện toast Đã thêm việc dù việc có thể không nằm trong tập đang xem.
+- Cho tick ở lọc Quá hạn hoặc Đã xong, khi đổi trạng thái, thì việc rời tập lọc sau khi làm mới và hàng không nhảy trong lúc chờ.
+- Cho hai người dùng A và B, khi A xem bất kỳ ngày hoặc lọc, thì không thấy việc của B hoặc việc đã xóa mềm (kiểm trong pnpm test:db).
+- Cho trợ năng, khi dùng bàn phím và trình đọc màn hình, thì chip lọc là role group nhãn Bộ lọc với aria-pressed, chữ + dấu tích, vùng chạm 44px, cuộn ngang không cắt chữ; nhãn ngày aria-live polite; chữ 200 phần trăm không vỡ; tương phản sáng và tối đạt 4,5:1 cho chữ và 3:1 cho ranh giới, đo từ token thật.
+- Cho tài liệu, khi task đóng, thì epics.md Story 2.3 ghi phần sắp xếp thủ công còn lại cho task sau và Story 2.3 chưa đóng hoàn toàn.

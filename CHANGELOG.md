@@ -5,6 +5,9 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- To-do (Story 2.3 phần 1): chuyển ngày ‹ Hôm nay › (TodoDateNav), chip lọc Hôm nay/Sắp tới/Quá hạn/Đã xong qua tham số URL (TodoFilterChips, parseTodoView, listTodosForView) và addDays (feat-0019)
+- To-do (Story 2.2): tick/bỏ tick Việc lạc quan (useOptimistic), cột done/done_at, tiến độ x/y (TodoProgress + ProgressBar) và bảng ánh xạ aggregate.ts (feat-0018)
+- To-do (Story 2.1): bảng todos, trang /todo Việc hôm nay, TodoSheet nối nút +, menu ⋯ Sửa/Xóa mềm kèm Hoàn tác 6 giây và kiểu TodoItem/CalendarItem (feat-0017)
 - Trang /settings (đổi tên hiển thị, giao diện Sáng/Tối/Hệ thống, bảng user_settings + cookie không nháy màu, UserBadge ở SideNav và /more) (feat-0016)
 - Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet, chặn ghi khi mất mạng (requiresOnline) và trang /dev/components (feat-0015)
 - Khung điều hướng (tab bar, thanh bên, /more, nút +), token DESIGN.md sáng/tối, EmptyState, trang giữ chỗ và banner mất mạng (feat-0014)

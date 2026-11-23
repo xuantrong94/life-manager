@@ -32,8 +32,10 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 
 ## 3. To-do (FR-13..17)
 
-**`todos`**: title, due_date date, due_time time null, duration_min int null, done bool, done_at timestamptz null, tag text null (ví dụ `routine`), sort_order int, repeat (`none\|daily\|weekly`) , repeat_until date null.
-- **`todo_completions`**: todo_id, date, done_at — hoàn thành theo từng ngày cho Việc lặp (FR-17). Unique `(todo_id, date)`.
+**`todos`**:
+- **Đã tạo ở Story 2.1 (`feat-0017`) và Story 2.2 (`feat-0018`):** `id` uuid pk, `user_id` fk → `users.id` (`on delete cascade`), `title` text not null, `due_date` date not null, `due_time` time null, `duration_min` int null, `tag` text null (ví dụ `Routine`), `done` bool not null mặc định `false`, `done_at` timestamptz null, `deleted_at` timestamptz null (xóa mềm để Hoàn tác trong 6 giây khôi phục đúng `id`; mọi truy vấn danh sách loại `deleted_at IS NOT NULL`), `created_at` timestamptz, `updated_at` timestamptz.
+- **Sẽ thêm ở Story 2.3–2.4 bằng migration riêng:** `sort_order` int, `repeat` (`none\|daily\|weekly`), `repeat_until` date null.
+- **`todo_completions`**: todo_id, date, done_at — hoàn thành theo từng ngày cho Việc lặp (FR-17, Story 2.4). Unique `(todo_id, date)`.
 - Chỉ mục: `(user_id, due_date)`.
 
 ## 4. Thu chi & hóa đơn (FR-18..25)

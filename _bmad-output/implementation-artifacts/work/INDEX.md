@@ -76,3 +76,23 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0016](epic-1-nen-tang-va-tai-khoan/story-1.6-ho-so-va-cai-dat/feat-0016-ho-so-va-cai-dat-ten-hien-thi-va-giao-dien-sang-to.md) | feat | done | 12/12 | FR-3 | Hồ sơ và cài đặt: tên hiển thị và giao diện sáng/tối |
+
+## Epic 2 — Lịch và To-do
+
+### Story 2.1 — Tạo, sửa, xóa Việc
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0017](epic-2-lich-va-to-do/story-2.1-tao-sua-xoa-viec/feat-0017-viec-tao-sua-xoa-bang-todos-sheet-them-viec-menu-h.md) | feat | done | 14/14 | FR-13, AR7, UX-DR3, UX-DR4, UX-DR9 | Việc: tạo, sửa, xóa (bảng todos, sheet thêm Việc, menu ⋯, Hoàn tác) |
+
+### Story 2.2 — Tick và tiến độ
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0018](epic-2-lich-va-to-do/story-2.2-tick-va-tien-do/feat-0018-viec-tick-va-tien-do-x-y-cot-done-cap-nhat-lac-qua.md) | feat | done | 13/13 | FR-14, AR7, UX-DR7, UX-DR11, NFR-2 | Việc: tick và tiến độ x/y (cột done, cập nhật lạc quan, aggregate.ts) |
+
+### Story 2.3 — Chuyển ngày và lọc
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0019](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0019-viec-chuyen-ngay-hom-nay-va-chip-loc-tham-so-url.md) | feat | done | 13/13 | FR-15, UX-DR5, UX-DR6, UX-DR11 | Việc: chuyển ngày ‹ Hôm nay › và chip lọc (tham số URL) |

@@ -1,0 +1,9 @@
+- Cho trang /todo có việc, khi mở, thì dưới ngày hiện nhãn "x/y việc đã xong" (x việc đã tick, y tổng việc chưa xóa của ngày) và ProgressBar 6px; không có việc thì khối tiến độ ẩn (hiện EmptyState); xong hết hiện "y/y việc đã xong" với thanh đầy, không hiệu ứng.
+- Cho một Việc, khi tick hoặc bỏ tick hộp kiểm, thì giao diện đổi ngay (≤100ms): dấu tích, tiêu đề gạch ngang chữ ink-secondary, nhãn x/y và ProgressBar; hàng đứng nguyên vị trí; không toast khi thành công; chạm phần chữ vẫn mở Sửa.
+- Cho lưu lỗi khi tick, khi server hoặc mạng thất bại, thì hoàn lại trạng thái và x/y như trước, hiện toast Không lưu được, thử lại.
+- Cho tick nhanh liên tiếp một hoặc nhiều Việc, khi bấm dồn, thì trạng thái cuối đúng, x/y không nhảy sai; action đặt giá trị tuyệt đối (idempotent), done_at đặt khi xong và null khi bỏ tick.
+- Cho lib features/todo/aggregate.ts, khi tick một Việc, thì đi qua bảng ánh xạ source → handler; nguồn todo gọi toggleTodoDoneAction; nguồn không có trong bảng báo lỗi; thêm nguồn mới chỉ thêm một dòng vào bảng.
+- Cho hai người dùng A và B, khi A tick Việc của B, id lạ hoặc Việc đã xóa mềm, thì như không tìm thấy và không đổi dữ liệu (kiểm trong pnpm test:db).
+- Cho mất mạng, khi bấm hộp kiểm, thì bị chặn (requiresOnline) với toast và giao diện không đổi tại chỗ.
+- Cho trợ năng, khi dùng bàn phím và trình đọc màn hình, thì hộp kiểm là checkbox thật có tên Đánh dấu xong: {tiêu đề}, Space tick, vùng chạm 44px, vòng focus rõ; nhãn x/y aria-live polite; ProgressBar có aria-valuenow và aria-valuemax; chữ 200 phần trăm không vỡ; tương phản sáng và tối đạt 4,5:1 cho chữ và 3:1 cho ranh giới hộp kiểm, đo từ token thật.
+- Cho tài liệu, khi task đóng, thì data-model.md ghi cột done, done_at của todos khớp mã.

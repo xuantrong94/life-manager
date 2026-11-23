@@ -1,0 +1,10 @@
+Phạm vi: tick/bỏ tick, tiến độ x/y, cập nhật lạc quan, aggregate.ts (bảng handler); không lọc, chuyển ngày, lặp, Việc gộp thật. Vị trí theo docs/project-state/locations.md và docs/khuon-feature.md.
+1. DB: `src/db/schema.ts` thêm `done` boolean notNull mặc định false và `done_at` timestamptz null vào `todos`; `pnpm drizzle-kit generate` (AD-9), không sửa tay migration; cập nhật data-model.md.
+2. `src/features/todo/logic.ts`: `taskProgress(items)` thuần (total, done, percent; 0 việc trả null); `schema.ts`: `toggleTodoSchema` (id, done boolean).
+3. `queries.ts`: `listTodosByDate` trả thêm `done`, `doneAt`; `sortTodos` không đổi theo done.
+4. `actions.ts` (safeAction): `toggleTodoDoneAction(id, done)` đặt tuyệt đối done và done_at (now() hoặc null), lọc `ownedById` + chưa xóa mềm, id lạ trả lỗi chung; `revalidatePath('/todo')`.
+5. `src/features/todo/aggregate.ts`: `type TodoSource`, `TODO_HANDLERS: Record<TodoSource, (item, done) => Promise<ActionResult>>` (todo → toggleTodoDoneAction), hàm `toggleItem(item, done)` tra bảng, nguồn lạ trả lỗi; mọi tick đi qua `toggleItem`. `lib/aggregate-types.ts`: `TodoItem` thêm `done`, `source` nếu thiếu.
+6. Component: `TodoCheckbox.tsx` (input checkbox thật + ô 24px trong vùng 44px, tên truy cập, `requiresOnline` qua useRequireOnline), `TodoProgress.tsx` (nhãn x/y aria-live polite + `ProgressBar` có sẵn), `TodoList.tsx` dùng `useOptimistic` cho danh sách (done đổi ngay, x/y tính từ danh sách lạc quan), lỗi thì hoàn lại + `notifyError`; hàng xong gạch ngang + dấu tích, chữ ink-secondary; chạm phần chữ vẫn mở Sửa; `/todo/page.tsx` thêm khối tiến độ (ẩn khi 0 việc).
+7. Chuỗi: `vi.ts` thêm khóa tiến độ, tên truy cập hộp kiểm; lỗi lưu dùng lại khóa sẵn có.
+8. Tài liệu: data-model.md (done, done_at của todos); registry.
+9. Kiểm thử: `tests/unit/todo.test.ts` mở rộng (taskProgress, toggleItem nguồn lạ); `tests/db/todo.test.ts` mở rộng (toggle đặt done + done_at, idempotent, cách ly A/B, id lạ, việc đã xóa); trình duyệt: tick/bỏ tick đổi ngay x/y (đo ≤100ms), lỗi hoàn lại, không nháy sau revalidate, ảnh chụp 375/1280 sáng/tối, Space, đo tương phản, mất mạng, chữ 200%; build.

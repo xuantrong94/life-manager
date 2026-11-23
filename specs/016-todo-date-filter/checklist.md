@@ -1,0 +1,13 @@
+- [ ] lib/dates.ts: addDays (kẹp 2000..2100) + unit test biên
+- [ ] schema.ts: TODO_FILTERS, TodoView, parseTodoView (Zod); logic.ts: todoViewCriteria; unit test
+- [ ] queries.ts: listTodosForView theo tiêu chí (ownedBy, chưa xóa mềm); giữ listTodosByDate
+- [ ] TodoDateNav (Link ‹ Hôm nay ›, aria-label, aria-live, biên) và TodoFilterChips (Chip, role group, bỏ chọn khi chạm lại)
+- [ ] /todo đọc searchParams (Suspense + skeleton, useTransition/aria-busy); tiêu đề theo ngày/lọc; ẩn tiến độ khi có lọc; "{n} việc"; rỗng riêng từng lọc
+- [ ] Sheet thêm việc mặc định ngày theo ngày đang xem/hôm nay khi có lọc
+- [ ] Chuỗi vi.ts cho lọc, thanh ngày, tiêu đề, rỗng; không chuỗi cứng trong code
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; pnpm test:db ghi vào report
+- [ ] DB test: bốn lọc + theo ngày, xóa mềm, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, Back/F5, URL hỏng, chữ 200%
+- [ ] epics.md Story 2.3: ghi sắp xếp thủ công tách task sau; FR-15 giữ planned
+- [ ] Registry: add fn:addDays, fn:parseTodoView, fn:todoViewCriteria, fn:listTodosForView, type:TodoView, cmp:TodoDateNav, cmp:TodoFilterChips; update route:/todo; locations.md nếu cần
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, tsc, build, registry check, validate

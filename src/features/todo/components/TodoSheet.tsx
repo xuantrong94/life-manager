@@ -1,0 +1,356 @@
+"use client";
+
+import { useId, useRef, useState, useTransition } from "react";
+import { Chip } from "@/components/shared/Chip";
+import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
+import { Sheet } from "@/components/shared/Sheet";
+import { Button } from "@/components/ui/button";
+import {
+  createTodoAction,
+  updateTodoAction,
+} from "@/features/todo/actions";
+import type { TodoRecord } from "@/features/todo/logic";
+import { todoSchema } from "@/features/todo/schema";
+import { t, type ViKey } from "@/lib/i18n/vi";
+import { notifyError, notifyInfo } from "@/lib/notify";
+
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Chế độ sửa: truyền bản ghi cần sửa; không truyền là thêm mới. */
+  todo?: TodoRecord | null;
+  /** Ngày mặc định khi thêm mới (YYYY-MM-DD). */
+  defaultDate?: string;
+  /** Gọi sau khi tạo hoặc sửa thành công. */
+  onSaved?: (saved: TodoRecord) => void;
+};
+
+type FieldErrors = Partial<
+  Record<"title" | "dueDate" | "dueTime" | "durationMin" | "tag", string>
+>;
+
+function initialValues(todo?: TodoRecord | null, defaultDate?: string) {
+  return {
+    title: todo?.title ?? "",
+    dueDate: todo?.dueDate ?? defaultDate ?? "",
+    dueTime: todo?.dueTime ? todo.dueTime.slice(0, 5) : "",
+    durationMin:
+      typeof todo?.durationMin === "number" ? String(todo.durationMin) : "",
+    tag: todo?.tag ?? "",
+  };
+}
+
+/**
+ * Sheet thêm hoặc sửa Việc (UX-DR3): Tiêu đề (bắt buộc 1–120), Ngày (mặc định hôm nay),
+ * Giờ (tùy chọn), Thời lượng phút (1–1440), Thẻ (≤30 + chip gợi ý Routine);
+ * nút Lưu dính đáy có requiresOnline; nhập dở thì hỏi "Bỏ thay đổi?".
+ */
+export function TodoSheet({
+  open,
+  onOpenChange,
+  todo,
+  defaultDate,
+  onSaved,
+}: Props) {
+  const baseId = useId();
+  const isEdit = Boolean(todo?.id);
+  const init = initialValues(todo, defaultDate);
+
+  const [title, setTitle] = useState(init.title);
+  const [dueDate, setDueDate] = useState(init.dueDate);
+  const [dueTime, setDueTime] = useState(init.dueTime);
+  const [durationMin, setDurationMin] = useState(init.durationMin);
+  const [tag, setTag] = useState(init.tag);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [pending, startTransition] = useTransition();
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const resetKey = `${open ? "open" : "closed"}-${todo?.id ?? "new"}-${defaultDate ?? ""}`;
+  const [prevKey, setPrevKey] = useState(resetKey);
+  if (prevKey !== resetKey) {
+    setPrevKey(resetKey);
+    const next = initialValues(todo, defaultDate);
+    setTitle(next.title);
+    setDueDate(next.dueDate);
+    setDueTime(next.dueTime);
+    setDurationMin(next.durationMin);
+    setTag(next.tag);
+    setErrors({});
+  }
+
+  const resetForm = () => {
+    const next = initialValues(todo, defaultDate);
+    setTitle(next.title);
+    setDueDate(next.dueDate);
+    setDueTime(next.dueTime);
+    setDurationMin(next.durationMin);
+    setTag(next.tag);
+    setErrors({});
+  };
+
+  const dirty =
+    title !== init.title ||
+    dueDate !== init.dueDate ||
+    dueTime !== init.dueTime ||
+    durationMin !== init.durationMin ||
+    tag !== init.tag;
+
+  const fieldId = (name: keyof FieldErrors) => `${baseId}-${name}`;
+  const errId = (name: keyof FieldErrors) => `${baseId}-${name}-error`;
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const parsed = todoSchema.safeParse({
+      title,
+      dueDate,
+      dueTime,
+      durationMin,
+      tag,
+    });
+    if (!parsed.success) {
+      const nextErrors: FieldErrors = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0] as keyof FieldErrors | undefined;
+        if (field && !nextErrors[field]) {
+          const msg = issue.message.startsWith("todo.errors.")
+            ? t(issue.message as ViKey)
+            : issue.message;
+          nextErrors[field] = msg;
+        }
+      }
+      setErrors(nextErrors);
+      setTimeout(() => summaryRef.current?.focus(), 0);
+      return;
+    }
+
+    setErrors({});
+    startTransition(async () => {
+      const res =
+        isEdit && todo
+          ? await updateTodoAction({ id: todo.id, ...parsed.data })
+          : await createTodoAction(parsed.data);
+      if (!res.ok) {
+        notifyError(res.error.message || t("todo.toasts.saveFailed"));
+        return;
+      }
+      notifyInfo(isEdit ? t("todo.toasts.saved") : t("todo.toasts.added"));
+      onSaved?.(res.data);
+      onOpenChange(false);
+    });
+  }
+
+  const errorItems = (
+    Object.entries(errors) as [keyof FieldErrors, string | undefined][]
+  )
+    .filter((entry): entry is [keyof FieldErrors, string] => Boolean(entry[1]))
+    .map(([field, message]) => ({ id: fieldId(field), message }));
+
+  const routineTag = t("todo.chips.routine");
+  const isRoutine = tag.trim() === routineTag;
+
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={isEdit ? t("todo.sheet.editTitle") : t("todo.sheet.addTitle")}
+      dirty={dirty}
+      onDiscard={resetForm}
+      footer={
+        <Button
+          type="submit"
+          form={`${baseId}-form`}
+          requiresOnline
+          disabled={pending}
+          className="w-full cursor-pointer"
+        >
+          {pending ? t("todo.sheet.saving") : t("common.save")}
+        </Button>
+      }
+    >
+      <form
+        id={`${baseId}-form`}
+        onSubmit={handleSubmit}
+        noValidate
+        className="flex flex-col gap-3 px-4 py-2"
+      >
+        {errorItems.length > 0 ? (
+          <FormErrorSummary
+            ref={summaryRef}
+            title={t("auth.errors.summaryTitle").replace(
+              "{n}",
+              String(errorItems.length),
+            )}
+            items={errorItems}
+          />
+        ) : null}
+
+        <div>
+          <label
+            htmlFor={fieldId("title")}
+            className="mb-1.5 block text-sm font-medium text-ink-primary"
+          >
+            {t("todo.fields.title")}
+          </label>
+          <input
+            id={fieldId("title")}
+            name="title"
+            type="text"
+            data-autofocus
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t("todo.placeholders.title")}
+            aria-invalid={Boolean(errors.title) || undefined}
+            aria-describedby={errors.title ? errId("title") : undefined}
+            className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              errors.title ? "border-danger" : "border-field"
+            }`}
+          />
+          {errors.title ? (
+            <p
+              id={errId("title")}
+              className="mt-1.5 text-[0.8125rem] text-danger"
+            >
+              {errors.title}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor={fieldId("dueDate")}
+              className="mb-1.5 block text-sm font-medium text-ink-primary"
+            >
+              {t("todo.fields.dueDate")}
+            </label>
+            <input
+              id={fieldId("dueDate")}
+              name="dueDate"
+              type="date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              aria-invalid={Boolean(errors.dueDate) || undefined}
+              aria-describedby={errors.dueDate ? errId("dueDate") : undefined}
+              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                errors.dueDate ? "border-danger" : "border-field"
+              }`}
+            />
+            {errors.dueDate ? (
+              <p
+                id={errId("dueDate")}
+                className="mt-1.5 text-[0.8125rem] text-danger"
+              >
+                {errors.dueDate}
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor={fieldId("dueTime")}
+              className="mb-1.5 block text-sm font-medium text-ink-primary"
+            >
+              {t("todo.fields.dueTime")}
+            </label>
+            <input
+              id={fieldId("dueTime")}
+              name="dueTime"
+              type="time"
+              value={dueTime}
+              onChange={(e) => setDueTime(e.target.value)}
+              aria-invalid={Boolean(errors.dueTime) || undefined}
+              aria-describedby={errors.dueTime ? errId("dueTime") : undefined}
+              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                errors.dueTime ? "border-danger" : "border-field"
+              }`}
+            />
+            {errors.dueTime ? (
+              <p
+                id={errId("dueTime")}
+                className="mt-1.5 text-[0.8125rem] text-danger"
+              >
+                {errors.dueTime}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor={fieldId("durationMin")}
+              className="mb-1.5 block text-sm font-medium text-ink-primary"
+            >
+              {t("todo.fields.durationMin")}
+            </label>
+            <input
+              id={fieldId("durationMin")}
+              name="durationMin"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={1440}
+              value={durationMin}
+              onChange={(e) => setDurationMin(e.target.value)}
+              placeholder={t("todo.placeholders.durationMin")}
+              aria-invalid={Boolean(errors.durationMin) || undefined}
+              aria-describedby={
+                errors.durationMin ? errId("durationMin") : undefined
+              }
+              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                errors.durationMin ? "border-danger" : "border-field"
+              }`}
+            />
+            {errors.durationMin ? (
+              <p
+                id={errId("durationMin")}
+                className="mt-1.5 text-[0.8125rem] text-danger"
+              >
+                {errors.durationMin}
+              </p>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor={fieldId("tag")}
+              className="mb-1.5 block text-sm font-medium text-ink-primary"
+            >
+              {t("todo.fields.tag")}
+            </label>
+            <input
+              id={fieldId("tag")}
+              name="tag"
+              type="text"
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              placeholder={t("todo.placeholders.tag")}
+              aria-invalid={Boolean(errors.tag) || undefined}
+              aria-describedby={errors.tag ? errId("tag") : undefined}
+              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                errors.tag ? "border-danger" : "border-field"
+              }`}
+            />
+            {errors.tag ? (
+              <p
+                id={errId("tag")}
+                className="mt-1.5 text-[0.8125rem] text-danger"
+              >
+                {errors.tag}
+              </p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2 pt-0.5">
+          <Chip
+            selected={isRoutine}
+            onSelect={() => setTag(isRoutine ? "" : routineTag)}
+          >
+            {routineTag}
+          </Chip>
+        </div>
+      </form>
+    </Sheet>
+  );
+}

@@ -1,5 +1,6 @@
 import { TZDate } from "@date-fns/tz";
 import {
+  addDays as fnsAddDays,
   format,
   startOfMonth as fnsStartOfMonth,
   startOfWeek as fnsStartOfWeek,
@@ -8,6 +9,8 @@ import {
 export const DEFAULT_TIMEZONE = "Asia/Ho_Chi_Minh";
 
 const DATE_FORMAT = "yyyy-MM-dd";
+const MIN_DATE = "2000-01-01";
+const MAX_DATE = "2100-12-31";
 
 /** Ngày dạng YYYY-MM-DD -> Date cục bộ trưa (tránh lệch múi giờ khi tính toán). */
 function parse(date: string): Date {
@@ -28,6 +31,14 @@ export function startOfWeek(date: string): string {
 /** Ngày đầu tháng chứa `date`. */
 export function startOfMonth(date: string): string {
   return format(fnsStartOfMonth(parse(date)), DATE_FORMAT);
+}
+
+/** Cộng/trừ `n` ngày theo lịch dương cho `date` (YYYY-MM-DD), kẹp trong khoảng 2000-01-01..2100-12-31. */
+export function addDays(date: string, n: number): string {
+  const res = format(fnsAddDays(parse(date), n), DATE_FORMAT);
+  if (res < MIN_DATE) return MIN_DATE;
+  if (res > MAX_DATE) return MAX_DATE;
+  return res;
 }
 
 /** "Chủ nhật, 22 tháng 11, 2026" (Intl vi-VN). */

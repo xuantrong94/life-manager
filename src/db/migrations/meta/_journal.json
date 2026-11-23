@@ -15,6 +15,20 @@
       "when": 1795439097494,
       "tag": "0001_spooky_invisible_woman",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795443499108,
+      "tag": "0002_oval_starhawk",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795446847252,
+      "tag": "0003_messy_falcon",
+      "breakpoints": true
     }
   ]
 }

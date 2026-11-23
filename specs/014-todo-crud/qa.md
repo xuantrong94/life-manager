@@ -1,0 +1,19 @@
+| Vòng | Chủ đề | Câu hỏi | Trả lời |
+|---|---|---|---|
+| 1 | Phạm vi và loại trừ | Những hạng mục nào làm trong Story 2.1? | Cả bốn: sheet thêm Việc nối vào nút +; sửa và xóa từ menu ⋯ với toast Đã xóa · Hoàn tác 6 giây; danh sách Việc của một ngày trên /todo (chưa chuyển ngày, lọc, tick); lib/aggregate-types.ts kiểu TodoItem, CalendarItem |
+| 1 | Dữ liệu và cách ly người dùng | Cột bảng todos tạo bây giờ? | Chỉ cột Story 2.1 cần: title, due_date, due_time, duration_min, tag + user_id, timestamps; done/repeat/sort_order thêm ở 2.2–2.4 bằng migration riêng |
+| 1 | Dữ liệu và cách ly người dùng | Kiểu xóa để Hoàn tác khôi phục được? | Xóa mềm: cột deleted_at; Hoàn tác đặt lại null; truy vấn danh sách loại việc đã xóa |
+| 1 | Phạm vi và loại trừ | Thẻ (tag) của Việc là gì? | Một chuỗi tự do ngắn (tối đa 30 ký tự, tùy chọn); Routine chỉ là gợi ý nhanh bằng chip, chưa mang hành vi lặp |
+| 2 | Bố cục | Bố cục /todo và hàng Việc? | Tiêu đề Việc hôm nay + ngày dài; hàng 56px: tiêu đề, dòng phụ (giờ · thời lượng · thẻ), nút ⋯ 44px; rỗng: Chưa có việc nào hôm nay — thêm việc đầu tiên nhé + nút Thêm việc |
+| 2 | Bố cục | Form thêm/sửa Việc trong Sheet? | Tiêu đề (bắt buộc, 1–120), Ngày (mặc định hôm nay), Giờ (tùy chọn), Thời lượng phút (tùy chọn, 1–1440), Thẻ (tùy chọn ≤30, chip gợi ý Routine); nút Lưu dính đáy; nhập dở thì hỏi Bỏ thay đổi? qua prop dirty |
+| 2 | Lỗi và ca biên | Ca biên nào phải xử lý và có kiểm? | Cả bốn: dữ liệu sửa tay bị Zod từ chối; sửa/xóa Việc của người khác hoặc id không tồn tại như không tìm thấy (ownedById); Hoàn tác sau 6 giây hoặc Việc đã bị xóa cứng báo lỗi nhẹ, mất mạng chặn bằng requiresOnline; ngày hôm nay tính theo Asia/Ho_Chi_Minh qua lib/dates.ts |
+| 2 | Tái sử dụng registry | Nút + mục Việc và /todo liên thông, tái dùng gì? | Mục Việc của QuickAddSheet mở sheet thêm Việc (không rời trang, mặc định ngày hôm nay); lưu xong revalidate /todo; tái dùng Sheet, QuickAddSheet, notifyUndo, Button requiresOnline, FormErrorSummary, EmptyState, Skeleton, safeAction, ownedBy/ownedById; tạo mới mod:todo (planned→active), tbl:todos, type:TodoItem/CalendarItem |
+| 3 | Bố cục | Menu ⋯ và sắp xếp? | Menu 2 mục Sửa / Xóa (Radix DropdownMenu, Xóa màu danger + icon); Sửa mở Sheet điền sẵn; xếp theo giờ tăng dần, việc không giờ ở cuối, rồi theo thời điểm tạo |
+| 3 | Truy cập | Cam kết trợ năng? | Cả ba: nút ⋯ aria-label nêu tên việc, vùng chạm 44px, mũi tên/Esc, trả focus về nút ⋯; input type=date/time native, nhãn rõ, lỗi dưới ô + aria-describedby, FormErrorSummary, chữ 200% không vỡ; token sáng/tối, đo tương phản, toast Hoàn tác có chữ + nút focus được |
+| 3 | Chế độ sáng tối | Sáng và tối? | Theo token (không hex), đo tương phản hàng và dòng phụ ink-secondary, nút Xóa danger; mockup có bản tối |
+| 3 | Nội dung chữ | Chuỗi chữ chốt qua vi.ts? | Trang Việc hôm nay; nút Thêm việc; sheet Thêm việc / Sửa việc; nhãn Tiêu đề, Ngày, Giờ, Thời lượng (phút), Thẻ; lỗi Nhập tiêu đề (tối đa 120 ký tự); toast Đã thêm việc, Đã lưu, Đã xóa · Hoàn tác, Không lưu được, thử lại, Không hoàn tác được; menu Sửa, Xóa |
+| 3 | Kiểm thử | Kiểm thử bắt buộc? | Cả hai: unit schema Zod, hàm sắp xếp, hàm ngày hôm nay; DB CRUD, xóa mềm + khôi phục, cách ly A/B, id lạ; trình duyệt thêm/sửa/xóa + Hoàn tác, rỗng, ảnh chụp 375 và 1280 sáng/tối, bàn phím, đo tương phản |
+| 3 | Phụ thuộc và rủi ro | Rủi ro chấp nhận? | Thêm shadcn dropdown-menu (Radix, tương thích React 19.3); migration todos chỉ bằng drizzle-kit generate; /todo dùng Suspense vì đọc phiên (Cache Components) |
+| 4 | Trạng thái lỗi, rỗng, tải | Trạng thái rỗng, tải, lỗi trên /todo? | Rỗng có nút Thêm việc; tải bằng skeleton hàng; lỗi tiêu đề dưới ô; lỗi lưu toast Không lưu được, thử lại |
+| 4 | Tài nguyên và banner | Banner hoặc ảnh? | Không áp dụng: không banner, không ảnh; icon Lucide có sẵn; mockup tôi dựng bằng HTML |
+| 4 | Duyệt thiết kế | Mockup /todo đúng ý để làm căn cứ tạo task chưa? | Đúng ý, tiến tới bước duyệt |

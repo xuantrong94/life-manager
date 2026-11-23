@@ -133,6 +133,86 @@ export const vi = {
       saveFailed: "Không lưu được, thử lại",
     },
   },
+  todo: {
+    titleToday: "Việc hôm nay",
+    addButton: "Thêm việc",
+    emptyToday: "Chưa có việc nào hôm nay — thêm việc đầu tiên nhé",
+    emptyDate: "Chưa có việc nào trong ngày này — thêm việc đầu tiên nhé",
+    viewTodayButton: "Xem việc hôm nay",
+    resultCount: "{n} việc",
+    dateNav: {
+      prevDay: "Ngày trước",
+      nextDay: "Ngày sau",
+      today: "Hôm nay",
+    },
+    filters: {
+      groupLabel: "Bộ lọc",
+      today: "Hôm nay",
+      upcoming: "Sắp tới",
+      overdue: "Quá hạn",
+      done: "Đã xong",
+      titles: {
+        today: "Việc hôm nay",
+        upcoming: "Việc sắp tới",
+        overdue: "Việc quá hạn",
+        done: "Việc đã xong",
+      },
+      empty: {
+        today: "Chưa có việc nào hôm nay — thêm việc đầu tiên nhé",
+        upcoming: "Chưa có việc sắp tới",
+        overdue: "Chưa có việc quá hạn",
+        done: "Chưa có việc nào xong",
+      },
+    },
+    sheet: {
+      addTitle: "Thêm việc",
+      editTitle: "Sửa việc",
+      saving: "Đang lưu…",
+    },
+    fields: {
+      title: "Tiêu đề",
+      dueDate: "Ngày",
+      dueTime: "Giờ (tùy chọn)",
+      durationMin: "Thời lượng (phút)",
+      tag: "Thẻ",
+    },
+    placeholders: {
+      title: "Ví dụ: Họp nhóm sản phẩm",
+      durationMin: "Ví dụ: 60",
+      tag: "Ví dụ: Công việc",
+    },
+    chips: {
+      routine: "Routine",
+    },
+    meta: {
+      minutesSuffix: " phút",
+    },
+    progress: {
+      doneOfTotal: "{x}/{y} việc đã xong",
+    },
+    checkbox: {
+      markDoneFor: "Đánh dấu xong: {title}",
+    },
+    menu: {
+      optionsFor: "Tùy chọn cho {title}",
+      edit: "Sửa",
+      delete: "Xóa",
+    },
+    toasts: {
+      added: "Đã thêm việc",
+      saved: "Đã lưu",
+      deleted: "Đã xóa",
+      saveFailed: "Không lưu được, thử lại",
+      restoreFailed: "Không hoàn tác được",
+    },
+    errors: {
+      titleLength: "Nhập tiêu đề (tối đa 120 ký tự)",
+      dueDateInvalid: "Chọn ngày hợp lệ (YYYY-MM-DD)",
+      dueTimeInvalid: "Chọn giờ hợp lệ (HH:MM)",
+      durationRange: "Thời lượng từ 1 đến 1440 phút",
+      tagLength: "Thẻ tối đa 30 ký tự",
+    },
+  },
 } as const;
 
 type Path<T, P extends string = ""> = {
