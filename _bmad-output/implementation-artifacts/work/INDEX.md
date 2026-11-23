@@ -62,4 +62,4 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0013](epic-1-nen-tang-va-tai-khoan/story-1.4-cach-ly-du-lieu-giua-nguoi-dung/feat-0013-cach-ly-du-lieu-giua-nguoi-dung.md) | feat | ready | 0/9 | FR-2, AR3, AR4, NFR-3 | Cách ly dữ liệu giữa người dùng |
+| [feat-0013](epic-1-nen-tang-va-tai-khoan/story-1.4-cach-ly-du-lieu-giua-nguoi-dung/feat-0013-cach-ly-du-lieu-giua-nguoi-dung.md) | feat | done | 9/9 | FR-2, AR3, AR4, NFR-3 | Cách ly dữ liệu giữa người dùng |

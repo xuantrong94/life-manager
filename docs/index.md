@@ -27,6 +27,7 @@ Website "All in one" tiếng Việt, nhiều người dùng, thiết kế ưu ti
 | [AGENTS.md](../AGENTS.md) | Quy ước bắt buộc cho agent: ngôn ngữ, quy trình, quy tắc kỹ thuật |
 | [Ngữ cảnh UI UX Pro Max](ngu-canh-ui-ux-pro-max.md) | Văn bản đưa cho skill dựng giao diện; ràng buộc mobile-first; lệnh sinh `design-system` dự kiến |
 | [Quy trình task BMAD ⇄ Spec Kit](quy-trinh-task.md) | Luật cứng, luồng, **bảng trạng thái và điều kiện chuyển**, cấu trúc epic→story→task, lệnh |
+| [Khuôn feature: truy vấn và Server Action](khuon-feature.md) | Mọi feature | Cách viết `queries.ts`/`actions.ts` để cách ly dữ liệu theo người dùng (AD-1, AD-2), cách chạy `pnpm test:db` |
 | [Registry hiện trạng dự án](project-state/INDEX.md) | Hiện trạng tính năng/module/hàm/hằng/route/bảng; tra trùng lặp; bản đồ [vị trí chuẩn](project-state/locations.md) |
 | [Agents](../agents/README.md) | Mô tả từng agent: nhiệm vụ, được phép, bị cấm, điều kiện |
 | [Spec Kit](spec-kit.md) | Cài đặt Spec Kit; vai trò xem agents/ |

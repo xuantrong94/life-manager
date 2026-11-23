@@ -5,7 +5,7 @@ epic: "1"
 story: "1.4"
 title: "Cách ly dữ liệu giữa người dùng"
 description: "Khuôn truy vấn và Server Action (requireUser, ownedBy, ActionResult), test cách ly hai tài khoản trên Postgres thật và luật ESLint cấm db ngoài queries/actions."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -17,8 +17,8 @@ related: [feat-0010:follows]
 fr: [FR-2]
 phu: [AR3, AR4, NFR-3]
 created: 2026-11-23 15:53
-closed:
-closed_by:
+closed: 2026-11-23 15:58
+closed_by: agent
 speckit_dir: specs/010-data-isolation
 ---
 
@@ -90,15 +90,15 @@ Duyệt 120feb8d — nguyên văn người dùng: «duyệt 120feb8d» (2026-11-
 - `pnpm test`, `pnpm test:db`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh; test cách ly có thể dùng lại cho các epic sau.
 
 ## 9. Checklist
-- [ ] src/lib/action-result.ts (ActionResult, ok, fail, safeAction) + khóa chữ trong vi.ts
-- [ ] src/lib/ownership.ts (ownedBy, ownedById, idSchema)
-- [ ] Luật ESLint no-restricted-imports cho @/lib/db và override cho queries.ts, actions.ts, auth.ts, src/db, tests
-- [ ] vitest.db.config.ts, tests/db/setup.ts, script pnpm test:db (tạo DB thử, migration thật, dọn, báo rõ khi Docker tắt)
-- [ ] tests/db/harness.ts dùng lại được + tests/db/isolation.test.ts (đọc, đoán id, sửa, xóa, UUID sai, chưa đăng nhập, gọi chéo, cascade)
-- [ ] tests/unit/action-result.test.ts và tests/unit/eslint-db-rule.test.ts
-- [ ] docs/khuon-feature.md (ví dụ queries.ts, actions.ts, quy tắc gọi chéo, quy định chạy test:db) và liên kết từ docs/index.md, quy-trinh-task.md
-- [ ] Registry: add fn:ok, fn:fail, fn:safeAction, type:ActionResult, fn:ownedBy, fn:ownedById, const:idSchema; locations.md thêm hai dòng
-- [ ] Kiểm: pnpm test, pnpm test:db, lint, build, tsc, registry check, validate
+- [x] src/lib/action-result.ts (ActionResult, ok, fail, safeAction) + khóa chữ trong vi.ts
+- [x] src/lib/ownership.ts (ownedBy, ownedById, idSchema)
+- [x] Luật ESLint no-restricted-imports cho @/lib/db và override cho queries.ts, actions.ts, auth.ts, src/db, tests
+- [x] vitest.db.config.ts, tests/db/setup.ts, script pnpm test:db (tạo DB thử, migration thật, dọn, báo rõ khi Docker tắt)
+- [x] tests/db/harness.ts dùng lại được + tests/db/isolation.test.ts (đọc, đoán id, sửa, xóa, UUID sai, chưa đăng nhập, gọi chéo, cascade)
+- [x] tests/unit/action-result.test.ts và tests/unit/eslint-db-rule.test.ts
+- [x] docs/khuon-feature.md (ví dụ queries.ts, actions.ts, quy tắc gọi chéo, quy định chạy test:db) và liên kết từ docs/index.md, quy-trinh-task.md
+- [x] Registry: add fn:ok, fn:fail, fn:safeAction, type:ActionResult, fn:ownedBy, fn:ownedById, const:idSchema; locations.md thêm hai dòng
+- [x] Kiểm: pnpm test, pnpm test:db, lint, build, tsc, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -113,9 +113,13 @@ Duyệt 120feb8d — nguyên văn người dùng: «duyệt 120feb8d» (2026-11-
 
 ## 11. Nhật ký task
 - 2026-11-23 15:53 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 15:56 · started · ready → in-progress
+- 2026-11-23 15:58 · review · in-progress → review
+- 2026-11-23 15:58 · done · Khuôn truy vấn/Server Action (requireUser, ownedBy, ActionResult), test cách ly hai tài khoản trên Postgres thật, luật ESLint cấm db ngoài queries/actions
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: src/lib/action-result.ts (ActionResult, ok, fail, safeAction), src/lib/ownership.ts (ownedBy, ownedById, idSchema), khóa common.errors.* trong vi.ts; luật ESLint no-restricted-imports cấm import @/lib/db ngoài queries.ts, actions.ts, auth.ts, src/db (đã thử bằng file vi phạm thật); pnpm test:db (vitest.db.config.mts, tests/db/global-setup.ts tạo database life_manager_test, chạy migration thật, dọn sau test, báo rõ khi Docker tắt), tests/db/harness.ts dùng lại được, tests/db/isolation.test.ts (11 test trên Postgres thật: đọc, đoán id, sửa, xóa, UUID sai, chưa đăng nhập, gọi chéo truyền userId, cascade khi xóa user, đối chứng không lọc thì thấy cả hai); tests/unit/action-result.test.ts và eslint-db-rule.test.ts; docs/khuon-feature.md (ví dụ queries.ts, actions.ts, luật, quy định chạy test:db) liên kết từ docs/index.md và quy-trinh-task.md; locations.md thêm hai dòng; registry thêm 7 mục. Kiểm thử: pnpm test 28 test xanh (không cần Docker), pnpm test:db 11 test xanh trên Postgres thật, lint, tsc, build, registry check, validate xanh. Kiểm đột biến: bỏ điều kiện user_id khỏi ownedById thì 4 test cách ly đỏ, khôi phục thì xanh; tắt Docker thì test:db báo rõ cách bật; database thử bị xóa sau test (chỉ còn life_manager). Lệch kế hoạch: (1) @next/env không resolve được dưới pnpm nên vitest.db.config.mts tự đọc .env (không thêm phụ thuộc); (2) ownedById bị registry báo tương tự ownedBy, đã ghi --distinct-reason; (3) safeAction so khớp lỗi UNAUTHENTICATED theo thuộc tính message (không dùng instanceof) để không phụ thuộc môi trường chạy; (4) một lỗi trong test của chính task: beforeEach trả về hàm mock bị Vitest coi là teardown, đã sửa. Việc còn lại: test:db chưa được cưỡng chế bởi close_task.py (người dùng chọn chỉ ghi vào khuôn); phần requireUser đọc cookie vẫn chỉ kiểm tay ở feat-0010 vì test dùng vi.mock; chưa chạy bmad-code-review đa tác tử; chưa có bảng nghiệp vụ thật nên khuôn mới được chứng minh trên bảng thử.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+

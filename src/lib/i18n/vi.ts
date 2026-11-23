@@ -10,6 +10,12 @@ export const vi = {
     today: "Hôm nay",
     showPassword: "Hiện mật khẩu",
     hidePassword: "Ẩn mật khẩu",
+    errors: {
+      sessionExpired: "Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại nhé.",
+      notFound: "Không tìm thấy mục này.",
+      invalidId: "Mục này không hợp lệ.",
+      generic: "Có lỗi xảy ra, bạn thử lại nhé.",
+    },
   },
   auth: {
     bannerAlt:

@@ -15,6 +15,8 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việ
 | Kiểu mục gộp (`CalendarItem`, `TodoItem`) | `src/lib/aggregate-types.ts` | AD-5 |
 | Chuỗi giao diện tiếng Việt | `src/lib/i18n/vi.ts` | AD-8 |
 | Xác thực (`requireUser`, Better Auth) | `src/lib/auth.ts` | AD-1 |
+| Kết quả Server Action (`ActionResult`, `ok`, `fail`, `safeAction`) | `src/lib/action-result.ts` | AD-2; xem `docs/khuon-feature.md` |
+| Lọc theo chủ sở hữu (`ownedBy`, `ownedById`, `idSchema`) | `src/lib/ownership.ts` | AD-1; không tự viết `eq(bảng.userId, …)` |
 | Kết nối DB | `src/lib/db.ts` | |
 | Lược đồ DB, migration | `src/db/schema.ts`, `src/db/migrations/` | AD-9; chỉ qua `drizzle-kit generate` |
 | Logic nghiệp vụ thuần | `src/features/<khu vực>/logic.ts` | AD-6; có Vitest |

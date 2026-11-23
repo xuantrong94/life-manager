@@ -95,6 +95,7 @@ Tra: `registry.py find <từ khóa>` · đếm: `registry.py stats` · ghi (ch�
 | Registry | `registry.py find\|add\|update\|remove\|stats\|index\|check` |
 | Tra cứu task | `tasks.py find [--story 2.3] [--epic N] [--fr FR-20] [--phu AR1] [--status s] [--type t] [từ khóa…]` · `tasks.py show <id>` · `tasks.py index` |
 | Đồng bộ tính năng | `registry.py sync-features` (tự chạy sau mỗi thao tác task) |
+| Kiểm thử cách ly dữ liệu | `pnpm test:db` (cần Docker) khi task đụng `queries.ts`/`actions.ts`; ghi kết quả vào report ([khuon-feature.md](khuon-feature.md)) |
 | Kiểm tra | `validate.py` (task, registry, so mã hex DESIGN.md ↔ MASTER.md, và `epics.md`: mỗi story epic 1–6 phủ ≥ 1 yêu cầu, chú thích tiêu đề/dòng Phủ khớp bảng phủ) · kiểm thử quy trình: `python3 scripts/work/test_workflow.py` |
 
 ## Thuật ngữ
