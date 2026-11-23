@@ -1,34 +1,32 @@
 @import "tailwindcss";
 
+/* Token từ DESIGN.md (AD-7, UX-DR1). Sáng là mặc định; tối theo cài đặt hệ thống. */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #2b2a28;
   --surface-base: #ffffff;
   --surface-subtle: #f7f7f5;
   --ink-primary: #2b2a28;
   --ink-secondary: #6f6b65;
+  --ink-disabled: #b9b5ae;
   --border-hairline: #eae8e4;
   --border-field: #928d85;
   --accent: #3f7d58;
   --on-accent: #ffffff;
   --danger: #c8423b;
+  --today: #d6453d;
+  --card-blue: #e6f1f8;
   --card-green: #e7f2ea;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface-base: var(--surface-base);
-  --color-surface-subtle: var(--surface-subtle);
-  --color-ink-primary: var(--ink-primary);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-hairline: var(--border-hairline);
-  --color-field: var(--border-field);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --color-danger: var(--danger);
-  --color-card-green: var(--card-green);
-  --font-sans: var(--font-be-vietnam-pro);
+  --card-purple: #efeaf6;
+  --card-pink: #fbeaf0;
+  --card-orange: #fcebdd;
+  --card-yellow: #fbf3d8;
+  --ink-blue: #2f6b96;
+  --ink-green: #3f7d58;
+  --ink-purple: #6b53a0;
+  --ink-pink: #b5416f;
+  --ink-orange: #b8611f;
+  --ink-yellow: #8a6d12;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -44,14 +42,75 @@
     --accent: #7cc096;
     --on-accent: #10231a;
     --danger: #e8736c;
+    --card-blue: #1f2d38;
     --card-green: #1f2e25;
+    --card-purple: #2a2434;
+    --card-pink: #352230;
+    --card-orange: #35281d;
+    --card-yellow: #332d18;
+    /* DESIGN.md chỉ định nghĩa ink-yellow-dark; các ink-* khác tạm dùng ink-primary khi tối. */
+    --ink-blue: var(--ink-primary);
+    --ink-green: var(--ink-primary);
+    --ink-purple: var(--ink-primary);
+    --ink-pink: var(--ink-primary);
+    --ink-orange: var(--ink-primary);
+    --ink-yellow: #e8c75a;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface-base: var(--surface-base);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-disabled: var(--ink-disabled);
+  --color-hairline: var(--border-hairline);
+  --color-field: var(--border-field);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-today: var(--today);
+  --color-card-blue: var(--card-blue);
+  --color-card-green: var(--card-green);
+  --color-card-purple: var(--card-purple);
+  --color-card-pink: var(--card-pink);
+  --color-card-orange: var(--card-orange);
+  --color-card-yellow: var(--card-yellow);
+  --color-ink-blue: var(--ink-blue);
+  --color-ink-green: var(--ink-green);
+  --color-ink-purple: var(--ink-purple);
+  --color-ink-pink: var(--ink-pink);
+  --color-ink-orange: var(--ink-orange);
+  --color-ink-yellow: var(--ink-yellow);
+  --font-sans: var(--font-be-vietnam-pro);
+
+  /* Bo góc theo DESIGN.md (tên riêng để không đổi rounded-* mặc định của Tailwind). */
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  /* Cỡ chữ theo DESIGN.md. */
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.25;
+  --text-display--font-weight: 700;
+  --text-title: 1.125rem;
+  --text-title--line-height: 1.35;
+  --text-title--font-weight: 600;
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+  --text-number: 1.25rem;
+  --text-number--line-height: 1.2;
+  --text-number--font-weight: 600;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.55;
 }
 
 /* Banner xác thực: tối chỉ giảm sáng, không gradient. */
@@ -67,5 +126,6 @@ body {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

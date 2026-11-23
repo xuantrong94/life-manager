@@ -1,0 +1,81 @@
+"use client";
+
+import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { logoutAction } from "@/features/auth/actions";
+import { NAV_ITEMS, isActive, type NavItem } from "@/lib/navigation";
+import { t } from "@/lib/i18n/vi";
+
+const itemClass = (active: boolean) =>
+  `flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-[0.8125rem] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-accent lg:min-h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-pill lg:px-3 lg:text-[0.9375rem] ${
+    active
+      ? "bg-card-green font-semibold text-ink-primary"
+      : "text-ink-primary hover:bg-card-green/60"
+  }`;
+
+function NavLink({ item }: { item: NavItem }) {
+  const pathname = usePathname();
+  const active = isActive(pathname, item);
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={itemClass(active)}
+    >
+      <Icon
+        aria-hidden="true"
+        className={`size-[22px] ${active ? "text-accent" : "text-ink-secondary"}`}
+        strokeWidth={1.75}
+      />
+      <span>{t(item.label)}</span>
+    </Link>
+  );
+}
+
+/**
+ * Điều hướng cho màn từ 768px: thanh bên thu gọn 96px (icon + nhãn) từ 768px,
+ * thanh bên đầy đủ 240px từ 1024px. Chỉ khác nhau bằng CSS nên đổi breakpoint không mất trạng thái.
+ */
+export function SideNav() {
+  return (
+    <nav
+      aria-label={t("nav.mainLabel")}
+      className="sticky top-0 hidden h-dvh w-24 shrink-0 flex-col gap-2 overflow-y-auto border-r border-hairline bg-surface-subtle px-1.5 py-3 md:flex lg:w-60 lg:px-3 lg:py-5"
+    >
+      <div className="px-3 pt-1 pb-3 text-center text-xs font-semibold tracking-wider text-accent uppercase lg:text-left">
+        <span className="lg:hidden">LM</span>
+        <span className="hidden lg:inline">{t("app.name")}</span>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {[...NAV_ITEMS.primary, ...NAV_ITEMS.secondary].map((item) => (
+          <li key={item.key}>
+            <NavLink item={item} />
+          </li>
+        ))}
+      </ul>
+      <hr className="my-2.5 border-hairline lg:mx-2" />
+      <ul className="flex flex-col gap-2">
+        {NAV_ITEMS.utility.map((item) => (
+          <li key={item.key}>
+            <NavLink item={item} />
+          </li>
+        ))}
+      </ul>
+      <form action={logoutAction} className="mt-auto pt-3">
+        <button
+          type="submit"
+          className={`${itemClass(false)} w-full cursor-pointer`}
+        >
+          <LogOut
+            aria-hidden="true"
+            className="size-[22px] text-ink-secondary"
+            strokeWidth={1.75}
+          />
+          <span>{t("auth.logout")}</span>
+        </button>
+      </form>
+    </nav>
+  );
+}

@@ -42,6 +42,7 @@ colors:
   card-pink-dark: '#352230'
   card-orange-dark: '#35281D'
   card-yellow-dark: '#332D18'
+  ink-yellow-dark: '#E8C75A'
 typography:
   display:
     fontFamily: Be Vietnam Pro

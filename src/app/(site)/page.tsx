@@ -1,18 +1,14 @@
-import { logoutAction } from "@/features/auth/actions";
+import { House } from "lucide-react";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { t } from "@/lib/i18n/vi";
 
-export default function HomePage() {
+export default function Page() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-semibold">{t("app.name")}</h1>
-      <form action={logoutAction}>
-        <button
-          type="submit"
-          className="min-h-11 rounded-full border border-hairline px-6"
-        >
-          {t("auth.logout")}
-        </button>
-      </form>
-    </main>
+    <EmptyState
+      icon={House}
+      title={t("nav.home")}
+      message={t("common.comingSoon")}
+      titleAs="h1"
+    />
   );
 }

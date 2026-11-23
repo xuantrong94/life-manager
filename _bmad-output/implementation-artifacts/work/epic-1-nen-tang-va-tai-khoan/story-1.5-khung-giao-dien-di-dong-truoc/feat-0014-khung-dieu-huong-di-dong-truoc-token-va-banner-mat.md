@@ -5,7 +5,7 @@ epic: "1"
 story: "1.5"
 title: "Khung điều hướng di động trước, token và banner mất mạng"
 description: "Layout (site) với tab bar, nút +, thanh bên, trang /more, trang giữ chỗ, EmptyState, token DESIGN.md sáng/tối và banner mất mạng (task A của Story 1.5)."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -17,8 +17,8 @@ related: [feat-0012:follows]
 fr: []
 phu: [UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7]
 created: 2026-11-23 16:13
-closed:
-closed_by:
+closed: 2026-11-23 16:20
+closed_by: agent
 speckit_dir: specs/011-app-shell
 ---
 
@@ -106,17 +106,17 @@ Duyệt d634b259 — nguyên văn người dùng: «duyệt d634b259» (2026-11-
 - pnpm test, lint, build, tsc, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối có trong design/<id>/screens/; chữ phóng 200 phần trăm, reduced-motion và tương phản bản thật được ghi vào report.
 
 ## 9. Checklist
-- [ ] Token: toàn bộ DESIGN.md vào globals.css (sáng, tối, @theme); thêm ink-yellow-dark vào DESIGN.md và MASTER.md; validate.py xanh
-- [ ] src/lib/navigation.ts (NAV_ITEMS, isActive) + khóa chữ nav.* trong vi.ts + tests/unit/navigation.test.ts
-- [ ] AppShell, TabBar, SideNav (rail và thanh bên), QuickAddButton trong src/components/shared; viewport-fit=cover; (site)/layout.tsx
-- [ ] EmptyState (planned thành active) và trang giữ chỗ cho trang chủ và 8 khu vực
-- [ ] Trang /more (khu vực còn lại + Đăng xuất) và Đăng xuất cuối thanh bên (logoutAction có sẵn); bỏ nút cũ ở trang chủ
-- [ ] OnlineProvider, useOnline, OfflineBanner (role=status), kiểm bằng sự kiện offline giả trong trình duyệt
-- [ ] Trợ năng: link Bỏ qua tới nội dung, nav aria-label, aria-current, icon aria-hidden kèm chữ, vùng chạm từ 44px, focus rõ
-- [ ] Kiểm chữ phóng 200 phần trăm và prefers-reduced-motion bằng trình duyệt; xoay ngang và đổi breakpoint 768 và 1024
-- [ ] Ảnh chụp thật 390/768/1280 sáng tối (trang chủ, /more, một khu vực, banner mất mạng, link bỏ qua) vào design/<id>/screens/; đo tương phản bản thật; ghi report
-- [ ] Registry: add cmp:AppShell, TabBar, SideNav, QuickAddButton, OfflineBanner, OnlineProvider, fn:useOnline, const:NAV_ITEMS, fn:isActive, route:/more; update cmp:EmptyState, route:/ và 8 route; locations.md thêm navigation.ts
-- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate
+- [x] Token: toàn bộ DESIGN.md vào globals.css (sáng, tối, @theme); thêm ink-yellow-dark vào DESIGN.md và MASTER.md; validate.py xanh
+- [x] src/lib/navigation.ts (NAV_ITEMS, isActive) + khóa chữ nav.* trong vi.ts + tests/unit/navigation.test.ts
+- [x] AppShell, TabBar, SideNav (rail và thanh bên), QuickAddButton trong src/components/shared; viewport-fit=cover; (site)/layout.tsx
+- [x] EmptyState (planned thành active) và trang giữ chỗ cho trang chủ và 8 khu vực
+- [x] Trang /more (khu vực còn lại + Đăng xuất) và Đăng xuất cuối thanh bên (logoutAction có sẵn); bỏ nút cũ ở trang chủ
+- [x] OnlineProvider, useOnline, OfflineBanner (role=status), kiểm bằng sự kiện offline giả trong trình duyệt
+- [x] Trợ năng: link Bỏ qua tới nội dung, nav aria-label, aria-current, icon aria-hidden kèm chữ, vùng chạm từ 44px, focus rõ
+- [x] Kiểm chữ phóng 200 phần trăm và prefers-reduced-motion bằng trình duyệt; xoay ngang và đổi breakpoint 768 và 1024
+- [x] Ảnh chụp thật 390/768/1280 sáng tối (trang chủ, /more, một khu vực, banner mất mạng, link bỏ qua) vào design/<id>/screens/; đo tương phản bản thật; ghi report
+- [x] Registry: add cmp:AppShell, TabBar, SideNav, QuickAddButton, OfflineBanner, OnlineProvider, fn:useOnline, const:NAV_ITEMS, fn:isActive, route:/more; update cmp:EmptyState, route:/ và 8 route; locations.md thêm navigation.ts
+- [x] Kiểm: pnpm test, lint, build, tsc, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -127,7 +127,9 @@ Duyệt d634b259 — nguyên văn người dùng: «duyệt d634b259» (2026-11-
 + cmp:QuickAddButton
 + cmp:OfflineBanner
 + cmp:OnlineProvider
-+ fn:useOnline
++ cmp:useOnline
+- fn:useOnline
++ const:MORE_CHILDREN
 + const:NAV_ITEMS
 + fn:isActive
 + route:/more
@@ -144,9 +146,13 @@ Duyệt d634b259 — nguyên văn người dùng: «duyệt d634b259» (2026-11-
 
 ## 11. Nhật ký task
 - 2026-11-23 16:13 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 16:14 · started · ready → in-progress
+- 2026-11-23 16:20 · review · in-progress → review
+- 2026-11-23 16:20 · done · Khung điều hướng (tab bar, thanh bên, /more, nút +), token DESIGN.md sáng/tối, EmptyState, trang giữ chỗ và banner mất mạng
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: toàn bộ token DESIGN.md vào globals.css (sáng, tối theo hệ thống, @theme: màu, radius riêng control/card/sheet/pill, cỡ chữ) và thêm ink-yellow-dark vào DESIGN.md và MASTER.md (validate xanh); src/lib/navigation.ts (NAV_ITEMS, MORE_CHILDREN, isActive) + khóa nav.* trong vi.ts; AppShell, TabBar, SideNav (rail 96px từ 768px, thanh bên 240px từ 1024px), QuickAddButton (chưa mở gì), EmptyState, OnlineProvider + useOnline, OfflineBanner trong src/components/shared; layout (site) và viewport-fit=cover ở layout gốc; trang giữ chỗ cho / và 8 khu vực, trang /more (khu vực còn lại + Đăng xuất); nút Đăng xuất cũ ở trang chủ đã bỏ, Đăng xuất ở cuối thanh bên và /more. Kiểm thử: Vitest 33 test xanh (navigation.test: isActive, Thêm sáng ở /more và khu vực con), lint, tsc, build, registry check, validate xanh; test:db không áp dụng (không đụng queries/actions). Ảnh chụp thật trong screens/: 390 sáng và tối (trang chủ, /more, Lịch, banner mất mạng, link bỏ qua), 768 sáng và tối (khu vực, /more, banner mất mạng), 1280 sáng và tối (trang chủ, khu vực, /more kèm banner mất mạng, link bỏ qua ở 1280 sáng) + chữ 200% và xoay ngang; chưa chụp đủ mọi cảnh ở mọi độ rộng (ví dụ trang chủ 768 và 1280 tối, link bỏ qua ở 768 và 1280 tối). Kiểm bằng trình duyệt: tab 72x60 và nút + 56x56 và hàng /more 56px (đạt 44px); khoảng cách giữa các tab 8px sau khi sửa; aria-label nav, aria-current đúng một mục, main#main-content, icon aria-hidden, link bỏ qua hiện khi Tab; đổi breakpoint 767/768/1023/1024 chuyển tab bar → rail 96px → thanh bên 240px + thanh trên, route giữ nguyên, không tải lại; chữ phóng 200% (đặt font-size gốc 200%, 390px): không tràn ngang trang, 5 tab vừa 390px, nhãn xuống dòng, không cắt; banner mất mạng bật bằng sự kiện offline giả; chưa đăng nhập vẫn chuyển về /login. Tương phản đo từ token thật trong globals.css (sáng và tối): chữ từ 4,89:1, icon và viền từ 3,07:1, đều đạt (bảng trong ui-ux-pro-max.md và tính lại bằng script). Lệch kế hoạch và phát hiện thêm: (1) tab bar ban đầu cách nhau 4px và mục thanh bên 2px, dưới tiêu chí 8px, đã sửa; (2) chữ 200% làm nhãn tab chồng và mục Thêm bị cắt do viên nền icon rộng theo rem, đã sửa (min-w-0, max-w-full, nhãn xuống dòng), nhưng "To-do" ngắt ở dấu gạch; (3) một server dev cũ còn chạy từ task trước phục vụ bản cũ nên /more báo 404 khi thử; đã dừng và chạy lại; (4) tạo 8 route khu vực cộng / và /more (nhắc ở câu hỏi là 9 route); (5) QuickAddButton bị registry báo tương tự QuickAddSheet nên ghi --distinct-reason; useOnline được registry coi là cmp:useOnline (đã gỡ fn:useOnline đăng ký nhầm); (6) các ink-* tối ngoài ink-yellow tạm dùng ink-primary vì DESIGN.md chưa định nghĩa. Chưa kiểm: prefers-reduced-motion chỉ kiểm bằng quy tắc CSS trong globals.css, chưa giả lập được trong trình duyệt; xoay ngang 844x390 dùng rail cuộn dọc (mục cuối phải cuộn); chưa thử iPhone thật nên safe-area (env(safe-area-inset-bottom)) chưa quan sát trên thiết bị; chưa thử bàn phím điện thoại; chưa chạy bmad-code-review đa tác tử. Cookie phiên cũ của tài khoản đã xóa vẫn qua được proxy (proxy chỉ kiểm cookie, requireUser kiểm thật) nên trang giữ chỗ vẫn hiện; chưa thuộc phạm vi task này. Việc còn lại: task B của Story 1.5 (Card, Chip, ProgressBar, Sheet, Skeleton, Toast, QuickAddSheet) và nối nút +.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+

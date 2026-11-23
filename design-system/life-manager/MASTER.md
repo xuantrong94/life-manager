@@ -44,6 +44,8 @@ Area colors (pastel card background + stronger ink for taglines/progress):
 | Chuyến đi, sau này (yellow) | `#FBF3D8` | `#332D18` | `#8A6D12` | `card-yellow` / `ink-yellow` |
 | Ghi chú (pink) | `#FBEAF0` | `#352230` | `#B5416F` | `card-pink` / `ink-pink` |
 
+Dark-mode ink for the yellow area (banner icons such as offline): `#E8C75A` (`ink-yellow-dark`). Other `ink-*` have no dark value yet; in dark mode they fall back to `ink-primary` until DESIGN.md defines them.
+
 Rules: text on pastel is `ink-primary` or `ink-*` (AA contrast ≥ 4.5:1). Red only for today / danger. No gradients. Do not use an area's color for another area.
 
 ### Typography

@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Khung điều hướng (tab bar, thanh bên, /more, nút +), token DESIGN.md sáng/tối, EmptyState, trang giữ chỗ và banner mất mạng (feat-0014)
 - Khuôn truy vấn/Server Action (requireUser, ownedBy, ActionResult), test cách ly hai tài khoản trên Postgres thật, luật ESLint cấm db ngoài queries/actions (feat-0013)
 - Refactor giao diện đăng nhập/đăng ký: banner, ô nhập viền 3:1, lỗi theo ô, tóm tắt lỗi, sáng/tối (feat-0012)
 - Cổng thiết kế UI, phỏng vấn đủ sâu và phê duyệt kiểm chứng được qua hook (feat-0011)
