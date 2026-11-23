@@ -1,0 +1,2 @@
+Phiên 2026-11-23 (Spec Kit làm rõ, người dùng trả lời): chia task → 1 task trọn story 1.3; Docker → được phép chạy docker compose up -d (postgres:17) khi thực hiện; biểu mẫu → email + mật khẩu (+ tên hiển thị khi đăng ký), mật khẩu ≥ 8 ký tự, không xác minh email/quên mật khẩu; kiểm thử → Vitest cho logic/Zod + kiểm tay bằng curl với server dev và DB Docker.
+Đối chiếu trùng lặp (registry find: đăng nhập, auth, đăng ký, db, Better Auth, user, requireUser): 4 bảng, fn:requireUser, route:/login, route:/register, route:/api/auth/[...all], feat:FR-1 đều planned → tái sử dụng.

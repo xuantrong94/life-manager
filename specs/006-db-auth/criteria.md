@@ -1,0 +1,6 @@
+- Cho Docker Compose và `.env.example` (không bí mật thật), khi chạy `docker compose up -d && pnpm db:migrate`, thì có bốn bảng users, sessions, accounts, verifications và `lib/db.ts` kết nối được.
+- Cho trang đăng ký, khi nhập email và mật khẩu hợp lệ, thì tạo tài khoản và đăng nhập; mật khẩu được băm, không lưu dạng rõ.
+- Cho người chưa đăng nhập, khi vào bất kỳ Khu vực nào, thì `proxy.ts` chuyển về `/login` rồi quay lại trang đó sau đăng nhập; `requireUser()` kiểm tra lại ở server.
+- Cho thông tin đăng nhập sai, khi gửi biểu mẫu, thì báo lỗi chung không tiết lộ email có tồn tại; cookie phiên HttpOnly, Secure (production), SameSite.
+- Cho điện thoại 390px, khi mở biểu mẫu, thì bàn phím không che nút chính; khi đăng xuất, thì phiên bị hủy.
+- `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh.

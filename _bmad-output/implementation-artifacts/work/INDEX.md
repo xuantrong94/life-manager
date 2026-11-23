@@ -44,3 +44,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0009](epic-1-nen-tang-va-tai-khoan/story-1.2-chuoi-giao-dien-va-ngay-gio-nen-tang/feat-0009-chuoi-giao-dien-va-ngay-gio-nen-tang.md) | feat | done | 7/7 | AR6, AR10, NFR-5, NFR-6 | Chuỗi giao diện và ngày giờ nền tảng |
+
+### Story 1.3 — Cơ sở dữ liệu, đăng ký và đăng nhập
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0010](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0010-co-so-du-lieu-dang-ky-va-dang-nhap.md) | feat | ready | 0/11 | FR-1, AR2, AR3, AR11, AR12, NFR-3, UX-DR14 | Cơ sở dữ liệu, đăng ký và đăng nhập |

@@ -1,0 +1,11 @@
+- [ ] docker-compose.yml + .env.example (giá trị dev giả); docker compose up -d chạy được
+- [ ] Cài drizzle-orm, drizzle-kit, driver Postgres, better-auth, zod; scripts db:generate/db:migrate; ghi phiên bản vào Stack
+- [ ] src/db/schema.ts 4 bảng + migration đầu bằng drizzle-kit generate; pnpm db:migrate tạo bảng
+- [ ] src/lib/db.ts kết nối DB
+- [ ] src/lib/auth.ts (Better Auth, cookie an toàn) + requireUser() + handler /api/auth/[...all]
+- [ ] src/proxy.ts: chuyển /login, quay lại trang cũ, chặn open redirect
+- [ ] Trang /register và /login (Zod, lỗi chung, mobile-first 390px, token màu, chuỗi qua t())
+- [ ] Đăng xuất hủy phiên
+- [ ] Vitest cho Zod/logic; kiểm tay curl: đăng ký, đăng nhập, sai mật khẩu, redirect, đăng xuất
+- [ ] Registry: bảng, requireUser, route planned → active; cập nhật feat:FR-1
+- [ ] Kiểm: pnpm test, lint, build, registry check, validate
