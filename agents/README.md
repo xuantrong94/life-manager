@@ -25,7 +25,7 @@ Mỗi vai trò một file: nhiệm vụ, khi nào gọi, đầu vào/ra, đượ
 flowchart TD
   U[Người dùng] --> O[bmad-task: điều phối]
   O --> S[Spec Kit: làm rõ + lập task]
-  S -->|người dùng xác nhận| O
+  S -->|người dùng gõ duyệt mã| O
   O --> B[bmad-build / Amelia: thực hiện]
   B --> R[bmad-code-review]
   R --> O

@@ -68,13 +68,14 @@ Là người dùng, tôi có khung điều hướng. *Phủ: NFR-1.*
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         os.environ["LM_ROOT"] = str(self.tmp)
-        for rel in ("_bmad/custom/templates/task-template.md", "CHANGELOG.md"):
+        for rel in ("_bmad/custom/templates/task-template.md", "CHANGELOG.md", "docs/phong-van-chu-de.md"):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REAL / rel, self.tmp / rel)
         shutil.copytree(REAL / "docs/project-state", self.tmp / "docs/project-state")
         # registry thật có thể trích task của dự án thật; trong thư mục tạm các task đó không tồn tại
         for f in (self.tmp / "docs/project-state").glob("*.md"):
-            f.write_text(re.sub(r"\b(?:bug|feat|docs)-\d{4}\b", "seed-0000", f.read_text(encoding="utf-8")), encoding="utf-8")
+            txt = re.sub(r"\b(?:bug|feat|docs)-\d{4}\b", "seed-0000", f.read_text(encoding="utf-8"))
+            f.write_text(txt.replace(" | active | ", " | planned | "), encoding="utf-8")  # mã nguồn thật không có trong thư mục tạm
         for rel, text in ((self.PRD_REL, self.PRD), ("_bmad-output/planning-artifacts/epics.md", self.EPICS)):
             (self.tmp / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.tmp / rel).write_text(text, encoding="utf-8")
@@ -86,18 +87,42 @@ Là người dùng, tôi có khung điều hướng. *Phủ: NFR-1.*
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def new(self, *extra, spec="specs/001-x", ty="feat", title="Khởi tạo dự án", ok=True, regc="none: không đổi registry", dup="Không có: tiền, ngày", epic="1", story="1.3", fr="FR-1", phu="", **kw):
+    def qa(self, ty="feat", ui="no", rounds=None, drop=()):
+        """Bảng làm rõ đủ vòng và chủ đề theo docs/phong-van-chu-de.md (thư mục thật)."""
+        rules = json.loads(re.search(r"```json\n(.*?)\n```", (REAL / "docs/phong-van-chu-de.md").read_text(encoding="utf-8"), re.S).group(1))
+        topics = list(rules[ty]["topics"]) + (rules["ui"]["topics"] if ui == "yes" else [])
+        need = max(rules[ty]["rounds"], rules["ui"]["rounds"] if ui == "yes" else 0)
+        n = rounds if rounds is not None else need
+        rows = ["| Vòng | Chủ đề | Câu hỏi | Trả lời |", "|---|---|---|---|"]
+        for i, t in enumerate(x for x in topics if x not in drop):
+            rows.append("| %d | %s | hỏi về %s? | trả lời %d |" % (i % max(n, 1) + 1, t, t, i))
+        return "\n".join(rows)
+
+    def approve(self, code, text=None):
+        """Giả lập người dùng gõ trong chat: hook UserPromptSubmit ghi phê duyệt."""
+        return run("approve_hook.py", stdin=json.dumps({"prompt": text or ("duyệt %s" % code), "session_id": "test"}))
+
+    def new(self, *extra, spec="specs/001-x", ty="feat", title="Khởi tạo dự án", ok=True, regc="none: không đổi registry", dup="Không có: tiền, ngày", epic="1", story="1.3", fr="FR-1", phu="", ui="no", design=None, qa=None, approve=True, prepare=False, **kw):
         a = ["--type", ty, "--epic", epic, "--epic-slug", "nen tang", "--story", story, "--story-slug", "khoi tao", "--title", title,
-             "--description", kw.get("description", "Tạo khung dự án."), "--raw", "tạo dự án", "--qa", "Q: a? A: b", "--analysis", "ok", "--dup", dup,
-             "--tech", "dùng lib/money.ts", "--confirmation", "ok làm đi", "--criteria", "chạy được", "--checklist", "- [ ] việc 1\n- [ ] việc 2",
-             "--registry-changes", regc, "--speckit-dir", spec]
+             "--description", kw.get("description", "Tạo khung dự án."), "--raw", "tạo dự án", "--qa", qa if qa is not None else self.qa(ty, ui), "--analysis", "ok", "--dup", dup,
+             "--tech", "dùng lib/money.ts", "--criteria", "chạy được", "--checklist", "- [ ] việc 1\n- [ ] việc 2",
+             "--registry-changes", regc, "--speckit-dir", spec, "--ui", ui]
+        if design:
+            a += ["--design-dir", str(design)]
         if fr:
             a += ["--fr", fr]
         if phu:
             a += ["--phu", phu]
         if ok:
-            a += ["--interview-done", "--registry-checked", "--confirmed-by-user"]
-        return run("new_task.py", *a, *extra)
+            a += ["--registry-checked"]
+        a += list(extra)
+        prep = run("new_task.py", *a, "--prepare")
+        if prepare or prep.returncode != 0:
+            return prep
+        code = re.search(r"Mã duyệt: ([0-9a-f]{8})", prep.stdout).group(1)
+        if approve:
+            self.approve(code)
+        return run("new_task.py", *a)
 
     def mk(self, ty="feat", **kw):
         r = self.new(ty=ty, **kw)
@@ -121,9 +146,8 @@ Là người dùng, tôi có khung điều hướng. *Phủ: NFR-1.*
 class Gate(Base):
     def test_gate(self):
         base = lambda **k: self.new(**k)
-        self.assertIn("phỏng vấn", self.new(ok=False).stderr)
-        self.assertIn("registry", self.new("--interview-done", ok=False).stderr)
-        self.assertIn("xác nhận", self.new("--interview-done", "--registry-checked", ok=False).stderr)
+        self.assertIn("registry", self.new(ok=False).stderr)
+        self.assertIn("phê duyệt", self.new(approve=False).stderr)  # chưa có bản ghi của hook
         self.assertIn("làm rõ", base(spec="specs/002-y").stderr)
         self.assertNotEqual(base(spec="specs/999").returncode, 0)
         self.assertIn("200", base(description="x" * 201).stderr)
@@ -519,6 +543,138 @@ class Guard(Base):
         self.go("feat-0002", "in-progress")
         self.assertEqual(self.guard("src/app.ts").returncode, 0)
         self.assertEqual(self.guard("../elsewhere.txt").returncode, 0)
+
+
+class ProcessGate(Base):
+    """Cổng thiết kế UI, độ sâu phỏng vấn và phê duyệt kiểm chứng được (feat-0011)."""
+
+    def design(self, mockup=True, evidence=True, extra=""):
+        d = self.tmp / "dz"
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir()
+        if mockup:
+            (d / "mockup.html").write_text("<html>mockup %s</html>" % extra, encoding="utf-8")
+        if evidence:
+            (d / "ui-ux-pro-max.md").write_text("Đã chạy search.py ux 'error summary': áp dụng khối tóm tắt lỗi và nút hiện/ẩn mật khẩu.", encoding="utf-8")
+        return d
+
+    def code(self, **kw):
+        r = self.new(prepare=True, **kw)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return re.search(r"Mã duyệt: ([0-9a-f]{8})", r.stdout).group(1)
+
+    def task_file(self):
+        return next((self.tmp / "_bmad-output/implementation-artifacts/work").rglob("feat-0001-*.md"))
+
+    def test_interview_depth(self):
+        r = self.new(qa=self.qa("feat", rounds=1))
+        self.assertIn("vòng", r.stderr)
+        r = self.new(qa=self.qa("feat", drop=("Kiểm thử",)))
+        self.assertIn("Thiếu chủ đề", r.stderr)
+        self.assertIn("Kiểm thử", r.stderr)
+        self.assertIn("bảng", self.new(qa="Q: a? A: b").stderr)  # văn bản tự do không còn đủ
+        na = self.qa("feat").replace("trả lời 4", "Không áp dụng: không có dữ liệu mới")
+        self.assertEqual(self.new(qa=na).returncode, 0)  # chủ đề không liên quan được ghi N/A kèm lý do
+
+    def test_interview_by_type(self):
+        self.assertEqual(self.new(ty="docs", title="d", epic="0", story="0.1", fr="").returncode, 0)  # docs chỉ cần 1 vòng
+        self.assertIn("vòng", self.new(ty="bug", title="b", qa=self.qa("bug", rounds=1)).stderr)  # bug cần 2 vòng
+
+    def test_approval_is_bound_to_content(self):
+        r = self.new(approve=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("duyệt", r.stderr)
+        code = self.code()
+        self.approve(code, "ừ, làm đi")  # không có 'duyệt <mã>' thì hook không ghi
+        self.assertNotEqual(self.new(approve=False).returncode, 0)
+        self.approve("00000000")  # mã sai
+        self.assertNotEqual(self.new(approve=False).returncode, 0)
+        self.approve(code, "Duyệt %s nhé, cảm ơn" % code)
+        r = self.new(approve=False)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        task = self.task_file().read_text(encoding="utf-8")
+        self.assertIn("Duyệt %s nhé, cảm ơn" % code, task)  # nguyên văn người dùng nằm trong mục 7
+        self.assertIn("approval: %s" % code, task)
+        # đổi nội dung thì mã đổi, bản duyệt cũ vô hiệu
+        self.assertNotEqual(self.code(title="Tên khác"), code)
+        self.assertNotEqual(self.new(title="Tên khác", approve=False).returncode, 0)
+
+    def test_ui_gate_requirements(self):
+        self.assertIn("--design-dir", self.new(ui="yes").stderr)
+        self.assertIn("mockup", self.new(ui="yes", design=self.design(mockup=False)).stderr)
+        self.assertIn("ui-ux-pro-max", self.new(ui="yes", design=self.design(evidence=False)).stderr)
+        self.assertIn("--ui yes", self.new(ui="no", design=self.design()).stderr)
+        self.assertIn("vòng", self.new(ui="yes", design=self.design(), qa=self.qa("feat", "yes", rounds=2)).stderr)  # UI cần 3 vòng
+        self.assertIn("Duyệt thiết kế", self.new(ui="yes", design=self.design(), qa=self.qa("feat", "yes", drop=("Duyệt thiết kế",))).stderr)
+
+    def test_ui_changed_mockup_needs_new_approval(self):
+        d = self.design()
+        self.approve(self.code(ui="yes", design=d))
+        (d / "mockup.html").write_text("<html>mockup đã sửa sau khi duyệt</html>", encoding="utf-8")
+        self.assertNotEqual(self.new(ui="yes", design=d, approve=False).returncode, 0)  # sửa mockup → phải duyệt lại
+        r = self.new(ui="yes", design=d)  # duyệt lại với nội dung mới
+        self.assertEqual(r.returncode, 0, r.stderr)
+        base = self.task_file()
+        text = base.read_text(encoding="utf-8")
+        self.assertIn("ui: yes", text)
+        self.assertIn("## 6b. Thiết kế giao diện", text)
+        self.assertIn("design/feat-0001/", text)
+        self.assertTrue((base.parent / "design/feat-0001/mockup.html").exists())
+        self.assertTrue((base.parent / "design/feat-0001/ui-ux-pro-max.md").exists())
+        self.assertEqual(run("validate.py").returncode, 0)
+
+    def test_ui_close_needs_screens(self):
+        self.mk(ui="yes", design=self.design(extra="x"))
+        self.finish("feat-0001")
+        r = self.close("feat-0001")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("ảnh chụp", r.stderr)
+        shots = self.task_file().parent / "design/feat-0001/screens"
+        shots.mkdir()
+        for w in ("390", "768", "1280"):
+            for th in ("light", "dark"):
+                if (w, th) != ("1280", "dark"):
+                    (shots / ("login-%s-%s.png" % (w, th))).write_bytes(b"png")
+        self.assertIn("1280-dark", self.close("feat-0001").stderr)  # thiếu đúng một ảnh
+        (shots / "login-1280-dark.png").write_bytes(b"png")
+        self.assertIn("nhắc tới ảnh chụp", self.close("feat-0001").stderr)  # report phải nhắc
+        r = self.close("feat-0001", report=LONG + " Đã chụp ảnh chụp 390/768/1280 sáng tối trong screens/.")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_validate_warns_ui_mismatch_and_legacy(self):
+        self.mk(regc="+ route:/zz")
+        self.assertEqual(self.go("feat-0001", "in-progress").returncode, 0)
+        r = run("registry.py", "add", "--task", "feat-0001", "--id", "route:/zz", "--name", "zz", "--desc", "trang", "--file", "src/app/(site)/zz/page.tsx")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        f = self.tmp / "src/app/(site)/zz/page.tsx"
+        f.parent.mkdir(parents=True)
+        f.write_text("export default function P() { return null }\n", encoding="utf-8")
+        self.assertIn("ui no nhưng registry có mục giao diện", run("validate.py").stdout)
+        # task cũ không có trường ui là legacy: bỏ trường ui và mục 6b thì vẫn hợp lệ, không cảnh báo
+        task = self.task_file()
+        t = task.read_text(encoding="utf-8")
+        t = re.sub(r"^ui: .*\n|^approval: .*\n", "", t, flags=re.M)
+        t = re.sub(r"## 6b\. Thiết kế giao diện.*?(?=## 7\.)", "", t, flags=re.S)
+        task.write_text(t, encoding="utf-8")
+        out = run("validate.py")
+        self.assertNotIn("ui no nhưng", out.stdout)
+        self.assertNotIn("6b", out.stdout)
+
+    def test_guard_and_hook(self):
+        rel = "_bmad-output/implementation-artifacts/approvals/2026-11.jsonl"
+        g = lambda tool_input: run("guard.py", stdin=json.dumps({"tool_input": tool_input}))
+        self.assertEqual(g({"file_path": str(self.tmp / rel)}).returncode, 2)  # Edit/Write bị chặn
+        self.assertEqual(g({"command": "echo '{}' >> %s" % rel}).returncode, 2)
+        self.assertEqual(g({"command": "python3 -c \"open('x/approvals/a.jsonl','a')\""}).returncode, 2)
+        self.assertEqual(g({"command": "cat %s" % rel}).returncode, 0)  # chỉ đọc thì được
+        self.assertEqual(g({"command": "ls docs"}).returncode, 0)
+        # hook: không có 'duyệt <mã>' thì không ghi gì; có thì ghi nguyên văn
+        self.approve("x", "chào, tiếp tục")
+        self.assertFalse((self.tmp / "_bmad-output/implementation-artifacts/approvals").exists())
+        self.approve("abcdef12", "Tôi duyệt abcdef12 nhé")
+        rec = json.loads(next((self.tmp / "_bmad-output/implementation-artifacts/approvals").glob("*.jsonl")).read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(rec["code"], "abcdef12")
+        self.assertEqual(rec["text"], "Tôi duyệt abcdef12 nhé")
 
 
 if __name__ == "__main__":

@@ -28,7 +28,8 @@ File task độc lập ở `_bmad-output/implementation-artifacts/work/epic-*/st
 - Tự đóng task khi code-review xanh và registry khớp.
 
 ## Bị cấm
-- Suy diễn xác nhận của người dùng.
+- Suy diễn xác nhận của người dùng; tự điền hay tự gõ `duyệt <mã>`; coi kết quả công cụ hỏi nhanh là phê duyệt cuối.
+- Tạo task giao diện khi chưa khai `--ui`, chưa có mockup được duyệt, hoặc chưa chạy `ui-ux-pro-max`.
 
 ## Điều kiện bắt đầu / kết thúc
 - Bắt đầu: Có yêu cầu thô.

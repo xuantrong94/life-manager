@@ -9,6 +9,25 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/work/guard.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/work/guard.py\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/work/approve_hook.py\""
+          }
+        ]
       }
     ]
   }

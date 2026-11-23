@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
+from pathlib import Path
 
 import common as c
 import registry as reg
@@ -65,7 +67,9 @@ def main():
     a.add_argument("--analysis", required=True)
     a.add_argument("--dup", required=True, help="mục 5: 'Không có: <từ khóa>' hoặc bảng 7 cột (hoặc @file)")
     a.add_argument("--tech", required=True, help="mục 6: mô tả kỹ thuật (hoặc @file)")
-    a.add_argument("--confirmation", required=True, help="nguyên văn xác nhận của người dùng")
+    a.add_argument("--ui", required=True, choices=c.UI_VALUES, help="task có giao diện không (bắt buộc khai báo); yes cần --design-dir")
+    a.add_argument("--design-dir", default="", help="thư mục thiết kế (mockup*, ui-ux-pro-max.md, prompt/asset) khi --ui yes")
+    a.add_argument("--prepare", action="store_true", help="chỉ kiểm tra và in mã cần người dùng duyệt (gõ 'duyệt <mã>' trong chat)")
     a.add_argument("--criteria", required=True)
     a.add_argument("--checklist", required=True, help="'- [ ] ...' (hoặc @file)")
     a.add_argument("--registry-changes", required=True, help="'none: lý do' hoặc '+ fn:x …' (hoặc @file)")
@@ -74,18 +78,12 @@ def main():
     a.add_argument("--fr", default="", help="mã FR trong PRD, cách nhau dấu phẩy")
     a.add_argument("--phu", default="", help="mã NFR/AR/UX-DR trong epics.md (task epic 1–6 cần ít nhất một mã ở --fr hoặc --phu; epic 0 để trống)")
     a.add_argument("--speckit-dir", required=True)
-    a.add_argument("--interview-done", action="store_true")
     a.add_argument("--registry-checked", action="store_true", help="đã tra docs/project-state/ bằng registry.py find")
-    a.add_argument("--confirmed-by-user", action="store_true")
     a.add_argument("--allow-unknown-story", action="store_true")
     x = a.parse_args()
 
-    if not x.interview_done:
-        c.die("Chưa có phỏng vấn của Spec Kit (--interview-done). Chạy skill bmad-task để phỏng vấn trước khi tạo task.")
     if not x.registry_checked:
         c.die("Chưa đối chiếu registry (--registry-checked): chạy registry.py find cho từng khái niệm và hỏi người dùng các điểm trùng.")
-    if not x.confirmed_by_user:
-        c.die("Người dùng chưa xác nhận (--confirmed-by-user).")
     spec = c.ROOT / x.speckit_dir
     if not (spec / "spec.md").exists():
         c.die("Không thấy %s/spec.md: Spec Kit chưa tạo spec cho task này." % x.speckit_dir)
@@ -99,13 +97,29 @@ def main():
     if not desc or len(desc) > 200:
         c.die("--description phải có nội dung và ≤ 200 ký tự (đang %d)." % len(desc))
 
-    texts = {k: c.val(getattr(x, k)) for k in ("raw", "qa", "analysis", "dup", "tech", "confirmation", "criteria", "checklist", "registry_changes")}
+    texts = {k: c.val(getattr(x, k)) for k in ("raw", "qa", "analysis", "dup", "tech", "criteria", "checklist", "registry_changes")}
     for k, v in texts.items():
         if not v:
             c.die("Mục '%s' đang rỗng." % k)
     if not re.search(r"^\s*- \[ \]", texts["checklist"], re.M):
         c.die("Checklist phải có ít nhất một dòng '- [ ] ...'.")
-    errs = check_dup_table(texts["dup"]) + check_registry_changes(texts["registry_changes"])
+    errs = check_dup_table(texts["dup"]) + check_registry_changes(texts["registry_changes"]) + c.check_interview(texts["qa"], x.type, x.ui)
+    design = None
+    if x.ui == "yes":
+        design = Path(x.design_dir) if x.design_dir else None
+        if design is not None and not design.is_absolute():
+            design = c.ROOT / design
+        if design is None or not design.is_dir():
+            errs.append("Task có giao diện (--ui yes) cần --design-dir trỏ tới thư mục thiết kế (mockup*, ui-ux-pro-max.md).")
+        else:
+            names = [f.name for f in design.iterdir() if f.is_file()]
+            if not any(n.lower().startswith("mockup") for n in names):
+                errs.append("Thư mục thiết kế thiếu file mockup* (HTML, ảnh, PDF hoặc .url dẫn tới Figma/v0).")
+            ev = design / "ui-ux-pro-max.md"
+            if not ev.exists() or len(ev.read_text(encoding="utf-8").strip()) < 40:
+                errs.append("Thư mục thiết kế thiếu ui-ux-pro-max.md (truy vấn đã chạy và kết quả áp dụng, ≥ 40 ký tự).")
+    elif x.design_dir:
+        errs.append("--design-dir chỉ dùng khi --ui yes.")
     blocked = split_ids(x.blocked_by)
     related = split_ids(x.related)
     frs = list(dict.fromkeys(split_ids(x.fr)))
@@ -117,19 +131,36 @@ def main():
     if errs:
         c.die("Không tạo task:\n  - " + "\n  - ".join(errs))
 
+    parts = {"type": x.type, "epic": x.epic, "story": x.story, "title": x.title, "description": desc, "ui": x.ui, "blocked_by": blocked, "related": related, "fr": frs, "phu": phus, **texts}
+    code = c.approval_code(parts, design)
+    if x.prepare:
+        print("Đạt mọi kiểm tra tự động. Nội dung đã sẵn sàng để người dùng duyệt.\nMã duyệt: %s\nNgười dùng phải TỰ GÕ trong chat: duyệt %s\n(Đổi bất kỳ chữ nào trong nội dung hoặc thiết kế thì mã đổi, phải duyệt lại.)" % (code, code))
+        return
+    appr = c.find_approval(code)
+    if not appr:
+        c.die("Chưa có phê duyệt của người dùng cho nội dung này. Chạy lại với --prepare để lấy mã, rồi nhờ người dùng tự gõ trong chat: duyệt %s (hook UserPromptSubmit ghi lại; agent không tự khai được)." % code)
+
     n = c.next_number()
     tid = "%s-%04d" % (x.type, n)
     d = c.WORK / ("epic-%s-%s" % (x.epic, c.slugify(x.epic_slug))) / ("story-%s-%s" % (x.story, c.slugify(x.story_slug)))
     path = d / ("%s-%s.md" % (tid, c.slugify(x.title)))
     created = c.stamp()
     text = c.TEMPLATE.read_text(encoding="utf-8")
-    fields = {"id": tid, "type": x.type, "epic": x.epic, "story": x.story, "title": x.title.replace('"', "'"), "description": desc.replace('"', "'"),
+    confirmation = "Duyệt %s — nguyên văn người dùng: «%s» (%s)" % (code, " ".join(appr.get("text", "").split())[:300], appr.get("ts", ""))
+    if x.ui == "yes":
+        rel = "design/%s/" % tid
+        design_text = ("- Mockup và tài liệu thiết kế: [%s](%s)\n- Bằng chứng chạy ui-ux-pro-max: [%sui-ux-pro-max.md](%sui-ux-pro-max.md)\n- Mã duyệt: `%s` (đã duyệt cùng nội dung task)\n- Ảnh chụp khi đóng task: `%sscreens/` (390, 768, 1280 × light, dark)" % (rel, rel, rel, rel, code, rel))
+    else:
+        design_text = "Không có giao diện (`ui: no`)."
+    fields = {"ui": x.ui, "approval": code, "design": design_text, "confirmation": confirmation, "id": tid, "type": x.type, "epic": x.epic, "story": x.story, "title": x.title.replace('"', "'"), "description": desc.replace('"', "'"),
               "created": created, "speckit_dir": x.speckit_dir, "blocked_by": ", ".join(blocked), "related": ", ".join(related), "fr": ", ".join(frs), "phu": ", ".join(phus), **texts}
     for k, v in fields.items():
         text = text.replace("{%s}" % k, v)
     # Ghi nhật ký TRƯỚC; lỗi thì không tạo task.
     c.log_entry(tid, "created", "Tạo task '%s' (epic %s, story %s) sau phỏng vấn Spec Kit (%s), đối chiếu registry và xác nhận của người dùng." % (x.title, x.epic, x.story, x.speckit_dir))
     d.mkdir(parents=True, exist_ok=True)
+    if design is not None:
+        shutil.copytree(design, d / "design" / tid)
     path.write_text(text, encoding="utf-8")
     c.rebuild_index()
     reg.sync_features()

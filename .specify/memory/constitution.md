@@ -10,6 +10,12 @@ Spec Kit chỉ chạy khi BMAD (skill `bmad-task`) gửi yêu cầu thô tới. 
 ### II. Không phỏng vấn thì không có task (NON-NEGOTIABLE)
 Phải chạy `speckit-specify` → `speckit-clarify` (lặp) → `speckit-analyze` và có xác nhận nguyên văn của người dùng trước khi tạo task. `spec.md` phải có mục `## Clarifications`.
 
+### II-b. Xác nhận chỉ hợp lệ khi người dùng tự gõ và hook ghi lại (NON-NEGOTIABLE)
+Agent không được tự khai "người dùng đã xác nhận" và không được coi kết quả của công cụ hỏi nhanh là xác nhận cuối. Task chỉ được tạo khi người dùng **tự gõ trong chat** `duyệt <mã>`; mã gắn với nội dung task và thiết kế (đổi nội dung thì phải duyệt lại); hook `UserPromptSubmit` ghi nguyên văn vào thư mục phê duyệt mà agent không được ghi. Phỏng vấn phải đạt số vòng và chủ đề bắt buộc theo loại task (`docs/phong-van-chu-de.md`); `qa` là bảng vòng → chủ đề → câu hỏi → trả lời.
+
+### II-c. Task giao diện phải có mockup được duyệt (NON-NEGOTIABLE)
+Mọi task khai `--ui yes` phải có mockup được người dùng duyệt **trước** khi tạo task, lưu ở `design/<task-id>/` cạnh task và liên kết trong mục "Thiết kế giao diện", kèm bằng chứng đã chạy skill `ui-ux-pro-max`. Khi đóng task phải có ảnh chụp thật 390/768/1280, sáng và tối, ghi trong report. Mọi task phải khai `--ui yes|no`; `validate.py` cảnh báo khi khai `no` nhưng registry có route/component giao diện.
+
 ### III. Không task thì không code (NON-NEGOTIABLE)
 Mọi thay đổi mã nguồn thuộc một task `feat` hoặc `bug` đang `in-progress`. Task `docs` chỉ sửa tài liệu. Hook `scripts/work/guard.py` thi hành luật này.
 
@@ -45,4 +51,4 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 
 Hiến chương này ưu tiên hơn thói quen cá nhân của agent. Sửa đổi cần Kyle (người dùng) đồng ý, ghi nhật ký và tăng phiên bản. `AGENTS.md` chỉ chứa quy ước tổng quát, bảng tóm tắt agent và con trỏ; mô tả chi tiết từng agent nằm trong `agents/`.
 
-**Version**: 1.1.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
+**Version**: 1.2.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23

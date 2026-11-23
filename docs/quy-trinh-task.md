@@ -38,16 +38,22 @@ Trạng thái: `ready`, `in-progress`, `blocked`, `review`, `done`, `cancelled`.
 
 | Từ → Đến | Lệnh | Điều kiện bắt buộc | Hiệu ứng |
 |---|---|---|---|
-| (tạo) → `ready` | `new_task.py` | Đủ `--interview-done`, `--registry-checked`, `--confirmed-by-user`; `spec.md` có `## Clarifications`; mục 5 là `Không có: <từ khóa>` hoặc bảng 7 cột mỗi dòng có quyết định ∈ {Tái sử dụng, Mở rộng, Tạo mới} + lý do + nguyên văn người dùng; mục 6, 7, 8 không rỗng; checklist ≥ 1 mục `- [ ]`; mục 10 là `none: <lý do>` hoặc dòng `+/~/- <id>`; `description` ≤ 200 ký tự; story có trong `epics.md`; mọi id ở `blocked_by`/`related` tồn tại, loại quan hệ hợp lệ | nhật ký `created`; cập nhật INDEX |
+| (tạo) → `ready` | `new_task.py` | `--registry-checked`; khai `--ui yes\|no` (yes: `--design-dir` có `mockup*` và `ui-ux-pro-max.md`); `qa` là bảng vòng → chủ đề → câu hỏi → trả lời đủ số vòng và chủ đề bắt buộc ([phong-van-chu-de.md](phong-van-chu-de.md)); có bản ghi phê duyệt do hook ghi khớp mã nội dung (người dùng tự gõ `duyệt <mã>`); `spec.md` có `## Clarifications`; mục 5 là `Không có: <từ khóa>` hoặc bảng 7 cột mỗi dòng có quyết định ∈ {Tái sử dụng, Mở rộng, Tạo mới} + lý do + nguyên văn người dùng; mục 6, 7, 8 không rỗng; checklist ≥ 1 mục `- [ ]`; mục 10 là `none: <lý do>` hoặc dòng `+/~/- <id>`; `description` ≤ 200 ký tự; story có trong `epics.md`; mọi id ở `blocked_by`/`related` tồn tại, loại quan hệ hợp lệ | nhật ký `created`; cập nhật INDEX |
 | `ready` → `in-progress` | `set_status.py <id> in-progress` | Mọi task trong `blocked_by` đã `done`; không có task nào khác `in-progress` | `started`; hook mở quyền sửa code (`feat|bug`) |
 | `in-progress` → `blocked` | `set_status.py <id> blocked --note "…"` hoặc `--blocked-by <id>` | Có lý do (`--note`) hoặc id task chặn (tồn tại, chưa `done`, khác chính nó) | ghi `blocked_reason`/`blocked_by`; `blocked`; hết quyền sửa code |
 | `blocked` → `in-progress` | `set_status.py <id> in-progress --note "…"` | Mọi `blocked_by` đã `done`; `--note` nêu điều kiện chặn đã hết; không có task khác `in-progress` | `unblocked` |
 | `in-progress` → `review` | `set_status.py <id> review` | Mọi mục checklist là `[x]` (mục bỏ làm: xóa khỏi checklist và `log.py note` lý do); mục 10 khớp registry (mỗi id khai báo có trong `project-state/` mang id task này, và registry không có mục nào do task này ghi mà chưa khai báo); `registry.py check` xanh; kiểm tra task hợp lệ | `review` |
 | `review` → `in-progress` | `set_status.py <id> in-progress --note "…"` | `--note` ghi phát hiện review cần sửa; không có task khác `in-progress` | `started` |
-| `review` → `done` | `close_task.py <id> --report … --review-summary … --open-findings 0 --summary …` | `--open-findings` = 0; report ≥ 40 ký tự (đã làm · kiểm thử · lệch kế hoạch · việc còn lại); checklist đủ; mục 10 khớp registry; `registry.py check` xanh | `done`, `closed`, `closed_by: agent`, dòng CHANGELOG, mục "Kết quả code-review" trong mục 12, nhật ký, INDEX |
+| `review` → `done` | `close_task.py <id> --report … --review-summary … --open-findings 0 --summary …` | `--open-findings` = 0; task `ui: yes` có ảnh chụp thật 390/768/1280 × light/dark trong `design/<id>/screens/` và report nhắc tới ảnh chụp; report ≥ 40 ký tự (đã làm · kiểm thử · lệch kế hoạch · việc còn lại); checklist đủ; mục 10 khớp registry; `registry.py check` xanh | `done`, `closed`, `closed_by: agent`, dòng CHANGELOG, mục "Kết quả code-review" trong mục 12, nhật ký, INDEX |
 | `ready`/`in-progress`/`blocked`/`review` → `cancelled` | `set_status.py <id> cancelled --by-user "<nguyên văn>" --note "…"` | Chỉ khi người dùng yêu cầu: trích nguyên văn (≥ 5 ký tự) + lý do | mục registry do task tạo → `removed`; mục task chuyển planned → active được trả về `planned`; nhật ký |
 
 Không được: `ready → review`, `ready → blocked`, `review → blocked`, `* → done` bằng `set_status.py`, mọi chuyển từ `done`/`cancelled`.
+
+## Cổng phỏng vấn, thiết kế và phê duyệt
+1. **Phỏng vấn đủ sâu:** Spec Kit hỏi theo danh sách chủ đề bắt buộc của loại task (feat ≥ 2 vòng, bug ≥ 2, docs ≥ 1, giao diện ≥ 3 vòng và thêm chủ đề giao diện). Mỗi câu hỏi gửi cho người dùng thật và ghi vào bảng `qa`.
+2. **Task giao diện (`--ui yes`):** chạy `ui-ux-pro-max`, dựng mockup, đưa cho người dùng xem; thư mục thiết kế gồm `mockup*`, `ui-ux-pro-max.md` (truy vấn đã chạy, kết quả áp dụng), prompt/asset nếu có. Khi tạo task, thư mục được sao vào `design/<task-id>/` cạnh task và liên kết trong mục "Thiết kế giao diện" (6b).
+3. **Phê duyệt kiểm chứng được:** `new_task.py … --prepare` kiểm mọi điều kiện và in mã (hash nội dung task + thiết kế). Người dùng **tự gõ** `duyệt <mã>` trong chat; hook `UserPromptSubmit` (`approve_hook.py`) ghi nguyên văn vào thư mục phê duyệt `_bmad-output/implementation-artifacts/approvals`. Chạy lại `new_task.py` (không `--prepare`) mới tạo task và chép nguyên văn vào mục 7. Đổi bất kỳ chữ nào thì mã đổi, phải duyệt lại. Không còn cờ tự khai `--confirmed-by-user`.
+4. **Đóng task giao diện:** ảnh chụp thật trước khi `done` (không cần duyệt lại); lệch với mockup thì ghi lý do trong report.
 
 ## Cấu trúc
 ```text
@@ -66,9 +72,9 @@ _bmad/custom/bmad-build.toml          ép bmad-build chạy trong khuôn khổ t
 ```
 
 ## File task
-Frontmatter: `id`, `type` (bug|feat|docs), `epic`, `story`, `title`, `description` (1 câu ≤ 200 ký tự), `status`, `interview_done`, `confirmed_by_user`, `registry_checked`, `blocked_by` (danh sách id), `blocked_reason`, `related` (danh sách `id:loại`, loại ∈ relates|duplicates|follows|fixes), `fr` (mã FR trong PRD), `phu` (mã NFR/AR/UX-DR trong epics.md); task epic 1–6 cần ít nhất một mã ở `fr` hoặc `phu`, mỗi mã phải thuộc story của task theo hai bảng phủ trong `epics.md` (nguồn duy nhất); epic 0 để cả hai là `[]`, `created`, `closed`, `closed_by` (agent|user), `speckit_dir`.
+Frontmatter: `id`, `type` (bug|feat|docs), `epic`, `story`, `title`, `description` (1 câu ≤ 200 ký tự), `status`, `interview_done`, `confirmed_by_user`, `registry_checked`, `blocked_by` (danh sách id), `blocked_reason`, `related` (danh sách `id:loại`, loại ∈ relates|duplicates|follows|fixes), `fr` (mã FR trong PRD), `phu` (mã NFR/AR/UX-DR trong epics.md); task epic 1–6 cần ít nhất một mã ở `fr` hoặc `phu`, mỗi mã phải thuộc story của task theo hai bảng phủ trong `epics.md` (nguồn duy nhất); epic 0 để cả hai là `[]`, `created`, `closed`, `closed_by` (agent|user), `speckit_dir`, `ui` (yes|no; task cũ không có là legacy), `approval` (mã duyệt).
 
-12 mục: 1 Mô tả · 2 Yêu cầu thô · 3 Làm rõ · 4 Phân tích và gợi ý · 5 Đối chiếu trùng lặp · 6 Mô tả kỹ thuật · 7 Xác nhận của người dùng · 8 Phạm vi và tiêu chí chấp nhận · 9 Checklist · 10 Thay đổi registry · 11 Nhật ký task · 12 Kết quả và Report (gồm "Kết quả code-review").
+12 mục (thêm 6b cho task mới): 1 Mô tả · 2 Yêu cầu thô · 3 Làm rõ · 4 Phân tích và gợi ý · 5 Đối chiếu trùng lặp · 6 Mô tả kỹ thuật · 6b Thiết kế giao diện · 7 Xác nhận của người dùng · 8 Phạm vi và tiêu chí chấp nhận · 9 Checklist · 10 Thay đổi registry · 11 Nhật ký task · 12 Kết quả và Report (gồm "Kết quả code-review").
 
 Mục 5 (nếu có điểm trùng) là bảng 7 cột: `mục registry cũ | ý định mới | giống/khác | mức cần thiết | quyết định | lý do | nguyên văn người dùng`.
 
@@ -81,7 +87,7 @@ Tra: `registry.py find <từ khóa>` · đếm: `registry.py stats` · ghi (ch�
 ## Lệnh (python3, chạy ở gốc dự án)
 | Việc | Lệnh |
 |---|---|
-| Tạo task | `new_task.py` (xem `bmad-task/SKILL.md` Pha C) |
+| Tạo task | `new_task.py … --prepare`, rồi (sau khi người dùng gõ `duyệt <mã>`) `new_task.py …` (xem `bmad-task/SKILL.md` Pha C) |
 | Chuyển trạng thái | `set_status.py <id> in-progress\|blocked\|review\|cancelled [--note …] [--by-user …] [--blocked-by …]` |
 | Tick checklist | `set_status.py <id> --tick 1 2` |
 | Ghi nhật ký | `log.py <id> note\|clarified "…"` |
@@ -102,11 +108,12 @@ Từ điển thuật ngữ của sản phẩm (Việc, Sự kiện, Khu vực…
 | **FR** | Yêu cầu chức năng đánh số trong PRD (FR-1…); chỉ FR có trạng thái trong `features.md`. |
 | **NFR, AR, UX-DR** | Yêu cầu phi chức năng (PRD), yêu cầu kiến trúc và yêu cầu UX (kho trong `epics.md`); task nêu qua trường `phu`. |
 | **hiến chương** | `.specify/memory/constitution.md`: nguồn của luật cứng. |
-| **hook** | `scripts/work/guard.py`: chặn sửa mã khi không có task `in-progress`. |
+| **hook** | `scripts/work/guard.py`: chặn sửa mã khi không có task `in-progress` và chặn agent ghi thư mục phê duyệt; `scripts/work/approve_hook.py`: ghi phê duyệt khi người dùng gõ `duyệt <mã>`. |
+| **mã duyệt** | 8 ký tự hex = hash nội dung task và thiết kế; người dùng gõ `duyệt <mã>` để xác nhận tạo task. |
 | **làm rõ** | Pha Spec Kit hỏi lại người dùng, tra registry và lập checklist trước khi có task. |
 
 ## Giới hạn đã biết
-- Hook chỉ chặn công cụ Edit/Write của Claude, không chặn lệnh shell ghi file.
+- Hook chặn công cụ Edit/Write của Claude; lệnh shell chỉ bị chặn khi ghi vào thư mục phê duyệt (khớp theo đường dẫn trong lệnh, đường dẫn ngụy trang không bắt được); người dùng tự sửa file thì không bị chặn.
 - `registry.py check` quét bằng regex trên TypeScript (không dùng AST): bắt `export function|const|class|enum` trong `src/lib/`, `src/components/shared/`, `src/features/*/{logic,queries,actions,constants}.ts`, trang/route, `pgTable`; không bắt `export default`, kiểu, re-export. Trùng tên export chỉ cảnh báo.
 - Chưa có git: `speckit-specify` bỏ qua bước tạo nhánh.
 - `speckit-implement` đã chuyển sang `.claude/skills-disabled/`; vài skill Spec Kit (converge, analyze, checklist) và `.specify/integrations/claude.manifest.json` vẫn nhắc nó trong văn bản/danh mục: bỏ qua, xem [README](../.claude/skills-disabled/README.md).

@@ -35,7 +35,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0011](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/feat-0011-cong-thiet-ke-ui-phong-van-du-sau-va-xac-nhan-kiem.md) | feat | ready | 0/12 | — | Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được |
+| [feat-0011](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/feat-0011-cong-thiet-ke-ui-phong-van-du-sau-va-xac-nhan-kiem.md) | feat | done | 12/12 | — | Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được |
 
 ## Epic 1 — Nền tảng và Tài khoản
 

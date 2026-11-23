@@ -62,6 +62,24 @@ def epics_errors():
     return errs
 
 
+def ui_warnings():
+    """Cảnh báo (không chặn): task ui: no nhưng registry của task có route/component giao diện."""
+    warns = []
+    tasks = {m.get("id"): m for _, m, _ in c.all_tasks() if m.get("ui") == "no"}
+    if not tasks or not c.REGISTRY_DIR.exists():
+        return warns
+    for f in sorted(c.REGISTRY_DIR.glob("*.md")):
+        if f.name in ("INDEX.md", "locations.md", "features.md"):
+            continue
+        for ln in f.read_text(encoding="utf-8").splitlines():
+            if not ln.startswith("|") or not re.search(r"src/(?:app/(?!api/)|components/)|\.tsx", ln):
+                continue
+            for tid in tasks:
+                if tid in ln:
+                    warns.append("%s: ui no nhưng registry có mục giao diện: %s" % (tid, ln.split("|")[1].strip()))
+    return list(dict.fromkeys(warns))
+
+
 def validate_all(with_registry: bool = True):
     errs = []
     tasks = c.all_tasks()
@@ -104,6 +122,16 @@ def validate_all(with_registry: bool = True):
             errs.append("%s: description > 200 ký tự" % rel)
         if meta.get("interview_done") != "true" or meta.get("confirmed_by_user") != "true" or meta.get("registry_checked") != "true":
             errs.append("%s: chưa interview/đối chiếu registry/xác nhận" % rel)
+        if "ui" in meta:  # task cũ không có trường ui là legacy, không bị kiểm
+            if meta.get("ui") not in c.UI_VALUES:
+                errs.append("%s: trường ui phải là yes hoặc no" % rel)
+            if c.H_DESIGN not in body:
+                errs.append("%s: thiếu mục '%s'" % (rel, c.H_DESIGN))
+            if meta.get("ui") == "yes":
+                if not (p.parent / "design" / tid).is_dir():
+                    errs.append("%s: ui yes nhưng thiếu thư mục design/%s" % (rel, tid))
+                if not meta.get("approval"):
+                    errs.append("%s: ui yes nhưng thiếu mã duyệt (approval)" % rel)
         for h in c.SECTIONS:
             if h not in body:
                 errs.append("%s: thiếu mục '%s'" % (rel, h))
@@ -141,6 +169,8 @@ def validate_all(with_registry: bool = True):
 
 if __name__ == "__main__":
     e = validate_all() + ui_token_errors() + epics_errors()  # token giao diện chỉ kiểm khi chạy validate.py, không chặn chuyển trạng thái task
+    for w in ui_warnings():
+        print("! " + w)
     if e:
         print("\n".join("✗ " + x for x in e))
         sys.exit(1)

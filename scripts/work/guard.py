@@ -15,6 +15,16 @@ try:
 except Exception:
     sys.exit(0)
 ti = data.get("tool_input") or {}
+APPROVALS_REL = "_bmad-output/implementation-artifacts/approvals"
+READ_ONLY = ("cat ", "ls ", "head ", "tail ", "grep ", "wc ", "rg ")
+cmd = ti.get("command")
+if isinstance(cmd, str):  # công cụ Bash: chỉ chặn việc GHI vào thư mục phê duyệt (do hook ghi, agent không được đụng)
+    stripped = cmd.strip()
+    pure_read = stripped.startswith(READ_ONLY) and not any(t in stripped for t in (">", "tee ", "&&", ";", "|", "$("))
+    if (APPROVALS_REL in cmd or "approvals/" in cmd) and not pure_read:
+        print("CHẶN: thư mục phê duyệt (%s) chỉ do hook UserPromptSubmit ghi khi NGƯỜI DÙNG gõ 'duyệt <mã>'. Agent không được ghi hay sửa." % APPROVALS_REL, file=sys.stderr)
+        sys.exit(2)
+    sys.exit(0)
 fp = ti.get("file_path") or ti.get("notebook_path") or ""
 if not fp:
     sys.exit(0)
@@ -22,6 +32,9 @@ try:
     rel = Path(fp).resolve().relative_to(c.ROOT).as_posix()
 except ValueError:
     sys.exit(0)  # ngoài dự án
+if rel.startswith(APPROVALS_REL):
+    print("CHẶN: thư mục phê duyệt (%s) chỉ do hook UserPromptSubmit ghi khi NGƯỜI DÙNG gõ 'duyệt <mã>'." % APPROVALS_REL, file=sys.stderr)
+    sys.exit(2)
 active = []
 for p in c.task_files():
     m, _ = c.load(p)

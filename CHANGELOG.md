@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Cổng thiết kế UI, phỏng vấn đủ sâu và phê duyệt kiểm chứng được qua hook (feat-0011)
 - DB Postgres + Drizzle, đăng ký/đăng nhập email (Better Auth), proxy bảo vệ route, requireUser, đăng xuất (feat-0010)
 - Chuỗi giao diện t(key) và hàm ngày giờ nền tảng (múi giờ VN, tuần thứ Hai, định dạng vi-VN) (feat-0009)
 - Khởi tạo dự án Next.js 16 (TS strict, Tailwind 4, ESLint+Prettier, Vitest, Playwright, cn(), font Be Vietnam Pro, trang giữ chỗ) (feat-0008)

@@ -9,6 +9,8 @@ status: ready
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
+ui: {ui}
+approval: {approval}
 blocked_by: [{blocked_by}]
 blocked_reason: ""
 related: [{related}]
@@ -45,6 +47,11 @@ speckit_dir: {speckit_dir}
 > Module/hàm/hằng/route sẽ tái sử dụng hoặc tạo, kèm id registry và vị trí file theo `docs/project-state/locations.md`.
 
 {tech}
+
+## 6b. Thiết kế giao diện
+> Task có giao diện (`ui: yes`): mockup đã được người dùng duyệt (mã duyệt do hook ghi lại), lưu cạnh task. `ui: no`: ghi rõ không có giao diện.
+
+{design}
 
 ## 7. Xác nhận của người dùng
 {confirmation}

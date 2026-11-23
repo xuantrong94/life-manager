@@ -29,6 +29,14 @@ if t or not d:
 report = c.val(x.report)
 if len(report) < 40:
     c.die("Report quá ngắn (cần: đã làm gì, kiểm thử, lệch kế hoạch, việc còn lại).")
+if meta.get("ui") == "yes":
+    shots = p.parent / "design" / tid / "screens"
+    files = [f.name.lower() for f in shots.iterdir() if f.is_file() and f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")] if shots.is_dir() else []
+    missing = ["%s-%s" % (w, th) for w in c.SCREEN_WIDTHS for th in c.SCREEN_THEMES if not any(w in n and th in n for n in files)]
+    if missing:
+        c.die("Task có giao diện cần ảnh chụp thật trong %s (tên chứa độ rộng và light|dark). Còn thiếu: %s." % (shots.relative_to(c.ROOT).as_posix(), ", ".join(missing)))
+    if "screens" not in report and "ảnh chụp" not in report.lower():
+        c.die("Report của task giao diện phải nhắc tới ảnh chụp (screens/).")
 errs = reg.task_consistency(meta, body) + reg.check(verbose=False)[0] + val.validate_all(with_registry=False)
 if errs:
     c.die("Chưa thể đóng:\n  - " + "\n  - ".join(errs))

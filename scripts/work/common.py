@@ -34,6 +34,7 @@ H_QA = "## 3. Làm rõ"
 H_ANALYSIS = "## 4. Phân tích và gợi ý"
 H_DUP = "## 5. Đối chiếu trùng lặp"
 H_TECH = "## 6. Mô tả kỹ thuật"
+H_DESIGN = "## 6b. Thiết kế giao diện"
 H_CONFIRM = "## 7. Xác nhận của người dùng"
 H_CRIT = "## 8. Phạm vi và tiêu chí chấp nhận"
 H_CHECK = "## 9. Checklist"
@@ -47,6 +48,11 @@ QUOTED_FIELDS = ("epic", "story", "title", "description", "blocked_reason")
 CHANGELOG_SECTION = {"feat": "### Thêm", "bug": "### Sửa", "docs": "### Tài liệu"}
 PLACEHOLDER_REPORT = "_Chưa hoàn thành."
 REGISTRY_DIR = ROOT / "docs" / "project-state"
+APPROVALS = ART / "approvals"
+TOPICS_DOC = ROOT / "docs" / "phong-van-chu-de.md"
+UI_VALUES = ("yes", "no")
+SCREEN_WIDTHS = ("390", "768", "1280")
+SCREEN_THEMES = ("light", "dark")
 CODE_TYPES = ("feat", "bug")
 
 
@@ -396,4 +402,102 @@ def check_refs(items, with_kind: bool = False):
             errs.append("quan hệ '%s' sai (cho phép: %s)" % (it, ", ".join(RELATED_KINDS)))
         if get_meta(tid) is None:
             errs.append("task '%s' không tồn tại" % tid)
+    return errs
+
+
+# ---------- phê duyệt kiểm chứng được (do hook UserPromptSubmit ghi) ----------
+def design_files(design_dir):
+    """Danh sách (tên tương đối, bytes) của thư mục thiết kế, sắp xếp cố định; bỏ thư mục screens/ (ảnh chụp sau khi code)."""
+    if not design_dir:
+        return []
+    root = Path(design_dir)
+    out = []
+    for f in sorted(root.rglob("*")):
+        rel = f.relative_to(root).as_posix()
+        if f.is_file() and not rel.startswith("screens/"):
+            out.append((rel, f.read_bytes()))
+    return out
+
+
+def approval_code(parts: dict, design_dir=None) -> str:
+    """Mã 8 ký tự hex gắn với NỘI DUNG task và thiết kế; đổi bất kỳ chữ nào thì mã đổi, phải duyệt lại."""
+    import hashlib
+    import json
+
+    h = hashlib.sha256()
+    h.update(json.dumps(parts, sort_keys=True, ensure_ascii=False).encode("utf-8"))
+    for rel, data in design_files(design_dir):
+        h.update(b"\0" + rel.encode("utf-8") + b"\0")
+        h.update(data)
+    return h.hexdigest()[:8]
+
+
+def find_approval(code: str):
+    """Bản ghi phê duyệt (dict) mới nhất cho mã; None nếu hook chưa ghi."""
+    import json
+
+    found = None
+    if APPROVALS.exists():
+        for f in sorted(APPROVALS.glob("20*.jsonl")):
+            for ln in f.read_text(encoding="utf-8").splitlines():
+                try:
+                    rec = json.loads(ln)
+                except ValueError:
+                    continue
+                if rec.get("code") == code:
+                    found = rec
+    return found
+
+
+# ---------- phỏng vấn đủ sâu ----------
+def interview_rules():
+    """Đọc khối JSON trong docs/phong-van-chu-de.md: {'feat': {'rounds': 2, 'topics': [...]}, ..., 'ui': {...}}."""
+    import json
+
+    if not TOPICS_DOC.exists():
+        die("Thiếu %s (danh sách chủ đề phỏng vấn bắt buộc)." % TOPICS_DOC.relative_to(ROOT))
+    m = re.search(r"```json\n(.*?)\n```", TOPICS_DOC.read_text(encoding="utf-8"), re.S)
+    if not m:
+        die("%s thiếu khối ```json chủ đề." % TOPICS_DOC.relative_to(ROOT))
+    return json.loads(m.group(1))
+
+
+def parse_qa(text: str):
+    """Bảng '| Vòng | Chủ đề | Câu hỏi | Trả lời |' -> danh sách (vòng, chủ đề, câu hỏi, trả lời)."""
+    rows = []
+    for ln in text.splitlines():
+        if not ln.strip().startswith("|"):
+            continue
+        cells = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(cells) != 4 or set("".join(cells)) <= set("-: "):
+            continue
+        if cells[0].lower() in ("vòng", "vong"):
+            continue
+        rows.append(tuple(cells))
+    return rows
+
+
+def check_interview(qa: str, ty: str, ui: str):
+    """Lỗi nếu thiếu số vòng hoặc chủ đề bắt buộc của loại task (và của giao diện nếu ui=yes)."""
+    rules = interview_rules()
+    base = rules.get(ty) or {}
+    need_rounds = base.get("rounds", 1)
+    topics = list(base.get("topics", []))
+    if ui == "yes":
+        need_rounds = max(need_rounds, rules.get("ui", {}).get("rounds", need_rounds))
+        topics += rules.get("ui", {}).get("topics", [])
+    rows = parse_qa(qa)
+    errs = []
+    if not rows:
+        return ["Làm rõ (qa) phải là bảng '| Vòng | Chủ đề | Câu hỏi | Trả lời |' có ít nhất một dòng."]
+    for r in rows:
+        if not all(r):
+            errs.append("Dòng làm rõ thiếu ô (vòng/chủ đề/câu hỏi/trả lời): %s" % "|".join(r)[:60])
+    rounds = {r[0] for r in rows}
+    if len(rounds) < need_rounds:
+        errs.append("Phỏng vấn mới có %d vòng, loại '%s'%s cần ≥ %d vòng." % (len(rounds), ty, " có giao diện" if ui == "yes" else "", need_rounds))
+    have = {r[1].strip().lower() for r in rows}
+    missing = [t for t in topics if t.lower() not in have]
+    if missing:
+        errs.append("Thiếu chủ đề phỏng vấn bắt buộc: %s (ghi 'Không áp dụng: <lý do>' ở ô trả lời nếu không liên quan)." % "; ".join(missing))
     return errs

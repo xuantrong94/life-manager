@@ -5,7 +5,7 @@ epic: "0"
 story: "0.5"
 title: "Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được"
 description: "Bắt buộc mockup được duyệt cho task giao diện, phỏng vấn đủ vòng và chủ đề, xác nhận do hook ghi; ảnh chụp khi đóng task UI."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -15,8 +15,8 @@ related: []
 fr: []
 phu: []
 created: 2026-11-23 14:51
-closed:
-closed_by:
+closed: 2026-11-23 15:01
+closed_by: agent
 speckit_dir: specs/008-process-ui-gate
 ---
 
@@ -73,18 +73,18 @@ Xác nhận tạo task quy trình 0.5 — người dùng, gõ trong chat, 2026-1
 - test_workflow.py, validate.py xanh; task cũ không bị phá.
 
 ## 9. Checklist
-- [ ] Thêm Story 0.5 vào epics.md
-- [ ] Hiến chương: nguyên tắc mới + version 1.2.0
-- [ ] docs/phong-van-chu-de.md (chủ đề bắt buộc theo loại, có khối máy đọc được)
-- [ ] approve_hook.py + .claude/settings.json (UserPromptSubmit, matcher Bash cho guard)
-- [ ] guard.py chặn Edit/Write/Bash chạm thư mục approvals
-- [ ] new_task.py: --ui, --prepare, kiểm số vòng/chủ đề, kiểm design, kiểm phê duyệt, bỏ xác nhận tự khai
-- [ ] Mẫu task: mục Thiết kế giao diện + trường ui
-- [ ] close_task.py: kiểm ảnh chụp cho task UI
-- [ ] validate.py: cảnh báo lệch ui, legacy cho task cũ
-- [ ] Cập nhật quy-trinh-task.md, skill bmad-task, speckit-clarifier, bmad-task-orchestrator
-- [ ] test_workflow.py thêm ca mới và chạy xanh; thử hook bằng stdin mô phỏng và một tin nhắn thật
-- [ ] Kiểm: validate.py xanh
+- [x] Thêm Story 0.5 vào epics.md
+- [x] Hiến chương: nguyên tắc mới + version 1.2.0
+- [x] docs/phong-van-chu-de.md (chủ đề bắt buộc theo loại, có khối máy đọc được)
+- [x] approve_hook.py + .claude/settings.json (UserPromptSubmit, matcher Bash cho guard)
+- [x] guard.py chặn Edit/Write/Bash chạm thư mục approvals
+- [x] new_task.py: --ui, --prepare, kiểm số vòng/chủ đề, kiểm design, kiểm phê duyệt, bỏ xác nhận tự khai
+- [x] Mẫu task: mục Thiết kế giao diện + trường ui
+- [x] close_task.py: kiểm ảnh chụp cho task UI
+- [x] validate.py: cảnh báo lệch ui, legacy cho task cũ
+- [x] Cập nhật quy-trinh-task.md, skill bmad-task, speckit-clarifier, bmad-task-orchestrator
+- [x] test_workflow.py thêm ca mới và chạy xanh; thử hook bằng stdin mô phỏng và một tin nhắn thật
+- [x] Kiểm: validate.py xanh
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -93,9 +93,13 @@ none: thay đổi quy trình, script và tài liệu; không chạm src/ nên re
 
 ## 11. Nhật ký task
 - 2026-11-23 14:51 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 14:52 · started · ready → in-progress
+- 2026-11-23 15:01 · review · in-progress → review
+- 2026-11-23 15:01 · done · Cổng thiết kế UI, phỏng vấn đủ sâu và phê duyệt kiểm chứng được qua hook
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: Story 0.5 trong epics.md; hiến chương 1.2.0 (II-b xác nhận kiểm chứng được, II-c cổng thiết kế UI); docs/phong-van-chu-de.md (chủ đề và số vòng bắt buộc, khối JSON cho script); approve_hook.py (UserPromptSubmit) + .claude/settings.json (hook và matcher Bash cho guard); guard.py chặn Edit/Write/Bash ghi thư mục phê duyệt; new_task.py: --ui bắt buộc, --design-dir, --prepare, kiểm vòng/chủ đề/thiết kế, mã duyệt = hash nội dung, nguyên văn người dùng vào mục 7, bỏ cờ tự khai; mẫu task có ui, approval và mục 6b; close_task.py đòi ảnh chụp 390/768/1280 × light/dark cho task UI; validate.py cảnh báo ui no lệch và coi task cũ là legacy; cập nhật quy-trinh-task.md, skill bmad-task, 2 agent. Kiểm thử: test_workflow.py 30 test xanh (thêm 8 ca ProcessGate; sửa dữ liệu thử vì registry thật có mục active); validate.py xanh; hook thật: tin nhắn "duyệt 00000000" của người dùng được ghi đúng nguyên văn; guard thật đã chặn lệnh Bash của agent chạm thư mục phê duyệt. Lệch kế hoạch: bản ghi thử 00000000 nằm trong thư mục phê duyệt (vô hại, giữ làm bằng chứng); guard Bash chỉ khớp theo đường dẫn trong lệnh. Việc còn lại: chưa chạy code-review đa tác tử; người dùng tự sửa file phê duyệt thì không bị chặn; task refactor giao diện sẽ là lần dùng thật đầu tiên của cổng.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+

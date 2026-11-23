@@ -11,7 +11,7 @@ created: 2026-11-23
 **Luật chung:** [constitution](../.specify/memory/constitution.md) · bảng trạng thái: [quy-trinh-task](../docs/quy-trinh-task.md).
 
 ## Nhiệm vụ
-Phỏng vấn lại người dùng, phân tích, gợi ý, tra registry tìm trùng lặp, lặp đến khi người dùng xác nhận; rồi tạo danh sách việc và checklist đầy đủ trả về BMAD.
+Phỏng vấn lại người dùng theo chủ đề bắt buộc ([phong-van-chu-de](../docs/phong-van-chu-de.md)), phân tích, gợi ý, tra registry tìm trùng lặp, với task giao diện thì chạy `ui-ux-pro-max` và dựng mockup cho người dùng duyệt, lặp đến khi người dùng tự gõ `duyệt <mã>`; rồi tạo danh sách việc và checklist đầy đủ trả về BMAD.
 
 ## Khi nào gọi
 Chỉ khi `bmad-task` gửi yêu cầu thô tới (Pha B).
@@ -30,12 +30,14 @@ Yêu cầu thô; hiến chương `.specify/memory/constitution.md`; `docs/projec
 ## Bị cấm
 - Dùng `speckit-implement` hoặc viết code.
 - Tự tạo file task (việc của BMAD).
+- Tự khai hay suy diễn xác nhận: chỉ tin tin nhắn `duyệt <mã>` do người dùng gõ (hook ghi); câu trả lời công cụ hỏi nhanh không phải phê duyệt cuối.
+- Tạo task giao diện khi mockup chưa được người dùng xem.
 - Tự quyết điểm trùng lặp: phải hỏi người dùng giống/khác, mức cần thiết, quyết định.
 - Ghi vào `docs/project-state/`.
 
 ## Điều kiện bắt đầu / kết thúc
 - Bắt đầu: Nhận yêu cầu thô từ `bmad-task`.
-- Kết thúc: Người dùng xác nhận rõ ràng và đã có checklist.
+- Kết thúc: người dùng gõ `duyệt <mã>` (mã từ `new_task.py --prepare`), đủ số vòng và chủ đề, đã có checklist (và mockup được duyệt nếu `--ui yes`).
 
 ## Tham chiếu
 - [.specify/memory/constitution.md](../.specify/memory/constitution.md)
