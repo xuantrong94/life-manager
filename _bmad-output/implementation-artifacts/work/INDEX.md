@@ -63,3 +63,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0013](epic-1-nen-tang-va-tai-khoan/story-1.4-cach-ly-du-lieu-giua-nguoi-dung/feat-0013-cach-ly-du-lieu-giua-nguoi-dung.md) | feat | done | 9/9 | FR-2, AR3, AR4, NFR-3 | Cách ly dữ liệu giữa người dùng |
+
+### Story 1.5 — Khung giao diện di động trước
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0014](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0014-khung-dieu-huong-di-dong-truoc-token-va-banner-mat.md) | feat | ready | 0/11 | UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7 | Khung điều hướng di động trước, token và banner mất mạng |

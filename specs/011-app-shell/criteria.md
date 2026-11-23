@@ -1,0 +1,9 @@
+- Cho layout (site) ở điện thoại, khi mở trang, thì có tab bar dưới 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) cao 64px cộng safe-area iPhone, mục đang chọn có aria-current và nhãn màu accent trên nền trắng; nút + nổi 56px không che nội dung (padding dưới đủ).
+- Cho màn từ 768px, khi mở trang, thì có thanh bên thu gọn 96px (icon cộng nhãn); từ 1024px có thanh bên 240px và thanh trên có ô tìm kiếm và nút + Thêm; đổi breakpoint và xoay ngang không mất trạng thái, không nhảy bố cục.
+- Cho mục Thêm, khi chạm, thì mở trang /more liệt kê Thói quen, Thực đơn, Ghi chú, Tìm kiếm, Cài đặt, Đăng xuất; tab Thêm sáng ở /more và khu vực con; Đăng xuất cũng ở cuối thanh bên.
+- Cho 8 khu vực và trang chủ, khi mở, thì hiện trang giữ chỗ EmptyState Khu vực này đang được chuẩn bị. Bạn quay lại sau nhé. trong khung; chưa đăng nhập vẫn chuyển về /login.
+- Cho token trong globals.css, khi hệ thống ở chế độ tối, thì dùng bộ màu tối; không có mã màu hard-code trong component; DESIGN.md và MASTER.md khớp mã hex (có ink-yellow-dark).
+- Cho mất mạng, khi trình duyệt offline, thì hiện banner Không có kết nối… có icon và chữ (role=status), ẩn khi có mạng lại; useOnline trả trạng thái cho story sau; chưa chặn nút nào.
+- Cho trợ năng, khi dùng bàn phím, thì Tab đầu tiên tới link Bỏ qua tới nội dung; nav có aria-label; mọi mục có icon kèm chữ; vùng chạm từ 44px, khoảng cách từ 8px; vòng focus rõ; chữ phóng 200 phần trăm không vỡ; prefers-reduced-motion được tôn trọng; tương phản từ 4.5:1 sáng và tối.
+- Nút + có aria-label Thêm nhanh và chưa mở gì (ghi rõ trong task); trang chủ không còn nút Đăng xuất cũ.
+- pnpm test, lint, build, tsc, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối có trong design/<id>/screens/; chữ phóng 200 phần trăm, reduced-motion và tương phản bản thật được ghi vào report.

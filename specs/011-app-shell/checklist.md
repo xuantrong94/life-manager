@@ -1,0 +1,11 @@
+- [ ] Token: toàn bộ DESIGN.md vào globals.css (sáng, tối, @theme); thêm ink-yellow-dark vào DESIGN.md và MASTER.md; validate.py xanh
+- [ ] src/lib/navigation.ts (NAV_ITEMS, isActive) + khóa chữ nav.* trong vi.ts + tests/unit/navigation.test.ts
+- [ ] AppShell, TabBar, SideNav (rail và thanh bên), QuickAddButton trong src/components/shared; viewport-fit=cover; (site)/layout.tsx
+- [ ] EmptyState (planned thành active) và trang giữ chỗ cho trang chủ và 8 khu vực
+- [ ] Trang /more (khu vực còn lại + Đăng xuất) và Đăng xuất cuối thanh bên (logoutAction có sẵn); bỏ nút cũ ở trang chủ
+- [ ] OnlineProvider, useOnline, OfflineBanner (role=status), kiểm bằng sự kiện offline giả trong trình duyệt
+- [ ] Trợ năng: link Bỏ qua tới nội dung, nav aria-label, aria-current, icon aria-hidden kèm chữ, vùng chạm từ 44px, focus rõ
+- [ ] Kiểm chữ phóng 200 phần trăm và prefers-reduced-motion bằng trình duyệt; xoay ngang và đổi breakpoint 768 và 1024
+- [ ] Ảnh chụp thật 390/768/1280 sáng tối (trang chủ, /more, một khu vực, banner mất mạng, link bỏ qua) vào design/<id>/screens/; đo tương phản bản thật; ghi report
+- [ ] Registry: add cmp:AppShell, TabBar, SideNav, QuickAddButton, OfflineBanner, OnlineProvider, fn:useOnline, const:NAV_ITEMS, fn:isActive, route:/more; update cmp:EmptyState, route:/ và 8 route; locations.md thêm navigation.ts
+- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate
