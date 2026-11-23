@@ -116,7 +116,7 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 | React | 19.3.0 |
 | TypeScript | 5.9.3 (strict) |
 | Tailwind CSS | 4.3.3 |
-| shadcn/ui + Radix | bản mới nhất tương thích Tailwind 4 |
+| shadcn/ui + Radix | shadcn CLI mới nhất (new-york), radix-ui 1.8.1, class-variance-authority 0.7.1 |
 | PostgreSQL | 17 |
 | Drizzle ORM + drizzle-kit | drizzle-orm 0.45.4 (driver postgres 4.1.1), drizzle-kit 0.31.11 |
 | Better Auth | 1.7.27 |

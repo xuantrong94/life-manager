@@ -56,4 +56,4 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0010](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0010-co-so-du-lieu-dang-ky-va-dang-nhap.md) | feat | done | 11/11 | FR-1, AR2, AR3, AR11, AR12, NFR-3, UX-DR14 | Cơ sở dữ liệu, đăng ký và đăng nhập |
-| [feat-0012](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0012-refactor-giao-dien-dang-nhap-va-dang-ky.md) | feat | ready | 0/12 | FR-1, UX-DR14 | Refactor giao diện đăng nhập và đăng ký |
+| [feat-0012](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0012-refactor-giao-dien-dang-nhap-va-dang-ky.md) | feat | done | 12/12 | FR-1, UX-DR14 | Refactor giao diện đăng nhập và đăng ký |

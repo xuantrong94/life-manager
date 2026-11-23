@@ -27,6 +27,7 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việ
 | Trang | `src/app/(site)/<khu vực>/page.tsx`, `src/app/(auth)/…` | |
 | API route | `src/app/api/…/route.ts` | chỉ khi cần (auth, xuất JSON) |
 | Gộp tên lớp CSS (`cn`) | `src/lib/cn.ts` | alias shadcn (`components.json`); không dùng `utils.ts` |
+| Tài nguyên tĩnh (ảnh, banner) | `public/<khu vực>/` | ví dụ `public/auth/banner-wide.webp`; WebP, khai báo width/height, kèm `next/image` |
 | Test | `tests/unit`, `tests/e2e` hoặc cạnh file (`*.test.ts`) | |
 
 Khu vực: `calendar`, `todo`, `finance`, `habits`, `meals`, `notes`, `dashboard`, `search` (tên tiếng Anh trong code).

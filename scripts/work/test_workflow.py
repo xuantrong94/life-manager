@@ -465,6 +465,23 @@ class Registry(Base):
         r = reg("add", "--task", tid, "--id", "fn:getSummary@notes", "--file", "src/features/zzz/queries.ts")
         self.assertIn("không thể chuyển", r.stderr)
 
+    def test_done_task_survives_later_update(self):
+        """Task sau sửa lại mục registry của task đã done: task cũ không bị báo sai."""
+        self.mk(regc="+ fn:formatVnd")
+        self.assertEqual(self.go("feat-0001", "in-progress").returncode, 0)
+        (self.tmp / "src/lib").mkdir(parents=True)
+        (self.tmp / "src/lib/money.ts").write_text("export function formatVnd(n: number) { return String(n) }\n", encoding="utf-8")
+        reg = lambda *a: run("registry.py", *a)
+        self.assertEqual(reg("add", "--task", "feat-0001", "--id", "fn:formatVnd", "--file", "src/lib/money.ts").returncode, 0)
+        self.assertEqual(self.go("feat-0001", "--tick", "1", "2").returncode, 0)
+        self.assertEqual(self.go("feat-0001", "review").returncode, 0)
+        self.assertEqual(self.close("feat-0001").returncode, 0)
+        self.mk(title="Sau", regc="~ fn:formatVnd")
+        self.assertEqual(self.go("feat-0002", "in-progress").returncode, 0)
+        self.assertEqual(reg("update", "--task", "feat-0002", "--id", "fn:formatVnd", "--desc", "mô tả mới").returncode, 0)
+        r = run("validate.py")
+        self.assertEqual(r.returncode, 0, r.stdout)  # feat-0001 (done) vẫn hợp lệ dù mục đã bị feat-0002 sửa
+
     def test_planned_invalid_id_warns(self):
         out = run("registry.py", "check").stdout
         self.assertNotIn("không phải tên export hợp lệ", out)  # dữ liệu hiện tại sạch

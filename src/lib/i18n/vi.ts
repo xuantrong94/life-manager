@@ -8,32 +8,64 @@ export const vi = {
     delete: "Xóa",
     edit: "Sửa",
     today: "Hôm nay",
+    showPassword: "Hiện mật khẩu",
+    hidePassword: "Ẩn mật khẩu",
   },
   auth: {
-    fields: { name: "Tên hiển thị", email: "Email", password: "Mật khẩu" },
+    bannerAlt:
+      "Bàn lập kế hoạch: lịch, danh sách việc, ví, chậu cây và tách trà",
+    fields: {
+      name: "Tên hiển thị",
+      email: "Email",
+      password: "Mật khẩu",
+      confirmPassword: "Nhập lại mật khẩu",
+    },
+    placeholders: {
+      name: "Ví dụ: An Nhiên",
+      email: "ten@email.com",
+      passwordNew: "Nhập ít nhất 8 ký tự",
+      passwordLogin: "Mật khẩu của bạn",
+      confirmPassword: "Nhập lại chính xác mật khẩu",
+    },
+    hints: {
+      passwordMin: "Từ 8 ký tự trở lên.",
+      passwordOk: "✓ Đủ 8 ký tự",
+    },
     login: {
       title: "Chào bạn quay lại",
       subtitle: "Đăng nhập để xem không gian riêng của bạn.",
       submit: "Đăng nhập",
+      pending: "Đang đăng nhập…",
       switchPrompt: "Chưa có tài khoản?",
       switchLink: "Đăng ký",
     },
     register: {
       title: "Tạo tài khoản",
       subtitle: "Chỉ mất một phút để bắt đầu.",
-      passwordHint: "Mật khẩu từ 8 ký tự trở lên.",
       submit: "Đăng ký",
+      pending: "Đang tạo tài khoản…",
       switchPrompt: "Đã có tài khoản?",
       switchLink: "Đăng nhập",
     },
     logout: "Đăng xuất",
     errors: {
+      summaryTitle: "Có {n} chỗ cần sửa",
+      credentialsTitle: "Chưa đăng nhập được",
       invalidCredentials:
         "Email hoặc mật khẩu chưa đúng. Bạn kiểm tra lại rồi thử lần nữa nhé.",
-      invalidRegister:
-        "Thông tin chưa hợp lệ. Bạn kiểm tra email và dùng mật khẩu từ 8 ký tự nhé.",
+      registerFailedTitle: "Chưa tạo được tài khoản",
       registerFailed:
         "Chưa tạo được tài khoản. Bạn kiểm tra lại thông tin hoặc thử đăng nhập nhé.",
+      networkTitle: "Chưa kết nối được",
+      network: "Chưa kết nối được, bạn thử lại nhé.",
+      retry: "Thử lại",
+      nameRequired: "Bạn cho mình biết tên hiển thị nhé.",
+      nameTooLong: "Tên hiển thị tối đa 80 ký tự.",
+      emailInvalid: "Email chưa đúng định dạng, ví dụ ten@email.com.",
+      passwordRequired: "Bạn nhập mật khẩu giúp mình nhé.",
+      passwordShort: "Mật khẩu cần từ 8 ký tự.",
+      passwordLong: "Mật khẩu tối đa 128 ký tự.",
+      confirmMismatch: "Mật khẩu nhập lại chưa khớp. Bạn gõ lại giúp mình nhé.",
     },
   },
 } as const;

@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Refactor giao diện đăng nhập/đăng ký: banner, ô nhập viền 3:1, lỗi theo ô, tóm tắt lỗi, sáng/tối (feat-0012)
 - Cổng thiết kế UI, phỏng vấn đủ sâu và phê duyệt kiểm chứng được qua hook (feat-0011)
 - DB Postgres + Drizzle, đăng ký/đăng nhập email (Better Auth), proxy bảo vệ route, requireUser, đăng xuất (feat-0010)
 - Chuỗi giao diện t(key) và hàm ngày giờ nền tảng (múi giờ VN, tuần thứ Hai, định dạng vi-VN) (feat-0009)

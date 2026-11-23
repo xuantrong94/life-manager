@@ -547,7 +547,8 @@ def task_consistency(meta: dict, body: str):
         if r is None:
             errs.append("%s: mục 10 khai báo %s %s nhưng registry không có." % (tid, sign, rid))
             continue
-        if "[%s]" % tid not in (r["created"] + r["updated"]):
+        # Registry chỉ nhớ task tạo và task sửa gần nhất: task đã done có thể bị task sau ghi đè, nên chỉ kiểm mục còn tồn tại.
+        if meta.get("status") != "done" and "[%s]" % tid not in (r["created"] + r["updated"]):
             errs.append("%s: %s chưa được ghi bởi task này (dùng registry.py add/update/remove --task %s)." % (tid, rid, tid))
         if sign == "-" and r["status"] != "removed":
             errs.append("%s: %s khai báo gỡ nhưng trạng thái là %s." % (tid, rid, r["status"]))

@@ -5,7 +5,7 @@ epic: "1"
 story: "1.3"
 title: "Refactor giao diện đăng nhập và đăng ký"
 description: "Thiết kế lại form đăng ký/đăng nhập theo mockup Stitch và banner, token dự án, ô nhập viền 3:1, báo lỗi rõ, sáng/tối, mobile-first."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -17,8 +17,8 @@ related: [feat-0010:follows]
 fr: [FR-1]
 phu: [UX-DR14]
 created: 2026-11-23 15:22
-closed:
-closed_by:
+closed: 2026-11-23 15:32
+closed_by: agent
 speckit_dir: specs/009-redesign-auth-forms
 ---
 
@@ -109,18 +109,18 @@ Duyệt 7c958173 — nguyên văn người dùng: «duyệt 7c958173» (2026-11-
 - pnpm test, lint, build, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối cho login và register có trong design/<id>/screens/.
 
 ## 9. Checklist
-- [ ] Cài shadcn Button, Input, Label và phụ thuộc cần thiết; xem diff globals.css, components.json; ghi phiên bản vào Stack
-- [ ] Token border-field: DESIGN.md, MASTER.md, globals.css (sáng và tối); validate.py xanh
-- [ ] Tối ưu banner xuống tối đa 150 KB WebP, đặt public/auth, next/image có width, height, priority, nền pastel giữ chỗ
-- [ ] src/components/ui: button, input, label chỉnh theo token (pill 48px, ô nền đặc + viền border-field)
-- [ ] src/components/shared: PasswordField (hiện/ẩn, aria-pressed), FormErrorSummary (role=alert, link, focus), AuthShell (mobile tràn viền, chia đôi từ 768px)
-- [ ] schema.ts và actions.ts: confirmPassword, chuẩn hóa, lỗi theo ô, lỗi mạng, lỗi chung giữ nguyên cho đăng nhập và email trùng
-- [ ] vi.ts: khóa chữ mới; AuthForm viết lại; trang (auth) dùng AuthShell; link chuyển trang giữ next
-- [ ] Trạng thái: đang gửi vô hiệu có spinner, lỗi mạng có nút thử lại, banner lỗi tải không dịch bố cục, prefers-reduced-motion
-- [ ] Vitest cho schema và logic; ca biên (dấu cách, 128, email hoa, tên dấu cách)
-- [ ] Chụp ảnh thật 390/768/1280 sáng tối cho login và register vào design/<id>/screens/; đo lại tương phản bản thật, ghi vào report
-- [ ] Registry: add cmp:PasswordField, cmp:FormErrorSummary, cmp:AuthShell; update act:loginAction, act:registerAction, route:/login, route:/register; locations.md thêm public/auth
-- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate
+- [x] Cài shadcn Button, Input, Label và phụ thuộc cần thiết; xem diff globals.css, components.json; ghi phiên bản vào Stack
+- [x] Token border-field: DESIGN.md, MASTER.md, globals.css (sáng và tối); validate.py xanh
+- [x] Tối ưu banner xuống tối đa 150 KB WebP, đặt public/auth, next/image có width, height, priority, nền pastel giữ chỗ
+- [x] src/components/ui: button, input, label chỉnh theo token (pill 48px, ô nền đặc + viền border-field)
+- [x] src/components/shared: PasswordField (hiện/ẩn, aria-pressed), FormErrorSummary (role=alert, link, focus), AuthShell (mobile tràn viền, chia đôi từ 768px)
+- [x] schema.ts và actions.ts: confirmPassword, chuẩn hóa, lỗi theo ô, lỗi mạng, lỗi chung giữ nguyên cho đăng nhập và email trùng
+- [x] vi.ts: khóa chữ mới; AuthForm viết lại; trang (auth) dùng AuthShell; link chuyển trang giữ next
+- [x] Trạng thái: đang gửi vô hiệu có spinner, lỗi mạng có nút thử lại, banner lỗi tải không dịch bố cục, prefers-reduced-motion
+- [x] Vitest cho schema và logic; ca biên (dấu cách, 128, email hoa, tên dấu cách)
+- [x] Chụp ảnh thật 390/768/1280 sáng tối cho login và register vào design/<id>/screens/; đo lại tương phản bản thật, ghi vào report
+- [x] Registry: add cmp:PasswordField, cmp:FormErrorSummary, cmp:AuthShell; update act:loginAction, act:registerAction, route:/login, route:/register; locations.md thêm public/auth
+- [x] Kiểm: pnpm test, lint, build, tsc, registry check, validate
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -132,12 +132,17 @@ Duyệt 7c958173 — nguyên văn người dùng: «duyệt 7c958173» (2026-11-
 ~ act:registerAction
 ~ route:/login
 ~ route:/register
++ fn:toFieldErrors
 
 ## 11. Nhật ký task
 - 2026-11-23 15:22 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-11-23 15:25 · started · ready → in-progress
+- 2026-11-23 15:32 · review · in-progress → review
+- 2026-11-23 15:32 · done · Refactor giao diện đăng nhập/đăng ký: banner, ô nhập viền 3:1, lỗi theo ô, tóm tắt lỗi, sáng/tối
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Đã làm: cài shadcn Button/Input/Label (radix-ui 1.8.1, class-variance-authority 0.7.1; viết lại import về @/lib/cn vì CLI sinh nhầm gói "cn", đã gỡ); token border-field, danger tối, on-accent tối thêm vào DESIGN.md, MASTER.md, globals.css (validate xanh); banner tối ưu 338 KB xuống 16,7 KB (WebP, q92, 1024x474) tại public/auth, next/image có width, height, priority, nền pastel giữ chỗ; thành phần PasswordField, FormErrorSummary, AuthShell (src/components/shared) và AuthForm viết lại (lỗi theo ô khi rời ô, tóm tắt có link và focus, đang gửi có spinner, lỗi mạng có nút Thử lại giữ mật khẩu); registerSchema thêm confirmPassword kiểm khớp ở server, lỗi qua khóa vi.ts; mọi chữ qua vi.ts. Kiểm thử: Vitest 20 test xanh (schema: confirmPassword, chuẩn hóa, tên dấu cách, mật khẩu 128 và dấu cách), test_workflow 31 test xanh, lint, tsc, build, registry check, validate xanh. Ảnh chụp thật bằng trình duyệt trong app, screens/: login và register × 390/768/1280 × light/dark (12 ảnh) + 3 ảnh trạng thái (lỗi theo ô, sai thông tin, lỗi mạng). Kiểm tay trên DB Docker: lỗi 4 ô có tóm tắt role=alert và focus, email trùng (hoa/thường) báo chung, sai mật khẩu báo chung và xóa mật khẩu, tắt DB thì báo lỗi mạng rồi Thử lại đăng nhập được, đã đăng nhập vào /login về trang chủ, link chuyển trang giữ ?next. Tương phản đo từ token thật trong globals.css (sáng và tối): chữ, link, nút từ 4,89:1, viền ô từ 3,07:1, đều đạt. Lệch kế hoạch và phát hiện thêm: (1) proxy.ts chặn ảnh /auth/banner-wide.webp khi chưa đăng nhập (307 về /login) nên banner không hiện; đã loại tài nguyên tĩnh khỏi matcher; (2) sau đăng nhập sai tôi xóa mật khẩu làm khối tóm tắt đổi thành "nhập mật khẩu"; đã sửa để giữ lỗi chung; (3) thêm hai token ngoài border-field để đạt AA ở chế độ tối (danger-dark #E8736C, on-accent-dark #10231A, đã có trong mockup được duyệt); (4) registry chỉ nhớ task tạo và task sửa gần nhất nên task done bị báo sai khi task sau sửa mục: đã sửa registry.py (task done chỉ kiểm mục còn tồn tại) kèm test hồi quy; (5) ≥768px banner cắt object-cover rất sát (chỉ thấy chậu cây, tách trà, hoa ở màn cao); cần banner dọc để đẹp hơn; (6) thêm fn:toFieldErrors vào registry. Việc còn lại: chưa kiểm chữ phóng 200% và prefers-reduced-motion bằng tay (CSS đã có), chưa chụp riêng trạng thái đang gửi (spinner), chưa thử bàn phím điện thoại thật, chưa chạy e2e Playwright, chưa chạy bmad-code-review đa tác tử; banner dọc/tối chưa có.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Tự rà soát: không phát hiện mở; chưa chạy bmad-code-review đa tác tử
+

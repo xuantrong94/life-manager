@@ -27,8 +27,10 @@ Neutral frame is white/off-white; **color comes only from area cards**. Never ha
 | Ink secondary | `#6F6B65` | `#A8A39B` | `--color-ink-secondary` |
 | Ink disabled | `#B9B5AE` | — | `--color-ink-disabled` |
 | Border hairline | `#EAE8E4` | `#34332F` | `--color-border-hairline` |
+| Border field (input boundary, ≥ 3:1) | `#928D85` | `#77736B` | `--color-border-field` |
 | Accent (selected tab, primary action) | `#3F7D58` | `#7CC096` | `--color-accent` |
-| Danger (over budget, overdue) | `#C8423B` | — | `--color-danger` |
+| Danger (over budget, overdue, form errors) | `#C8423B` | `#E8736C` | `--color-danger` |
+| Text on accent button | `#FFFFFF` | `#10231A` | `--color-on-accent` |
 | Today (calendar today marker only) | `#D6453D` | — | `--color-today` |
 
 Area colors (pastel card background + stronger ink for taglines/progress):

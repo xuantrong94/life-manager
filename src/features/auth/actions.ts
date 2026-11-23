@@ -4,11 +4,16 @@ import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { t } from "@/lib/i18n/vi";
-import { safeNext } from "./logic";
+import { safeNext, toFieldErrors } from "./logic";
 import { loginSchema, registerSchema } from "./schema";
 
-export type AuthFormState = { error?: string } | undefined;
+/** kind: validation (lỗi theo ô), credentials (đăng nhập sai), failed (đăng ký thất bại), network (lỗi kết nối). */
+export type AuthFormState =
+  | {
+      kind: "validation" | "credentials" | "failed" | "network";
+      fieldErrors?: Record<string, string>;
+    }
+  | undefined;
 
 function field(formData: FormData, name: string): string {
   const v = formData.get(name);
@@ -23,13 +28,13 @@ export async function loginAction(
     email: field(formData, "email"),
     password: field(formData, "password"),
   });
-  if (!parsed.success) return { error: t("auth.errors.invalidCredentials") };
+  if (!parsed.success)
+    return { kind: "validation", fieldErrors: toFieldErrors(parsed.error) };
   try {
     await auth.api.signInEmail({ body: parsed.data, headers: await headers() });
   } catch (e) {
-    if (e instanceof APIError)
-      return { error: t("auth.errors.invalidCredentials") };
-    throw e;
+    // Sai email hay sai mật khẩu đều báo chung; lỗi khác (DB, mạng) báo lỗi kết nối.
+    return { kind: e instanceof APIError ? "credentials" : "network" };
   }
   redirect(safeNext(field(formData, "next")));
 }
@@ -42,14 +47,19 @@ export async function registerAction(
     name: field(formData, "name"),
     email: field(formData, "email"),
     password: field(formData, "password"),
+    confirmPassword: field(formData, "confirmPassword"),
   });
-  if (!parsed.success) return { error: t("auth.errors.invalidRegister") };
+  if (!parsed.success)
+    return { kind: "validation", fieldErrors: toFieldErrors(parsed.error) };
+  const { name, email, password } = parsed.data;
   try {
-    await auth.api.signUpEmail({ body: parsed.data, headers: await headers() });
+    await auth.api.signUpEmail({
+      body: { name, email, password },
+      headers: await headers(),
+    });
   } catch (e) {
-    if (e instanceof APIError)
-      return { error: t("auth.errors.registerFailed") };
-    throw e;
+    // Email trùng và mọi lỗi từ Better Auth đều báo chung, không lộ email tồn tại.
+    return { kind: e instanceof APIError ? "failed" : "network" };
   }
   redirect(safeNext(field(formData, "next")));
 }
