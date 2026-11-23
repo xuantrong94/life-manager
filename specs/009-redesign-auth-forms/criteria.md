@@ -1,0 +1,11 @@
+- Cho màn /register và /login ở 390px, khi mở trang, thì banner tràn viền 180px bo góc dưới 24px, tiêu đề, form, nút chính nằm ngay dưới ô cuối (không sticky), liên kết chuyển trang bên dưới; từ 768px banner chiếm nửa trái, form căn giữa nửa phải rộng tối đa 400px.
+- Cho ô nhập, khi quan sát, thì nền đặc, viền 1px đạt 3:1 (token border-field), cao 48px, focus nền trắng + viền accent + vòng 2px; không bóng đổ, không gradient.
+- Cho ô mật khẩu, khi bấm nút mắt, thì hiện/ẩn mật khẩu, nút có aria-label và aria-pressed, vùng chạm 48px; đăng ký có gợi ý độ dài đổi sang dấu ✓ khi đủ 8 ký tự và ô nhập lại mật khẩu.
+- Cho biểu mẫu có lỗi, khi gửi, thì lỗi theo ô nằm dưới ô sai, khối tóm tắt (role=alert) có link tới ô và nhận focus; đăng nhập sai chỉ một lỗi chung; email trùng thông báo chung; lỗi mạng hiện thông báo thân thiện kèm nút thử lại; nút vô hiệu và có spinner khi đang gửi.
+- Cho nhập lại mật khẩu không khớp, khi gửi, thì server từ chối bằng Zod; email chuẩn hóa chữ thường; tên toàn dấu cách bị từ chối; mật khẩu có dấu cách và tối đa 128 ký tự được chấp nhận, không bị cắt.
+- Cho chế độ tối của hệ thống, khi mở trang, thì dùng token tối của dự án, banner giảm sáng, tương phản chữ từ 4.5:1 và viền ô từ 3:1.
+- Cho ảnh banner lỗi tải hoặc chưa tải, khi mở trang, thì form vẫn dùng được và bố cục không dịch.
+- Cho prefers-reduced-motion, khi bật, thì không hiệu ứng chuyển ngoài đổi màu tức thì.
+- Cho banner trong public/auth, khi build, thì dung lượng tối đa 150 KB, width/height khai báo, next/image priority.
+- Cho DESIGN.md và MASTER.md, khi chạy validate.py, thì tập mã hex khớp (có border-field).
+- pnpm test, lint, build, registry.py check, validate.py xanh; ảnh chụp thật 390/768/1280 sáng và tối cho login và register có trong design/<id>/screens/.

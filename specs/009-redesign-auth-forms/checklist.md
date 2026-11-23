@@ -1,0 +1,12 @@
+- [ ] Cài shadcn Button, Input, Label và phụ thuộc cần thiết; xem diff globals.css, components.json; ghi phiên bản vào Stack
+- [ ] Token border-field: DESIGN.md, MASTER.md, globals.css (sáng và tối); validate.py xanh
+- [ ] Tối ưu banner xuống tối đa 150 KB WebP, đặt public/auth, next/image có width, height, priority, nền pastel giữ chỗ
+- [ ] src/components/ui: button, input, label chỉnh theo token (pill 48px, ô nền đặc + viền border-field)
+- [ ] src/components/shared: PasswordField (hiện/ẩn, aria-pressed), FormErrorSummary (role=alert, link, focus), AuthShell (mobile tràn viền, chia đôi từ 768px)
+- [ ] schema.ts và actions.ts: confirmPassword, chuẩn hóa, lỗi theo ô, lỗi mạng, lỗi chung giữ nguyên cho đăng nhập và email trùng
+- [ ] vi.ts: khóa chữ mới; AuthForm viết lại; trang (auth) dùng AuthShell; link chuyển trang giữ next
+- [ ] Trạng thái: đang gửi vô hiệu có spinner, lỗi mạng có nút thử lại, banner lỗi tải không dịch bố cục, prefers-reduced-motion
+- [ ] Vitest cho schema và logic; ca biên (dấu cách, 128, email hoa, tên dấu cách)
+- [ ] Chụp ảnh thật 390/768/1280 sáng tối cho login và register vào design/<id>/screens/; đo lại tương phản bản thật, ghi vào report
+- [ ] Registry: add cmp:PasswordField, cmp:FormErrorSummary, cmp:AuthShell; update act:loginAction, act:registerAction, route:/login, route:/register; locations.md thêm public/auth
+- [ ] Kiểm: pnpm test, lint, build, tsc, registry check, validate
