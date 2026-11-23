@@ -31,6 +31,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | [docs-0004](epic-0-quy-trinh-va-cong-cu/story-0.4-don-skill-thua-thuat-ngu-va-token-giao-dien/docs-0004-chuyen-skill-thua-link-bang-mau-them-thuat-ngu.md) | docs | done | 8/8 | — | Chuyển skill thừa, link bảng màu, thêm thuật ngữ |
 | [feat-0005](epic-0-quy-trinh-va-cong-cu/story-0.4-don-skill-thua-thuat-ngu-va-token-giao-dien/feat-0005-kiem-tra-tap-ma-hex-design-md-va-master-md-trong-v.md) | feat | done | 4/4 | — | Kiểm tra tập mã hex DESIGN.md và MASTER.md trong validate.py |
 
+### Story 0.5 — Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0011](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/feat-0011-cong-thiet-ke-ui-phong-van-du-sau-va-xac-nhan-kiem.md) | feat | ready | 0/12 | — | Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được |
+
 ## Epic 1 — Nền tảng và Tài khoản
 
 ### Story 1.1 — Khởi tạo dự án

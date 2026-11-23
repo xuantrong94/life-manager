@@ -424,3 +424,7 @@ Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã ch
 
 ### Story 0.4 — Dọn skill thừa, thuật ngữ và kiểm tra token giao diện
 - Bảy skill không dùng chuyển sang `.claude/skills-disabled/`; bảng màu trong tài liệu ngữ cảnh dẫn link tới DESIGN.md; `validate.py` so tập mã hex DESIGN.md với MASTER.md (task feat của story này); mục Thuật ngữ trong quy trình.
+
+### Story 0.5 — Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được
+- Task có giao diện (`--ui yes`) phải có mockup được duyệt, lưu ở `design/<task-id>/` và liên kết trong task, kèm bằng chứng đã chạy `ui-ux-pro-max`; phỏng vấn đạt số vòng và chủ đề bắt buộc theo loại task; xác nhận tạo task do hook ghi lại tin nhắn của người dùng (mã hash nội dung), agent không tự khai; task UI khi đóng có ảnh chụp 390/768/1280 sáng và tối.
+

@@ -1,0 +1,1 @@
+Không có: quy trình, hook, mockup, thiết kế, phê duyệt, xác nhận (registry.py find không có mục tương ứng trong src; các script hiện có scripts/work/new_task.py, close_task.py, validate.py, guard.py, test_workflow.py được mở rộng, không tạo script trùng chức năng).

@@ -1,0 +1,12 @@
+- [ ] Thêm Story 0.5 vào epics.md
+- [ ] Hiến chương: nguyên tắc mới + version 1.2.0
+- [ ] docs/phong-van-chu-de.md (chủ đề bắt buộc theo loại, có khối máy đọc được)
+- [ ] approve_hook.py + .claude/settings.json (UserPromptSubmit, matcher Bash cho guard)
+- [ ] guard.py chặn Edit/Write/Bash chạm thư mục approvals
+- [ ] new_task.py: --ui, --prepare, kiểm số vòng/chủ đề, kiểm design, kiểm phê duyệt, bỏ xác nhận tự khai
+- [ ] Mẫu task: mục Thiết kế giao diện + trường ui
+- [ ] close_task.py: kiểm ảnh chụp cho task UI
+- [ ] validate.py: cảnh báo lệch ui, legacy cho task cũ
+- [ ] Cập nhật quy-trinh-task.md, skill bmad-task, speckit-clarifier, bmad-task-orchestrator
+- [ ] test_workflow.py thêm ca mới và chạy xanh; thử hook bằng stdin mô phỏng và một tin nhắn thật
+- [ ] Kiểm: validate.py xanh

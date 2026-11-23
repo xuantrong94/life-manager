@@ -1,0 +1,6 @@
+- Cho một task mới, khi agent chạy new_task.py mà chưa có bản ghi phê duyệt do hook ghi khớp mã nội dung nháp, thì script từ chối và in mã cần duyệt.
+- Cho người dùng gõ "duyệt <mã>" trong chat, khi hook chạy, thì bản ghi phê duyệt xuất hiện với nguyên văn tin nhắn; agent không sửa được file này bằng Edit/Write/Bash.
+- Cho task `--ui yes`, khi thiếu mockup, thiếu bằng chứng chạy ui-ux-pro-max hoặc mã duyệt không khớp, thì từ chối; khi đủ thì mockup nằm ở design/<task-id>/ và được liên kết trong mục "Thiết kế giao diện".
+- Cho qa.md thiếu số vòng hoặc thiếu chủ đề bắt buộc của loại task, khi tạo task, thì từ chối nêu chủ đề còn thiếu.
+- Cho task `ui: yes` khi đóng mà thiếu ảnh chụp 390/768/1280 sáng/tối, thì close_task.py từ chối.
+- test_workflow.py, validate.py xanh; task cũ không bị phá.

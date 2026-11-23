@@ -1,0 +1,4 @@
+Phiên 2026-11-23, 2 vòng, người dùng trả lời bằng chat:
+Vòng 1 — phạm vi: vá cả bốn lỗ hổng (cổng thiết kế UI có mockup được duyệt; độ sâu phỏng vấn tối thiểu theo loại task; xác nhận kiểm chứng được; bắt buộc chạy skill chuyên môn khi task có UI). Nhận diện UI: cờ --ui bắt buộc + validate báo lệch. Lưu mockup: thư mục design/ cạnh task + mục Thiết kế. Loại: feat, Story 0.5 mới trong Epic 0.
+Vòng 2 — cơ chế: hook UserPromptSubmit ghi tin nhắn người dùng; độ sâu feat ≥ 2 vòng, UI ≥ 3 vòng + chủ đề bắt buộc; cổng đóng UI chỉ cần ảnh chụp ghi vào report (không duyệt lại); task refactor giao diện blocked_by task này, feat-0010 giữ done, không rà lại feat-0008/0009.
+Đối chiếu registry: không có mục nào khớp (hook, mockup, phê duyệt, thiết kế); thay đổi chỉ ở scripts/work, docs, .claude, không chạm src/.
