@@ -1,0 +1,6 @@
+- Cho khuôn truy vấn và Server Action, khi một feature mới được viết, thì dùng đúng `requireUser()` + `ownedBy` và trả `ActionResult` với `message` tiếng Việt theo `docs/khuon-feature.md`.
+- Cho hai tài khoản A và B trên Postgres thật, khi A đọc, đoán id, sửa hoặc xóa bản ghi của B, thì không đọc hay ghi được, báo không tìm thấy giống id không tồn tại, dữ liệu của B nguyên vẹn; khi xóa user thì dữ liệu của họ cascade và của người khác không đổi.
+- Cho người chưa đăng nhập gọi action, khi bị từ chối, thì trả `{ ok: false }` với thông báo tiếng Việt, không ném lỗi thô; id không phải UUID bị Zod từ chối trước khi chạm DB.
+- Cho mã nguồn, khi chạy `pnpm lint`, thì báo lỗi nếu import `@/lib/db` ngoài `queries.ts`, `actions.ts`, `auth.ts` (và `src/db`, `tests`); có test khóa hành vi luật này.
+- `pnpm test` không cần Docker; `pnpm test:db` tự tạo database thử, chạy migration, chạy test, dọn và báo rõ nếu Docker chưa bật.
+- `pnpm test`, `pnpm test:db`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh; test cách ly có thể dùng lại cho các epic sau.

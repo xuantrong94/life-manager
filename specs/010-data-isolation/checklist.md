@@ -1,0 +1,9 @@
+- [ ] src/lib/action-result.ts (ActionResult, ok, fail, safeAction) + khóa chữ trong vi.ts
+- [ ] src/lib/ownership.ts (ownedBy, ownedById, idSchema)
+- [ ] Luật ESLint no-restricted-imports cho @/lib/db và override cho queries.ts, actions.ts, auth.ts, src/db, tests
+- [ ] vitest.db.config.ts, tests/db/setup.ts, script pnpm test:db (tạo DB thử, migration thật, dọn, báo rõ khi Docker tắt)
+- [ ] tests/db/harness.ts dùng lại được + tests/db/isolation.test.ts (đọc, đoán id, sửa, xóa, UUID sai, chưa đăng nhập, gọi chéo, cascade)
+- [ ] tests/unit/action-result.test.ts và tests/unit/eslint-db-rule.test.ts
+- [ ] docs/khuon-feature.md (ví dụ queries.ts, actions.ts, quy tắc gọi chéo, quy định chạy test:db) và liên kết từ docs/index.md, quy-trinh-task.md
+- [ ] Registry: add fn:ok, fn:fail, fn:safeAction, type:ActionResult, fn:ownedBy, fn:ownedById, const:idSchema; locations.md thêm hai dòng
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, build, tsc, registry check, validate

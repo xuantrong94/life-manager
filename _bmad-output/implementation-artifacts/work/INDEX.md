@@ -57,3 +57,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0010](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0010-co-so-du-lieu-dang-ky-va-dang-nhap.md) | feat | done | 11/11 | FR-1, AR2, AR3, AR11, AR12, NFR-3, UX-DR14 | Cơ sở dữ liệu, đăng ký và đăng nhập |
 | [feat-0012](epic-1-nen-tang-va-tai-khoan/story-1.3-co-so-du-lieu-dang-ky-va-dang-nhap/feat-0012-refactor-giao-dien-dang-nhap-va-dang-ky.md) | feat | done | 12/12 | FR-1, UX-DR14 | Refactor giao diện đăng nhập và đăng ký |
+
+### Story 1.4 — Cách ly dữ liệu giữa người dùng
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0013](epic-1-nen-tang-va-tai-khoan/story-1.4-cach-ly-du-lieu-giua-nguoi-dung/feat-0013-cach-ly-du-lieu-giua-nguoi-dung.md) | feat | ready | 0/9 | FR-2, AR3, AR4, NFR-3 | Cách ly dữ liệu giữa người dùng |
