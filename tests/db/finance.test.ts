@@ -34,10 +34,13 @@ import {
 } from "@/features/finance/actions";
 import {
   ensureFinanceDefaults,
+  getExpenseByCategory,
+  getMonthSummary,
   listActiveCategories,
   listActiveWallets,
   listCategories,
   listTransactions,
+  listTransactionsInMonth,
   listWallets,
 } from "@/features/finance/queries";
 import { db } from "@/lib/db";
@@ -720,5 +723,221 @@ describe("Giao dịch (fin_transactions — Story 3.2, FR-18): tạo, sửa, xó
       ok: false,
       error: { message: "Không hoàn tác được" },
     });
+  });
+
+  it("Story 3.3 (FR-21): getMonthSummary, getExpenseByCategory và listTransactionsInMonth tính đúng tổng thu/chi/còn lại âm/dương, phân rã danh mục chi, biên ngày tháng, loại giao dịch xóa mềm và lọc theo Ví/Danh mục (kể cả đã ẩn)", async () => {
+    await ensureFinanceDefaults(A.id);
+    const [cash] = await listActiveWallets(A.id);
+    const bankRes = await createWalletAction({
+      name: "Techcombank",
+      kind: "bank",
+    });
+    const expCats = await listActiveCategories(A.id, "expense");
+    const incCats = await listActiveCategories(A.id, "income");
+    const foodCat = expCats.find((c) => c.name === "Ăn uống");
+    const travelCat = expCats.find((c) => c.name === "Đi lại");
+    const houseCat = expCats.find((c) => c.name === "Nhà ở");
+    const salaryCat = incCats.find((c) => c.name === "Lương");
+    expect(
+      cash &&
+        bankRes.ok &&
+        foodCat &&
+        travelCat &&
+        houseCat &&
+        salaryCat,
+    ).toBeTruthy();
+    if (
+      !cash ||
+      !bankRes.ok ||
+      !foodCat ||
+      !travelCat ||
+      !houseCat ||
+      !salaryCat
+    ) {
+      return;
+    }
+    const bank = bankRes.data;
+
+    // 1. Giao dịch ngoài tháng 11/2026 (2026-10-31 và 2026-12-01) -> không tính vào 2026-11
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 500_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-10-31",
+      note: "Cuối tháng 10",
+    });
+    await createTransactionAction({
+      kind: "income",
+      amountVnd: 9_000_000,
+      categoryId: salaryCat.id,
+      accountId: bank.id,
+      date: "2026-12-01",
+      note: "Đầu tháng 12",
+    });
+
+    // 2. Giao dịch ở biên tháng 11/2026 (2026-11-01 và 2026-11-30) + giữa tháng
+    await createTransactionAction({
+      kind: "income",
+      amountVnd: 15_000_000,
+      categoryId: salaryCat.id,
+      accountId: bank.id,
+      date: "2026-11-01",
+      note: "Lương đầu tháng",
+    });
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 3_000_000,
+      categoryId: houseCat.id,
+      accountId: bank.id,
+      date: "2026-11-01",
+      note: "Tiền nhà",
+    });
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 1_500_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-15",
+      note: "Đi chợ",
+    });
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 500_000,
+      categoryId: travelCat.id,
+      accountId: cash.id,
+      date: "2026-11-30",
+      note: "Xăng xe cuối tháng",
+    });
+
+    // 3. Một giao dịch đã xóa mềm trong tháng 11 -> phải bị loại trừ khỏi cả tổng và danh sách
+    const deletedTx = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 999_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-20",
+      note: "Sẽ xóa mềm",
+    });
+    expect(deletedTx.ok).toBe(true);
+    if (deletedTx.ok) {
+      await deleteTransactionAction(deletedTx.data.id);
+    }
+
+    // Tổng hợp tháng 2026-11: Thu 15.000.000, Chi 5.000.000 (3tr + 1,5tr + 500k), Còn lại +10.000.000, 4 giao dịch
+    const summaryNov = await getMonthSummary(A.id, "2026-11");
+    expect(summaryNov).toEqual({
+      incomeVnd: 15_000_000,
+      expenseVnd: 5_000_000,
+      balanceVnd: 10_000_000,
+      count: 4,
+    });
+
+    // Phân rã Chi theo danh mục tháng 2026-11: Nhà ở (3tr, 60%), Ăn uống (1,5tr, 30%), Đi lại (500k, 10%)
+    const breakdownNov = await getExpenseByCategory(A.id, "2026-11");
+    expect(
+      breakdownNov.map((b) => ({
+        name: b.name,
+        totalVnd: b.totalVnd,
+        percent: b.percent,
+        archived: b.archived,
+      })),
+    ).toEqual([
+      { name: "Nhà ở", totalVnd: 3_000_000, percent: 60, archived: false },
+      { name: "Ăn uống", totalVnd: 1_500_000, percent: 30, archived: false },
+      { name: "Đi lại", totalVnd: 500_000, percent: 10, archived: false },
+    ]);
+
+    // Ẩn Danh mục "Ăn uống" và Ví "Techcombank" -> vẫn lọc và thống kê được lịch sử tháng 11!
+    await setCategoryArchivedAction({ id: foodCat.id, archived: true });
+    await setWalletArchivedAction({ id: bank.id, archived: true });
+
+    const filteredByArchivedFood = await getMonthSummary(A.id, "2026-11", {
+      categoryId: foodCat.id,
+    });
+    expect(filteredByArchivedFood).toEqual({
+      incomeVnd: 0,
+      expenseVnd: 1_500_000,
+      balanceVnd: -1_500_000, // Âm khi chỉ lọc danh mục chi!
+      count: 1,
+    });
+
+    const filteredByArchivedBank = await getMonthSummary(A.id, "2026-11", {
+      walletId: bank.id,
+    });
+    expect(filteredByArchivedBank).toEqual({
+      incomeVnd: 15_000_000,
+      expenseVnd: 3_000_000,
+      balanceVnd: 12_000_000,
+      count: 2,
+    });
+
+    const txInNovCash = await listTransactionsInMonth(A.id, "2026-11", {
+      walletId: cash.id,
+    });
+    expect(txInNovCash.total).toBe(2);
+    expect(txInNovCash.truncated).toBe(false);
+    expect(txInNovCash.items.map((i) => i.note)).toEqual([
+      "Xăng xe cuối tháng",
+      "Đi chợ",
+    ]);
+  });
+
+  it("Story 3.3 (FR-21, AD-1): tự bỏ lọc khi truyền categoryId/walletId của người dùng B và hỗ trợ giới hạn 500 dòng (truncated) trong khi tổng tháng vẫn chính xác trên toàn bộ dòng", async () => {
+    asUser(B);
+    await ensureFinanceDefaults(B.id);
+    const [bWallet] = await listActiveWallets(B.id);
+    const [bCat] = await listActiveCategories(B.id, "expense");
+    expect(bWallet && bCat).toBeTruthy();
+    if (!bWallet || !bCat) return;
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 888_000,
+      categoryId: bCat.id,
+      accountId: bWallet.id,
+      date: "2026-11-10",
+    });
+
+    asUser(A);
+    await ensureFinanceDefaults(A.id);
+    const [aWallet] = await listActiveWallets(A.id);
+    const [aCat] = await listActiveCategories(A.id, "expense");
+    expect(aWallet && aCat).toBeTruthy();
+    if (!aWallet || !aCat) return;
+
+    // Gieo nhanh 505 giao dịch chi 1.000đ trong tháng 2026-11 cho A
+    const baseMs = Date.now();
+    await db.insert(finTransactions).values(
+      Array.from({ length: 505 }, (_, idx) => ({
+        userId: A.id,
+        accountId: aWallet.id,
+        categoryId: aCat.id,
+        kind: "expense",
+        amountVnd: 1_000,
+        date: "2026-11-15",
+        note: `TX-${idx + 1}`,
+        createdAt: new Date(baseMs + idx),
+        updatedAt: new Date(baseMs + idx),
+      })),
+    );
+
+    // 1. Khi A truyền categoryId/walletId của B -> bộ lọc lạ bị bỏ qua (trả dữ liệu của A, tuyệt đối không rò rỉ 888.000đ của B)
+    const summaryWithForeignFilter = await getMonthSummary(A.id, "2026-11", {
+      categoryId: bCat.id,
+      walletId: bWallet.id,
+    });
+    expect(summaryWithForeignFilter).toEqual({
+      incomeVnd: 0,
+      expenseVnd: 505_000,
+      balanceVnd: -505_000,
+      count: 505,
+    });
+
+    // 2. listTransactionsInMonth cắt đúng 500 dòng mới nhất và bật cờ truncated = true, total = 505
+    const listRes = await listTransactionsInMonth(A.id, "2026-11");
+    expect(listRes.items).toHaveLength(500);
+    expect(listRes.total).toBe(505);
+    expect(listRes.truncated).toBe(true);
+    expect(listRes.items[0]?.note).toBe("TX-505");
   });
 });

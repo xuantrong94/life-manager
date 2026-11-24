@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Story 3.3 (FR-21, UX-DR6): Thu chi — Tổng quan tháng (3 thẻ Tổng thu/Tổng chi/Còn lại, nhãn Vượt thu, phân rã Chi theo danh mục kèm ProgressBar), điều hướng tháng ‹ Hôm nay › và bộ lọc Danh mục/Ví (feat-0029)
 - Hoàn thành Story 3.2 (FR-18): tạo bảng fin_transactions có deleted_at (migration 0009); bổ sung formatAmountInput, signedAmount, groupTransactionsByDate, categoryMatchesKind, pickDefaultWalletId, transactionSchema, listTransactions và 4 Server Action create/update/delete/restoreTransactionAction; dựng TransactionSheet (ghi nhanh <= 3 thao tác từ nút +), TransactionList, TransactionRowMenu trên tab Giao dịch của /finance. (feat-0028)
 - Hoàn thành Story 3.1 (FR-19, FR-25): hiện thực src/lib/money.ts (formatVnd, formatVndShort, parseVnd bằng số học nguyên BigInt); tạo bảng fin_accounts và fin_categories (migration 0008); gieo lười Ví Tiền mặt và 11 Danh mục mặc định qua ensureFinanceDefaults có advisory lock; dựng trang /finance với 2 tab Ví và Danh mục (thêm, sửa, ẩn/hiện, kiểm trùng tên, chặn ẩn Ví hoạt động cuối cùng). (feat-0027)
 - Hoàn thành phần còn lại của Story 2.3 (FR-15): thêm cột sort_order cho bảng todos (migration 0007) và thư viện @dnd-kit; bổ sung sortTodosManual, reorderIds, moveTodoIds, describeTodoMove, reorderTodosSchema và reorderTodosAction; dựng TodoSortableList, TodoRow (tay cầm ⋮⋮ 44px từ 768px) và mở rộng TodoList, TodoRowMenu (Chuyển lên/Chuyển xuống, phản hồi lạc quan, thông báo aria-live). (feat-0026)

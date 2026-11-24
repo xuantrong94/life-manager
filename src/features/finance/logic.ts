@@ -239,3 +239,129 @@ export function pickDefaultWalletId(
   }
   return active[0]?.id ?? "";
 }
+
+export type MonthSummary = {
+  incomeVnd: number;
+  expenseVnd: number;
+  balanceVnd: number;
+  count: number;
+};
+
+export type CategoryBreakdown = {
+  categoryId: string;
+  name: string;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  archived: boolean;
+  totalVnd: number;
+  percent: number;
+};
+
+const MIN_MONTH_BOUND = "2000-01";
+const MAX_MONTH_BOUND = "2100-12";
+
+/**
+ * Trả khoảng ngày dương lịch `{ from: "YYYY-MM-01", to: "YYYY-MM-DD" }` của tháng `month` (`YYYY-MM`),
+ * tính đúng số ngày cuối tháng 28/29/30/31 theo năm nhuận (Story 3.3, AD-6).
+ */
+export function monthRange(month: string): { from: string; to: string } {
+  const [yStr, mStr] = month.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const paddedMonth = String(m).padStart(2, "0");
+  const paddedLastDay = String(lastDay).padStart(2, "0");
+  return {
+    from: `${yStr}-${paddedMonth}-01`,
+    to: `${yStr}-${paddedMonth}-${paddedLastDay}`,
+  };
+}
+
+/**
+ * Dịch chuyển tháng `YYYY-MM` tiến (`dir = 1`) hoặc lùi (`dir = -1`) 1 tháng;
+ * trả `null` nếu vượt ra ngoài khoảng hợp lệ `"2000-01".."2100-12"` (Story 3.3, AD-6).
+ */
+export function shiftFinanceMonth(
+  month: string,
+  dir: -1 | 1,
+): string | null {
+  const [yStr, mStr] = month.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+    return null;
+  }
+  const totalMonths = y * 12 + (m - 1) + dir;
+  const nextYear = Math.floor(totalMonths / 12);
+  const nextMonth = (totalMonths % 12) + 1;
+  const formatted = `${String(nextYear).padStart(4, "0")}-${String(nextMonth).padStart(2, "0")}`;
+  if (formatted < MIN_MONTH_BOUND || formatted > MAX_MONTH_BOUND) {
+    return null;
+  }
+  return formatted;
+}
+
+/**
+ * Tính phần trăm nguyên `0..100` (`Math.round(part * 100 / total)`) bằng số nguyên `BigInt`,
+ * trả `0` khi `total <= 0` hoặc `part <= 0`, kẹp tối đa `100` (Story 3.3, AD-3, AD-6).
+ */
+export function percentOfTotal(
+  part: number | bigint,
+  total: number | bigint,
+): number {
+  const p =
+    typeof part === "bigint"
+      ? part
+      : Number.isFinite(part)
+        ? BigInt(Math.trunc(part))
+        : BigInt(0);
+  const t =
+    typeof total === "bigint"
+      ? total
+      : Number.isFinite(total)
+        ? BigInt(Math.trunc(total))
+        : BigInt(0);
+  if (t <= BigInt(0) || p <= BigInt(0)) return 0;
+  if (p >= t) return 100;
+  const scaled = (p * BigInt(200) + t) / (t * BigInt(2));
+  const num = Number(scaled);
+  return Math.max(0, Math.min(100, num));
+}
+
+/**
+ * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3, FR-21, AD-6):
+ * - Chỉ giữ `month`, `category`, `wallet` trên hai tab `"overview"` và `"transactions"`.
+ * - Khi `tab === "overview"`, bỏ tham số `tab` để URL gọn (`/finance` hoặc `/finance?month=...`).
+ * - Khi `currentMonth` được truyền và `month === currentMonth`, bỏ tham số `month` để URL gọn.
+ */
+export function buildFinanceHref(
+  tab: "overview" | "transactions" | "wallets" | "categories",
+  view?: {
+    month?: string | null;
+    currentMonth?: string | null;
+    categoryId?: string | null;
+    walletId?: string | null;
+  },
+): string {
+  const params = new URLSearchParams();
+  if (tab !== "overview") {
+    params.set("tab", tab);
+  }
+  if (tab === "overview" || tab === "transactions") {
+    const month = view?.month?.trim();
+    const currentMonth = view?.currentMonth?.trim();
+    if (month && (!currentMonth || month !== currentMonth)) {
+      params.set("month", month);
+    }
+    const categoryId = view?.categoryId?.trim();
+    if (categoryId) {
+      params.set("category", categoryId);
+    }
+    const walletId = view?.walletId?.trim();
+    if (walletId) {
+      params.set("wallet", walletId);
+    }
+  }
+  const qs = params.toString();
+  return qs ? `/finance?${qs}` : "/finance";
+}

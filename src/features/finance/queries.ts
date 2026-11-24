@@ -1,15 +1,19 @@
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { finAccounts, finCategories, finTransactions } from "@/db/schema";
 import { db } from "@/lib/db";
-import { ownedBy } from "@/lib/ownership";
+import { idSchema, ownedBy } from "@/lib/ownership";
 import {
   CATEGORY_COLORS,
   CATEGORY_ICONS,
+  type CategoryBreakdown,
   type CategoryColor,
   type CategoryIcon,
   type CategoryKind,
   type CategoryRecord,
   DEFAULT_CATEGORIES,
+  type MonthSummary,
+  monthRange,
+  percentOfTotal,
   type TransactionKind,
   type TransactionRecord,
   type WalletKind,
@@ -306,4 +310,267 @@ export async function listTransactions(
     .limit(safeLimit);
 
   return rows.map(normalizeTransactionRow);
+}
+
+type MonthQueryFilters = {
+  categoryId?: string | null;
+  walletId?: string | null;
+};
+
+async function resolveOwnedFilters(
+  userId: string,
+  filters?: MonthQueryFilters,
+): Promise<{ categoryId: string | null; walletId: string | null }> {
+  let categoryId: string | null = null;
+  let walletId: string | null = null;
+
+  const rawCategoryId = filters?.categoryId?.trim();
+  if (rawCategoryId && idSchema.safeParse(rawCategoryId).success) {
+    const [ownedCat] = await db
+      .select({ id: finCategories.id })
+      .from(finCategories)
+      .where(
+        and(
+          ownedBy(finCategories, userId),
+          eq(finCategories.id, rawCategoryId),
+        ),
+      )
+      .limit(1);
+    if (ownedCat) {
+      categoryId = ownedCat.id;
+    }
+  }
+
+  const rawWalletId = filters?.walletId?.trim();
+  if (rawWalletId && idSchema.safeParse(rawWalletId).success) {
+    const [ownedWallet] = await db
+      .select({ id: finAccounts.id })
+      .from(finAccounts)
+      .where(
+        and(ownedBy(finAccounts, userId), eq(finAccounts.id, rawWalletId)),
+      )
+      .limit(1);
+    if (ownedWallet) {
+      walletId = ownedWallet.id;
+    }
+  }
+
+  return { categoryId, walletId };
+}
+
+function buildMonthWhereConditions(
+  userId: string,
+  month: string,
+  resolved: { categoryId: string | null; walletId: string | null },
+) {
+  const { from, to } = monthRange(month);
+  const conditions = [
+    ownedBy(finTransactions, userId),
+    isNull(finTransactions.deletedAt),
+    gte(finTransactions.date, from),
+    lte(finTransactions.date, to),
+  ];
+  if (resolved.categoryId) {
+    conditions.push(eq(finTransactions.categoryId, resolved.categoryId));
+  }
+  if (resolved.walletId) {
+    conditions.push(eq(finTransactions.accountId, resolved.walletId));
+  }
+  return and(...conditions);
+}
+
+/**
+ * Tổng hợp Tổng thu (`incomeVnd`), Tổng chi (`expenseVnd`), Còn lại (`balanceVnd = incomeVnd - expenseVnd`)
+ * và tổng số giao dịch (`count`) của tháng `month` (`YYYY-MM`) theo bộ lọc `categoryId` / `walletId` thuộc người dùng (Story 3.3, FR-21, AD-1).
+ * Nếu `categoryId` hoặc `walletId` không thuộc `userId` thì tự bỏ lọc đó (không lộ dữ liệu người khác).
+ */
+export async function getMonthSummary(
+  userId: string,
+  month: string,
+  filters?: MonthQueryFilters,
+): Promise<MonthSummary> {
+  const resolved = await resolveOwnedFilters(userId, filters);
+  const whereClause = buildMonthWhereConditions(userId, month, resolved);
+
+  const [row] = await db
+    .select({
+      incomeVnd: sql<string>`coalesce(sum(case when ${finTransactions.kind} = 'income' then ${finTransactions.amountVnd} else 0 end), 0)`,
+      expenseVnd: sql<string>`coalesce(sum(case when ${finTransactions.kind} = 'expense' then ${finTransactions.amountVnd} else 0 end), 0)`,
+      count: sql<number>`count(*)::int`,
+    })
+    .from(finTransactions)
+    .innerJoin(
+      finAccounts,
+      and(
+        eq(finTransactions.accountId, finAccounts.id),
+        ownedBy(finAccounts, userId),
+      ),
+    )
+    .innerJoin(
+      finCategories,
+      and(
+        eq(finTransactions.categoryId, finCategories.id),
+        ownedBy(finCategories, userId),
+      ),
+    )
+    .where(whereClause);
+
+  const incomeVnd = Number(row?.incomeVnd ?? 0);
+  const expenseVnd = Number(row?.expenseVnd ?? 0);
+  const count = Number(row?.count ?? 0);
+
+  return {
+    incomeVnd,
+    expenseVnd,
+    balanceVnd: incomeVnd - expenseVnd,
+    count,
+  };
+}
+
+/**
+ * Phân rã chi tiêu (`kind = 'expense'`) theo từng Danh mục trong tháng `month` (`YYYY-MM`),
+ * sắp theo `totalVnd` giảm dần rồi `name` tăng dần, kèm tỷ lệ phần trăm trên tổng chi của tập đang lọc (Story 3.3, FR-21, AD-1).
+ */
+export async function getExpenseByCategory(
+  userId: string,
+  month: string,
+  filters?: MonthQueryFilters,
+): Promise<CategoryBreakdown[]> {
+  const resolved = await resolveOwnedFilters(userId, filters);
+  const baseWhere = buildMonthWhereConditions(userId, month, resolved);
+
+  const rows = await db
+    .select({
+      categoryId: finCategories.id,
+      name: finCategories.name,
+      icon: finCategories.icon,
+      color: finCategories.color,
+      archivedAt: finCategories.archivedAt,
+      totalVnd: sql<string>`coalesce(sum(${finTransactions.amountVnd}), 0)`,
+    })
+    .from(finTransactions)
+    .innerJoin(
+      finAccounts,
+      and(
+        eq(finTransactions.accountId, finAccounts.id),
+        ownedBy(finAccounts, userId),
+      ),
+    )
+    .innerJoin(
+      finCategories,
+      and(
+        eq(finTransactions.categoryId, finCategories.id),
+        ownedBy(finCategories, userId),
+      ),
+    )
+    .where(and(baseWhere, eq(finTransactions.kind, "expense")))
+    .groupBy(
+      finCategories.id,
+      finCategories.name,
+      finCategories.icon,
+      finCategories.color,
+      finCategories.archivedAt,
+    )
+    .orderBy(
+      desc(sql`sum(${finTransactions.amountVnd})`),
+      asc(finCategories.name),
+    );
+
+  const sumExpense = rows.reduce(
+    (acc, r) => acc + BigInt(r.totalVnd ?? "0"),
+    BigInt(0),
+  );
+
+  return rows.map((row) => {
+    const icon: CategoryIcon = (
+      CATEGORY_ICONS as readonly string[]
+    ).includes(row.icon)
+      ? (row.icon as CategoryIcon)
+      : "sparkles";
+    const color: CategoryColor = (
+      CATEGORY_COLORS as readonly string[]
+    ).includes(row.color)
+      ? (row.color as CategoryColor)
+      : "green";
+    const totalNum = Number(row.totalVnd ?? 0);
+    return {
+      categoryId: row.categoryId,
+      name: row.name,
+      icon,
+      color,
+      archived: row.archivedAt !== null,
+      totalVnd: totalNum,
+      percent: percentOfTotal(BigInt(row.totalVnd ?? "0"), sumExpense),
+    };
+  });
+}
+
+/**
+ * Lấy danh sách Giao dịch trong tháng `month` (`YYYY-MM`) khớp bộ lọc `categoryId` / `walletId` thuộc người dùng,
+ * sắp theo `date` giảm dần rồi `created_at` giảm dần, giới hạn tối đa `limit` dòng (mặc định 500)
+ * và trả kèm tổng số dòng thực tế (`total`) cùng cờ `truncated` (Story 3.3, FR-21, AD-1).
+ */
+export async function listTransactionsInMonth(
+  userId: string,
+  month: string,
+  filters?: MonthQueryFilters,
+  limit: number = 500,
+): Promise<{
+  items: TransactionRecord[];
+  total: number;
+  truncated: boolean;
+}> {
+  const safeLimit = Math.max(1, Math.min(limit, 500));
+  const resolved = await resolveOwnedFilters(userId, filters);
+  const whereClause = buildMonthWhereConditions(userId, month, resolved);
+
+  const [rows, countRows] = await Promise.all([
+    db
+      .select(transactionSelectFields)
+      .from(finTransactions)
+      .innerJoin(
+        finAccounts,
+        and(
+          eq(finTransactions.accountId, finAccounts.id),
+          ownedBy(finAccounts, userId),
+        ),
+      )
+      .innerJoin(
+        finCategories,
+        and(
+          eq(finTransactions.categoryId, finCategories.id),
+          ownedBy(finCategories, userId),
+        ),
+      )
+      .where(whereClause)
+      .orderBy(desc(finTransactions.date), desc(finTransactions.createdAt))
+      .limit(safeLimit),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(finTransactions)
+      .innerJoin(
+        finAccounts,
+        and(
+          eq(finTransactions.accountId, finAccounts.id),
+          ownedBy(finAccounts, userId),
+        ),
+      )
+      .innerJoin(
+        finCategories,
+        and(
+          eq(finTransactions.categoryId, finCategories.id),
+          ownedBy(finCategories, userId),
+        ),
+      )
+      .where(whereClause),
+  ]);
+
+  const items = rows.map(normalizeTransactionRow);
+  const total = Number(countRows[0]?.count ?? items.length);
+
+  return {
+    items,
+    total,
+    truncated: total > items.length,
+  };
 }

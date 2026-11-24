@@ -137,3 +137,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0028](epic-3-thu-chi-va-hoa-don/story-3.2-ghi-giao-dich/feat-0028-thu-chi-ghi-giao-dich-nut-sheet-ghi-nhanh-tab-giao.md) | feat | done | 15/15 | FR-18 | Thu chi: Ghi Giao dịch (nút +, sheet ghi nhanh, tab Giao dịch, sửa, xóa mềm và Hoàn tác) |
+
+### Story 3.3 — Tổng quan tháng và danh sách Giao dịch
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0029](epic-3-thu-chi-va-hoa-don/story-3.3-tong-quan-thang-va-danh-sach-giao-dich/feat-0029-thu-chi-tong-quan-thang-va-loc-giao-dich-tab-tong-.md) | feat | done | 12/12 | FR-21 | Thu chi: Tổng quan tháng và lọc Giao dịch (tab Tổng quan, thanh tháng, lọc Danh mục và Ví, chi theo Danh mục) |

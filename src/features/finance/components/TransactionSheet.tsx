@@ -78,7 +78,9 @@ function buildInitialState(
   defaultDate: string | undefined,
   wallets: readonly WalletRecord[],
 ) {
-  const today = defaultDate || toLocalDate(new Date());
+  const today =
+    defaultDate ||
+    (typeof window !== "undefined" ? toLocalDate(new Date()) : "");
   if (transaction) {
     return {
       kind: transaction.kind,

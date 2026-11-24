@@ -224,9 +224,9 @@ Là người dùng, tôi ghi nhanh một khoản thu chi để biết tiền đi
 - **Cho** một Giao dịch, **khi** sửa hoặc xóa, **thì** cập nhật; thu hoặc chi, Ví, ngày và ghi chú được lưu *(đã làm ở `feat-0028` trên tab Giao dịch `/finance?tab=transactions` với `TransactionList`, `TransactionRowMenu`, xóa mềm `deleted_at` và Hoàn tác 6 giây)*.
 
 ### Story 3.3 — Tổng quan tháng và danh sách Giao dịch *(FR-21)*
-Là người dùng, tôi xem tổng thu, chi và còn lại theo tháng để nắm tình hình. *Phủ: UX-DR6.*
-- **Cho** một tháng, **khi** mở Tổng quan, **thì** hiện tổng thu, tổng chi, còn lại đúng.
-- **Cho** danh sách Giao dịch, **khi** lọc theo tháng, Danh mục, Ví, **thì** đúng tập; ‹ Hôm nay › đổi tháng.
+Là người dùng, tôi xem tổng thu, chi và còn lại theo tháng để nắm tình hình. *Phủ: UX-DR6.* *(Đã làm ở `feat-0029`.)*
+- **Cho** một tháng, **khi** mở Tổng quan, **thì** hiện tổng thu, tổng chi, còn lại đúng *(đã làm ở `feat-0029` với tab Tổng quan mặc định trên `/finance`, 3 thẻ chỉ số `bg-card-green`/`bg-card-pink`/`bg-card-blue`, rút gọn `formatVndShort` trên mobile kèm `.sr-only` đầy đủ, nhãn chữ `"Vượt thu"` khi Còn lại âm và phân rã Chi theo danh mục kèm `ProgressBar`)*.
+- **Cho** danh sách Giao dịch, **khi** lọc theo tháng, Danh mục, Ví, **thì** đúng tập; ‹ Hôm nay › đổi tháng *(đã làm ở `feat-0029` qua `FinanceMonthNav`, `FinanceFilters`, `getMonthSummary`, `getExpenseByCategory`, `listTransactionsInMonth` và giữ bộ lọc URL `?month=YYYY-MM&category=<id>&wallet=<id>` khi chuyển qua lại giữa Tổng quan và Giao dịch)*.
 
 ### Story 3.4 — Ngân sách tháng *(FR-20)*
 Là người dùng, tôi đặt ngân sách để biết khi nào chi quá tay. *Phủ: UX-DR7, UX-DR10. Bảng/migration: `fin_budgets`.*

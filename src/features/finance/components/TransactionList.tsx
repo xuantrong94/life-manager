@@ -25,6 +25,8 @@ type Props = {
   wallets: WalletRecord[];
   categories: CategoryRecord[];
   today: string;
+  month?: string;
+  truncated?: boolean;
 };
 
 function formatDayHeading(date: string, today: string): string {
@@ -39,30 +41,36 @@ function formatDayHeading(date: string, today: string): string {
 }
 
 /**
- * Danh sách Giao dịch trên tab Giao dịch của `/finance?tab=transactions` (Story 3.2, FR-18):
+ * Danh sách Giao dịch trên tab Giao dịch của `/finance?tab=transactions` (Story 3.2 + 3.3, FR-18, FR-21):
  * - Nhóm theo ngày giảm dần (`groupTransactionsByDate`), tiêu đề ngày in hoa (có tiền tố `"HÔM NAY · "` / `"HÔM QUA · "`)
  * - Mỗi dòng gồm ô biểu tượng Danh mục nền màu token (`card-*`), tên Danh mục, dòng phụ (`ghi chú · Ví` hoặc `Ví`),
  *   số tiền có dấu (`"-45.000đ"` cho chi, `"+17.600.000đ"` cho thu) và menu `⋯` (`TransactionRowMenu`)
- * - Trạng thái rỗng có `EmptyState` + nút `"+ Thêm giao dịch"`.
+ * - Khi `truncated = true`, hiện thông báo `"Hiển thị 500 giao dịch mới nhất của tháng."`
+ * - Trạng thái rỗng có `EmptyState` (`"Tháng này chưa có giao dịch"`) + nút `"+ Thêm giao dịch"`.
  */
 export function TransactionList({
   transactions,
   wallets,
   categories,
   today,
+  month,
+  truncated = false,
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TransactionRecord | null>(null);
 
   const groups = groupTransactionsByDate(transactions);
+  const currentMonth = today.slice(0, 7);
+  const defaultTxDate =
+    month && month !== currentMonth ? `${month}-01` : today;
 
   return (
     <div data-transaction-list="">
       {groups.length === 0 ? (
         <EmptyState
           icon={Receipt}
-          title={t("finance.transactions.emptyTitle")}
-          message={t("finance.transactions.emptyMessage")}
+          title={t("finance.overview.emptyTitle")}
+          message={t("finance.overview.emptyMessage")}
           titleAs="h2"
           action={
             <Button
@@ -153,6 +161,15 @@ export function TransactionList({
             ))}
           </div>
 
+          {truncated ? (
+            <p
+              data-transaction-truncated-notice=""
+              className="mt-3 text-center text-[0.8125rem] text-ink-secondary"
+            >
+              {t("finance.overview.truncatedNotice")}
+            </p>
+          ) : null}
+
           <Button
             type="button"
             variant="outline"
@@ -169,7 +186,7 @@ export function TransactionList({
       <TransactionSheet
         open={addOpen}
         onOpenChange={setAddOpen}
-        defaultDate={today}
+        defaultDate={defaultTxDate}
         wallets={wallets}
         categories={categories}
       />
@@ -180,7 +197,7 @@ export function TransactionList({
           if (!next) setEditing(null);
         }}
         transaction={editing}
-        defaultDate={today}
+        defaultDate={defaultTxDate}
         wallets={wallets}
         categories={categories}
       />

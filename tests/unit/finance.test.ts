@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildFinanceHref,
   canArchiveWallet,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
@@ -8,13 +9,17 @@ import {
   formatAmountInput,
   groupTransactionsByDate,
   isDuplicateName,
+  monthRange,
   normalizeFinanceName,
+  percentOfTotal,
   pickDefaultWalletId,
+  shiftFinanceMonth,
   signedAmount,
 } from "@/features/finance/logic";
 import {
   archiveSchema,
   categorySchema,
+  parseFinanceMonthView,
   parseFinanceTab,
   transactionSchema,
   updateCategorySchema,
@@ -94,20 +99,70 @@ describe("src/features/finance/logic.ts — DEFAULT_CATEGORIES, CATEGORY_ICONS, 
   });
 });
 
-describe("src/features/finance/schema.ts — parseFinanceTab, walletSchema, categorySchema, archiveSchema (Story 3.1)", () => {
-  it("parseFinanceTab đọc ?tab=wallets|categories|transactions và rơi về wallets khi vắng hoặc lạ", () => {
-    expect(parseFinanceTab({})).toBe("wallets");
-    expect(parseFinanceTab(null)).toBe("wallets");
+describe("src/features/finance/schema.ts — parseFinanceTab, parseFinanceMonthView, walletSchema, categorySchema, archiveSchema (Story 3.1 + 3.3)", () => {
+  it("parseFinanceTab đọc ?tab=overview|transactions|wallets|categories và mặc định là overview khi vắng hoặc lạ", () => {
+    expect(parseFinanceTab({})).toBe("overview");
+    expect(parseFinanceTab(null)).toBe("overview");
+    expect(parseFinanceTab({ tab: "overview" })).toBe("overview");
     expect(parseFinanceTab({ tab: "wallets" })).toBe("wallets");
     expect(parseFinanceTab({ tab: "categories" })).toBe("categories");
     expect(parseFinanceTab({ tab: "transactions" })).toBe("transactions");
-    expect(parseFinanceTab({ tab: "unknown" })).toBe("wallets");
+    expect(parseFinanceTab({ tab: "unknown" })).toBe("overview");
     expect(
       parseFinanceTab(new URLSearchParams("tab=categories")),
     ).toBe("categories");
     expect(
       parseFinanceTab(new URLSearchParams("tab=transactions")),
     ).toBe("transactions");
+  });
+
+  it("parseFinanceMonthView kẹp month trong 2000-01..2100-12, rơi về today.slice(0, 7) khi sai và nhận UUID category/wallet hợp lệ", () => {
+    const catId = "11111111-1111-4111-8111-111111111111";
+    const walId = "22222222-2222-4222-8222-222222222222";
+
+    expect(parseFinanceMonthView({}, "2026-11-24")).toEqual({
+      month: "2026-11",
+      categoryId: null,
+      walletId: null,
+    });
+    expect(
+      parseFinanceMonthView(
+        { month: "2026-02", category: catId, wallet: walId },
+        "2026-11-24",
+      ),
+    ).toEqual({
+      month: "2026-02",
+      categoryId: catId,
+      walletId: walId,
+    });
+    // Kẹp biên 2000-01 và 2100-12
+    expect(
+      parseFinanceMonthView({ month: "1999-12" }, "2026-11-24").month,
+    ).toBe("2000-01");
+    expect(
+      parseFinanceMonthView({ month: "2101-01" }, "2026-11-24").month,
+    ).toBe("2100-12");
+    // Sai định dạng (2026-13, 2026-00, abc) -> rơi về today.slice(0, 7)
+    expect(
+      parseFinanceMonthView({ month: "2026-13" }, "2026-11-24").month,
+    ).toBe("2026-11");
+    expect(
+      parseFinanceMonthView({ month: "2026-00" }, "2026-11-24").month,
+    ).toBe("2026-11");
+    expect(parseFinanceMonthView({ month: "abc" }, "2026-11-24").month).toBe(
+      "2026-11",
+    );
+    // UUID sai rơi về null
+    expect(
+      parseFinanceMonthView(
+        new URLSearchParams("month=2026-10&category=not-uuid&wallet=123"),
+        "2026-11-24",
+      ),
+    ).toEqual({
+      month: "2026-10",
+      categoryId: null,
+      walletId: null,
+    });
   });
 
   it("walletSchema và updateWalletSchema chuẩn hóa tên 1..40 ký tự và kiểm loại ví cash|bank|other", () => {
@@ -369,5 +424,96 @@ describe("Story 3.2 (FR-18): formatAmountInput, signedAmount, groupTransactionsB
         note: null,
       },
     });
+  });
+});
+
+describe("Story 3.3 (FR-21): monthRange, shiftFinanceMonth, percentOfTotal, buildFinanceHref", () => {
+  it("monthRange tính đúng ngày đầu và ngày cuối tháng cho tháng 28, 29 (năm nhuận), 30 và 31 ngày", () => {
+    expect(monthRange("2026-02")).toEqual({
+      from: "2026-02-01",
+      to: "2026-02-28",
+    });
+    expect(monthRange("2024-02")).toEqual({
+      from: "2024-02-01",
+      to: "2024-02-29",
+    });
+    expect(monthRange("2100-02")).toEqual({
+      from: "2100-02-01",
+      to: "2100-02-28",
+    });
+    expect(monthRange("2026-11")).toEqual({
+      from: "2026-11-01",
+      to: "2026-11-30",
+    });
+    expect(monthRange("2026-12")).toEqual({
+      from: "2026-12-01",
+      to: "2026-12-31",
+    });
+  });
+
+  it("shiftFinanceMonth dịch tháng qua ranh giới năm và trả null ở biên 2000-01 / 2100-12", () => {
+    expect(shiftFinanceMonth("2026-01", -1)).toBe("2025-12");
+    expect(shiftFinanceMonth("2026-12", 1)).toBe("2027-01");
+    expect(shiftFinanceMonth("2000-01", -1)).toBeNull();
+    expect(shiftFinanceMonth("2000-01", 1)).toBe("2000-02");
+    expect(shiftFinanceMonth("2100-12", 1)).toBeNull();
+    expect(shiftFinanceMonth("2100-12", -1)).toBe("2100-11");
+  });
+
+  it("percentOfTotal tính phần trăm nguyên làm tròn chuẩn, trả 0 khi total <= 0 và kẹp 0..100", () => {
+    expect(percentOfTotal(0, 0)).toBe(0);
+    expect(percentOfTotal(100_000, 0)).toBe(0);
+    expect(percentOfTotal(-50_000, 100_000)).toBe(0);
+    expect(percentOfTotal(1, 3)).toBe(33);
+    expect(percentOfTotal(2, 3)).toBe(67);
+    expect(percentOfTotal(3_666_000, 6_210_000)).toBe(59);
+    expect(percentOfTotal(500_000, 500_000)).toBe(100);
+    expect(percentOfTotal(BigInt("5000000000000"), BigInt("10000000000000"))).toBe(
+      50,
+    );
+  });
+
+  it("buildFinanceHref giữ month, category, wallet trên overview/transactions và bỏ bộ lọc trên wallets/categories", () => {
+    const catId = "11111111-1111-4111-8111-111111111111";
+    const walId = "22222222-2222-4222-8222-222222222222";
+
+    expect(
+      buildFinanceHref("overview", {
+        month: "2026-11",
+        currentMonth: "2026-11",
+      }),
+    ).toBe("/finance");
+
+    expect(
+      buildFinanceHref("overview", {
+        month: "2026-10",
+        currentMonth: "2026-11",
+        categoryId: catId,
+        walletId: walId,
+      }),
+    ).toBe(`/finance?month=2026-10&category=${catId}&wallet=${walId}`);
+
+    expect(
+      buildFinanceHref("transactions", {
+        month: "2026-10",
+        currentMonth: "2026-11",
+        categoryId: catId,
+      }),
+    ).toBe(`/finance?tab=transactions&month=2026-10&category=${catId}`);
+
+    expect(
+      buildFinanceHref("wallets", {
+        month: "2026-10",
+        categoryId: catId,
+        walletId: walId,
+      }),
+    ).toBe("/finance?tab=wallets");
+
+    expect(
+      buildFinanceHref("categories", {
+        month: "2026-10",
+        categoryId: catId,
+      }),
+    ).toBe("/finance?tab=categories");
   });
 });

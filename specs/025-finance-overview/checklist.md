@@ -1,0 +1,12 @@
+- [ ] finance/schema.ts: tab overview mặc định, parseFinanceMonthView (month, category, wallet, kẹp 2000-01..2100-12) + unit test
+- [ ] finance/logic.ts: monthRange, shiftFinanceMonth, percentOfTotal, buildFinanceHref + unit test biên (tháng nhuận, biên khoảng)
+- [ ] finance/queries.ts: getMonthSummary, getExpenseByCategory, listTransactionsInMonth (SUM/GROUP BY, ownedBy, xóa mềm, lọc, giới hạn 500)
+- [ ] FinanceMonthNav (‹ Hôm nay ›, vô hiệu ở biên), FinanceFilters (select có nhãn, mục đã ẩn, Xóa lọc), FinanceOverview (3 thẻ, chi theo Danh mục, nhãn Vượt thu)
+- [ ] FinanceTabs 4 tab giữ tháng/lọc; TransactionList dòng cắt 500 và EmptyState tháng trống; /finance tab Tổng quan mặc định, skeleton khớp kích thước
+- [ ] Chuỗi vi.ts cho finance.overview/filters/monthNav; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: tổng thu/chi/còn lại, biên tháng, xóa mềm, lọc Ví/Danh mục/đã ẩn, cách ly A/B, tham số lọc của người khác, giới hạn 500, thứ tự chi theo Danh mục
+- [ ] Cập nhật test mặc định tab (Ví → Tổng quan) và các test liên quan
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375/768/1280 sáng/tối, đổi tháng, lọc, chữ 200%
+- [ ] epics.md Story 3.3 ghi đã làm; registry: mục mới và mục mở rộng
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

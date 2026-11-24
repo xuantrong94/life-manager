@@ -13,14 +13,23 @@ import {
 } from "./logic";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_RE = /^\d{4}-\d{2}$/;
 const MIN_TX_DATE = "2000-01-01";
 const MAX_TX_DATE = "2100-12-31";
+const MIN_FINANCE_MONTH = "2000-01";
+const MAX_FINANCE_MONTH = "2100-12";
 const MAX_AMOUNT_VND = 10_000_000_000_000;
 
 const WALLET_KIND_VALUES: readonly WalletKind[] = ["cash", "bank", "other"];
 const CATEGORY_KIND_VALUES: readonly CategoryKind[] = ["expense", "income"];
 
-export type FinanceTab = "wallets" | "categories" | "transactions";
+export type FinanceTab = "overview" | "transactions" | "wallets" | "categories";
+
+export type FinanceMonthView = {
+  month: string;
+  categoryId: string | null;
+  walletId: string | null;
+};
 
 function firstParam(
   value: string | string[] | undefined | null,
@@ -29,9 +38,26 @@ function firstParam(
   return typeof value === "string" ? value : undefined;
 }
 
+function readParam(
+  searchParams:
+    | Record<string, string | string[] | undefined>
+    | URLSearchParams
+    | null
+    | undefined,
+  key: string,
+): string | undefined {
+  if (searchParams instanceof URLSearchParams) {
+    return searchParams.get(key) ?? undefined;
+  }
+  if (searchParams && typeof searchParams === "object") {
+    return firstParam(searchParams[key]);
+  }
+  return undefined;
+}
+
 /**
- * Đọc tham số URL `?tab=wallets|categories|transactions` trên trang `/finance`:
- * mặc định là `"wallets"`, giá trị lạ rơi về `"wallets"`.
+ * Đọc tham số URL `?tab=overview|transactions|wallets|categories` trên trang `/finance`:
+ * mặc định là `"overview"`, giá trị lạ rơi về `"overview"` (Story 3.3, FR-21).
  */
 export function parseFinanceTab(
   searchParams:
@@ -40,16 +66,56 @@ export function parseFinanceTab(
     | null
     | undefined,
 ): FinanceTab {
-  let raw: string | undefined;
-  if (searchParams instanceof URLSearchParams) {
-    raw = searchParams.get("tab") ?? undefined;
-  } else if (searchParams && typeof searchParams === "object") {
-    raw = firstParam(searchParams.tab);
-  }
-  if (raw === "categories" || raw === "transactions") {
+  const raw = readParam(searchParams, "tab");
+  if (raw === "transactions" || raw === "wallets" || raw === "categories") {
     return raw;
   }
-  return "wallets";
+  return "overview";
+}
+
+function normalizeMonthParam(
+  rawMonth: string | undefined,
+  today: string,
+): string {
+  const fallback =
+    typeof today === "string" && MONTH_RE.test(today.slice(0, 7))
+      ? today.slice(0, 7)
+      : MIN_FINANCE_MONTH;
+  if (!rawMonth) return fallback;
+  const trimmed = rawMonth.trim();
+  if (!MONTH_RE.test(trimmed)) return fallback;
+  const [, monthPart] = trimmed.split("-");
+  const m = Number(monthPart);
+  if (!Number.isInteger(m) || m < 1 || m > 12) return fallback;
+  if (trimmed < MIN_FINANCE_MONTH) return MIN_FINANCE_MONTH;
+  if (trimmed > MAX_FINANCE_MONTH) return MAX_FINANCE_MONTH;
+  return trimmed;
+}
+
+function normalizeUuidParam(rawId: string | undefined): string | null {
+  if (!rawId) return null;
+  const trimmed = rawId.trim();
+  const parsed = idSchema.safeParse(trimmed);
+  return parsed.success ? parsed.data : null;
+}
+
+/**
+ * Đọc tham số URL `?month=YYYY-MM&category=<uuid>&wallet=<uuid>` trên `/finance` (Story 3.3, FR-21):
+ * - `month`: kẹp trong `"2000-01".."2100-12"`; thiếu hoặc sai định dạng rơi về `today.slice(0, 7)`.
+ * - `categoryId` / `walletId`: UUID hợp lệ hoặc `null`.
+ */
+export function parseFinanceMonthView(
+  searchParams:
+    | Record<string, string | string[] | undefined>
+    | URLSearchParams
+    | null
+    | undefined,
+  today: string,
+): FinanceMonthView {
+  const month = normalizeMonthParam(readParam(searchParams, "month"), today);
+  const categoryId = normalizeUuidParam(readParam(searchParams, "category"));
+  const walletId = normalizeUuidParam(readParam(searchParams, "wallet"));
+  return { month, categoryId, walletId };
 }
 
 function isValidCalendarDate(value: string): boolean {
