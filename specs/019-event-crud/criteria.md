@@ -1,0 +1,9 @@
+- Cho /calendar, khi mở, thì hiện ‹ Hôm nay › (Link 44px, aria-label Ngày trước / Ngày sau), ngày dài và danh sách Sự kiện của ngày đang xem; ?date=yyyy-MM-dd hỏng hoặc ngoài 2000..2100 thì về hôm nay không lỗi trang; ngày không có Sự kiện hiện "Chưa có sự kiện" + nút Thêm sự kiện; khi tải hiện skeleton.
+- Cho sheet thêm Sự kiện, khi nhập tiêu đề, ngày giờ bắt đầu/kết thúc hoặc bật Cả ngày, chọn màu, ghi chú rồi Lưu, thì lưu vào `events` và hiện trong danh sách các ngày trong khoảng; Cả ngày ẩn ô giờ và xóa giờ.
+- Cho Sự kiện nhiều ngày (tối đa 366 ngày), khi xem từng ngày trong khoảng, thì hiện ở mọi ngày đó với dòng phụ "Ngày k/n" và giờ phù hợp (đầu "từ", cuối "đến"), không hiện ngoài khoảng.
+- Cho danh sách ngày, khi hiển thị, thì Sự kiện cả ngày hoặc không có giờ bắt đầu trong ngày xếp trước, rồi theo giờ bắt đầu tăng; mỗi hàng có dải màu và tên màu ở dòng phụ.
+- Cho biểu mẫu, khi tiêu đề rỗng hoặc quá 120 ký tự, ghi chú quá 1000, giờ kết thúc không sau giờ bắt đầu cùng ngày, chỉ có giờ kết thúc, ngày kết thúc trước ngày bắt đầu hoặc quá 366 ngày, thì hiện lỗi inline tiếng Việt, không gọi server.
+- Cho một Sự kiện, khi sửa từ menu "⋯", thì cập nhật; khi xóa thì xóa mềm và hiện toast "Đã xóa sự kiện · Hoàn tác" 6 giây, Hoàn tác khôi phục.
+- Cho QuickAddSheet, khi chọn Sự kiện, thì mở EventSheet tại chỗ (ngày mặc định = ngày đang xem hoặc hôm nay), không rời trang.
+- Cho hai người dùng A và B, khi A đọc hoặc sửa, thì không thấy hay đổi được Sự kiện của B hoặc Sự kiện đã xóa mềm (pnpm test:db).
+- Cho trợ năng và giao diện, thì chip màu là nút + aria-pressed trong role group có nhãn kèm tên màu và dấu tích, công tắc Cả ngày role switch, vùng chạm 44px, lỗi nối aria-describedby, tương phản sáng/tối đạt 4,5:1 chữ và 3:1 ranh giới, chữ 200% không vỡ, token màu không hex.

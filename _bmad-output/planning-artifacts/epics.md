@@ -189,9 +189,9 @@ Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để kh
 - **Cho** hàm mở rộng lặp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở biên đổi tuần, đổi tháng và múi giờ *(đã làm ở `feat-0022` qua `todoOccursOn` và `isoWeekday`)*.
 
 ### Story 2.5 — Tạo, sửa, xóa Sự kiện *(FR-9)*
-Là người dùng, tôi ghi sự kiện vào lịch để không bỏ lỡ. *Phủ: UX-DR3, UX-DR9. Bảng/migration: `events`.*
-- **Cho** bottom sheet, **khi** nhập tiêu đề, giờ (hoặc cả ngày), màu, ghi chú, **thì** lưu vào `events`.
-- **Cho** một Sự kiện, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác 6 giây.
+Là người dùng, tôi ghi sự kiện vào lịch để không bỏ lỡ. *Phủ: UX-DR3, UX-DR9. Bảng/migration: `events`.* *(Đã làm ở `feat-0023`; lưới lịch tháng/tuần và lọc theo loại thuộc Story 2.6.)*
+- **Cho** bottom sheet, **khi** nhập tiêu đề, giờ (hoặc cả ngày), màu, ghi chú, **thì** lưu vào `events` *(đã làm ở `feat-0023` với hỗ trợ Sự kiện một ngày hoặc nhiều ngày tối đa 366 ngày, 6 màu token và danh sách theo ngày trên `/calendar`)*.
+- **Cho** một Sự kiện, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác 6 giây *(đã làm ở `feat-0023`)*.
 
 ### Story 2.6 — Lịch tháng và tuần, lọc theo loại *(FR-8, FR-12)*
 Là người dùng, tôi xem lịch tháng và tuần để biết mình có gì. *Phủ: UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4.*

@@ -3,31 +3,63 @@
 import { ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { EventSheet } from "@/features/calendar/components/EventSheet";
+import { parseCalendarDate } from "@/features/calendar/schema";
 import { TodoSheet } from "@/features/todo/components/TodoSheet";
 import { parseTodoView } from "@/features/todo/schema";
 import { toLocalDate } from "@/lib/dates";
-import { notifyInfo } from "@/lib/notify";
 import { t } from "@/lib/i18n/vi";
+import { notifyInfo } from "@/lib/notify";
 import { QUICK_ADD_ITEMS } from "@/lib/quick-add";
 import { useRequireOnline } from "./OnlineProvider";
 import { Sheet } from "./Sheet";
 
 function resolveTodoDefaultDate(pathname: string): string {
   const today = toLocalDate(new Date());
-  if (typeof window === "undefined" || pathname !== "/todo") {
+  if (typeof window === "undefined") {
     return today;
   }
-  const view = parseTodoView(
-    new URLSearchParams(window.location.search),
-    today,
-  );
-  // Đang xem ngày khác mà không có lọc thì mặc định ngày đang xem; có lọc thì mặc định hôm nay.
-  return view.filter ? today : view.date;
+  if (pathname === "/todo") {
+    const view = parseTodoView(
+      new URLSearchParams(window.location.search),
+      today,
+    );
+    return view.filter ? today : view.date;
+  }
+  if (pathname === "/calendar") {
+    return parseCalendarDate(
+      new URLSearchParams(window.location.search),
+      today,
+    );
+  }
+  return today;
+}
+
+function resolveEventDefaultDate(pathname: string): string {
+  const today = toLocalDate(new Date());
+  if (typeof window === "undefined") {
+    return today;
+  }
+  if (pathname === "/calendar") {
+    return parseCalendarDate(
+      new URLSearchParams(window.location.search),
+      today,
+    );
+  }
+  if (pathname === "/todo") {
+    const view = parseTodoView(
+      new URLSearchParams(window.location.search),
+      today,
+    );
+    return view.filter ? today : view.date;
+  }
+  return today;
 }
 
 /**
- * Menu thêm nhanh "+" (UX-DR11): 5 lựa chọn. Mục "Việc" (todo) mở TodoSheet
- * ngay tại trang đang xem; các mục còn lại thuộc các story sau nên hiện toast "đang được chuẩn bị".
+ * Menu thêm nhanh "+" (UX-DR11): 5 lựa chọn.
+ * Mục "Việc" (todo) mở TodoSheet và mục "Sự kiện" (event) mở EventSheet ngay tại trang đang xem;
+ * các mục còn lại thuộc các story sau nên hiện toast "đang được chuẩn bị".
  */
 export function QuickAddSheet({
   open,
@@ -39,6 +71,7 @@ export function QuickAddSheet({
   const { blocked, guard } = useRequireOnline();
   const pathname = usePathname();
   const [todoOpen, setTodoOpen] = useState(false);
+  const [eventOpen, setEventOpen] = useState(false);
   const [defaultDate, setDefaultDate] = useState("");
 
   return (
@@ -60,6 +93,11 @@ export function QuickAddSheet({
                     if (item.key === "todo") {
                       setDefaultDate(resolveTodoDefaultDate(pathname));
                       setTodoOpen(true);
+                      return;
+                    }
+                    if (item.key === "event") {
+                      setDefaultDate(resolveEventDefaultDate(pathname));
+                      setEventOpen(true);
                       return;
                     }
                     notifyInfo(t("common.comingSoonToast"));
@@ -86,6 +124,11 @@ export function QuickAddSheet({
       <TodoSheet
         open={todoOpen}
         onOpenChange={setTodoOpen}
+        defaultDate={defaultDate}
+      />
+      <EventSheet
+        open={eventOpen}
+        onOpenChange={setEventOpen}
         defaultDate={defaultDate}
       />
     </>

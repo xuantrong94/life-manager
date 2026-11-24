@@ -123,4 +123,27 @@ export const todoCompletions = pgTable(
   ],
 );
 
+export const events = pgTable(
+  "events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    startDate: date("start_date").notNull(),
+    endDate: date("end_date").notNull(),
+    startTime: time("start_time"),
+    endTime: time("end_time"),
+    allDay: boolean("all_day").notNull().default(false),
+    color: text("color").notNull().default("green"),
+    note: text("note"),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("events_user_id_start_date_idx").on(table.userId, table.startDate),
+  ],
+);
+
 

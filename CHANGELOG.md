@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hiện thực Sự kiện (Story 2.5, FR-9): tạo, sửa, xóa mềm kèm Hoàn tác 6 giây cho Sự kiện một hoặc nhiều ngày (tối đa 366 ngày, cả ngày hoặc có giờ, 6 màu token, ghi chú), xem danh sách theo ngày trên /calendar và mở EventSheet từ QuickAddSheet. (feat-0023)
 - Hiện thực Việc lặp (Story 2.4, FR-17): lặp hằng ngày/tuần có ngày kết thúc tùy chọn, mở rộng khi đọc bằng todoOccursOn, tick độc lập từng ngày qua todo_completions, sửa/xóa cả chuỗi kèm Hoàn tác. (feat-0022)
 - Tối ưu header /todo cố định chiều cao không nhảy bố cục (TodoDayHeader, formatWeekdayShort, TodoDateNav giữ chỗ khi lọc, chip 44px, khung trống nét đứt, Main Content full width). (feat-0021)
 - To-do (Story 2.3 phần 1): chuyển ngày ‹ Hôm nay › (TodoDateNav), chip lọc Hôm nay/Sắp tới/Quá hạn/Đã xong qua tham số URL (TodoFilterChips, parseTodoView, listTodosForView) và addDays (feat-0019)

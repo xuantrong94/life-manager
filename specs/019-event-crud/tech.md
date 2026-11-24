@@ -1,0 +1,10 @@
+Phạm vi: tạo, sửa, xóa Sự kiện (một ngày hoặc nhiều ngày) và danh sách theo ngày trên /calendar; có migration (AD-9: chỉ `drizzle-kit generate`). Vị trí theo docs/project-state/locations.md (`src/features/calendar`).
+1. `src/db/schema.ts`: bảng `events` như analysis (user_id FK cascade, index (user_id, start_date)); migration bằng `pnpm drizzle-kit generate`.
+2. `src/features/calendar/schema.ts`: `EVENT_COLORS`, `type EventColor`, `eventSchema` (Zod, quy tắc trong analysis), `parseCalendarDate(searchParams, today)`.
+3. `src/features/calendar/logic.ts` (thuần, AD-6): `type EventRecord`, `sortEvents`, `describeEventDay`; không phụ thuộc múi giờ máy (ngày là chuỗi `yyyy-MM-dd`).
+4. `src/features/calendar/queries.ts`: `listEventsByDate(userId, date)` với `ownedBy`, `deleted_at IS NULL`, `start_date <= date <= end_date`, sắp bằng `sortEvents`.
+5. `src/features/calendar/actions.ts`: `createEventAction`, `updateEventAction`, `deleteEventAction` (xóa mềm), `restoreEventAction`; `safeAction` + `requireUser` + `ownedById`; `revalidatePath("/calendar")`.
+6. Giao diện (`src/features/calendar/components/`): `CalendarDayNav`, `EventList` (hàng có dải màu + dòng phụ, ô menu), `EventRowMenu` (Sửa, Xóa), `EventSheet` (Cả ngày, Bắt đầu, Kết thúc, chip 6 màu, ghi chú, lỗi inline, dirty check, nút Lưu requiresOnline); `src/app/(site)/calendar/page.tsx` thay placeholder (Suspense + skeleton); `QuickAddSheet` mục Sự kiện mở `EventSheet`.
+7. `src/lib/i18n/vi.ts`: thêm khóa lịch/sự kiện (tiêu đề, trường, 6 tên màu, "Ngày k/n", rỗng, toast, lỗi); không chuỗi cứng; màu bằng token `card-*` (không hex).
+8. Kiểm thử: `tests/unit/calendar.test.ts` (eventSchema biên giờ/cả ngày/366 ngày/độ dài, sortEvents, describeEventDay một ngày/nhiều ngày, parseCalendarDate), `tests/db/calendar.test.ts` (tạo/sửa/xóa mềm/hoàn tác, hiện đủ các ngày trong khoảng và không ngoài khoảng, cách ly A/B); trình duyệt sáng/tối 375/1280, bàn phím, đo tương phản; registry check; validate.
+9. Tài liệu: `epics.md` Story 2.5 ghi đã làm và lưới tháng/tuần thuộc Story 2.6; registry.

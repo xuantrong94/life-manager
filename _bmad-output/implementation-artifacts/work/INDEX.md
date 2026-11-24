@@ -104,3 +104,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0022](epic-2-lich-va-to-do/story-2.4-viec-lap/feat-0022-viec-lap-routine-hang-ngay-hang-tuan-tick-theo-nga.md) | feat | done | 15/15 | FR-17, AR8 | Việc lặp (Routine): hằng ngày, hằng tuần, tick theo ngày |
+
+### Story 2.5 — Tạo, sửa, xóa Sự kiện
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0023](epic-2-lich-va-to-do/story-2.5-tao-sua-xoa-su-kien/feat-0023-su-kien-tao-sua-xoa-va-xem-theo-ngay-tren-lich.md) | feat | done | 14/14 | FR-9, UX-DR3, UX-DR9 | Sự kiện: tạo, sửa, xóa và xem theo ngày trên Lịch |

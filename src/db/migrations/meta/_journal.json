@@ -36,6 +36,13 @@
       "when": 1795494466053,
       "tag": "0004_outstanding_cobalt_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795499233474,
+      "tag": "0005_complex_frightful_four",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,14 @@
+- [ ] schema.ts: bảng events + migration bằng drizzle-kit generate (AD-9)
+- [ ] calendar/schema.ts: EVENT_COLORS, eventSchema (giờ, cả ngày, 366 ngày, độ dài), parseCalendarDate; unit test
+- [ ] calendar/logic.ts: EventRecord, sortEvents, describeEventDay (thuần) + unit test một ngày/nhiều ngày
+- [ ] calendar/queries.ts: listEventsByDate (ownedBy, chưa xóa mềm, khoảng ngày)
+- [ ] calendar/actions.ts: create/update/delete (mềm)/restore với safeAction + requireUser + ownedById
+- [ ] CalendarDayNav, EventList, EventRowMenu, EventSheet (chip màu, Cả ngày, lỗi inline, dirty check)
+- [ ] /calendar page thay placeholder (Suspense + skeleton, rỗng, toast xóa Hoàn tác 6 giây)
+- [ ] QuickAddSheet mục Sự kiện mở EventSheet
+- [ ] Chuỗi vi.ts cho lịch/sự kiện; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy/ownedById; ghi pnpm test:db vào report
+- [ ] DB test: tạo/sửa/xóa mềm/hoàn tác, nhiều ngày, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, chữ 200%
+- [ ] epics.md Story 2.5: ghi đã làm, lưới tháng/tuần thuộc Story 2.6; registry: tbl:events, mod:calendar, feat:FR-9 planned→active, mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate
