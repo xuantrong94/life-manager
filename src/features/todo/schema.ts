@@ -259,6 +259,15 @@ export const toggleTodoSchema = z.object({
     }),
 });
 
+export const reorderTodosSchema = z
+  .array(idSchema, { error: "todo.errors.reorderInvalid" })
+  .min(1, "todo.errors.reorderInvalid")
+  .max(200, "todo.errors.reorderInvalid")
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: "todo.errors.reorderInvalid",
+  });
+
 export type TodoInput = z.infer<typeof todoSchema>;
 export type UpdateTodoInput = z.infer<typeof updateTodoSchema>;
 export type ToggleTodoInput = z.infer<typeof toggleTodoSchema>;
+export type ReorderTodosInput = z.infer<typeof reorderTodosSchema>;

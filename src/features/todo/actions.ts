@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { todoCompletions, todos } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
@@ -9,6 +9,7 @@ import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import { todoOccursOn, type TodoRecord } from "./logic";
 import {
+  reorderTodosSchema,
   type TodoRepeat,
   todoSchema,
   toggleTodoSchema,
@@ -44,6 +45,7 @@ const todoReturning = {
   repeat: todos.repeat,
   repeatDays: todos.repeatDays,
   repeatUntil: todos.repeatUntil,
+  sortOrder: todos.sortOrder,
   done: todos.done,
   doneAt: todos.doneAt,
   createdAt: todos.createdAt,
@@ -60,6 +62,7 @@ function normalizeTodoRow(
     repeat: string | null;
     repeatDays: number[] | null;
     repeatUntil: string | null;
+    sortOrder: number | null;
     done: boolean;
     doneAt: Date | null;
     createdAt: Date;
@@ -80,6 +83,7 @@ function normalizeTodoRow(
     repeat,
     repeatDays: repeat === "weekly" ? (row.repeatDays ?? null) : null,
     repeatUntil: repeat ? (row.repeatUntil ?? null) : null,
+    sortOrder: row.sortOrder ?? null,
     occurrenceDate: overrides?.occurrenceDate ?? row.dueDate,
     done: overrides?.done ?? row.done,
     doneAt: overrides?.doneAt !== undefined ? overrides.doneAt : row.doneAt,
@@ -302,6 +306,62 @@ export async function restoreTodoAction(
       return ok(normalizeTodoRow(restored));
     } catch {
       return fail(t("todo.toasts.restoreFailed"));
+    }
+  });
+}
+
+/**
+ * Đặt tuyệt đối thứ tự thủ công (`sort_order = 1..n`) cho danh sách `ids` của người dùng đang đăng nhập (AD-1, AD-2, Story 2.3):
+ * - Kiểm Zod `reorderTodosSchema` (1..200 UUID hợp lệ không trùng).
+ * - Tất cả `ids` phải thuộc người dùng hiện tại và chưa xóa mềm (`deleted_at IS NULL`);
+ *   nếu bất kỳ id nào không tồn tại, thuộc người khác hoặc đã xóa mềm thì hoàn tác toàn bộ giao dịch và trả lỗi `notFound`.
+ */
+export async function reorderTodosAction(
+  idsInput: unknown,
+): Promise<ActionResult<{ ids: string[] }>> {
+  return safeAction(async (user) => {
+    const parsed = reorderTodosSchema.safeParse(idsInput);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+    const ids = parsed.data;
+    try {
+      const chunks: SQL[] = [sql`(case`];
+      ids.forEach((id, idx) => {
+        chunks.push(sql`when ${todos.id} = ${id} then ${idx + 1}::integer`);
+      });
+      chunks.push(sql`else ${todos.sortOrder} end)`);
+      const caseExpr = sql.join(chunks, sql.raw(" "));
+
+      const updatedCount = await db.transaction(async (tx) => {
+        const updated = await tx
+          .update(todos)
+          .set({
+            sortOrder: caseExpr,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              ownedBy(todos, user.id),
+              isNull(todos.deletedAt),
+              inArray(todos.id, ids),
+            ),
+          )
+          .returning({ id: todos.id });
+
+        if (updated.length !== ids.length) {
+          tx.rollback();
+        }
+        return updated.length;
+      });
+
+      if (updatedCount !== ids.length) {
+        return fail(t("common.errors.notFound"));
+      }
+      await revalidateTodoPage();
+      return ok({ ids });
+    } catch {
+      return fail(t("common.errors.notFound"));
     }
   });
 }

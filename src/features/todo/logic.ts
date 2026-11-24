@@ -12,6 +12,8 @@ export type TodoRecord = {
   repeat?: TodoRepeat | null;
   repeatDays?: number[] | null;
   repeatUntil?: string | null;
+  /** Thứ tự sắp xếp thủ công (`1..n`); `null` / `undefined` khi chưa từng được sắp xếp thủ công. */
+  sortOrder?: number | null;
   /** Ngày phát sinh của lần hiển thị này (`YYYY-MM-DD`); với Việc thường bằng `dueDate`, với Việc lặp là ngày đang xem hoặc ngày đã tick. */
   occurrenceDate?: string;
   done: boolean;
@@ -162,8 +164,24 @@ function normalizeTimeDisplay(
   return trimmed.slice(0, 5);
 }
 
+function compareByTimeAndCreated(
+  a: Pick<TodoRecord, "dueTime" | "createdAt">,
+  b: Pick<TodoRecord, "dueTime" | "createdAt">,
+): number {
+  const ta = normalizeTimeDisplay(a.dueTime);
+  const tb = normalizeTimeDisplay(b.dueTime);
+  if (ta && tb) {
+    if (ta !== tb) return ta.localeCompare(tb);
+  } else if (ta && !tb) {
+    return -1;
+  } else if (!ta && tb) {
+    return 1;
+  }
+  return a.createdAt.getTime() - b.createdAt.getTime();
+}
+
 /**
- * Sắp xếp danh sách Việc trong một ngày (AD-6):
+ * Sắp xếp danh sách Việc theo giờ và thời điểm tạo (dùng cho các bộ lọc nhiều ngày) (AD-6):
  * 1) Việc có giờ xếp trước theo giờ tăng dần (HH:mm),
  * 2) Việc không có giờ xếp ở cuối,
  * 3) Cùng giờ (hoặc cùng không có giờ) xếp theo thời điểm tạo tăng dần.
@@ -171,18 +189,95 @@ function normalizeTimeDisplay(
 export function sortTodos<T extends Pick<TodoRecord, "dueTime" | "createdAt">>(
   items: readonly T[],
 ): T[] {
+  return [...items].sort(compareByTimeAndCreated);
+}
+
+/**
+ * Sắp xếp danh sách Việc cho chế độ xem theo một ngày (AD-6, Story 2.3):
+ * 1) Việc đã có `sortOrder` hợp lệ (`typeof sortOrder === "number"`) xếp trước theo `sortOrder` tăng dần
+ *    (nếu hai Việc trùng `sortOrder` thì xếp theo `createdAt` tăng dần),
+ * 2) Việc chưa có `sortOrder` (`null` / `undefined`, kể cả Việc mới tạo) xếp sau theo quy tắc `sortTodos`
+ *    (có giờ trước theo giờ tăng dần, không có giờ sau, rồi theo `createdAt` tăng dần).
+ */
+export function sortTodosManual<
+  T extends Pick<TodoRecord, "dueTime" | "createdAt"> & {
+    sortOrder?: number | null;
+  },
+>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => {
-    const ta = normalizeTimeDisplay(a.dueTime);
-    const tb = normalizeTimeDisplay(b.dueTime);
-    if (ta && tb) {
-      if (ta !== tb) return ta.localeCompare(tb);
-    } else if (ta && !tb) {
-      return -1;
-    } else if (!ta && tb) {
-      return 1;
+    const sa =
+      typeof a.sortOrder === "number" && Number.isFinite(a.sortOrder)
+        ? a.sortOrder
+        : null;
+    const sb =
+      typeof b.sortOrder === "number" && Number.isFinite(b.sortOrder)
+        ? b.sortOrder
+        : null;
+    if (sa !== null && sb !== null) {
+      if (sa !== sb) return sa - sb;
+      return a.createdAt.getTime() - b.createdAt.getTime();
     }
-    return a.createdAt.getTime() - b.createdAt.getTime();
+    if (sa !== null && sb === null) return -1;
+    if (sa === null && sb !== null) return 1;
+    return compareByTimeAndCreated(a, b);
   });
+}
+
+/**
+ * Di chuyển phần tử tại `fromIndex` sang `toIndex` trong danh sách `ids` (hàm thuần, AD-6).
+ * Nếu chỉ số nằm ngoài biên `0..ids.length - 1` hoặc `fromIndex === toIndex`, trả về bản sao giữ nguyên thứ tự.
+ */
+export function reorderIds(
+  ids: readonly string[],
+  fromIndex: number,
+  toIndex: number,
+): string[] {
+  const len = ids.length;
+  if (
+    !Number.isInteger(fromIndex) ||
+    !Number.isInteger(toIndex) ||
+    fromIndex < 0 ||
+    fromIndex >= len ||
+    toIndex < 0 ||
+    toIndex >= len ||
+    fromIndex === toIndex
+  ) {
+    return [...ids];
+  }
+  const next = [...ids];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
+
+/**
+ * Di chuyển một `id` lên (`"up"`) hoặc xuống (`"down"`) 1 vị trí liền kề trong `ids` (hàm thuần, AD-6).
+ * Nếu `id` không nằm trong `ids`, hoặc đã ở đầu khi `"up"` / ở cuối khi `"down"`, trả về bản sao giữ nguyên thứ tự.
+ */
+export function moveTodoIds(
+  ids: readonly string[],
+  id: string,
+  direction: "up" | "down",
+): string[] {
+  const idx = ids.indexOf(id);
+  if (idx < 0) return [...ids];
+  const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+  return reorderIds(ids, idx, targetIdx);
+}
+
+/**
+ * Tạo câu thông báo trợ năng tiếng Việt khi một Việc được chuyển tới vị trí `position` (1..total) (AD-6):
+ * `"Đã chuyển “{title}” lên vị trí {position}/{total}."`
+ */
+export function describeTodoMove(
+  title: string,
+  position: number,
+  total: number,
+): string {
+  return t("todo.reorder.movedAnnouncement")
+    .replace("{title}", title)
+    .replace("{position}", String(position))
+    .replace("{total}", String(total));
 }
 
 /**

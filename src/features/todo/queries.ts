@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
 import {
   sortTodos,
+  sortTodosManual,
   todoOccursOn,
   todoViewCriteria,
   type TodoRecord,
@@ -35,6 +36,7 @@ const todoSelectFields = {
   repeat: todos.repeat,
   repeatDays: todos.repeatDays,
   repeatUntil: todos.repeatUntil,
+  sortOrder: todos.sortOrder,
   done: todos.done,
   doneAt: todos.doneAt,
   createdAt: todos.createdAt,
@@ -50,6 +52,7 @@ type RawTodoRow = {
   repeat: string | null;
   repeatDays: number[] | null;
   repeatUntil: string | null;
+  sortOrder: number | null;
   done: boolean;
   doneAt: Date | null;
   createdAt: Date;
@@ -77,6 +80,7 @@ function normalizeRow(
     repeat,
     repeatDays: repeat === "weekly" ? (row.repeatDays ?? null) : null,
     repeatUntil: repeat ? (row.repeatUntil ?? null) : null,
+    sortOrder: row.sortOrder ?? null,
     occurrenceDate: overrides?.occurrenceDate ?? row.dueDate,
     done: overrides?.done ?? row.done,
     doneAt: overrides?.doneAt !== undefined ? overrides.doneAt : row.doneAt,
@@ -86,7 +90,7 @@ function normalizeRow(
 
 /**
  * Lấy danh sách Việc của người dùng trong một ngày (`YYYY-MM-DD`),
- * loại bỏ các Việc đã xóa mềm (`deleted_at IS NOT NULL`) và sắp xếp bằng `sortTodos` (AD-1).
+ * loại bỏ các Việc đã xóa mềm (`deleted_at IS NOT NULL`) và sắp xếp bằng `sortTodosManual` (AD-1).
  */
 export async function listTodosByDate(
   userId: string,
@@ -97,9 +101,10 @@ export async function listTodosByDate(
 
 /**
  * Lấy danh sách Việc của người dùng theo `TodoView` (`date` và `filter`) và ngày `today` (AD-1):
- * - Xem theo ngày cụ thể hoặc bộ lọc `today`: gộp Việc thường của ngày `D` và Việc lặp xuất hiện ở `D`
- *   (trạng thái `done` lấy từ `todo_completions` của ngày `D`).
- * - `upcoming` / `overdue`: chỉ tính Việc thường (`repeat IS NULL`).
+ * - Xem theo ngày cụ thể (`filter === null`): gộp Việc thường của ngày `D` và Việc lặp xuất hiện ở `D`
+ *   (trạng thái `done` lấy từ `todo_completions` của ngày `D`), sắp xếp bằng `sortTodosManual` (ưu tiên `sort_order`).
+ * - Bộ lọc `today`: gộp Việc của ngày `today`, sắp xếp bằng `sortTodos`.
+ * - `upcoming` / `overdue`: chỉ tính Việc thường (`repeat IS NULL`), sắp theo ngày và `sortTodos`.
  * - `done`: gộp Việc thường đã xong (`repeat IS NULL AND done = true`) và các lần lặp đã tick trong `todo_completions`
  *   (của Việc đang có `repeat IS NOT NULL`), mới nhất trước, tối đa 200 dòng.
  */
@@ -181,7 +186,9 @@ export async function listTodosForView(
       }),
     ];
 
-    return sortTodos(combined);
+    return view.filter === null
+      ? sortTodosManual(combined)
+      : sortTodos(combined);
   }
 
   // 2. Bộ lọc Đã xong: Việc thường đã xong + các lần lặp đã tick (tối đa 200 dòng mới nhất)

@@ -1,0 +1,10 @@
+- Cho /todo xem theo một ngày (không có lọc) có ít nhất 2 Việc của To-do, khi dùng desktop (≥ 768px), thì mỗi hàng có tay cầm ⋮⋮ 44px (`aria-label` "Kéo để sắp xếp {tên}") và kéo thả bằng chuột đổi thứ tự ngay; thả xong thứ tự được lưu và giữ sau khi tải lại.
+- Cho tay cầm, khi dùng bàn phím (Tab đến tay cầm, Space nhấc, mũi tên chuyển, Space thả, Esc hủy), thì đổi thứ tự như kéo chuột và có thông báo tiếng Việt qua aria-live ("Đã nhấc …", "Đã chuyển … lên vị trí 2/5", "Đã thả …"); focus giữ trên hàng vừa chuyển.
+- Cho điện thoại (< 768px), khi mở menu ⋯ của một Việc, thì có "Chuyển lên" và "Chuyển xuống" (không kéo thả); mục bị vô hiệu ở đầu và cuối danh sách; chuyển xong có thông báo vị trí qua aria-live; menu này cũng dùng được trên desktop.
+- Cho thứ tự thủ công, khi đã sắp xếp, thì Việc đã xếp hiện theo sort_order đè lên giờ; Việc chưa xếp (kể cả Việc mới tạo) hiện sau cùng theo thứ tự cũ (giờ tăng dần, không giờ ở cuối, rồi thời điểm tạo).
+- Cho các lọc Sắp tới, Quá hạn, Đã xong, thì không có tay cầm và không có "Chuyển lên/xuống", thứ tự vẫn theo ngày và thời điểm như trước.
+- Cho danh sách có 0 hoặc 1 Việc, thì không có tay cầm và menu không có mục chuyển.
+- Cho lưu thứ tự, khi thất bại, thì danh sách trở về thứ tự cũ và toast "Không lưu được thứ tự. Đã hoàn lại."; khi offline thì tay cầm và mục chuyển bị vô hiệu và báo offline; thấy thứ tự mới trong ≤ 100ms khi thành công.
+- Cho hai người dùng A và B, khi A gọi reorderTodosAction với id của B hoặc id đã xóa mềm hoặc id không tồn tại, thì cả lệnh bị từ chối và không đổi thứ tự của ai (pnpm test:db); danh sách A không thấy Việc của B.
+- Cho Việc lặp, khi xếp ở một ngày, thì sort_order lưu chung mọi ngày (hành vi đã chấp nhận), tick theo ngày và các chức năng Story 2.4 không đổi.
+- Cho trợ năng và giao diện, thì tay cầm và mục menu cao ≥ 44px, hàng đang kéo có viền accent, thông tin không chỉ dựa vào màu, tương phản sáng/tối đạt 4,5:1 chữ và 3:1 ranh giới, chữ 200% không vỡ, token màu không hex, kéo chỉ từ 768px (cảm ứng dùng menu).

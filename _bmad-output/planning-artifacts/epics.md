@@ -178,10 +178,10 @@ Là người dùng, tôi tick việc xong và thấy tiến độ đổi ngay đ
 - **Cho** `features/todo/aggregate.ts`, **khi** tick một Việc gộp, **thì** gọi handler của nguồn qua bảng ánh xạ `source → handler`; Việc của chính To-do có handler riêng; thêm nguồn mới không phải sửa To-do.
 
 ### Story 2.3 — Chuyển ngày và lọc *(FR-15)*
-Là người dùng, tôi xem việc theo ngày và lọc để tìm đúng việc. *Phủ: UX-DR5, UX-DR6, UX-DR11.*
+Là người dùng, tôi xem việc theo ngày và lọc để tìm đúng việc. *Phủ: UX-DR5, UX-DR6, UX-DR11. Bảng/migration: bổ sung cột `sort_order` trên `todos` (`0007`).* *(Đã làm ở `feat-0019` và `feat-0026`.)*
 - **Cho** trang To-do, **khi** chuyển ‹ Hôm nay ›, **thì** hiện việc của ngày đó *(đã làm ở `feat-0019` qua tham số URL `?date=YYYY-MM-DD`)*.
 - **Cho** trang đầy đủ, **khi** lọc Hôm nay / Sắp tới / Quá hạn / Đã xong, **thì** đúng tập việc; lựa chọn lọc được giữ *(đã làm ở `feat-0019` qua tham số URL `?filter=today|upcoming|overdue|done`)*.
-- **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop *(tách thành task tiếp theo của Story 2.3 — cột `sort_order` + migration; Story 2.3 chưa đóng hoàn toàn)*.
+- **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop *(đã làm ở `feat-0026` với cột `sort_order` trên `todos`, kéo thả `@dnd-kit` qua tay cầm `⋮⋮` từ 768px trở lên, menu "Chuyển lên" / "Chuyển xuống" cho điện thoại và bàn phím, thông báo `aria-live` tiếng Việt và phản hồi lạc quan)*.
 
 ### Story 2.4 — Việc lặp (Routine) *(FR-17)*
 Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để không phải tạo lại. *Phủ: AR8. Bảng/migration: `todo_completions`.* *(Đã làm ở `feat-0022`.)*

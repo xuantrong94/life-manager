@@ -18,6 +18,7 @@ import { todoCompletions, todos, users } from "@/db/schema";
 import {
   createTodoAction,
   deleteTodoAction,
+  reorderTodosAction,
   restoreTodoAction,
   toggleTodoDoneAction,
   updateTodoAction,
@@ -691,5 +692,142 @@ describe("Việc lặp (Routine — Story 2.4): mở rộng theo ngày, tick đ�
 
     // Lần tick của B vẫn còn nguyên
     expect((await listTodosByDate(B.id, DATE))[0]?.done).toBe(true);
+  });
+});
+
+describe("reorderTodosAction và thứ tự thủ công theo ngày (Story 2.3 — feat-0026)", () => {
+  it("đặt tuyệt đối sort_order (1..n) đè lên giờ ở danh sách theo ngày, idempotent, Việc mới tạo xếp cuối, và bộ lọc khác giữ nguyên sortTodos", async () => {
+    const tMorning = await createTodoAction({
+      title: "Họp sáng 09:00",
+      dueDate: DATE,
+      dueTime: "09:00",
+    });
+    const tAfternoon = await createTodoAction({
+      title: "Ôn bài 14:00",
+      dueDate: DATE,
+      dueTime: "14:00",
+    });
+    const tNoTime = await createTodoAction({
+      title: "Đi chợ mua rau",
+      dueDate: DATE,
+    });
+    expect(tMorning.ok && tAfternoon.ok && tNoTime.ok).toBe(true);
+    if (!tMorning.ok || !tAfternoon.ok || !tNoTime.ok) return;
+
+    // Ban đầu chưa sắp xếp: theo giờ tăng dần, không giờ ở cuối
+    expect((await listTodosByDate(A.id, DATE)).map((x) => x.title)).toEqual([
+      "Họp sáng 09:00",
+      "Ôn bài 14:00",
+      "Đi chợ mua rau",
+    ]);
+
+    // Đưa "Đi chợ mua rau" lên đầu, rồi "Ôn bài 14:00", rồi "Họp sáng 09:00"
+    const orderedIds = [
+      tNoTime.data.id,
+      tAfternoon.data.id,
+      tMorning.data.id,
+    ];
+    const reorderRes = await reorderTodosAction(orderedIds);
+    expect(reorderRes).toEqual({ ok: true, data: { ids: orderedIds } });
+
+    // Gọi lại cùng danh sách (idempotent) cho cùng kết quả
+    expect(await reorderTodosAction(orderedIds)).toEqual({
+      ok: true,
+      data: { ids: orderedIds },
+    });
+
+    const listAfterReorder = await listTodosByDate(A.id, DATE);
+    expect(
+      listAfterReorder.map((x) => ({
+        title: x.title,
+        sortOrder: x.sortOrder,
+      })),
+    ).toEqual([
+      { title: "Đi chợ mua rau", sortOrder: 1 },
+      { title: "Ôn bài 14:00", sortOrder: 2 },
+      { title: "Họp sáng 09:00", sortOrder: 3 },
+    ]);
+
+    // Tạo thêm Việc mới có giờ sớm 07:00 nhưng chưa có sort_order -> xếp sau các Việc đã có sort_order
+    const tNewEarly = await createTodoAction({
+      title: "Tập chạy bộ 07:00 (mới tạo)",
+      dueDate: DATE,
+      dueTime: "07:00",
+    });
+    expect(tNewEarly.ok).toBe(true);
+
+    const listWithNew = await listTodosByDate(A.id, DATE);
+    expect(listWithNew.map((x) => x.title)).toEqual([
+      "Đi chợ mua rau",
+      "Ôn bài 14:00",
+      "Họp sáng 09:00",
+      "Tập chạy bộ 07:00 (mới tạo)",
+    ]);
+
+    // Bộ lọc "today" (`?filter=today`) vẫn giữ thứ tự theo giờ (sortTodos), không bị đè bởi sort_order
+    const filterToday = await listTodosForView(
+      A.id,
+      { date: DATE, filter: "today" },
+      DATE,
+    );
+    expect(filterToday.map((x) => x.title)).toEqual([
+      "Tập chạy bộ 07:00 (mới tạo)",
+      "Họp sáng 09:00",
+      "Ôn bài 14:00",
+      "Đi chợ mua rau",
+    ]);
+  });
+
+  it("từ chối và hoàn tác cả lệnh khi danh sách chứa id của người dùng khác, id đã xóa mềm hoặc id không tồn tại (AD-1)", async () => {
+    const a1 = await createTodoAction({ title: "Việc A1", dueDate: DATE });
+    const a2 = await createTodoAction({ title: "Việc A2", dueDate: DATE });
+    expect(a1.ok && a2.ok).toBe(true);
+    if (!a1.ok || !a2.ok) return;
+
+    // Đặt thứ tự ban đầu [A1, A2]
+    await reorderTodosAction([a1.data.id, a2.data.id]);
+
+    asUser(B);
+    const b1 = await createTodoAction({ title: "Việc B1", dueDate: DATE });
+    expect(b1.ok).toBe(true);
+    if (!b1.ok) return;
+
+    asUser(A);
+    // 1) A gửi kèm id của B -> từ chối cả lệnh, thứ tự của A1 và A2 không đổi
+    const withB = await reorderTodosAction([
+      a2.data.id,
+      a1.data.id,
+      b1.data.id,
+    ]);
+    expect(withB).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+    expect(
+      (await listTodosByDate(A.id, DATE)).map((x) => ({
+        title: x.title,
+        sortOrder: x.sortOrder,
+      })),
+    ).toEqual([
+      { title: "Việc A1", sortOrder: 1 },
+      { title: "Việc A2", sortOrder: 2 },
+    ]);
+
+    // 2) A gửi kèm id không tồn tại -> từ chối cả lệnh
+    expect(
+      await reorderTodosAction([a2.data.id, randomUUID()]),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // 3) A xóa mềm A2 rồi gửi [A2, A1] -> từ chối cả lệnh
+    await deleteTodoAction(a2.data.id);
+    expect(
+      await reorderTodosAction([a2.data.id, a1.data.id]),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
   });
 });

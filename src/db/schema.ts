@@ -94,6 +94,7 @@ export const todos = pgTable(
     repeat: text("repeat"),
     repeatDays: integer("repeat_days").array(),
     repeatUntil: date("repeat_until"),
+    sortOrder: integer("sort_order"),
     done: boolean("done").notNull().default(false),
     doneAt: timestamp("done_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

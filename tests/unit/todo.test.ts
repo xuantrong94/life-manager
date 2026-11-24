@@ -8,14 +8,19 @@ import { TODO_HANDLERS, toggleItem } from "@/features/todo/aggregate";
 import { toggleTodoDoneAction } from "@/features/todo/actions";
 import {
   describeRepeat,
+  describeTodoMove,
   formatTodoMeta,
+  moveTodoIds,
+  reorderIds,
   sortTodos,
+  sortTodosManual,
   taskProgress,
   todoOccursOn,
   todoViewCriteria,
 } from "@/features/todo/logic";
 import {
   parseTodoView,
+  reorderTodosSchema,
   TODO_REPEATS,
   todoSchema,
   toggleTodoSchema,
@@ -516,5 +521,91 @@ describe("Việc lặp (Routine — Story 2.4): schema, todoOccursOn, describeRe
     expect(
       describeRepeat({ repeat: "weekly", repeatDays: [5, 1, 3, 7] }),
     ).toBe("T2, T4, T6, CN");
+  });
+});
+
+describe("Sắp xếp thủ công Việc (Story 2.3 — feat-0026): sortTodosManual, reorderIds, moveTodoIds, describeTodoMove, reorderTodosSchema", () => {
+  it("sortTodosManual ưu tiên sortOrder tăng dần đè lên giờ, trùng sortOrder xếp theo createdAt, và Việc chưa có sortOrder xếp sau theo sortTodos", () => {
+    const items = [
+      {
+        id: "unranked-no-time",
+        dueTime: null,
+        sortOrder: null,
+        createdAt: new Date("2026-11-23T01:00:00Z"),
+      },
+      {
+        id: "unranked-morning",
+        dueTime: "07:00",
+        sortOrder: null,
+        createdAt: new Date("2026-11-23T02:00:00Z"),
+      },
+      {
+        id: "ranked-2-late",
+        dueTime: "08:00",
+        sortOrder: 2,
+        createdAt: new Date("2026-11-23T05:00:00Z"),
+      },
+      {
+        id: "ranked-2-early",
+        dueTime: null,
+        sortOrder: 2,
+        createdAt: new Date("2026-11-23T03:00:00Z"),
+      },
+      {
+        id: "ranked-1-no-time",
+        dueTime: null,
+        sortOrder: 1,
+        createdAt: new Date("2026-11-23T04:00:00Z"),
+      },
+    ];
+
+    expect(sortTodosManual(items).map((x) => x.id)).toEqual([
+      "ranked-1-no-time",
+      "ranked-2-early",
+      "ranked-2-late",
+      "unranked-morning",
+      "unranked-no-time",
+    ]);
+  });
+
+  it("reorderIds, moveTodoIds và describeTodoMove hoạt động đúng ở các ca biên (đầu/cuối danh sách, chỉ số ngoài biên, id lạ)", () => {
+    const ids = ["a", "b", "c", "d"];
+    expect(reorderIds(ids, 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(reorderIds(ids, 3, 1)).toEqual(["a", "d", "b", "c"]);
+    // Chỉ số ngoài biên hoặc trùng nhau giữ nguyên thứ tự và trả mảng mới
+    expect(reorderIds(ids, -1, 2)).toEqual(ids);
+    expect(reorderIds(ids, 0, 10)).toEqual(ids);
+    expect(reorderIds(ids, 1, 1)).toEqual(ids);
+
+    // moveTodoIds ở giữa, đầu và cuối
+    expect(moveTodoIds(ids, "b", "up")).toEqual(["b", "a", "c", "d"]);
+    expect(moveTodoIds(ids, "b", "down")).toEqual(["a", "c", "b", "d"]);
+    expect(moveTodoIds(ids, "a", "up")).toEqual(ids);
+    expect(moveTodoIds(ids, "d", "down")).toEqual(ids);
+    expect(moveTodoIds(ids, "missing", "up")).toEqual(ids);
+
+    expect(describeTodoMove("Đi chợ mua rau", 2, 5)).toBe(
+      "Đã chuyển “Đi chợ mua rau” lên vị trí 2/5.",
+    );
+  });
+
+  it("reorderTodosSchema chấp nhận 1..200 UUID hợp lệ không trùng và từ chối mảng rỗng, trùng id, quá 200 id hoặc id sai định dạng", () => {
+    const id1 = "11111111-1111-4111-8111-111111111111";
+    const id2 = "22222222-2222-4222-8222-222222222222";
+    expect(reorderTodosSchema.safeParse([id1, id2])).toEqual({
+      success: true,
+      data: [id1, id2],
+    });
+
+    expect(reorderTodosSchema.safeParse([]).success).toBe(false);
+    expect(reorderTodosSchema.safeParse([id1, id1]).success).toBe(false);
+    expect(reorderTodosSchema.safeParse(["not-a-uuid"]).success).toBe(false);
+
+    const tooMany = Array.from(
+      { length: 201 },
+      (_, i) =>
+        `11111111-1111-4111-8111-${String(i).padStart(12, "0")}`,
+    );
+    expect(reorderTodosSchema.safeParse(tooMany).success).toBe(false);
   });
 });

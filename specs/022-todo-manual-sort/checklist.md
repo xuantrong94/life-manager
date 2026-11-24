@@ -1,0 +1,14 @@
+- [ ] package.json: thêm @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities (kiểm React 19 và Next 16; không tương thích thì dừng và hỏi)
+- [ ] schema.ts: todos thêm sort_order + migration bằng drizzle-kit generate (AD-9)
+- [ ] todo/logic.ts: sortOrder trong TodoRecord, sortTodosManual, reorderIds, moveTodoIds, describeTodoMove (thuần) + unit test biên
+- [ ] todo/schema.ts: reorderTodosSchema (ids 1..200, không trùng) + unit test
+- [ ] todo/queries.ts: chọn sort_order, listTodosForView dùng sortTodosManual khi không lọc
+- [ ] todo/actions.ts: reorderTodosAction (safeAction + requireUser + ownedBy, đặt tuyệt đối, từ chối id lạ)
+- [ ] TodoSortableList, TodoRow (tay cầm 44px từ 768px, bàn phím, announcements tiếng Việt, aria-live)
+- [ ] TodoList (lạc quan, hoàn lại + toast, offline) và TodoRowMenu (Chuyển lên, Chuyển xuống)
+- [ ] Chuỗi vi.ts cho sắp xếp; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: đặt tuyệt đối, từ chối id lạ hoặc xóa mềm, cách ly A/B, Việc mới xếp cuối
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, kéo chuột, kéo bàn phím, menu chuyển, chữ 200%
+- [ ] epics.md Story 2.3: ghi đã làm sắp xếp thủ công và đóng Story; registry: mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

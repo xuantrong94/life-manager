@@ -98,6 +98,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0019](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0019-viec-chuyen-ngay-hom-nay-va-chip-loc-tham-so-url.md) | feat | done | 13/13 | FR-15, UX-DR5, UX-DR6, UX-DR11 | Việc: chuyển ngày ‹ Hôm nay › và chip lọc (tham số URL) |
 | [feat-0021](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0021-toi-uu-header-todo-khong-nhay-bo-cuc-khi-doi-ngay-.md) | feat | done | 12/12 | FR-15, UX-DR6 | Tối ưu header /todo: không nhảy bố cục khi đổi ngày hoặc lọc |
+| [feat-0026](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0026-viec-sap-xep-thu-cong-theo-ngay-keo-tha-desktop-me.md) | feat | done | 14/14 | FR-15, UX-DR5, UX-DR6, UX-DR11 | Việc: sắp xếp thủ công theo ngày (kéo thả desktop, menu chuyển lên xuống) |
 
 ### Story 2.4 — Việc lặp (Routine)
 

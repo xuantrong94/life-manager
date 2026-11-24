@@ -219,7 +219,22 @@ export const vi = {
     menu: {
       optionsFor: "Tùy chọn cho {title}",
       edit: "Sửa",
+      moveUp: "Chuyển lên",
+      moveDown: "Chuyển xuống",
       delete: "Xóa",
+    },
+    reorder: {
+      gripLabel: "Kéo để sắp xếp {title}",
+      movedAnnouncement: "Đã chuyển “{title}” lên vị trí {position}/{total}.",
+      pickedUpAnnouncement:
+        "Đã nhấc “{title}”. Vị trí {position}/{total}. Dùng phím mũi tên để chuyển, Space để thả, Esc để hủy.",
+      overAnnouncement:
+        "Đã chuyển “{title}” lên vị trí {position}/{total}.",
+      droppedAnnouncement:
+        "Đã thả “{title}” ở vị trí {position}/{total}.",
+      cancelledAnnouncement:
+        "Đã hủy sắp xếp “{title}”.",
+      saveFailedToast: "Không lưu được thứ tự. Đã hoàn lại.",
     },
     toasts: {
       added: "Đã thêm việc",
@@ -228,6 +243,7 @@ export const vi = {
       deletedSeries: "Đã xóa toàn bộ chuỗi lặp",
       saveFailed: "Không lưu được, thử lại",
       restoreFailed: "Không hoàn tác được",
+      reorderFailed: "Không lưu được thứ tự. Đã hoàn lại.",
     },
     errors: {
       titleLength: "Nhập tiêu đề (tối đa 120 ký tự)",
@@ -239,6 +255,7 @@ export const vi = {
       repeatDaysRequired: "Chọn ít nhất một thứ trong tuần",
       repeatUntilInvalid: "Chọn ngày kết thúc hợp lệ (YYYY-MM-DD)",
       repeatUntilBeforeStart: "Ngày kết thúc phải từ ngày bắt đầu trở đi",
+      reorderInvalid: "Danh sách sắp xếp không hợp lệ",
     },
   },
   calendar: {

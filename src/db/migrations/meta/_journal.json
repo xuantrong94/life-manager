@@ -50,6 +50,13 @@
       "when": 1795514358005,
       "tag": "0006_clean_medusa",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795517914290,
+      "tag": "0007_brainy_star_brand",
+      "breakpoints": true
     }
   ]
 }

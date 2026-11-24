@@ -10,18 +10,18 @@ Bản mô tả hiện trạng của Life Manager cho **dev và agent**: có gì,
 
 ## Số liệu
 <!-- stats:start -->
-_Cập nhật 2026-11-24 17:16 · đóng feat-0025 (script sinh, không sửa tay)._
+_Cập nhật 2026-11-24 20:10 · đóng feat-0026 (script sinh, không sửa tay)._
 
 | Loại | planned | in-progress | partial | active | deprecated | removed | Đang có (không tính removed) |
 |---|---|---|---|---|---|---|---|
 | Tính năng (`feat:`) | 31 | 0 | 0 | 11 | 0 | 0 | 42 |
 | Module (`mod:`) | 10 | 0 | 0 | 3 | 0 | 0 | 13 |
-| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 42 | 0 | 1 | 42 |
-| Hàm/hook dùng chung (`fn:`) | 12 | 0 | 0 | 56 | 0 | 10 | 68 |
+| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 44 | 0 | 1 | 44 |
+| Hàm/hook dùng chung (`fn:`) | 12 | 0 | 0 | 60 | 0 | 10 | 72 |
 | Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 9 | 0 | 2 | 9 |
-| Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 10 | 0 | 0 | 10 |
+| Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 11 | 0 | 0 | 11 |
 | Trang/API route (`route:`) | 1 | 0 | 0 | 14 | 0 | 0 | 15 |
-| Server Action (`act:`) | 0 | 0 | 0 | 14 | 0 | 0 | 14 |
+| Server Action (`act:`) | 0 | 0 | 0 | 15 | 0 | 0 | 15 |
 | Bảng DB (`tbl:`) | 17 | 0 | 0 | 8 | 0 | 0 | 25 |
 <!-- stats:end -->
 

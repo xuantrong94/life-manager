@@ -1,26 +1,25 @@
 "use client";
 
-import { ClipboardCheck, Plus, Repeat } from "lucide-react";
+import { ClipboardCheck, Plus } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
+import { useOnline } from "@/components/shared/OnlineProvider";
 import { Button } from "@/components/ui/button";
+import { reorderTodosAction } from "@/features/todo/actions";
 import { toggleItem } from "@/features/todo/aggregate";
 import {
-  describeRepeat,
-  formatTodoMeta,
   taskProgress,
   type TodoRecord,
 } from "@/features/todo/logic";
 import type { TodoFilter, TodoView } from "@/features/todo/schema";
 import { t } from "@/lib/i18n/vi";
-import { notifyError } from "@/lib/notify";
-import { TodoCheckbox } from "./TodoCheckbox";
+import { notifyError, notifyOffline } from "@/lib/notify";
 import { TodoDateNav } from "./TodoDateNav";
 import { TodoDayHeader } from "./TodoDayHeader";
 import { TodoFilterChips } from "./TodoFilterChips";
 import { TodoProgress } from "./TodoProgress";
-import { TodoRowMenu } from "./TodoRowMenu";
 import { TodoSheet } from "./TodoSheet";
+import { TodoSortableList } from "./TodoSortableList";
 
 type Props = {
   todos: TodoRecord[];
@@ -29,10 +28,16 @@ type Props = {
   formattedDate?: string;
 };
 
-type OptimisticToggle = {
-  key: string;
-  done: boolean;
-};
+type OptimisticAction =
+  | {
+      type: "toggle";
+      key: string;
+      done: boolean;
+    }
+  | {
+      type: "reorder";
+      ids: string[];
+    };
 
 function rowOccurrenceDate(item: TodoRecord, fallbackDate: string): string {
   return item.occurrenceDate ?? item.dueDate ?? fallbackDate;
@@ -63,9 +68,9 @@ function resolveEmptyMessage(
 }
 
 /**
- * Danh sách Việc trên trang /todo (Story 2.1 + 2.2 + 2.3 + 2.4 + feat-0021):
+ * Danh sách Việc trên trang /todo (Story 2.1 + 2.2 + 2.3 + 2.4 + feat-0021 + feat-0026):
  * dùng TodoDayHeader chiều cao cố định, nội dung Main Content full width, hàng chip lọc cao 44px,
- * hỗ trợ Việc lặp (dòng phụ có icon Repeat + describeRepeat, key hàng theo id + ngày, tick theo ngày),
+ * hỗ trợ Việc lặp, sắp xếp thủ công lạc quan theo ngày (`useOptimistic` + `TodoSortableList`, hoàn lại + toast khi lỗi),
  * và khung trống nét đứt có icon ClipboardCheck kèm nút "+ Thêm việc".
  */
 export function TodoList({ todos, today, view }: Props) {
@@ -78,21 +83,39 @@ export function TodoList({ todos, today, view }: Props) {
     activeView.filter === "overdue" ||
     activeView.filter === "done";
 
+  const online = useOnline();
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TodoRecord | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
   const [, startTransition] = useTransition();
 
-  const [optimisticTodos, applyOptimisticToggle] = useOptimistic<
+  const [optimisticTodos, applyOptimistic] = useOptimistic<
     TodoRecord[],
-    OptimisticToggle
-  >(todos, (current, patch) =>
-    current.map((item) =>
-      rowKey(item, activeView.date) === patch.key
-        ? { ...item, done: patch.done }
-        : item,
-    ),
-  );
+    OptimisticAction
+  >(todos, (current, action) => {
+    if (action.type === "toggle") {
+      return current.map((item) =>
+        rowKey(item, activeView.date) === action.key
+          ? { ...item, done: action.done }
+          : item,
+      );
+    }
+    const byId = new Map(current.map((item) => [item.id, item]));
+    const reordered: TodoRecord[] = [];
+    action.ids.forEach((id, idx) => {
+      const found = byId.get(id);
+      if (found) {
+        reordered.push({ ...found, sortOrder: idx + 1 });
+        byId.delete(id);
+      }
+    });
+    for (const remaining of byId.values()) {
+      reordered.push(remaining);
+    }
+    return reordered;
+  });
 
+  const sortable = !hasFilter && optimisticTodos.length >= 2;
   const progress = hasFilter ? null : taskProgress(optimisticTodos);
   const emptyTitle = resolveEmptyTitle(activeView.filter, isToday);
   const emptyMessage = resolveEmptyMessage(activeView.filter, isToday);
@@ -103,7 +126,7 @@ export function TodoList({ todos, today, view }: Props) {
     const occDate = rowOccurrenceDate(item, activeView.date);
     const key = rowKey(item, activeView.date);
     startTransition(async () => {
-      applyOptimisticToggle({ key, done: nextDone });
+      applyOptimistic({ type: "toggle", key, done: nextDone });
       const res = await toggleItem(
         {
           source: "todo",
@@ -114,6 +137,34 @@ export function TodoList({ todos, today, view }: Props) {
       );
       if (!res.ok) {
         notifyError(res.error.message || t("todo.toasts.saveFailed"));
+      }
+    });
+  }
+
+  function handleReorder(
+    nextIds: string[],
+    announcement: string,
+    movedId: string,
+    source: "drag" | "menu",
+  ) {
+    if (!online) {
+      notifyOffline();
+      return;
+    }
+    setLiveMessage(announcement);
+    if (source === "menu") {
+      setTimeout(() => {
+        const trigger = document.querySelector<HTMLElement>(
+          `[data-todo-menu-trigger="${movedId}"]`,
+        );
+        trigger?.focus();
+      }, 0);
+    }
+    startTransition(async () => {
+      applyOptimistic({ type: "reorder", ids: nextIds });
+      const res = await reorderTodosAction(nextIds);
+      if (!res.ok) {
+        notifyError(t("todo.toasts.reorderFailed"));
       }
     });
   }
@@ -187,67 +238,15 @@ export function TodoList({ todos, today, view }: Props) {
           </div>
         </div>
       ) : (
-        <ul className="overflow-hidden rounded-card border border-hairline">
-          {optimisticTodos.map((item) => {
-            const repeatText = describeRepeat(item);
-            const meta = formatTodoMeta(item, {
-              includeDate: showDateInMeta,
-            });
-            const hasSubline = Boolean(repeatText || meta);
-            return (
-              <li
-                key={rowKey(item, activeView.date)}
-                className="flex min-h-14 items-center gap-2 border-t border-hairline py-1.5 pr-1 pl-3 first:border-t-0"
-              >
-                <TodoCheckbox
-                  title={item.title}
-                  checked={item.done}
-                  onToggle={(nextDone) => handleToggle(item, nextDone)}
-                />
-                <button
-                  type="button"
-                  onClick={() => setEditing(item)}
-                  className="min-w-0 flex-1 cursor-pointer rounded-control py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <p
-                    className={`truncate text-base font-medium ${
-                      item.done
-                        ? "text-ink-secondary line-through"
-                        : "text-ink-primary"
-                    }`}
-                  >
-                    {item.title}
-                  </p>
-                  {hasSubline ? (
-                    <p className="mt-0.5 flex items-center gap-1 truncate text-[0.8125rem] text-ink-secondary">
-                      {repeatText ? (
-                        <span
-                          data-todo-repeat-summary=""
-                          className="inline-flex shrink-0 items-center gap-1"
-                        >
-                          <Repeat
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0"
-                            strokeWidth={1.75}
-                          />
-                          <span>{repeatText}</span>
-                        </span>
-                      ) : null}
-                      {repeatText && meta ? (
-                        <span aria-hidden="true">·</span>
-                      ) : null}
-                      {meta ? <span className="truncate">{meta}</span> : null}
-                    </p>
-                  ) : null}
-                </button>
-                <TodoRowMenu
-                  todo={item}
-                  onEdit={(target) => setEditing(target)}
-                />
-              </li>
-            );
-          })}
-        </ul>
+        <TodoSortableList
+          items={optimisticTodos}
+          sortable={sortable}
+          showDateInMeta={showDateInMeta}
+          liveMessage={liveMessage}
+          onToggle={handleToggle}
+          onEdit={(target) => setEditing(target)}
+          onReorder={handleReorder}
+        />
       )}
 
       <TodoSheet

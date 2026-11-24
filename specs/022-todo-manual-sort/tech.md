@@ -1,0 +1,11 @@
+Phạm vi: sắp xếp thủ công Việc ở danh sách theo ngày trên /todo (phần còn lại của Story 2.3, FR-15); có migration và thêm dependency @dnd-kit đã được người dùng đồng ý. Vị trí theo docs/project-state/locations.md.
+1. `package.json`: thêm `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`; kiểm tương thích React 19 và Next 16, không tương thích thì dừng và hỏi người dùng.
+2. `src/db/schema.ts`: `todos` thêm `sortOrder` integer null (`sort_order`); migration `0007` bằng `pnpm drizzle-kit generate`.
+3. `src/features/todo/logic.ts` (thuần, AD-6): `TodoRecord` thêm `sortOrder: number | null`; `sortTodosManual(items)`, `reorderIds(ids, fromIndex, toIndex)`, `moveTodoIds(ids, id, direction)`, `describeTodoMove(title, position, total)`; giữ nguyên `sortTodos`.
+4. `src/features/todo/schema.ts`: `reorderTodosSchema` (Zod: `ids` 1..200 id hợp lệ không trùng).
+5. `src/features/todo/queries.ts`: chọn thêm `sort_order`; `listTodosForView` dùng `sortTodosManual` khi `filter` rỗng (không đổi với các lọc).
+6. `src/features/todo/actions.ts`: `reorderTodosAction(ids)` (`safeAction` + `requireUser` + `ownedBy`/xóa mềm, đặt tuyệt đối vị trí 1..n trong một lệnh, id lạ thì hoàn tác lệnh và `fail`), `revalidatePath("/todo")`.
+7. Giao diện `src/features/todo/components/`: `TodoSortableList` (DndContext, SortableContext, sensors, announcements tiếng Việt, `aria-live`), `TodoRow` (`useSortable`, tay cầm ⋮⋮ 44px từ 768px), sửa `TodoList` (dùng `TodoSortableList`/`TodoRow` ở danh sách theo ngày, lạc quan bằng `useOptimistic`, hoàn lại + toast khi lỗi, vô hiệu khi offline), sửa `TodoRowMenu` (thêm "Chuyển lên", "Chuyển xuống").
+8. `src/lib/i18n/vi.ts`: khóa tên tay cầm, Chuyển lên, Chuyển xuống, thông báo vị trí, announcements dnd-kit, toast lỗi; không chuỗi cứng; màu bằng token.
+9. Kiểm thử: `tests/unit/todo.test.ts` (sortTodosManual trộn có và chưa có sort_order, bằng nhau, reorderIds, moveTodoIds ở đầu/cuối, describeTodoMove, schema); `tests/db/todo.test.ts` (đặt tuyệt đối, từ chối id lạ hoặc xóa mềm, cách ly A/B, đọc thấy thứ tự mới, Việc mới xếp cuối); trình duyệt sáng/tối 375/1280, kéo chuột, kéo bàn phím, menu chuyển, đo tương phản, chữ 200%; registry check; validate.
+10. Tài liệu: `epics.md` Story 2.3 ghi đã làm phần sắp xếp thủ công và đóng Story; registry; ghi rõ dependency mới trong report.
