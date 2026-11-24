@@ -57,6 +57,13 @@
       "when": 1795517914290,
       "tag": "0007_brainy_star_brand",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795527157205,
+      "tag": "0008_shiny_ma_gnuci",
+      "breakpoints": true
     }
   ]
 }

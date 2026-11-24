@@ -123,3 +123,11 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0025](epic-2-lich-va-to-do/story-2.7-su-kien-lap/feat-0025-su-kien-lap-hang-ngay-tuan-thang-nam-den-ngay-sua-.md) | feat | done | 13/13 | FR-10, AR8 | Sự kiện lặp: hằng ngày, tuần, tháng, năm, đến ngày, sửa và xóa cả chuỗi |
+
+## Epic 3 — Thu chi và hóa đơn
+
+### Story 3.1 — Ví, Danh mục và định dạng tiền
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0027](epic-3-thu-chi-va-hoa-don/story-3.1-vi-danh-muc-va-dinh-dang-tien/feat-0027-thu-chi-vi-danh-muc-va-dinh-dang-tien-money-ts-ban.md) | feat | done | 14/14 | FR-19, FR-25 | Thu chi: Ví, Danh mục và định dạng tiền (money.ts, bảng, bộ mặc định, trang quản lý, ẩn/hiện) |

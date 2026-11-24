@@ -212,10 +212,10 @@ Là người dùng, tôi lặp sự kiện theo chu kỳ để không tạo từ
 **Mục tiêu:** quản lý tiền cá nhân, hóa đơn liên thông với Lịch và To-do. **Phụ thuộc:** Epic 1, Epic 2 (Story 3.8).
 
 ### Story 3.1 — Ví, Danh mục và định dạng tiền *(FR-19, FR-25)*
-Là người dùng, tôi có sẵn Ví và Danh mục và thấy tiền hiển thị nhất quán. *Phủ: AR5, NFR-6. Bảng/migration: `fin_accounts`, `fin_categories`.*
-- **Cho** `lib/money.ts` (`formatVnd`, `formatVndShort`, `parseVnd`), **khi** chạy Vitest, **thì** 17.600.000đ ↔ 17,6tr đúng và không dùng số thực.
-- **Cho** tài khoản mới, **khi** vào Thu chi, **thì** có bộ Danh mục mặc định.
-- **Cho** Ví và Danh mục, **khi** thêm, sửa hoặc ẩn, **thì** lưu đúng; mục đã ẩn không hiện ở danh sách chọn nhưng giữ lịch sử.
+Là người dùng, tôi có sẵn Ví và Danh mục và thấy tiền hiển thị nhất quán. *Phủ: AR5, NFR-6. Bảng/migration: `fin_accounts`, `fin_categories` (`0008`).* *(Đã làm ở `feat-0027`.)*
+- **Cho** `lib/money.ts` (`formatVnd`, `formatVndShort`, `parseVnd`), **khi** chạy Vitest, **thì** 17.600.000đ ↔ 17,6tr đúng và không dùng số thực *(đã làm ở `feat-0027` bằng số học nguyên `BigInt`, kẹp `0..10^13`)*.
+- **Cho** tài khoản mới, **khi** vào Thu chi, **thì** có bộ Danh mục mặc định *(đã làm ở `feat-0027` qua `ensureFinanceDefaults` có `pg_advisory_xact_lock`, gieo Ví "Tiền mặt" + 8 Danh mục chi + 3 Danh mục thu)*.
+- **Cho** Ví và Danh mục, **khi** thêm, sửa hoặc ẩn, **thì** lưu đúng; mục đã ẩn không hiện ở danh sách chọn nhưng giữ lịch sử *(đã làm ở `feat-0027` trên `/finance` với 2 tab Ví/Danh mục, sheet thêm/sửa, nhóm "ĐÃ ẨN", `listActiveWallets` và `listActiveCategories`)*.
 
 ### Story 3.2 — Ghi Giao dịch *(FR-18)*
 Là người dùng, tôi ghi nhanh một khoản thu chi để biết tiền đi đâu. *Phủ: AR5, UX-DR8. Bảng/migration: `fin_transactions`.*

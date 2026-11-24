@@ -150,4 +150,36 @@ export const events = pgTable(
   ],
 );
 
+export const finAccounts = pgTable(
+  "fin_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("fin_accounts_user_id_idx").on(table.userId)],
+);
+
+export const finCategories = pgTable(
+  "fin_categories",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    icon: text("icon").notNull(),
+    color: text("color").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("fin_categories_user_id_idx").on(table.userId)],
+);
+
 

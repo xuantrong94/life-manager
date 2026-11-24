@@ -1,0 +1,14 @@
+- [ ] lib/money.ts: formatVnd, formatVndShort, parseVnd (số nguyên, AD-3) + unit test biên và khứ hồi
+- [ ] schema.ts: fin_accounts, fin_categories + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: bảng mặc định, icon, màu, loại Ví, chuẩn hóa và trùng tên, tách ẩn, canArchiveWallet + unit test
+- [ ] finance/schema.ts: Zod cho Ví, Danh mục, ẩn/hiện + unit test
+- [ ] finance/queries.ts: ensureFinanceDefaults (advisory lock, idempotent), list/listActive cho Ví và Danh mục (ownedBy)
+- [ ] finance/actions.ts: 6 Server Action (safeAction + requireUser + ownedById, tên trùng, giới hạn, không ẩn Ví cuối)
+- [ ] /finance: tab Ví/Danh mục theo URL, Suspense và skeleton, FinanceTabs, WalletList, WalletSheet, CategoryList, CategorySheet
+- [ ] Offline (requiresOnline), lỗi dưới trường, toast ẩn/hiện, hỏi lại khi bỏ thay đổi
+- [ ] Chuỗi vi.ts cho finance.*; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: gieo idempotent và song song, thêm/sửa/ẩn, cách ly A/B, tên trùng, giới hạn, ẩn Ví cuối, ẩn không vào danh sách chọn
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, chữ 200%
+- [ ] epics.md Story 3.1 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate
