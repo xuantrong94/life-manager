@@ -2,15 +2,29 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import type {
+  CategoryRecord,
+  WalletRecord,
+} from "@/features/finance/logic";
 import { t } from "@/lib/i18n/vi";
 import { useRequireOnline } from "./OnlineProvider";
 import { QuickAddSheet } from "./QuickAddSheet";
+
+type Props = {
+  variant: "fab" | "bar";
+  wallets?: readonly WalletRecord[];
+  categories?: readonly CategoryRecord[];
+};
 
 /**
  * Nút thêm nhanh "+" mở QuickAddSheet. variant "fab": nút tròn nổi (điện thoại, tablet);
  * "bar": nút "+ Thêm" ở thanh trên (desktop). Mất mạng thì aria-disabled, bấm hiện toast, không mở sheet.
  */
-export function QuickAddButton({ variant }: { variant: "fab" | "bar" }) {
+export function QuickAddButton({
+  variant,
+  wallets = [],
+  categories = [],
+}: Props) {
   const [open, setOpen] = useState(false);
   const { blocked, guard } = useRequireOnline();
   const common = {
@@ -38,7 +52,12 @@ export function QuickAddButton({ variant }: { variant: "fab" | "bar" }) {
           <Plus aria-hidden="true" className="size-6" strokeWidth={2} />
         </button>
       )}
-      <QuickAddSheet open={open} onOpenChange={setOpen} />
+      <QuickAddSheet
+        open={open}
+        onOpenChange={setOpen}
+        wallets={wallets}
+        categories={categories}
+      />
     </>
   );
 }

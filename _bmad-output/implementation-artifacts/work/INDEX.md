@@ -131,3 +131,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0027](epic-3-thu-chi-va-hoa-don/story-3.1-vi-danh-muc-va-dinh-dang-tien/feat-0027-thu-chi-vi-danh-muc-va-dinh-dang-tien-money-ts-ban.md) | feat | done | 14/14 | FR-19, FR-25 | Thu chi: Ví, Danh mục và định dạng tiền (money.ts, bảng, bộ mặc định, trang quản lý, ẩn/hiện) |
+
+### Story 3.2 — Ghi Giao dịch
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0028](epic-3-thu-chi-va-hoa-don/story-3.2-ghi-giao-dich/feat-0028-thu-chi-ghi-giao-dich-nut-sheet-ghi-nhanh-tab-giao.md) | feat | done | 15/15 | FR-18 | Thu chi: Ghi Giao dịch (nút +, sheet ghi nhanh, tab Giao dịch, sửa, xóa mềm và Hoàn tác) |

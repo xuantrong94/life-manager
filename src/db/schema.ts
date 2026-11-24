@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   date,
   index,
@@ -180,6 +181,37 @@ export const finCategories = pgTable(
     ...timestamps,
   },
   (table) => [index("fin_categories_user_id_idx").on(table.userId)],
+);
+
+export const finTransactions = pgTable(
+  "fin_transactions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => finAccounts.id, { onDelete: "restrict" }),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => finCategories.id, { onDelete: "restrict" }),
+    kind: text("kind").notNull(),
+    amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
+    date: date("date").notNull(),
+    note: text("note"),
+    billPaymentId: uuid("bill_payment_id"),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("fin_transactions_user_id_date_idx").on(table.userId, table.date),
+    index("fin_transactions_user_id_category_id_date_idx").on(
+      table.userId,
+      table.categoryId,
+      table.date,
+    ),
+  ],
 );
 
 

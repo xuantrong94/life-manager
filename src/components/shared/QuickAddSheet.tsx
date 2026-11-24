@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { EventSheet } from "@/features/calendar/components/EventSheet";
 import { parseCalendarDate } from "@/features/calendar/schema";
+import { TransactionSheet } from "@/features/finance/components/TransactionSheet";
+import type {
+  CategoryRecord,
+  WalletRecord,
+} from "@/features/finance/logic";
 import { TodoSheet } from "@/features/todo/components/TodoSheet";
 import { parseTodoView } from "@/features/todo/schema";
 import { toLocalDate } from "@/lib/dates";
@@ -57,21 +62,28 @@ function resolveEventDefaultDate(pathname: string): string {
 }
 
 /**
- * Menu thêm nhanh "+" (UX-DR11): 5 lựa chọn.
- * Mục "Việc" (todo) mở TodoSheet và mục "Sự kiện" (event) mở EventSheet ngay tại trang đang xem;
- * các mục còn lại thuộc các story sau nên hiện toast "đang được chuẩn bị".
+ * Menu thêm nhanh "+" (UX-DR11, Story 2.1 + 2.5 + 3.2): 5 lựa chọn.
+ * - Mục "Việc" (`todo`) mở `TodoSheet`
+ * - Mục "Sự kiện" (`event`) mở `EventSheet`
+ * - Mục "Giao dịch" (`transaction`) mở `TransactionSheet` (bàn phím số tự focus, ≤ 3 thao tác)
+ * Các mục còn lại thuộc các story sau nên hiện toast "đang được chuẩn bị".
  */
 export function QuickAddSheet({
   open,
   onOpenChange,
+  wallets = [],
+  categories = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  wallets?: readonly WalletRecord[];
+  categories?: readonly CategoryRecord[];
 }) {
   const { blocked, guard } = useRequireOnline();
   const pathname = usePathname();
   const [todoOpen, setTodoOpen] = useState(false);
   const [eventOpen, setEventOpen] = useState(false);
+  const [transactionOpen, setTransactionOpen] = useState(false);
   const [defaultDate, setDefaultDate] = useState("");
 
   return (
@@ -98,6 +110,11 @@ export function QuickAddSheet({
                     if (item.key === "event") {
                       setDefaultDate(resolveEventDefaultDate(pathname));
                       setEventOpen(true);
+                      return;
+                    }
+                    if (item.key === "transaction") {
+                      setDefaultDate(resolveTodoDefaultDate(pathname));
+                      setTransactionOpen(true);
                       return;
                     }
                     notifyInfo(t("common.comingSoonToast"));
@@ -130,6 +147,13 @@ export function QuickAddSheet({
         open={eventOpen}
         onOpenChange={setEventOpen}
         defaultDate={defaultDate}
+      />
+      <TransactionSheet
+        open={transactionOpen}
+        onOpenChange={setTransactionOpen}
+        defaultDate={defaultDate}
+        wallets={wallets}
+        categories={categories}
       />
     </>
   );

@@ -14,13 +14,22 @@ vi.mock("@/lib/auth", async () => {
   return { requireUser: h.requireUserMock };
 });
 
-import { finAccounts, finCategories, users } from "@/db/schema";
+import {
+  finAccounts,
+  finCategories,
+  finTransactions,
+  users,
+} from "@/db/schema";
 import {
   createCategoryAction,
+  createTransactionAction,
   createWalletAction,
+  deleteTransactionAction,
+  restoreTransactionAction,
   setCategoryArchivedAction,
   setWalletArchivedAction,
   updateCategoryAction,
+  updateTransactionAction,
   updateWalletAction,
 } from "@/features/finance/actions";
 import {
@@ -28,6 +37,7 @@ import {
   listActiveCategories,
   listActiveWallets,
   listCategories,
+  listTransactions,
   listWallets,
 } from "@/features/finance/queries";
 import { db } from "@/lib/db";
@@ -37,6 +47,7 @@ let A: TestUser;
 let B: TestUser;
 
 beforeEach(async () => {
+  await db.delete(finTransactions);
   await db.delete(finCategories);
   await db.delete(finAccounts);
   A = await createUser("fin-a");
@@ -387,5 +398,327 @@ describe("cách ly giữa người dùng A và B cho Ví và Danh mục (AD-1)",
     await db.delete(users).where(eq(users.id, B.id));
     expect(await db.select().from(finAccounts)).toHaveLength(0);
     expect(await db.select().from(finCategories)).toHaveLength(0);
+  });
+});
+
+describe("Giao dịch (fin_transactions — Story 3.2, FR-18): tạo, sửa, xóa mềm, Hoàn tác, khớp loại, mục ẩn và cách ly A/B", () => {
+  it("tạo Giao dịch chi và thu (lưu bigint nguyên tới 10^13), listTransactions trả theo ngày giảm dần rồi createdAt giảm dần, sửa, xóa mềm và Hoàn tác đúng id", async () => {
+    await ensureFinanceDefaults(A.id);
+    const wallets = await listActiveWallets(A.id);
+    const expCats = await listActiveCategories(A.id, "expense");
+    const incCats = await listActiveCategories(A.id, "income");
+    const cash = wallets[0];
+    const foodCat = expCats.find((c) => c.name === "Ăn uống") ?? expCats[0];
+    const travelCat = expCats.find((c) => c.name === "Đi lại") ?? expCats[1];
+    const salaryCat = incCats.find((c) => c.name === "Lương") ?? incCats[0];
+    expect(cash && foodCat && travelCat && salaryCat).toBeTruthy();
+    if (!cash || !foodCat || !travelCat || !salaryCat) return;
+
+    // 1. Giao dịch ngày hôm qua (2026-11-23): Lương 17.600.000đ
+    const txSalary = await createTransactionAction({
+      kind: "income",
+      amountVnd: "17.600.000",
+      categoryId: salaryCat.id,
+      accountId: cash.id,
+      date: "2026-11-23",
+      note: "Tháng 11",
+    });
+    expect(txSalary.ok).toBe(true);
+
+    // 2. Hai giao dịch ngày hôm nay (2026-11-24): Bún bò 45.000đ và Grab 62.000đ
+    const txFood = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 45_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-24",
+      note: "Bún bò",
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    const txGrab = await createTransactionAction({
+      kind: "expense",
+      amountVnd: "62k",
+      categoryId: travelCat.id,
+      accountId: cash.id,
+      date: "2026-11-24",
+      note: "Grab",
+    });
+    expect(txFood.ok && txGrab.ok).toBe(true);
+    if (!txFood.ok || !txGrab.ok) return;
+
+    const list = await listTransactions(A.id, 50);
+    expect(
+      list.map((t) => ({
+        category: t.categoryName,
+        amount: t.amountVnd,
+        date: t.date,
+        note: t.note,
+      })),
+    ).toEqual([
+      {
+        category: "Đi lại",
+        amount: 62_000,
+        date: "2026-11-24",
+        note: "Grab",
+      },
+      {
+        category: "Ăn uống",
+        amount: 45_000,
+        date: "2026-11-24",
+        note: "Bún bò",
+      },
+      {
+        category: "Lương",
+        amount: 17_600_000,
+        date: "2026-11-23",
+        note: "Tháng 11",
+      },
+    ]);
+
+    // Sửa Giao dịch Bún bò lên 55.000đ (hoặc biên bigint 10^13)
+    const updated = await updateTransactionAction({
+      id: txFood.data.id,
+      kind: "expense",
+      amountVnd: 10_000_000_000_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-24",
+      note: "Bún bò đặc biệt",
+    });
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.data.amountVnd).toBe(10_000_000_000_000);
+      expect(updated.data.note).toBe("Bún bò đặc biệt");
+    }
+
+    // Xóa mềm Giao dịch -> biến mất khỏi listTransactions
+    const del = await deleteTransactionAction(txFood.data.id);
+    expect(del).toEqual({ ok: true, data: { id: txFood.data.id } });
+    expect((await listTransactions(A.id)).map((t) => t.id)).not.toContain(
+      txFood.data.id,
+    );
+
+    // Sửa Giao dịch đã xóa mềm bị từ chối
+    expect(
+      await updateTransactionAction({
+        id: txFood.data.id,
+        kind: "expense",
+        amountVnd: 50_000,
+        categoryId: foodCat.id,
+        accountId: cash.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // Hoàn tác -> khôi phục lại đúng id và thứ tự
+    const restored = await restoreTransactionAction(txFood.data.id);
+    expect(restored.ok).toBe(true);
+    expect((await listTransactions(A.id)).map((t) => t.id)).toContain(
+      txFood.data.id,
+    );
+
+    // Hoàn tác lần 2 khi đã active báo Không hoàn tác được
+    expect(await restoreTransactionAction(txFood.data.id)).toEqual({
+      ok: false,
+      error: { message: "Không hoàn tác được" },
+    });
+  });
+
+  it("từ chối Danh mục lệch loại thu/chi, không cho chọn mới Danh mục/Ví đã ẩn nhưng cho phép giữ mục đã ẩn khi sửa Giao dịch cũ", async () => {
+    await ensureFinanceDefaults(A.id);
+    const [cash] = await listActiveWallets(A.id);
+    const [expCat] = await listActiveCategories(A.id, "expense");
+    const [incCat] = await listActiveCategories(A.id, "income");
+    const bankRes = await createWalletAction({
+      name: "Techcombank",
+      kind: "bank",
+    });
+    expect(cash && expCat && incCat && bankRes.ok).toBeTruthy();
+    if (!cash || !expCat || !incCat || !bankRes.ok) return;
+    const bank = bankRes.data;
+
+    // 1. Tạo Giao dịch Chi nhưng truyền Danh mục Thu -> lỗi categoryKindMismatch
+    expect(
+      await createTransactionAction({
+        kind: "expense",
+        amountVnd: 45_000,
+        categoryId: incCat.id,
+        accountId: cash.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Danh mục không khớp loại thu/chi" },
+    });
+
+    // 2. Tạo một Giao dịch hợp lệ trên expCat và bank, sau đó ẩn cả expCat và bank
+    const tx = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 120_000,
+      categoryId: expCat.id,
+      accountId: bank.id,
+      date: "2026-11-24",
+      note: "Trước khi ẩn",
+    });
+    expect(tx.ok).toBe(true);
+    if (!tx.ok) return;
+
+    await setCategoryArchivedAction({ id: expCat.id, archived: true });
+    await setWalletArchivedAction({ id: bank.id, archived: true });
+
+    // 3. Tạo Giao dịch mới với Danh mục hoặc Ví đã ẩn -> bị từ chối
+    expect(
+      await createTransactionAction({
+        kind: "expense",
+        amountVnd: 30_000,
+        categoryId: expCat.id,
+        accountId: cash.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể chọn mới mục đã ẩn" },
+    });
+
+    const activeExpCats = await listActiveCategories(A.id, "expense");
+    const secondExpCat = activeExpCats[0];
+    if (!secondExpCat) return;
+
+    expect(
+      await createTransactionAction({
+        kind: "expense",
+        amountVnd: 30_000,
+        categoryId: secondExpCat.id,
+        accountId: bank.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể chọn mới mục đã ẩn" },
+    });
+
+    // 4. Sửa Giao dịch cũ `tx` nhưng GIỮ NGUYÊN expCat và bank đã ẩn -> thành công!
+    const updatedKeepArchived = await updateTransactionAction({
+      id: tx.data.id,
+      kind: "expense",
+      amountVnd: 150_000,
+      categoryId: expCat.id,
+      accountId: bank.id,
+      date: "2026-11-24",
+      note: "Sửa số tiền giữ mục đã ẩn",
+    });
+    expect(updatedKeepArchived.ok).toBe(true);
+
+    // 5. Nhưng nếu một Giao dịch khác (đang dùng cash + secondExpCat) cố đổi sang expCat hoặc bank đã ẩn -> bị từ chối!
+    const otherTx = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 50_000,
+      categoryId: secondExpCat.id,
+      accountId: cash.id,
+      date: "2026-11-24",
+    });
+    expect(otherTx.ok).toBe(true);
+    if (!otherTx.ok) return;
+
+    expect(
+      await updateTransactionAction({
+        id: otherTx.data.id,
+        kind: "expense",
+        amountVnd: 50_000,
+        categoryId: expCat.id,
+        accountId: cash.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể chọn mới mục đã ẩn" },
+    });
+  });
+
+  it("cách ly giữa người dùng A và B cho Giao dịch: A không dùng được Ví/Danh mục của B và không đọc/sửa/xóa/khôi phục Giao dịch của B (AD-1)", async () => {
+    asUser(B);
+    await ensureFinanceDefaults(B.id);
+    const [bWallet] = await listActiveWallets(B.id);
+    const [bCat] = await listActiveCategories(B.id, "expense");
+    expect(bWallet && bCat).toBeTruthy();
+    if (!bWallet || !bCat) return;
+
+    const bTx = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 99_000,
+      categoryId: bCat.id,
+      accountId: bWallet.id,
+      date: "2026-11-24",
+      note: "Giao dịch của B",
+    });
+    expect(bTx.ok).toBe(true);
+    if (!bTx.ok) return;
+
+    asUser(A);
+    await ensureFinanceDefaults(A.id);
+    const [aWallet] = await listActiveWallets(A.id);
+    const [aCat] = await listActiveCategories(A.id, "expense");
+    if (!aWallet || !aCat) return;
+
+    // A không thấy Giao dịch của B
+    expect(await listTransactions(A.id)).toEqual([]);
+
+    // A không tạo được Giao dịch gắn Ví của B hoặc Danh mục của B
+    expect(
+      await createTransactionAction({
+        kind: "expense",
+        amountVnd: 50_000,
+        categoryId: aCat.id,
+        accountId: bWallet.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+    expect(
+      await createTransactionAction({
+        kind: "expense",
+        amountVnd: 50_000,
+        categoryId: bCat.id,
+        accountId: aWallet.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // A không sửa hoặc xóa được Giao dịch của B
+    expect(
+      await updateTransactionAction({
+        id: bTx.data.id,
+        kind: "expense",
+        amountVnd: 10_000,
+        categoryId: aCat.id,
+        accountId: aWallet.id,
+        date: "2026-11-24",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+    expect(await deleteTransactionAction(bTx.data.id)).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // B xóa mềm giao dịch của B, A thử khôi phục cũng bị từ chối
+    asUser(B);
+    await deleteTransactionAction(bTx.data.id);
+
+    asUser(A);
+    expect(await restoreTransactionAction(bTx.data.id)).toEqual({
+      ok: false,
+      error: { message: "Không hoàn tác được" },
+    });
   });
 });

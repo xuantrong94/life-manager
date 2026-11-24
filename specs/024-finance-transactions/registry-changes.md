@@ -1,0 +1,19 @@
+~ tbl:fin_transactions (planned→active)
+~ cmp:QuickAddSheet
+~ cmp:FinanceTabs
+~ route:/finance
++ type:TransactionRecord
++ fn:listTransactions
++ fn:formatAmountInput
++ fn:signedAmount
++ fn:groupTransactionsByDate
++ fn:categoryMatchesKind
++ fn:pickDefaultWalletId
++ fn:notifyAction
++ act:createTransactionAction
++ act:updateTransactionAction
++ act:deleteTransactionAction
++ act:restoreTransactionAction
++ cmp:TransactionSheet
++ cmp:TransactionList
++ cmp:TransactionRowMenu

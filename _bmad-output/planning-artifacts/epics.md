@@ -218,10 +218,10 @@ Là người dùng, tôi có sẵn Ví và Danh mục và thấy tiền hiển t
 - **Cho** Ví và Danh mục, **khi** thêm, sửa hoặc ẩn, **thì** lưu đúng; mục đã ẩn không hiện ở danh sách chọn nhưng giữ lịch sử *(đã làm ở `feat-0027` trên `/finance` với 2 tab Ví/Danh mục, sheet thêm/sửa, nhóm "ĐÃ ẨN", `listActiveWallets` và `listActiveCategories`)*.
 
 ### Story 3.2 — Ghi Giao dịch *(FR-18)*
-Là người dùng, tôi ghi nhanh một khoản thu chi để biết tiền đi đâu. *Phủ: AR5, UX-DR8. Bảng/migration: `fin_transactions`.*
-- **Cho** nút "+" ở bất kỳ trang, **khi** chọn "Giao dịch", **thì** bàn phím số mở sẵn; gõ số tiền, chọn Danh mục, bấm Lưu: tổng ≤ 3 thao tác.
-- **Cho** số tiền nhập, **khi** gõ, **thì** hiện phân cách nghìn; số tiền lưu `bigint` đồng, không số thực.
-- **Cho** một Giao dịch, **khi** sửa hoặc xóa, **thì** cập nhật; thu hoặc chi, Ví, ngày và ghi chú được lưu.
+Là người dùng, tôi ghi nhanh một khoản thu chi để biết tiền đi đâu. *Phủ: AR5, UX-DR8. Bảng/migration: `fin_transactions` (`0009`).* *(Đã làm ở `feat-0028`.)*
+- **Cho** nút "+" ở bất kỳ trang, **khi** chọn "Giao dịch", **thì** bàn phím số mở sẵn; gõ số tiền, chọn Danh mục, bấm Lưu: tổng ≤ 3 thao tác *(đã làm ở `feat-0028` qua `QuickAddSheet` + `TransactionSheet` với `inputMode="numeric"`, `data-autofocus` và toast "Đã lưu giao dịch · Xem" khi lưu ở trang khác)*.
+- **Cho** số tiền nhập, **khi** gõ, **thì** hiện phân cách nghìn; số tiền lưu `bigint` đồng, không số thực *(đã làm ở `feat-0028` qua `formatAmountInput`, `parseVnd` và cột `amount_vnd bigint`)*.
+- **Cho** một Giao dịch, **khi** sửa hoặc xóa, **thì** cập nhật; thu hoặc chi, Ví, ngày và ghi chú được lưu *(đã làm ở `feat-0028` trên tab Giao dịch `/finance?tab=transactions` với `TransactionList`, `TransactionRowMenu`, xóa mềm `deleted_at` và Hoàn tác 6 giây)*.
 
 ### Story 3.3 — Tổng quan tháng và danh sách Giao dịch *(FR-21)*
 Là người dùng, tôi xem tổng thu, chi và còn lại theo tháng để nắm tình hình. *Phủ: UX-DR6.*

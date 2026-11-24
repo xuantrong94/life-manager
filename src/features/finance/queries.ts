@@ -1,5 +1,5 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
-import { finAccounts, finCategories } from "@/db/schema";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { finAccounts, finCategories, finTransactions } from "@/db/schema";
 import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
 import {
@@ -10,9 +10,13 @@ import {
   type CategoryKind,
   type CategoryRecord,
   DEFAULT_CATEGORIES,
+  type TransactionKind,
+  type TransactionRecord,
   type WalletKind,
   type WalletRecord,
 } from "./logic";
+
+const DEFAULT_TRANSACTION_LIMIT = 50;
 
 const walletSelectFields = {
   id: finAccounts.id,
@@ -30,6 +34,25 @@ const categorySelectFields = {
   color: finCategories.color,
   archivedAt: finCategories.archivedAt,
   createdAt: finCategories.createdAt,
+};
+
+const transactionSelectFields = {
+  id: finTransactions.id,
+  accountId: finTransactions.accountId,
+  accountName: finAccounts.name,
+  accountKind: finAccounts.kind,
+  accountArchivedAt: finAccounts.archivedAt,
+  categoryId: finTransactions.categoryId,
+  categoryName: finCategories.name,
+  categoryKind: finCategories.kind,
+  categoryIcon: finCategories.icon,
+  categoryColor: finCategories.color,
+  categoryArchivedAt: finCategories.archivedAt,
+  kind: finTransactions.kind,
+  amountVnd: finTransactions.amountVnd,
+  date: finTransactions.date,
+  note: finTransactions.note,
+  createdAt: finTransactions.createdAt,
 };
 
 function normalizeWalletRow(row: {
@@ -77,6 +100,62 @@ function normalizeCategoryRow(row: {
     icon,
     color,
     archivedAt: row.archivedAt,
+    createdAt: row.createdAt,
+  };
+}
+
+function normalizeTransactionRow(row: {
+  id: string;
+  accountId: string;
+  accountName: string;
+  accountKind: string;
+  accountArchivedAt: Date | null;
+  categoryId: string;
+  categoryName: string;
+  categoryKind: string;
+  categoryIcon: string;
+  categoryColor: string;
+  categoryArchivedAt: Date | null;
+  kind: string;
+  amountVnd: number;
+  date: string;
+  note: string | null;
+  createdAt: Date;
+}): TransactionRecord {
+  const accountKind: WalletKind =
+    row.accountKind === "bank" || row.accountKind === "other"
+      ? row.accountKind
+      : "cash";
+  const categoryKind: CategoryKind =
+    row.categoryKind === "income" ? "income" : "expense";
+  const categoryIcon: CategoryIcon = (
+    CATEGORY_ICONS as readonly string[]
+  ).includes(row.categoryIcon)
+    ? (row.categoryIcon as CategoryIcon)
+    : "sparkles";
+  const categoryColor: CategoryColor = (
+    CATEGORY_COLORS as readonly string[]
+  ).includes(row.categoryColor)
+    ? (row.categoryColor as CategoryColor)
+    : "green";
+  const kind: TransactionKind = row.kind === "income" ? "income" : "expense";
+
+  return {
+    id: row.id,
+    accountId: row.accountId,
+    accountName: row.accountName,
+    accountKind,
+    accountArchivedAt: row.accountArchivedAt,
+    categoryId: row.categoryId,
+    categoryName: row.categoryName,
+    categoryKind,
+    categoryIcon,
+    categoryColor,
+    categoryArchivedAt: row.categoryArchivedAt,
+    kind,
+    amountVnd: Number(row.amountVnd),
+    date: row.date,
+    note: row.note,
     createdAt: row.createdAt,
   };
 }
@@ -188,4 +267,43 @@ export async function listActiveCategories(
     .where(whereClause)
     .orderBy(asc(finCategories.createdAt), asc(finCategories.name));
   return rows.map(normalizeCategoryRow);
+}
+
+/**
+ * Lấy danh sách Giao dịch gần nhất (mặc định tối đa 50 dòng) của người dùng chưa bị xóa mềm (`deleted_at IS NULL`),
+ * nối thông tin Ví (`fin_accounts`) và Danh mục (`fin_categories`) của chính người dùng đó,
+ * sắp theo `date` giảm dần rồi `created_at` giảm dần (Story 3.2, FR-18, AD-1).
+ */
+export async function listTransactions(
+  userId: string,
+  limit: number = DEFAULT_TRANSACTION_LIMIT,
+): Promise<TransactionRecord[]> {
+  const safeLimit = Math.max(1, Math.min(limit, 200));
+  const rows = await db
+    .select(transactionSelectFields)
+    .from(finTransactions)
+    .innerJoin(
+      finAccounts,
+      and(
+        eq(finTransactions.accountId, finAccounts.id),
+        ownedBy(finAccounts, userId),
+      ),
+    )
+    .innerJoin(
+      finCategories,
+      and(
+        eq(finTransactions.categoryId, finCategories.id),
+        ownedBy(finCategories, userId),
+      ),
+    )
+    .where(
+      and(
+        ownedBy(finTransactions, userId),
+        isNull(finTransactions.deletedAt),
+      ),
+    )
+    .orderBy(desc(finTransactions.date), desc(finTransactions.createdAt))
+    .limit(safeLimit);
+
+  return rows.map(normalizeTransactionRow);
 }

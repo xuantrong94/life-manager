@@ -1,0 +1,15 @@
+- [ ] schema.ts: fin_transactions (deleted_at, chỉ mục) + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: TransactionRecord, formatAmountInput, signedAmount, groupTransactionsByDate, categoryMatchesKind, pickDefaultWalletId + unit test biên
+- [ ] finance/schema.ts: transactionSchema, updateTransactionSchema, tab transactions + unit test
+- [ ] finance/queries.ts: listTransactions (ownedBy, chưa xóa mềm, 50 gần nhất, kèm Danh mục và Ví)
+- [ ] finance/actions.ts: create/update/delete/restore Giao dịch (safeAction + requireUser + ownedById, khớp loại, không chọn mới mục ẩn)
+- [ ] notify.ts: notifyAction (toast có nút hành động)
+- [ ] TransactionSheet (số tiền tự focus, phân cách nghìn, chip radio, thêm chi tiết, hỏi lại khi bỏ thay đổi, requiresOnline)
+- [ ] TransactionList, TransactionRowMenu (xóa mềm + Hoàn tác 6 giây), tab Giao dịch trong FinanceTabs và /finance
+- [ ] QuickAddSheet: mục Giao dịch mở TransactionSheet; ở trang khác toast Xem
+- [ ] Chuỗi vi.ts; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: tạo/sửa/xóa mềm/khôi phục, cách ly A/B, id lạ, sai loại, mục ẩn, thứ tự, bigint
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, ghi ≤ 3 thao tác, chữ 200%
+- [ ] data-model.md ghi deleted_at; epics.md Story 3.2 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

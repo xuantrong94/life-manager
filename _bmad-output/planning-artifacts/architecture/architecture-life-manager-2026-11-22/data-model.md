@@ -42,7 +42,7 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 
 - **`fin_accounts`** (Ví): name, kind (`cash\|bank\|other`), archived_at null.
 - **`fin_categories`**: name, kind (`income\|expense`), icon, color, archived_at null.
-- **`fin_transactions`**: account_id fk, category_id fk, kind (`income\|expense`), amount_vnd bigint **> 0**, date date, note text null, bill_payment_id fk null.
+- **`fin_transactions`**: account_id fk, category_id fk, kind (`income\|expense`), amount_vnd bigint **> 0**, date date, note text null, bill_payment_id uuid null (sẽ gắn fk ở Story 3.6), deleted_at timestamptz null (xóa mềm để Hoàn tác trong 6 giây khôi phục đúng `id`).
   - Chỉ mục: `(user_id, date)`, `(user_id, category_id, date)`.
 - **`fin_budgets`**: month date (ngày đầu tháng), category_id fk null (null = tổng), limit_vnd bigint. Unique `(user_id, month, category_id)`.
 - **`fin_bills`**: name, amount_vnd bigint, recurrence (`weekly\|monthly\|yearly`), next_due date, auto_create_transaction bool, default_category_id fk null, archived_at null.

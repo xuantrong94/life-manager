@@ -23,10 +23,15 @@ const TABS: readonly {
     href: "/finance?tab=categories",
     labelKey: "finance.tabs.categories",
   },
+  {
+    key: "transactions",
+    href: "/finance?tab=transactions",
+    labelKey: "finance.tabs.transactions",
+  },
 ];
 
 /**
- * Hai tab chuyển đổi Ví / Danh mục theo URL (`?tab=wallets|categories`) trên `/finance` (Story 3.1, FR-19):
+ * Ba tab chuyển đổi Ví / Danh mục / Giao dịch theo URL (`?tab=wallets|categories|transactions`) trên `/finance` (Story 3.1 + 3.2, FR-18, FR-19):
  * mỗi tab là liên kết cao 44px dùng style chip, tab đang chọn có `aria-current="page"`.
  */
 export function FinanceTabs({ activeTab }: Props) {

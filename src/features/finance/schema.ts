@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseVnd } from "@/lib/money";
 import { idSchema } from "@/lib/ownership";
 import {
   CATEGORY_COLORS,
@@ -7,13 +8,19 @@ import {
   type CategoryIcon,
   type CategoryKind,
   normalizeFinanceName,
+  type TransactionKind,
   type WalletKind,
 } from "./logic";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_TX_DATE = "2000-01-01";
+const MAX_TX_DATE = "2100-12-31";
+const MAX_AMOUNT_VND = 10_000_000_000_000;
 
 const WALLET_KIND_VALUES: readonly WalletKind[] = ["cash", "bank", "other"];
 const CATEGORY_KIND_VALUES: readonly CategoryKind[] = ["expense", "income"];
 
-export type FinanceTab = "wallets" | "categories";
+export type FinanceTab = "wallets" | "categories" | "transactions";
 
 function firstParam(
   value: string | string[] | undefined | null,
@@ -23,7 +30,7 @@ function firstParam(
 }
 
 /**
- * Đọc tham số URL `?tab=wallets|categories` trên trang `/finance`:
+ * Đọc tham số URL `?tab=wallets|categories|transactions` trên trang `/finance`:
  * mặc định là `"wallets"`, giá trị lạ rơi về `"wallets"`.
  */
 export function parseFinanceTab(
@@ -39,7 +46,29 @@ export function parseFinanceTab(
   } else if (searchParams && typeof searchParams === "object") {
     raw = firstParam(searchParams.tab);
   }
-  return raw === "categories" ? "categories" : "wallets";
+  if (raw === "categories" || raw === "transactions") {
+    return raw;
+  }
+  return "wallets";
+}
+
+function isValidCalendarDate(value: string): boolean {
+  if (!DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return (
+    dt.getUTCFullYear() === y &&
+    dt.getUTCMonth() === m - 1 &&
+    dt.getUTCDate() === d
+  );
+}
+
+function isDateInBounds(value: string): boolean {
+  return (
+    isValidCalendarDate(value) &&
+    value >= MIN_TX_DATE &&
+    value <= MAX_TX_DATE
+  );
 }
 
 const nameFieldSchema = z
@@ -113,8 +142,79 @@ export const archiveSchema = z.object({
   archived: z.boolean({ error: "finance.toasts.saveFailed" }),
 });
 
+const transactionKindSchema = z
+  .string({ error: "finance.errors.categoryKindInvalid" })
+  .trim()
+  .refine(
+    (v): v is TransactionKind =>
+      (CATEGORY_KIND_VALUES as readonly string[]).includes(v),
+    { message: "finance.errors.categoryKindInvalid" },
+  );
+
+const amountVndSchema = z
+  .union([z.number(), z.string()], { error: "finance.errors.amountRange" })
+  .transform((v) => {
+    if (typeof v === "number") {
+      if (!Number.isInteger(v)) return Number.NaN;
+      return v;
+    }
+    const parsed = parseVnd(v);
+    return parsed === null ? Number.NaN : parsed;
+  })
+  .refine(
+    (v) => Number.isInteger(v) && v >= 1 && v <= MAX_AMOUNT_VND,
+    { message: "finance.errors.amountRange" },
+  );
+
+const transactionCategoryIdSchema = z
+  .string({ error: "finance.errors.categoryRequired" })
+  .trim()
+  .refine((v) => idSchema.safeParse(v).success, {
+    message: "finance.errors.categoryRequired",
+  });
+
+const transactionAccountIdSchema = z
+  .string({ error: "finance.errors.walletRequired" })
+  .trim()
+  .refine((v) => idSchema.safeParse(v).success, {
+    message: "finance.errors.walletRequired",
+  });
+
+const transactionDateSchema = z
+  .string({ error: "finance.errors.dateInvalid" })
+  .trim()
+  .refine(isDateInBounds, {
+    message: "finance.errors.dateInvalid",
+  });
+
+const optionalNoteSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    return s || null;
+  })
+  .refine((v) => v === null || v.length <= 200, {
+    message: "finance.errors.noteLength",
+  });
+
+export const transactionSchema = z.object({
+  kind: transactionKindSchema,
+  amountVnd: amountVndSchema,
+  categoryId: transactionCategoryIdSchema,
+  accountId: transactionAccountIdSchema,
+  date: transactionDateSchema,
+  note: optionalNoteSchema,
+});
+
+export const updateTransactionSchema = transactionSchema.extend({
+  id: idSchema,
+});
+
 export type WalletInput = z.infer<typeof walletSchema>;
 export type UpdateWalletInput = z.infer<typeof updateWalletSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
 export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type ArchiveInput = z.infer<typeof archiveSchema>;
+export type TransactionInput = z.infer<typeof transactionSchema>;
+export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;

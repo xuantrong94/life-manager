@@ -1,6 +1,11 @@
 import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import {
+  ensureFinanceDefaults,
+  listActiveCategories,
+  listActiveWallets,
+} from "@/features/finance/queries";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/vi";
 import { OfflineBanner } from "./OfflineBanner";
@@ -17,6 +22,22 @@ async function SideNavUser() {
       name={user.name}
       compactOnTablet
       className="px-1.5 py-1 lg:px-2"
+    />
+  );
+}
+
+async function QuickAddSlot({ variant }: { variant: "fab" | "bar" }) {
+  const user = await requireUser();
+  await ensureFinanceDefaults(user.id);
+  const [wallets, categories] = await Promise.all([
+    listActiveWallets(user.id),
+    listActiveCategories(user.id),
+  ]);
+  return (
+    <QuickAddButton
+      variant={variant}
+      wallets={wallets}
+      categories={categories}
     />
   );
 }
@@ -51,7 +72,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
             {t("nav.search")}
           </Link>
-          <QuickAddButton variant="bar" />
+          <Suspense fallback={<QuickAddButton variant="bar" />}>
+            <QuickAddSlot variant="bar" />
+          </Suspense>
         </header>
         <OfflineBanner />
         <main
@@ -63,7 +86,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
       <TabBar />
-      <QuickAddButton variant="fab" />
+      <Suspense fallback={<QuickAddButton variant="fab" />}>
+        <QuickAddSlot variant="fab" />
+      </Suspense>
     </div>
   );
 }

@@ -1,11 +1,12 @@
 "use server";
 
+import { and, isNotNull, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { finAccounts, finCategories } from "@/db/schema";
+import { finAccounts, finCategories, finTransactions } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
-import { ownedBy, ownedById } from "@/lib/ownership";
+import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import {
   canArchiveWallet,
   CATEGORY_COLORS,
@@ -14,14 +15,19 @@ import {
   type CategoryIcon,
   type CategoryKind,
   type CategoryRecord,
+  categoryMatchesKind,
   isDuplicateName,
+  type TransactionKind,
+  type TransactionRecord,
   type WalletKind,
   type WalletRecord,
 } from "./logic";
 import {
   archiveSchema,
   categorySchema,
+  transactionSchema,
   updateCategorySchema,
+  updateTransactionSchema,
   updateWalletSchema,
   walletSchema,
 } from "./schema";
@@ -64,6 +70,17 @@ const categoryReturning = {
   color: finCategories.color,
   archivedAt: finCategories.archivedAt,
   createdAt: finCategories.createdAt,
+};
+
+const transactionReturning = {
+  id: finTransactions.id,
+  accountId: finTransactions.accountId,
+  categoryId: finTransactions.categoryId,
+  kind: finTransactions.kind,
+  amountVnd: finTransactions.amountVnd,
+  date: finTransactions.date,
+  note: finTransactions.note,
+  createdAt: finTransactions.createdAt,
 };
 
 function normalizeWalletRow(row: {
@@ -112,6 +129,41 @@ function normalizeCategoryRow(row: {
     color,
     archivedAt: row.archivedAt,
     createdAt: row.createdAt,
+  };
+}
+
+function buildTransactionRecord(
+  tx: {
+    id: string;
+    accountId: string;
+    categoryId: string;
+    kind: string;
+    amountVnd: number;
+    date: string;
+    note: string | null;
+    createdAt: Date;
+  },
+  wallet: WalletRecord,
+  category: CategoryRecord,
+): TransactionRecord {
+  const kind: TransactionKind = tx.kind === "income" ? "income" : "expense";
+  return {
+    id: tx.id,
+    accountId: wallet.id,
+    accountName: wallet.name,
+    accountKind: wallet.kind,
+    accountArchivedAt: wallet.archivedAt,
+    categoryId: category.id,
+    categoryName: category.name,
+    categoryKind: category.kind,
+    categoryIcon: category.icon,
+    categoryColor: category.color,
+    categoryArchivedAt: category.archivedAt,
+    kind,
+    amountVnd: Number(tx.amountVnd),
+    date: tx.date,
+    note: tx.note,
+    createdAt: tx.createdAt,
   };
 }
 
@@ -392,6 +444,242 @@ export async function setCategoryArchivedAction(
       return ok(normalizeCategoryRow(updated));
     } catch {
       return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Tạo một Giao dịch thu/chi mới cho người dùng đang đăng nhập (Story 3.2, FR-18, AD-1, AD-2, AD-3):
+ * - Kiểm Zod `transactionSchema` (`amountVnd` là số nguyên đồng `1..10^13`, ngày `2000-01-01..2100-12-31`, ghi chú `<= 200`).
+ * - Ví (`accountId`) và Danh mục (`categoryId`) phải thuộc chính người dùng đó (`ownedById`) và đang hoạt động (`archived_at IS NULL`).
+ * - Loại của Danh mục phải khớp với loại Giao dịch (`expense` hoặc `income`).
+ */
+export async function createTransactionAction(
+  input: unknown,
+): Promise<ActionResult<TransactionRecord>> {
+  return safeAction(async (user) => {
+    const parsed = transactionSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+    try {
+      const [[walletRow], [categoryRow]] = await Promise.all([
+        db
+          .select(walletReturning)
+          .from(finAccounts)
+          .where(ownedById(finAccounts, user.id, parsed.data.accountId)),
+        db
+          .select(categoryReturning)
+          .from(finCategories)
+          .where(ownedById(finCategories, user.id, parsed.data.categoryId)),
+      ]);
+
+      if (!walletRow || !categoryRow) {
+        return fail(t("common.errors.notFound"));
+      }
+      if (walletRow.archivedAt !== null || categoryRow.archivedAt !== null) {
+        return fail(t("finance.errors.archivedItemNotAllowed"));
+      }
+
+      const wallet = normalizeWalletRow(walletRow);
+      const category = normalizeCategoryRow(categoryRow);
+
+      if (!categoryMatchesKind(category.kind, parsed.data.kind)) {
+        return fail(t("finance.errors.categoryKindMismatch"));
+      }
+
+      const [created] = await db
+        .insert(finTransactions)
+        .values({
+          userId: user.id,
+          accountId: parsed.data.accountId,
+          categoryId: parsed.data.categoryId,
+          kind: parsed.data.kind,
+          amountVnd: parsed.data.amountVnd,
+          date: parsed.data.date,
+          note: parsed.data.note,
+        })
+        .returning(transactionReturning);
+
+      if (!created) return fail(t("finance.toasts.saveFailed"));
+      await revalidateFinancePage();
+      return ok(buildTransactionRecord(created, wallet, category));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Cập nhật một Giao dịch chưa bị xóa mềm của chính người dùng đang đăng nhập (Story 3.2, FR-18, AD-1, AD-2, AD-3):
+ * - Nếu Giao dịch đang dùng Ví hoặc Danh mục đã ẩn, cho phép giữ nguyên Ví/Danh mục đã ẩn đó khi sửa các trường khác;
+ *   nhưng nếu đổi sang Ví hoặc Danh mục khác thì mục mới phải đang hoạt động (`archived_at IS NULL`).
+ * - Danh mục phải khớp loại thu/chi với Giao dịch.
+ */
+export async function updateTransactionAction(
+  input: unknown,
+): Promise<ActionResult<TransactionRecord>> {
+  return safeAction(async (user) => {
+    const parsed = updateTransactionSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+    try {
+      const [existingTx] = await db
+        .select(transactionReturning)
+        .from(finTransactions)
+        .where(
+          and(
+            ownedById(finTransactions, user.id, parsed.data.id),
+            isNull(finTransactions.deletedAt),
+          ),
+        );
+
+      if (!existingTx) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      const [[walletRow], [categoryRow]] = await Promise.all([
+        db
+          .select(walletReturning)
+          .from(finAccounts)
+          .where(ownedById(finAccounts, user.id, parsed.data.accountId)),
+        db
+          .select(categoryReturning)
+          .from(finCategories)
+          .where(ownedById(finCategories, user.id, parsed.data.categoryId)),
+      ]);
+
+      if (!walletRow || !categoryRow) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      if (
+        walletRow.archivedAt !== null &&
+        walletRow.id !== existingTx.accountId
+      ) {
+        return fail(t("finance.errors.archivedItemNotAllowed"));
+      }
+      if (
+        categoryRow.archivedAt !== null &&
+        categoryRow.id !== existingTx.categoryId
+      ) {
+        return fail(t("finance.errors.archivedItemNotAllowed"));
+      }
+
+      const wallet = normalizeWalletRow(walletRow);
+      const category = normalizeCategoryRow(categoryRow);
+
+      if (!categoryMatchesKind(category.kind, parsed.data.kind)) {
+        return fail(t("finance.errors.categoryKindMismatch"));
+      }
+
+      const [updated] = await db
+        .update(finTransactions)
+        .set({
+          accountId: parsed.data.accountId,
+          categoryId: parsed.data.categoryId,
+          kind: parsed.data.kind,
+          amountVnd: parsed.data.amountVnd,
+          date: parsed.data.date,
+          note: parsed.data.note,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            ownedById(finTransactions, user.id, parsed.data.id),
+            isNull(finTransactions.deletedAt),
+          ),
+        )
+        .returning(transactionReturning);
+
+      if (!updated) return fail(t("common.errors.notFound"));
+      await revalidateFinancePage();
+      return ok(buildTransactionRecord(updated, wallet, category));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Xóa mềm một Giao dịch (`deleted_at = now()`) của chính người dùng đang đăng nhập để có thể Hoàn tác trong 6 giây (Story 3.2, FR-18, AD-1, UX-DR9).
+ */
+export async function deleteTransactionAction(
+  idInput: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  return safeAction(async (user) => {
+    const parsed = idSchema.safeParse(idInput);
+    if (!parsed.success) return fail(t("common.errors.invalidId"));
+    try {
+      const [deleted] = await db
+        .update(finTransactions)
+        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            ownedById(finTransactions, user.id, parsed.data),
+            isNull(finTransactions.deletedAt),
+          ),
+        )
+        .returning({ id: finTransactions.id });
+
+      if (!deleted) return fail(t("common.errors.notFound"));
+      await revalidateFinancePage();
+      return ok(deleted);
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Khôi phục một Giao dịch vừa xóa mềm (`deleted_at = null`) của chính người dùng đang đăng nhập (Story 3.2, FR-18, AD-1, UX-DR9).
+ */
+export async function restoreTransactionAction(
+  idInput: unknown,
+): Promise<ActionResult<TransactionRecord>> {
+  return safeAction(async (user) => {
+    const parsed = idSchema.safeParse(idInput);
+    if (!parsed.success) return fail(t("finance.toasts.restoreFailed"));
+    try {
+      const [restored] = await db
+        .update(finTransactions)
+        .set({ deletedAt: null, updatedAt: new Date() })
+        .where(
+          and(
+            ownedById(finTransactions, user.id, parsed.data),
+            isNotNull(finTransactions.deletedAt),
+          ),
+        )
+        .returning(transactionReturning);
+
+      if (!restored) return fail(t("finance.toasts.restoreFailed"));
+
+      const [[walletRow], [categoryRow]] = await Promise.all([
+        db
+          .select(walletReturning)
+          .from(finAccounts)
+          .where(ownedById(finAccounts, user.id, restored.accountId)),
+        db
+          .select(categoryReturning)
+          .from(finCategories)
+          .where(ownedById(finCategories, user.id, restored.categoryId)),
+      ]);
+
+      if (!walletRow || !categoryRow) {
+        return fail(t("finance.toasts.restoreFailed"));
+      }
+
+      await revalidateFinancePage();
+      return ok(
+        buildTransactionRecord(
+          restored,
+          normalizeWalletRow(walletRow),
+          normalizeCategoryRow(categoryRow),
+        ),
+      );
+    } catch {
+      return fail(t("finance.toasts.restoreFailed"));
     }
   });
 }

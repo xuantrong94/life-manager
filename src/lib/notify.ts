@@ -44,3 +44,15 @@ export function notifyUndo(message: string, onUndo: () => void) {
     action: { label: t("common.undo"), onClick: () => onUndo() },
   });
 }
+
+/** Toast thông tin (4 giây) kèm một nút hành động tùy chỉnh (ví dụ "Xem" điều hướng tới /finance?tab=transactions). */
+export function notifyAction(
+  message: string,
+  label: string,
+  onClick: () => void,
+) {
+  return show(message, Info, {
+    duration: TOAST_MS,
+    action: { label, onClick: () => onClick() },
+  });
+}
