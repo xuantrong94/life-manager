@@ -21,7 +21,8 @@ import {
   restoreEventAction,
   updateEventAction,
 } from "@/features/calendar/actions";
-import { listEventsByDate } from "@/features/calendar/queries";
+import { groupEventsByDate } from "@/features/calendar/logic";
+import { listEventsInRange } from "@/features/calendar/queries";
 import { db } from "@/lib/db";
 import { asUser, createUser, type TestUser } from "./harness";
 
@@ -40,8 +41,8 @@ afterAll(async () => {
   asUser(null);
 });
 
-describe("CRUD Sự kiện một ngày & nhiều ngày, sắp xếp và xóa mềm + Hoàn tác (Story 2.5)", () => {
-  it("tạo Sự kiện một ngày và nhiều ngày, hiện ở mọi ngày trong khoảng và sắp xếp cả ngày trước rồi theo giờ", async () => {
+describe("CRUD Sự kiện một ngày & nhiều ngày, listEventsInRange + groupEventsByDate và xóa mềm + Hoàn tác (Story 2.5 + 2.6)", () => {
+  it("listEventsInRange lấy đúng Sự kiện chồng khoảng [from, to] (bắt đầu trước hoặc kết thúc sau khoảng vẫn hiện), loại ngoài khoảng và groupEventsByDate sắp cả ngày trước rồi theo giờ", async () => {
     // 1. Sự kiện có giờ buổi chiều
     const afternoon = await createEventAction({
       title: "Khám răng",
@@ -64,7 +65,7 @@ describe("CRUD Sự kiện một ngày & nhiều ngày, sắp xếp và xóa m�
     });
     expect(morning.ok).toBe(true);
 
-    // 3. Sự kiện nhiều ngày cả ngày (22..24/11)
+    // 3. Sự kiện nhiều ngày cả ngày bắt đầu trước và kết thúc sau ngày 23/11 (22..24/11)
     const multiAllDay = await createEventAction({
       title: "Hội nghị công nghệ",
       startDate: "2026-11-22",
@@ -74,35 +75,40 @@ describe("CRUD Sự kiện một ngày & nhiều ngày, sắp xếp và xóa m�
     });
     expect(multiAllDay.ok).toBe(true);
 
-    // 4. Sự kiện ngày khác ngoài khoảng (26/11)
+    // 4. Sự kiện ngoài khoảng trước (10/11) và sau (28/11)
     await createEventAction({
-      title: "Sự kiện tuần sau",
-      startDate: "2026-11-26",
+      title: "Sự kiện đầu tháng",
+      startDate: "2026-11-10",
+    });
+    await createEventAction({
+      title: "Sự kiện cuối tháng",
+      startDate: "2026-11-28",
     });
 
-    // Kiểm tra ngày 21/11 (trước khoảng): rỗng
-    expect(await listEventsByDate(A.id, "2026-11-21")).toEqual([]);
+    // Truy vấn khoảng [2026-11-21, 2026-11-25]
+    const inRange = await listEventsInRange(A.id, "2026-11-21", "2026-11-25");
+    const byDate = groupEventsByDate(inRange, "2026-11-21", "2026-11-25");
 
-    // Kiểm tra ngày 22/11 (ngày đầu của Hội nghị công nghệ)
-    expect(
-      (await listEventsByDate(A.id, "2026-11-22")).map((e) => e.title),
-    ).toEqual(["Hội nghị công nghệ"]);
+    expect(byDate["2026-11-21"] ?? []).toEqual([]);
+    expect((byDate["2026-11-22"] ?? []).map((e) => e.title)).toEqual([
+      "Hội nghị công nghệ",
+    ]);
+    expect((byDate["2026-11-23"] ?? []).map((e) => e.title)).toEqual([
+      "Hội nghị công nghệ",
+      "Họp nhóm sản phẩm",
+      "Khám răng",
+    ]);
+    expect((byDate["2026-11-24"] ?? []).map((e) => e.title)).toEqual([
+      "Hội nghị công nghệ",
+    ]);
+    expect(byDate["2026-11-25"] ?? []).toEqual([]);
 
-    // Kiểm tra ngày 23/11 (ngày 2/3 của Hội nghị công nghệ + 2 sự kiện trong ngày): cả ngày xếp trước, rồi 09:00, rồi 14:00
-    expect(
-      (await listEventsByDate(A.id, "2026-11-23")).map((e) => e.title),
-    ).toEqual(["Hội nghị công nghệ", "Họp nhóm sản phẩm", "Khám răng"]);
-
-    // Kiểm tra ngày 24/11 (ngày cuối 3/3 của Hội nghị công nghệ)
-    expect(
-      (await listEventsByDate(A.id, "2026-11-24")).map((e) => e.title),
-    ).toEqual(["Hội nghị công nghệ"]);
-
-    // Kiểm tra ngày 25/11 (sau khoảng): rỗng
-    expect(await listEventsByDate(A.id, "2026-11-25")).toEqual([]);
+    // Sự kiện bắt đầu trước khoảng (22/11) vẫn được lấy khi truy vấn [2026-11-23, 2026-11-23]
+    const only23 = await listEventsInRange(A.id, "2026-11-23", "2026-11-23");
+    expect(only23.map((e) => e.title)).toContain("Hội nghị công nghệ");
   });
 
-  it("sửa Sự kiện, xóa mềm ẩn khỏi mọi ngày và Hoàn tác khôi phục lại đúng id", async () => {
+  it("sửa Sự kiện, xóa mềm ẩn khỏi mọi ngày trong khoảng và Hoàn tác khôi phục lại đúng id", async () => {
     const created = await createEventAction({
       title: "Hội thảo Đà Nẵng",
       startDate: "2026-11-22",
@@ -127,15 +133,15 @@ describe("CRUD Sự kiện một ngày & nhiều ngày, sắp xếp và xóa m�
       note: "Mang laptop",
     });
     expect(updated.ok).toBe(true);
-    expect((await listEventsByDate(A.id, "2026-11-24"))[0]?.title).toBe(
-      "Hội thảo Đà Nẵng mở rộng",
-    );
+    expect(
+      (await listEventsInRange(A.id, "2026-11-24", "2026-11-24"))[0]?.title,
+    ).toBe("Hội thảo Đà Nẵng mở rộng");
 
     const del = await deleteEventAction(id);
     expect(del).toEqual({ ok: true, data: { id } });
-    expect(await listEventsByDate(A.id, "2026-11-22")).toHaveLength(0);
-    expect(await listEventsByDate(A.id, "2026-11-23")).toHaveLength(0);
-    expect(await listEventsByDate(A.id, "2026-11-24")).toHaveLength(0);
+    expect(
+      await listEventsInRange(A.id, "2026-11-22", "2026-11-24"),
+    ).toHaveLength(0);
 
     // Sửa sự kiện đã xóa mềm báo không tìm thấy
     expect(
@@ -152,7 +158,9 @@ describe("CRUD Sự kiện một ngày & nhiều ngày, sắp xếp và xóa m�
     const restored = await restoreEventAction(id);
     expect(restored.ok).toBe(true);
     expect(
-      (await listEventsByDate(A.id, "2026-11-23")).map((e) => e.id),
+      (await listEventsInRange(A.id, "2026-11-23", "2026-11-23")).map(
+        (e) => e.id,
+      ),
     ).toEqual([id]);
 
     // Khôi phục lần 2 khi đã active báo Không hoàn tác được
@@ -177,7 +185,7 @@ describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => 
     const bId = bEvent.data.id;
 
     asUser(A);
-    expect(await listEventsByDate(A.id, DATE)).toEqual([]);
+    expect(await listEventsInRange(A.id, DATE, DATE)).toEqual([]);
 
     const editB = await updateEventAction({
       id: bId,
@@ -214,7 +222,7 @@ describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => 
 
     asUser(B);
     expect((await restoreEventAction(bId)).ok).toBe(true);
-    expect((await listEventsByDate(B.id, DATE))[0]?.title).toBe(
+    expect((await listEventsInRange(B.id, DATE, DATE))[0]?.title).toBe(
       "Sự kiện riêng của B",
     );
   });

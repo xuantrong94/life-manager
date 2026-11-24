@@ -44,14 +44,15 @@ function normalizeRow(row: {
 }
 
 /**
- * Lấy danh sách Sự kiện của người dùng xuất hiện ở ngày `date` (`YYYY-MM-DD`):
- * `ownedBy(events, userId)`, chưa xóa mềm (`deleted_at IS NULL`), `start_date <= date <= end_date`,
- * sắp xếp bằng `sortEvents(items, date)` (AD-1).
+ * Lấy danh sách Sự kiện của người dùng chồng lên khoảng ngày `[from, to]` (`YYYY-MM-DD`):
+ * `ownedBy(events, userId)`, chưa xóa mềm (`deleted_at IS NULL`), `start_date <= to AND end_date >= from` (AD-1).
  */
-export async function listEventsByDate(
+export async function listEventsInRange(
   userId: string,
-  date: string,
+  from: string,
+  to: string,
 ): Promise<EventRecord[]> {
+  if (from > to) return [];
   const rows = await db
     .select(eventSelectFields)
     .from(events)
@@ -59,9 +60,9 @@ export async function listEventsByDate(
       and(
         ownedBy(events, userId),
         isNull(events.deletedAt),
-        lte(events.startDate, date),
-        gte(events.endDate, date),
+        lte(events.startDate, to),
+        gte(events.endDate, from),
       ),
     );
-  return sortEvents(rows.map(normalizeRow), date);
+  return sortEvents(rows.map(normalizeRow));
 }

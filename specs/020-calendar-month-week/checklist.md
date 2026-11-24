@@ -1,0 +1,12 @@
+- [ ] dates.ts: addMonths, formatMonthYear, formatWeekRange (AD-4) + Vitest
+- [ ] calendar/schema.ts: CalendarView, CALENDAR_TYPE_CHIPS, parseCalendarView (Zod, không ném lỗi) + unit test
+- [ ] calendar/logic.ts: buildMonthGrid, buildWeekDays, groupEventsByDate, shiftCalendarDate (thuần, AD-6) + unit test biên
+- [ ] calendar/queries.ts: listEventsInRange (ownedBy, chưa xóa mềm, khoảng chồng); gỡ listEventsByDate, chuyển test
+- [ ] CalendarToolbar, CalendarTypeChips, CalendarGrid (role=grid, roving tabindex, phím), sửa EventList, gỡ CalendarDayNav
+- [ ] /calendar page: Suspense + skeleton cùng kích thước, ghép lưới và danh sách ngày, bỏ truy vấn khi tắt loại
+- [ ] Chuỗi vi.ts cho lưới/chip/phím; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: khoảng chồng đầu/cuối/ngoài, xóa mềm, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, chữ 200%, không nhảy bố cục khi đổi tháng/tuần
+- [ ] epics.md Story 2.6: ghi đã làm; registry: FR-8, FR-12 planned→active, gỡ CalendarDayNav và listEventsByDate, mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

@@ -1,6 +1,7 @@
 import { TZDate } from "@date-fns/tz";
 import {
   addDays as fnsAddDays,
+  addMonths as fnsAddMonths,
   format,
   startOfMonth as fnsStartOfMonth,
   startOfWeek as fnsStartOfWeek,
@@ -70,4 +71,35 @@ export function isoWeekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);
   const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return utcDay === 0 ? 7 : utcDay;
+}
+
+/** Cộng/trừ `n` tháng cho `date` (YYYY-MM-DD), tự kẹp về ngày cuối tháng khi tháng đích ngắn hơn (31/1 -> 28 hoặc 29/2); không kẹp biên 2000..2100. */
+export function addMonths(date: string, n: number): string {
+  return format(fnsAddMonths(parse(date), n), DATE_FORMAT);
+}
+
+/** Định dạng tiêu đề tháng "Tháng 11, 2026" cho `date` (YYYY-MM-DD). */
+export function formatMonthYear(date: string): string {
+  const [y, m] = date.split("-").map(Number);
+  return `Tháng ${m}, ${y}`;
+}
+
+/**
+ * Định dạng tiêu đề tuần (Thứ Hai -> Chủ nhật chứa `date`):
+ * - Cùng tháng & năm: `"23 – 29 tháng 11, 2026"`
+ * - Khác tháng cùng năm: `"30 tháng 11 – 6 tháng 12, 2026"`
+ * - Khác năm: `"28 tháng 12, 2026 – 3 tháng 1, 2027"`
+ */
+export function formatWeekRange(date: string): string {
+  const start = startOfWeek(date);
+  const end = format(fnsAddDays(parse(start), 6), DATE_FORMAT);
+  const [y1, m1, d1] = start.split("-").map(Number);
+  const [y2, m2, d2] = end.split("-").map(Number);
+  if (y1 === y2 && m1 === m2) {
+    return `${d1} – ${d2} tháng ${m1}, ${y1}`;
+  }
+  if (y1 === y2) {
+    return `${d1} tháng ${m1} – ${d2} tháng ${m2}, ${y1}`;
+  }
+  return `${d1} tháng ${m1}, ${y1} – ${d2} tháng ${m2}, ${y2}`;
 }

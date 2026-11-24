@@ -251,6 +251,38 @@ export const vi = {
       nextDay: "Ngày sau",
       today: "Hôm nay",
     },
+    views: {
+      groupLabel: "Chế độ xem lịch",
+      month: "Tháng",
+      week: "Tuần",
+    },
+    toolbar: {
+      prevMonth: "Tháng trước",
+      nextMonth: "Tháng sau",
+      prevWeek: "Tuần trước",
+      nextWeek: "Tuần sau",
+      today: "Hôm nay",
+    },
+    types: {
+      groupLabel: "Loại mục lịch",
+      calendar: "Sự kiện",
+      allOffHint: "Đang ẩn mọi loại mục. Bật chip Sự kiện để xem.",
+    },
+    weekdays: {
+      d1: "T2",
+      d2: "T3",
+      d3: "T4",
+      d4: "T5",
+      d5: "T6",
+      d6: "T7",
+      d7: "CN",
+    },
+    grid: {
+      label: "Lưới lịch",
+      cellLabel: "{date}, {n} sự kiện",
+      moreDots: "+{n}",
+      moreLabels: "+{n} nữa",
+    },
     sheet: {
       addTitle: "Thêm sự kiện",
       editTitle: "Sửa sự kiện",

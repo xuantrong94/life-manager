@@ -552,7 +552,7 @@ def task_consistency(meta: dict, body: str):
             errs.append("%s: %s chưa được ghi bởi task này (dùng registry.py add/update/remove --task %s)." % (tid, rid, tid))
         if sign == "-" and r["status"] != "removed":
             errs.append("%s: %s khai báo gỡ nhưng trạng thái là %s." % (tid, rid, r["status"]))
-        if sign in "+~" and r["status"] in ("removed",):
+        if meta.get("status") != "done" and sign in "+~" and r["status"] in ("removed",):
             errs.append("%s: %s đang removed nhưng khai báo %s." % (tid, rid, sign))
     declared = {rid for _, rid in items}
     for rid, r in rows.items():

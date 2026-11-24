@@ -1,5 +1,7 @@
 import { z } from "zod";
+import type { CalendarItemSource } from "@/lib/aggregate-types";
 import { addDays } from "@/lib/dates";
+import type { ViKey } from "@/lib/i18n/vi";
 import { idSchema } from "@/lib/ownership";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -18,6 +20,24 @@ export const EVENT_COLORS = [
 ] as const;
 
 export type EventColor = (typeof EVENT_COLORS)[number];
+
+export type CalendarView = "month" | "week";
+
+/**
+ * Bảng cấu hình chip lọc theo loại Mục lịch trên `/calendar` (FR-12, Story 2.6).
+ * Hiện tại chỉ có nguồn `calendar` ("Sự kiện"); các nguồn khác (`finance`, `habits`, `meals`)
+ * sẽ thêm một dòng vào đây khi các Epic 3, 4, 6 hoàn thành.
+ */
+export const CALENDAR_TYPE_CHIPS: readonly {
+  key: CalendarItemSource;
+  labelKey: ViKey;
+}[] = [{ key: "calendar", labelKey: "calendar.types.calendar" }] as const;
+
+export type CalendarViewState = {
+  view: CalendarView;
+  date: string;
+  types: CalendarItemSource[];
+};
 
 function isValidCalendarDate(value: string): boolean {
   if (!DATE_RE.test(value)) return false;
@@ -39,6 +59,7 @@ function isDateInBounds(value: string): boolean {
 }
 
 const viewDateSchema = z.string().trim().refine(isDateInBounds);
+const viewModeSchema = z.enum(["month", "week"]);
 
 function firstParam(
   value: string | string[] | undefined | null,
@@ -67,6 +88,62 @@ export function parseCalendarDate(
   }
   const parsed = viewDateSchema.safeParse(rawDate);
   return parsed.success ? parsed.data : today;
+}
+
+/**
+ * Đọc tham số URL `?view=month|week&date=yyyy-MM-dd&types=...` của `/calendar` bằng Zod:
+ * - `view`: mặc định `"month"`
+ * - `date`: mặc định `today` (kẹp trong `2000-01-01..2100-12-31`)
+ * - `types`: vắng = bật mọi loại trong `CALENDAR_TYPE_CHIPS`; `"none"` = tắt hết (`[]`);
+ *   danh sách khóa cách nhau dấu phẩy lọc theo các khóa hợp lệ (nếu toàn khóa lạ hoặc rỗng thì về mặc định bật hết).
+ */
+export function parseCalendarView(
+  searchParams:
+    | Record<string, string | string[] | undefined>
+    | URLSearchParams
+    | null
+    | undefined,
+  today: string,
+): CalendarViewState {
+  let rawView: string | undefined;
+  let rawTypes: string | undefined;
+  if (searchParams instanceof URLSearchParams) {
+    rawView = searchParams.get("view") ?? undefined;
+    rawTypes = searchParams.get("types") ?? undefined;
+  } else if (searchParams && typeof searchParams === "object") {
+    rawView = firstParam(searchParams.view);
+    rawTypes = firstParam(searchParams.types);
+  }
+
+  const viewParsed = viewModeSchema.safeParse(rawView);
+  const view: CalendarView = viewParsed.success ? viewParsed.data : "month";
+  const date = parseCalendarDate(searchParams, today);
+
+  const allTypes = CALENDAR_TYPE_CHIPS.map((c) => c.key);
+  let types: CalendarItemSource[] = allTypes;
+  if (typeof rawTypes === "string") {
+    const trimmed = rawTypes.trim();
+    if (trimmed === "none") {
+      types = [];
+    } else if (trimmed.length > 0) {
+      const allowed = new Set<string>(allTypes);
+      const picked: CalendarItemSource[] = [];
+      for (const token of trimmed.split(",")) {
+        const key = token.trim();
+        if (
+          allowed.has(key) &&
+          !picked.includes(key as CalendarItemSource)
+        ) {
+          picked.push(key as CalendarItemSource);
+        }
+      }
+      if (picked.length > 0) {
+        types = picked;
+      }
+    }
+  }
+
+  return { view, date, types };
 }
 
 function optionalTimeField(errorKey: string) {

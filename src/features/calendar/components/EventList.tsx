@@ -10,15 +10,15 @@ import {
 } from "@/features/calendar/logic";
 import type { EventColor } from "@/features/calendar/schema";
 import { t } from "@/lib/i18n/vi";
-import { CalendarDayNav } from "./CalendarDayNav";
 import { EventRowMenu } from "./EventRowMenu";
 import { EventSheet } from "./EventSheet";
 
 type Props = {
   events: EventRecord[];
   date: string;
-  today: string;
   formattedDate: string;
+  /** Khi người dùng đã tắt hết chip loại mục lịch (`?types=none`), hiện câu nhắc bật lại thay vì trạng thái rỗng thường. */
+  allTypesOff?: boolean;
 };
 
 const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
@@ -31,25 +31,35 @@ const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
 };
 
 /**
- * Danh sách Sự kiện theo ngày trên trang /calendar (Story 2.5):
- * gồm tiêu đề "Lịch" + dòng phụ ngày dài, thanh chuyển ngày ‹ Hôm nay › (CalendarDayNav),
- * danh sách hàng có dải màu (`card-*`) + tiêu đề + dòng phụ `describeEventDay` (kèm tên màu) + menu ⋯ (EventRowMenu),
- * chạm tiêu đề mở sửa, và trạng thái rỗng "Chưa có sự kiện" + nút "Thêm sự kiện".
+ * Danh sách Sự kiện của ngày đang chọn đặt dưới lưới trên trang /calendar (Story 2.5 + 2.6):
+ * gồm tiêu đề ngày đang chọn (`h2`), nút "Thêm sự kiện", danh sách hàng có dải màu (`card-*`) +
+ * tiêu đề + dòng phụ `describeEventDay` (kèm tên màu) + menu ⋯ (EventRowMenu), chạm tiêu đề mở sửa,
+ * trạng thái rỗng "Chưa có sự kiện" + nút "Thêm sự kiện", hoặc câu nhắc khi đã tắt hết chip loại.
  */
-export function EventList({ events, date, today, formattedDate }: Props) {
+export function EventList({
+  events,
+  date,
+  formattedDate,
+  allTypesOff = false,
+}: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<EventRecord | null>(null);
 
   return (
-    <div className="max-w-[640px]">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div aria-live="polite">
-          <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-            {t("calendar.title")}
-          </h1>
-          <p className="text-base text-ink-secondary">{formattedDate}</p>
-        </div>
-        {events.length > 0 ? (
+    <section
+      data-calendar-day-section=""
+      aria-labelledby="calendar-selected-day-heading"
+      className="mt-4"
+    >
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <h2
+          id="calendar-selected-day-heading"
+          aria-live="polite"
+          className="text-lg font-semibold text-ink-primary"
+        >
+          {formattedDate}
+        </h2>
+        {!allTypesOff && events.length > 0 ? (
           <Button
             type="button"
             requiresOnline
@@ -62,14 +72,21 @@ export function EventList({ events, date, today, formattedDate }: Props) {
         ) : null}
       </div>
 
-      <CalendarDayNav date={date} today={today} />
-
-      {events.length === 0 ? (
+      {allTypesOff ? (
+        <div
+          data-calendar-types-off=""
+          className="rounded-card border border-dashed border-field px-5 py-6 text-center"
+        >
+          <p className="text-base text-ink-secondary">
+            {t("calendar.types.allOffHint")}
+          </p>
+        </div>
+      ) : events.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
           title={t("calendar.emptyTitle")}
           message={t("calendar.emptyMessage")}
-          titleAs="h2"
+          titleAs="p"
           action={
             <Button
               type="button"
@@ -136,6 +153,6 @@ export function EventList({ events, date, today, formattedDate }: Props) {
         event={editing}
         defaultDate={date}
       />
-    </div>
+    </section>
   );
 }

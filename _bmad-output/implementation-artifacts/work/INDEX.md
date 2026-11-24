@@ -110,3 +110,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0023](epic-2-lich-va-to-do/story-2.5-tao-sua-xoa-su-kien/feat-0023-su-kien-tao-sua-xoa-va-xem-theo-ngay-tren-lich.md) | feat | done | 14/14 | FR-9, UX-DR3, UX-DR9 | Sự kiện: tạo, sửa, xóa và xem theo ngày trên Lịch |
+
+### Story 2.6 — Lịch tháng và tuần, lọc theo loại
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0024](epic-2-lich-va-to-do/story-2.6-lich-thang-va-tuan-loc-theo-loai/feat-0024-lich-thang-va-tuan-luoi-ngay-chip-loc-theo-loai-di.md) | feat | done | 12/12 | FR-8, FR-12, UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4 | Lịch tháng và tuần: lưới ngày, chip lọc theo loại, điều hướng bàn phím |

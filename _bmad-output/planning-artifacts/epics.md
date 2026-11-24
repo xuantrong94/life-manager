@@ -194,11 +194,11 @@ Là người dùng, tôi ghi sự kiện vào lịch để không bỏ lỡ. *Ph
 - **Cho** một Sự kiện, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác 6 giây *(đã làm ở `feat-0023`)*.
 
 ### Story 2.6 — Lịch tháng và tuần, lọc theo loại *(FR-8, FR-12)*
-Là người dùng, tôi xem lịch tháng và tuần để biết mình có gì. *Phủ: UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4.*
-- **Cho** trang Lịch, **khi** mở, **thì** mặc định chế độ tháng, có chế độ tuần, nút "Hôm nay", chuyển tháng/tuần, ngày hôm nay được đánh dấu.
-- **Cho** điện thoại, **khi** chạm một ô ngày, **thì** danh sách mục của ngày hiện ở nửa dưới (ô là chấm màu); desktop hiện nhãn trong ô.
-- **Cho** chip lọc theo loại Mục lịch, **khi** bật/tắt hoặc chuyển tháng, **thì** hiển thị đúng và giữ lựa chọn.
-- **Cho** lưới lịch, **khi** dùng bàn phím, **thì** mũi tên di chuyển, Enter mở ngày; Lịch gọi `listCalendarItems` của các feature nguồn khi chúng đã có.
+Là người dùng, tôi xem lịch tháng và tuần để biết mình có gì. *Phủ: UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4.* *(Đã làm ở `feat-0024` cho nguồn Sự kiện; các nguồn Hóa đơn, Bài tập, Đi chợ sẽ cắm vào `CALENDAR_TYPE_CHIPS` và `listCalendarItems` khi các Epic 3, 4, 6 hoàn thành.)*
+- **Cho** trang Lịch, **khi** mở, **thì** mặc định chế độ tháng, có chế độ tuần, nút "Hôm nay", chuyển tháng/tuần, ngày hôm nay được đánh dấu *(đã làm ở `feat-0024` qua `?view=month|week&date=`, `CalendarToolbar`, `CalendarGrid` 6×7 ô tháng / 7 ô tuần)*.
+- **Cho** điện thoại, **khi** chạm một ô ngày, **thì** danh sách mục của ngày hiện ở nửa dưới (ô là chấm màu); desktop hiện nhãn trong ô *(đã làm ở `feat-0024`)*.
+- **Cho** chip lọc theo loại Mục lịch, **khi** bật/tắt hoặc chuyển tháng, **thì** hiển thị đúng và giữ lựa chọn *(đã làm ở `feat-0024` qua `CalendarTypeChips` và tham số URL `?types=`)*.
+- **Cho** lưới lịch, **khi** dùng bàn phím, **thì** mũi tên di chuyển, Enter mở ngày; Lịch gọi `listCalendarItems` của các feature nguồn khi chúng đã có *(đã làm điều hướng bàn phím roving tabindex ở `feat-0024`; các nguồn khác chờ Epic 3, 4, 6)*.
 
 ### Story 2.7 — Sự kiện lặp *(FR-10)*
 Là người dùng, tôi lặp sự kiện theo chu kỳ để không tạo từng lần. *Phủ: AR8.*

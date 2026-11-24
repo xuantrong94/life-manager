@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  addMonths,
   DEFAULT_TIMEZONE,
   formatLongDate,
+  formatMonthYear,
   formatWeekdayShort,
+  formatWeekRange,
   isoWeekday,
   startOfMonth,
   startOfWeek,
@@ -90,5 +93,29 @@ describe("isoWeekday", () => {
     expect(isoWeekday("2026-11-29")).toBe(7); // CN
     expect(isoWeekday("2024-02-29")).toBe(4); // T5 năm nhuận
     expect(isoWeekday("2026-01-01")).toBe(4); // T5 đầu năm
+  });
+});
+
+describe("addMonths, formatMonthYear và formatWeekRange (Story 2.6)", () => {
+  it("addMonths cộng/trừ tháng, kẹp ngày cuối tháng (28/29/30) và không kẹp biên 2000..2100", () => {
+    expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
+    expect(addMonths("2024-01-31", 1)).toBe("2024-02-29");
+    expect(addMonths("2026-03-31", 1)).toBe("2026-04-30");
+    expect(addMonths("2026-11-24", 1)).toBe("2026-12-24");
+    expect(addMonths("2026-11-24", -1)).toBe("2026-10-24");
+    expect(addMonths("2000-01-15", -1)).toBe("1999-12-15");
+    expect(addMonths("2100-12-15", 1)).toBe("2101-01-15");
+  });
+
+  it("formatMonthYear và formatWeekRange định dạng đúng cho cùng tháng, qua tháng và qua năm", () => {
+    expect(formatMonthYear("2026-11-24")).toBe("Tháng 11, 2026");
+    expect(formatMonthYear("2027-01-05")).toBe("Tháng 1, 2027");
+    expect(formatWeekRange("2026-11-24")).toBe("23 – 29 tháng 11, 2026");
+    expect(formatWeekRange("2026-12-01")).toBe(
+      "30 tháng 11 – 6 tháng 12, 2026",
+    );
+    expect(formatWeekRange("2027-01-01")).toBe(
+      "28 tháng 12, 2026 – 3 tháng 1, 2027",
+    );
   });
 });

@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hiện thực Lịch tháng và tuần (Story 2.6, FR-8, FR-12): lưới tháng 6×7 và tuần 7 ngày trên /calendar, thanh công cụ ‹ Hôm nay › + Tháng/Tuần, chip lọc theo loại Mục lịch giữ trên URL (?view=&date=&types=), chấm màu trên điện thoại, nhãn trên desktop và điều hướng bàn phím. (feat-0024)
 - Hiện thực Sự kiện (Story 2.5, FR-9): tạo, sửa, xóa mềm kèm Hoàn tác 6 giây cho Sự kiện một hoặc nhiều ngày (tối đa 366 ngày, cả ngày hoặc có giờ, 6 màu token, ghi chú), xem danh sách theo ngày trên /calendar và mở EventSheet từ QuickAddSheet. (feat-0023)
 - Hiện thực Việc lặp (Story 2.4, FR-17): lặp hằng ngày/tuần có ngày kết thúc tùy chọn, mở rộng khi đọc bằng todoOccursOn, tick độc lập từng ngày qua todo_completions, sửa/xóa cả chuỗi kèm Hoàn tác. (feat-0022)
 - Tối ưu header /todo cố định chiều cao không nhảy bố cục (TodoDayHeader, formatWeekdayShort, TodoDateNav giữ chỗ khi lọc, chip 44px, khung trống nét đứt, Main Content full width). (feat-0021)
