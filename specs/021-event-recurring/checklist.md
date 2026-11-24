@@ -1,0 +1,13 @@
+- [ ] schema.ts: events thêm repeat, repeat_days, repeat_until + migration bằng drizzle-kit generate (AD-9)
+- [ ] calendar/schema.ts: EventRepeat, eventSchema (repeat, repeatDays, repeatUntil) + unit test
+- [ ] calendar/logic.ts: EventOccurrence, expandEventOccurrences, minRepeatGapDays, validateEventRepeat, describeEventRepeat; groupEventsByDate và describeEventDay theo lần lặp + unit test biên (cuối tháng, 29/2, đến ngày, nhiều ngày)
+- [ ] calendar/queries.ts: listEventsInRange lấy chuỗi lặp bắt đầu trước khoảng, bỏ chuỗi hết hạn
+- [ ] calendar/actions.ts: create/update lưu quy tắc lặp, kiểm validateEventRepeat; xóa mềm/hoàn tác cả chuỗi
+- [ ] RepeatField nhận options (To-do giữ Không/Ngày/Tuần, không đổi hành vi)
+- [ ] EventSheet (khối Lặp lại, ghi chú chuỗi, lỗi inline), EventList (icon + mô tả), EventRowMenu (Sửa/Xóa cả chuỗi, toast)
+- [ ] Chuỗi vi.ts cho lặp Sự kiện; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy/ownedById; ghi pnpm test:db vào report
+- [ ] DB test: ghi quy tắc, đọc theo khoảng, hết hạn, xóa mềm và hoàn tác chuỗi, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, chữ 200%
+- [ ] epics.md Story 2.7: ghi đã làm; registry: FR-10 planned→active, mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

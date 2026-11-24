@@ -1,11 +1,13 @@
 "use client";
 
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Plus, Repeat } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import {
   describeEventDay,
+  describeEventRepeat,
+  type EventOccurrence,
   type EventRecord,
 } from "@/features/calendar/logic";
 import type { EventColor } from "@/features/calendar/schema";
@@ -14,7 +16,7 @@ import { EventRowMenu } from "./EventRowMenu";
 import { EventSheet } from "./EventSheet";
 
 type Props = {
-  events: EventRecord[];
+  events: (EventRecord | EventOccurrence)[];
   date: string;
   formattedDate: string;
   /** Khi người dùng đã tắt hết chip loại mục lịch (`?types=none`), hiện câu nhắc bật lại thay vì trạng thái rỗng thường. */
@@ -31,10 +33,10 @@ const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
 };
 
 /**
- * Danh sách Sự kiện của ngày đang chọn đặt dưới lưới trên trang /calendar (Story 2.5 + 2.6):
+ * Danh sách Sự kiện của ngày đang chọn đặt dưới lưới trên trang /calendar (Story 2.5 + 2.6 + 2.7):
  * gồm tiêu đề ngày đang chọn (`h2`), nút "Thêm sự kiện", danh sách hàng có dải màu (`card-*`) +
- * tiêu đề + dòng phụ `describeEventDay` (kèm tên màu) + menu ⋯ (EventRowMenu), chạm tiêu đề mở sửa,
- * trạng thái rỗng "Chưa có sự kiện" + nút "Thêm sự kiện", hoặc câu nhắc khi đã tắt hết chip loại.
+ * tiêu đề + dòng phụ (biểu tượng lặp + `describeEventRepeat` + `describeEventDay`) + menu ⋯ (EventRowMenu),
+ * chạm tiêu đề mở sửa, trạng thái rỗng "Chưa có sự kiện" + nút "Thêm sự kiện", hoặc câu nhắc khi đã tắt hết chip loại.
  */
 export function EventList({
   events,
@@ -103,9 +105,14 @@ export function EventList({
         <ul className="overflow-hidden rounded-card border border-hairline">
           {events.map((item) => {
             const subline = describeEventDay(item, date);
+            const repeatSummary = describeEventRepeat(item);
+            const occStart =
+              "occurrenceStart" in item && item.occurrenceStart
+                ? item.occurrenceStart
+                : date;
             return (
               <li
-                key={item.id}
+                key={`${item.id}:${occStart}`}
                 className="flex min-h-14 items-center gap-2 border-t border-hairline py-1.5 pr-1 pl-3 first:border-t-0"
               >
                 <span
@@ -120,8 +127,21 @@ export function EventList({
                   <p className="truncate text-base font-medium text-ink-primary">
                     {item.title}
                   </p>
-                  <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
-                    {subline}
+                  <p className="mt-0.5 flex items-center gap-1 truncate text-[0.8125rem] text-ink-secondary">
+                    {repeatSummary ? (
+                      <>
+                        <Repeat
+                          aria-hidden="true"
+                          className="size-3.5 shrink-0"
+                          strokeWidth={1.75}
+                        />
+                        <span className="truncate">
+                          {repeatSummary} · {subline}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="truncate">{subline}</span>
+                    )}
                   </p>
                   {item.note ? (
                     <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">

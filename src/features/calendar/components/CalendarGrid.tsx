@@ -271,9 +271,9 @@ export function CalendarGrid({
                     data-calendar-dots=""
                     className="flex min-h-2 items-center gap-[3px] md:hidden"
                   >
-                    {visibleDots.map((ev) => (
+                    {visibleDots.map((ev, idx) => (
                       <i
-                        key={ev.id}
+                        key={`${ev.id}:${idx}`}
                         className={`size-2 rounded-full border border-field ${DOT_COLOR_CLASSES[ev.color]}`}
                       />
                     ))}
@@ -293,9 +293,9 @@ export function CalendarGrid({
                     data-calendar-labels=""
                     className="hidden flex-col gap-1 md:flex"
                   >
-                    {visibleLabels.map((ev) => (
+                    {visibleLabels.map((ev, idx) => (
                       <span
-                        key={ev.id}
+                        key={`${ev.id}:${idx}`}
                         className={`truncate rounded-[6px] border border-field px-1.5 py-0.5 text-left text-xs leading-[1.3] text-ink-primary ${LABEL_COLOR_CLASSES[ev.color]}`}
                       >
                         {ev.title}

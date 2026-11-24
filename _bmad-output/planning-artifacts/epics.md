@@ -201,10 +201,10 @@ Là người dùng, tôi xem lịch tháng và tuần để biết mình có gì
 - **Cho** lưới lịch, **khi** dùng bàn phím, **thì** mũi tên di chuyển, Enter mở ngày; Lịch gọi `listCalendarItems` của các feature nguồn khi chúng đã có *(đã làm điều hướng bàn phím roving tabindex ở `feat-0024`; các nguồn khác chờ Epic 3, 4, 6)*.
 
 ### Story 2.7 — Sự kiện lặp *(FR-10)*
-Là người dùng, tôi lặp sự kiện theo chu kỳ để không tạo từng lần. *Phủ: AR8.*
-- **Cho** một Sự kiện, **khi** chọn lặp không/ngày/tuần/tháng/năm và ngày kết thúc tùy chọn, **thì** các lần lặp hiện đúng trên lịch, mở rộng khi đọc.
-- **Cho** sửa một lần lặp, **khi** lưu, **thì** áp dụng cho cả chuỗi và giao diện ghi rõ điều đó.
-- **Cho** hàm mở rộng sự kiện lặp, **khi** chạy Vitest, **thì** đúng ở biên cuối tháng và năm nhuận.
+Là người dùng, tôi lặp sự kiện theo chu kỳ để không tạo từng lần. *Phủ: AR8. Bảng/migration: bổ sung cột `repeat`, `repeat_days`, `repeat_until` trên `events` (`0006`).* *(Đã làm ở `feat-0025`.)*
+- **Cho** một Sự kiện, **khi** chọn lặp không/ngày/tuần/tháng/năm và ngày kết thúc tùy chọn, **thì** các lần lặp hiện đúng trên lịch, mở rộng khi đọc *(đã làm ở `feat-0025` qua `expandEventOccurrences`, `groupEventsByDate` và `listEventsInRange`)*.
+- **Cho** sửa một lần lặp, **khi** lưu, **thì** áp dụng cho cả chuỗi và giao diện ghi rõ điều đó *(đã làm ở `feat-0025` với dòng nhắc "Áp dụng cho cả chuỗi..." trong `EventSheet`, menu "Sửa cả chuỗi" / "Xóa cả chuỗi" và toast Hoàn tác 6 giây)*.
+- **Cho** hàm mở rộng sự kiện lặp, **khi** chạy Vitest, **thì** đúng ở biên cuối tháng và năm nhuận *(đã làm ở `feat-0025` với kẹp ngày 29–31 hằng tháng và 29/02 hằng năm qua `addMonths`)*.
 
 ---
 

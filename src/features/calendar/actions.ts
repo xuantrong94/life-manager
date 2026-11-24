@@ -7,13 +7,21 @@ import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedById } from "@/lib/ownership";
-import type { EventRecord } from "./logic";
+import { type EventRecord, validateEventRepeat } from "./logic";
 import {
   EVENT_COLORS,
   type EventColor,
+  type EventRepeat,
   eventSchema,
   updateEventSchema,
 } from "./schema";
+
+const VALID_EVENT_REPEATS: readonly EventRepeat[] = [
+  "daily",
+  "weekly",
+  "monthly",
+  "yearly",
+];
 
 async function revalidateCalendarPage() {
   try {
@@ -44,6 +52,9 @@ const eventReturning = {
   allDay: events.allDay,
   color: events.color,
   note: events.note,
+  repeat: events.repeat,
+  repeatDays: events.repeatDays,
+  repeatUntil: events.repeatUntil,
   createdAt: events.createdAt,
 };
 
@@ -57,6 +68,9 @@ function normalizeEventRow(row: {
   allDay: boolean;
   color: string;
   note: string | null;
+  repeat: string | null;
+  repeatDays: number[] | null;
+  repeatUntil: string | null;
   createdAt: Date;
 }): EventRecord {
   const color: EventColor = (EVENT_COLORS as readonly string[]).includes(
@@ -64,15 +78,23 @@ function normalizeEventRow(row: {
   )
     ? (row.color as EventColor)
     : "green";
+  const repeat: EventRepeat | null =
+    row.repeat &&
+    (VALID_EVENT_REPEATS as readonly string[]).includes(row.repeat)
+      ? (row.repeat as EventRepeat)
+      : null;
   return {
     ...row,
     startTime: row.startTime ? row.startTime.slice(0, 5) : null,
     endTime: row.endTime ? row.endTime.slice(0, 5) : null,
     color,
+    repeat,
+    repeatDays: repeat === "weekly" ? (row.repeatDays ?? []) : null,
+    repeatUntil: repeat ? (row.repeatUntil ?? null) : null,
   };
 }
 
-/** Tạo một Sự kiện mới (một hoặc nhiều ngày) cho người dùng đang đăng nhập (AD-1, AD-2). */
+/** Tạo một Sự kiện mới (đơn hoặc lặp, một hoặc nhiều ngày) cho người dùng đang đăng nhập (AD-1, AD-2). */
 export async function createEventAction(
   input: unknown,
 ): Promise<ActionResult<EventRecord>> {
@@ -80,6 +102,10 @@ export async function createEventAction(
     const parsed = eventSchema.safeParse(input);
     if (!parsed.success) {
       return fail(firstErrorMessage(parsed.error.issues));
+    }
+    const repeatErr = validateEventRepeat(parsed.data);
+    if (repeatErr) {
+      return fail(repeatErr.message);
     }
     try {
       const [created] = await db
@@ -94,6 +120,9 @@ export async function createEventAction(
           allDay: parsed.data.allDay,
           color: parsed.data.color,
           note: parsed.data.note,
+          repeat: parsed.data.repeat,
+          repeatDays: parsed.data.repeatDays,
+          repeatUntil: parsed.data.repeatUntil,
         })
         .returning(eventReturning);
       if (!created) return fail(t("calendar.toasts.saveFailed"));
@@ -105,7 +134,7 @@ export async function createEventAction(
   });
 }
 
-/** Cập nhật một Sự kiện chưa bị xóa mềm của chính người dùng đang đăng nhập (AD-1, AD-2). */
+/** Cập nhật một Sự kiện (hoặc cả chuỗi Sự kiện lặp) chưa bị xóa mềm của chính người dùng đang đăng nhập (AD-1, AD-2). */
 export async function updateEventAction(
   input: unknown,
 ): Promise<ActionResult<EventRecord>> {
@@ -113,6 +142,10 @@ export async function updateEventAction(
     const parsed = updateEventSchema.safeParse(input);
     if (!parsed.success) {
       return fail(firstErrorMessage(parsed.error.issues));
+    }
+    const repeatErr = validateEventRepeat(parsed.data);
+    if (repeatErr) {
+      return fail(repeatErr.message);
     }
     try {
       const [updated] = await db
@@ -126,6 +159,9 @@ export async function updateEventAction(
           allDay: parsed.data.allDay,
           color: parsed.data.color,
           note: parsed.data.note,
+          repeat: parsed.data.repeat,
+          repeatDays: parsed.data.repeatDays,
+          repeatUntil: parsed.data.repeatUntil,
           updatedAt: new Date(),
         })
         .where(

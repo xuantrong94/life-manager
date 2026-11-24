@@ -43,6 +43,13 @@
       "when": 1795499233474,
       "tag": "0005_complex_frightful_four",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795514358005,
+      "tag": "0006_clean_medusa",
+      "breakpoints": true
     }
   ]
 }

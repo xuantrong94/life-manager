@@ -171,6 +171,164 @@ describe("CRUD Sự kiện một ngày & nhiều ngày, listEventsInRange + grou
   });
 });
 
+describe("Sự kiện lặp: tạo/sửa/xóa mềm/khôi phục chuỗi và truy vấn listEventsInRange qua các tháng/năm (Story 2.7, FR-10)", () => {
+  it("tạo chuỗi lặp hằng tuần, hằng tháng (kẹp 31 -> 28/02) và hằng năm; listEventsInRange lấy đúng chuỗi bắt đầu từ trước khoảng và bỏ chuỗi đã hết hạn quá lâu", async () => {
+    // 1. Lặp hằng tuần T2, T4 từ 2026-11-02 đến 2026-11-25
+    const weekly = await createEventAction({
+      title: "Họp đồng bộ tuần",
+      startDate: "2026-11-02",
+      endDate: "2026-11-02",
+      startTime: "09:00",
+      endTime: "09:30",
+      color: "green",
+      repeat: "weekly",
+      repeatDays: [1, 3],
+      repeatUntil: "2026-11-25",
+    });
+    expect(weekly.ok).toBe(true);
+    if (!weekly.ok) return;
+    expect(weekly.data.repeat).toBe("weekly");
+    expect(weekly.data.repeatDays).toEqual([1, 3]);
+    expect(weekly.data.repeatUntil).toBe("2026-11-25");
+
+    // 2. Lặp hằng tháng ngày 31 bắt đầu 2026-01-31 (không giới hạn repeatUntil)
+    const monthly = await createEventAction({
+      title: "Chốt lương cuối tháng",
+      startDate: "2026-01-31",
+      endDate: "2026-01-31",
+      allDay: true,
+      color: "blue",
+      repeat: "monthly",
+    });
+    expect(monthly.ok).toBe(true);
+
+    // 3. Chuỗi đã kết thúc từ năm 2024 (repeatUntil < addDays(from, -366)) -> không trả về khi hỏi tháng 11/2026
+    const expiredOld = await createEventAction({
+      title: "Chuỗi cũ năm 2024",
+      startDate: "2024-01-01",
+      endDate: "2024-01-01",
+      repeat: "daily",
+      repeatUntil: "2024-06-01",
+    });
+    expect(expiredOld.ok).toBe(true);
+
+    // Truy vấn tuần [2026-11-23, 2026-11-30]
+    const rowsNov = await listEventsInRange(A.id, "2026-11-23", "2026-11-30");
+    expect(rowsNov.map((r) => r.title)).not.toContain("Chuỗi cũ năm 2024");
+    const byDateNov = groupEventsByDate(rowsNov, "2026-11-23", "2026-11-30");
+
+    // T2 23/11 và T4 25/11 có "Họp đồng bộ tuần", nhưng T2 30/11 không có vì repeatUntil = 2026-11-25
+    expect((byDateNov["2026-11-23"] ?? []).map((e) => e.title)).toContain(
+      "Họp đồng bộ tuần",
+    );
+    expect((byDateNov["2026-11-25"] ?? []).map((e) => e.title)).toContain(
+      "Họp đồng bộ tuần",
+    );
+    expect((byDateNov["2026-11-30"] ?? []).map((e) => e.title)).not.toContain(
+      "Họp đồng bộ tuần",
+    );
+    // Ngày 30/11 (tháng 11 chỉ có 30 ngày) có "Chốt lương cuối tháng" (kẹp từ 31/01)
+    expect((byDateNov["2026-11-30"] ?? []).map((e) => e.title)).toContain(
+      "Chốt lương cuối tháng",
+    );
+
+    // Truy vấn tháng 02/2026: "Chốt lương cuối tháng" kẹp về 2026-02-28
+    const rowsFeb = await listEventsInRange(A.id, "2026-02-01", "2026-02-28");
+    const byDateFeb = groupEventsByDate(rowsFeb, "2026-02-01", "2026-02-28");
+    expect((byDateFeb["2026-02-28"] ?? []).map((e) => e.title)).toContain(
+      "Chốt lương cuối tháng",
+    );
+  });
+
+  it("sửa cả chuỗi (đổi kiểu lặp hoặc tắt lặp), xóa mềm cả chuỗi và Hoàn tác khôi phục toàn bộ chuỗi; từ chối sự kiện dài hơn chu kỳ lặp", async () => {
+    // Từ chối sự kiện dài 3 ngày lặp hằng ngày ở tầng Server Action
+    const invalidSpan = await createEventAction({
+      title: "Sự kiện tràn chu kỳ",
+      startDate: "2026-11-23",
+      endDate: "2026-11-25",
+      repeat: "daily",
+    });
+    expect(invalidSpan).toEqual({
+      ok: false,
+      error: {
+        message: "Sự kiện dài 3 ngày không thể lặp hằng ngày (tối đa 1 ngày)",
+      },
+    });
+
+    const created = await createEventAction({
+      title: "Đọc sách tối",
+      startDate: "2026-11-20",
+      endDate: "2026-11-20",
+      startTime: "21:00",
+      endTime: "21:30",
+      repeat: "daily",
+      repeatUntil: "2026-11-30",
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const seriesId = created.data.id;
+
+    // Sửa cả chuỗi sang lặp hằng tuần T2, T4, T6 và kéo dài repeatUntil
+    const updatedSeries = await updateEventAction({
+      id: seriesId,
+      title: "Đọc sách tối 3 buổi/tuần",
+      startDate: "2026-11-20",
+      endDate: "2026-11-20",
+      startTime: "21:00",
+      endTime: "22:00",
+      repeat: "weekly",
+      repeatDays: [1, 3, 5],
+      repeatUntil: "2026-12-15",
+    });
+    expect(updatedSeries.ok).toBe(true);
+    if (updatedSeries.ok) {
+      expect(updatedSeries.data.repeat).toBe("weekly");
+      expect(updatedSeries.data.repeatDays).toEqual([1, 3, 5]);
+    }
+
+    // Xóa mềm cả chuỗi -> biến mất khỏi mọi ngày
+    const del = await deleteEventAction(seriesId);
+    expect(del.ok).toBe(true);
+    expect(
+      await listEventsInRange(A.id, "2026-11-20", "2026-12-15"),
+    ).toHaveLength(0);
+
+    // Hoàn tác -> cả chuỗi xuất hiện lại trên mọi ngày khớp quy tắc
+    const restored = await restoreEventAction(seriesId);
+    expect(restored.ok).toBe(true);
+    const rowsAfterRestore = await listEventsInRange(
+      A.id,
+      "2026-11-23",
+      "2026-11-29",
+    );
+    const byDateAfter = groupEventsByDate(
+      rowsAfterRestore,
+      "2026-11-23",
+      "2026-11-29",
+    );
+    expect(Object.keys(byDateAfter).sort()).toEqual([
+      "2026-11-23", // T2
+      "2026-11-25", // T4
+      "2026-11-27", // T6
+    ]);
+
+    // Sửa tắt lặp (repeat: null) -> xóa sạch repeatDays và repeatUntil
+    const turnOffRepeat = await updateEventAction({
+      id: seriesId,
+      title: "Đọc sách một buổi duy nhất",
+      startDate: "2026-11-20",
+      endDate: "2026-11-20",
+      repeat: null,
+    });
+    expect(turnOffRepeat.ok).toBe(true);
+    if (turnOffRepeat.ok) {
+      expect(turnOffRepeat.data.repeat).toBeNull();
+      expect(turnOffRepeat.data.repeatDays).toBeNull();
+      expect(turnOffRepeat.data.repeatUntil).toBeNull();
+    }
+  });
+});
+
 describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => {
   it("A không đọc, sửa, xóa hay khôi phục được Sự kiện của B; lỗi giống id không tồn tại", async () => {
     asUser(B);
@@ -179,6 +337,7 @@ describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => 
       startDate: DATE,
       endDate: DATE,
       allDay: true,
+      repeat: "daily",
     });
     expect(bEvent.ok).toBe(true);
     if (!bEvent.ok) return;

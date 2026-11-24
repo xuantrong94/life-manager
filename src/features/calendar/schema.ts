@@ -21,6 +21,9 @@ export const EVENT_COLORS = [
 
 export type EventColor = (typeof EVENT_COLORS)[number];
 
+const EVENT_REPEAT_VALUES = ["daily", "weekly", "monthly", "yearly"] as const;
+export type EventRepeat = (typeof EVENT_REPEAT_VALUES)[number];
+
 export type CalendarView = "month" | "week";
 
 /**
@@ -195,6 +198,49 @@ const optionalNoteSchema = z
     message: "calendar.errors.noteLength",
   });
 
+const optionalRepeatSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    if (!s || s === "none") return null;
+    return s;
+  })
+  .refine(
+    (v): v is EventRepeat | null =>
+      v === null ||
+      (EVENT_REPEAT_VALUES as readonly string[]).includes(v),
+    { message: "calendar.errors.repeatInvalid" },
+  );
+
+const optionalRepeatDaysSchema = z
+  .union([z.array(z.number()), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === null || v === undefined) return null;
+    return v;
+  })
+  .refine(
+    (v) =>
+      v === null ||
+      v.every((n) => Number.isInteger(n) && n >= 1 && n <= 7),
+    { message: "calendar.errors.repeatDaysRequired" },
+  )
+  .transform((v) =>
+    v === null ? null : Array.from(new Set(v)).sort((a, b) => a - b),
+  );
+
+const optionalRepeatUntilSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    return s || null;
+  })
+  .refine((v) => v === null || isDateInBounds(v), {
+    message: "calendar.errors.repeatUntilInvalid",
+  });
+
 const eventBaseObject = z.object({
   title: z
     .string({ error: "calendar.errors.titleLength" })
@@ -213,6 +259,9 @@ const eventBaseObject = z.object({
   allDay: z.boolean().optional().default(false),
   color: optionalColorSchema,
   note: optionalNoteSchema,
+  repeat: optionalRepeatSchema,
+  repeatDays: optionalRepeatDaysSchema,
+  repeatUntil: optionalRepeatUntilSchema,
 });
 
 function refineEventFields<
@@ -222,6 +271,9 @@ function refineEventFields<
     startTime: string | null;
     endTime: string | null;
     allDay: boolean;
+    repeat: EventRepeat | null;
+    repeatDays: number[] | null;
+    repeatUntil: string | null;
   },
 >(data: T, ctx: z.RefinementCtx) {
   const effectiveEndDate = data.endDate ?? data.startDate;
@@ -259,6 +311,42 @@ function refineEventFields<
       });
     }
   }
+
+  if (data.repeat === "weekly") {
+    if (!data.repeatDays || data.repeatDays.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["repeatDays"],
+        message: "calendar.errors.repeatDaysRequired",
+      });
+    }
+  } else if (data.repeatDays && data.repeatDays.length > 0) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatDays"],
+      message: "calendar.errors.repeatInvalid",
+    });
+  }
+
+  if (data.repeat === null && data.repeatUntil !== null) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatUntil"],
+      message: "calendar.errors.repeatInvalid",
+    });
+  }
+
+  if (
+    data.repeat !== null &&
+    data.repeatUntil !== null &&
+    data.repeatUntil < data.startDate
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatUntil"],
+      message: "calendar.errors.repeatUntilBeforeStart",
+    });
+  }
 }
 
 function normalizeEventFields<
@@ -269,6 +357,9 @@ function normalizeEventFields<
     endTime: string | null;
     allDay: boolean;
     color: EventColor;
+    repeat: EventRepeat | null;
+    repeatDays: number[] | null;
+    repeatUntil: string | null;
   },
 >(data: T) {
   return {
@@ -276,6 +367,8 @@ function normalizeEventFields<
     endDate: data.endDate ?? data.startDate,
     startTime: data.allDay ? null : data.startTime,
     endTime: data.allDay ? null : data.endTime,
+    repeatDays: data.repeat === "weekly" ? data.repeatDays : null,
+    repeatUntil: data.repeat ? data.repeatUntil : null,
   };
 }
 

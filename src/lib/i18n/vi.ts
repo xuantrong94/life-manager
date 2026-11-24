@@ -311,6 +311,24 @@ export const vi = {
       orange: "Cam",
       yellow: "Vàng",
     },
+    repeat: {
+      label: "Lặp lại",
+      none: "Không",
+      daily: "Hằng ngày",
+      weekly: "Hằng tuần",
+      monthly: "Hằng tháng",
+      yearly: "Hằng năm",
+      weeklySummary: "Hằng tuần · {days}",
+      monthlySummary: "Hằng tháng · ngày {day}",
+      seriesNote:
+        "Áp dụng cho cả chuỗi, bắt đầu từ {date}. Ngày 29–31 lặp vào ngày cuối tháng nếu tháng ngắn hơn.",
+      cycles: {
+        daily: "hằng ngày",
+        weekly: "hằng tuần",
+        monthly: "hằng tháng",
+        yearly: "hằng năm",
+      },
+    },
     meta: {
       allDay: "Cả ngày",
       dayOfTotal: "Ngày {k}/{n}",
@@ -321,11 +339,14 @@ export const vi = {
       optionsFor: "Tùy chọn cho {title}",
       edit: "Sửa",
       delete: "Xóa",
+      editSeries: "Sửa cả chuỗi",
+      deleteSeries: "Xóa cả chuỗi",
     },
     toasts: {
       added: "Đã thêm sự kiện",
       saved: "Đã lưu",
       deleted: "Đã xóa sự kiện",
+      deletedSeries: "Đã xóa cả chuỗi sự kiện lặp",
       saveFailed: "Không lưu được, thử lại",
       restoreFailed: "Không hoàn tác được",
     },
@@ -341,6 +362,12 @@ export const vi = {
       endTimeBeforeStart: "Giờ kết thúc phải sau giờ bắt đầu",
       colorInvalid: "Chọn màu hợp lệ",
       noteLength: "Ghi chú tối đa 1000 ký tự",
+      repeatInvalid: "Chọn kiểu lặp hợp lệ",
+      repeatDaysRequired: "Chọn ít nhất một thứ trong tuần",
+      repeatUntilInvalid: "Chọn ngày kết thúc lặp hợp lệ (YYYY-MM-DD)",
+      repeatUntilBeforeStart: "Ngày kết thúc phải từ ngày bắt đầu trở đi",
+      repeatSpanExceedsCycle:
+        "Sự kiện dài {span} ngày không thể lặp {cycle} (tối đa {max} ngày)",
     },
   },
 } as const;

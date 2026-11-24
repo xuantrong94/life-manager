@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Info } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -10,12 +10,18 @@ import {
   createEventAction,
   updateEventAction,
 } from "@/features/calendar/actions";
-import type { EventRecord } from "@/features/calendar/logic";
+import {
+  type EventRecord,
+  validateEventRepeat,
+} from "@/features/calendar/logic";
 import {
   EVENT_COLORS,
   type EventColor,
+  type EventRepeat,
   eventSchema,
 } from "@/features/calendar/schema";
+import { RepeatField } from "@/features/todo/components/RepeatField";
+import { isoWeekday } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -38,10 +44,24 @@ type FieldErrors = Partial<
     | "startTime"
     | "endTime"
     | "color"
-    | "note",
+    | "note"
+    | "repeat"
+    | "repeatDays"
+    | "repeatUntil",
     string
   >
 >;
+
+const EVENT_REPEAT_OPTIONS: readonly {
+  value: EventRepeat | null;
+  labelKey: ViKey;
+}[] = [
+  { value: null, labelKey: "calendar.repeat.none" },
+  { value: "daily", labelKey: "calendar.repeat.daily" },
+  { value: "weekly", labelKey: "calendar.repeat.weekly" },
+  { value: "monthly", labelKey: "calendar.repeat.monthly" },
+  { value: "yearly", labelKey: "calendar.repeat.yearly" },
+];
 
 const COLOR_DOT_CLASSES: Record<EventColor, string> = {
   blue: "bg-card-blue",
@@ -51,6 +71,19 @@ const COLOR_DOT_CLASSES: Record<EventColor, string> = {
   orange: "bg-card-orange",
   yellow: "bg-card-yellow",
 };
+
+function formatDdMmYyyy(isoDate: string): string {
+  const parts = isoDate.split("-");
+  if (parts.length !== 3) return isoDate;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function sameDays(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort((x, y) => x - y);
+  const sb = [...b].sort((x, y) => x - y);
+  return sa.every((v, i) => v === sb[i]);
+}
 
 function initialValues(event?: EventRecord | null, defaultDate?: string) {
   const start = event?.startDate ?? defaultDate ?? "";
@@ -63,14 +96,19 @@ function initialValues(event?: EventRecord | null, defaultDate?: string) {
     endTime: event?.endTime ? event.endTime.slice(0, 5) : "",
     color: (event?.color ?? "green") as EventColor,
     note: event?.note ?? "",
+    repeat: (event?.repeat ?? null) as EventRepeat | null,
+    repeatDays: event?.repeat === "weekly" ? [...(event?.repeatDays ?? [])] : [],
+    repeatUntil: event?.repeat ? (event?.repeatUntil ?? "") : "",
   };
 }
 
 /**
- * Sheet thêm hoặc sửa Sự kiện (UX-DR3, Story 2.5):
+ * Sheet thêm hoặc sửa Sự kiện (UX-DR3, Story 2.5 + 2.7):
  * Tiêu đề (bắt buộc 1–120), công tắc Cả ngày (`role="switch"`, ẩn ô giờ khi bật),
  * Bắt đầu (ngày + giờ), Kết thúc (ngày + giờ, tối đa 366 ngày sau),
+ * Lặp lại (Không / Hằng ngày / Hằng tuần / Hằng tháng / Hằng năm + các thứ + Đến ngày),
  * 6 chip màu có chấm màu + tên màu + dấu tích (`role="group"`), Ghi chú (≤1000);
+ * khi sửa Sự kiện lặp hiện dòng ghi chú áp dụng cho cả chuỗi;
  * nút Lưu dính đáy có `requiresOnline`; nhập dở thì hỏi "Bỏ thay đổi?".
  */
 export function EventSheet({
@@ -92,6 +130,9 @@ export function EventSheet({
   const [endTime, setEndTime] = useState(init.endTime);
   const [color, setColor] = useState<EventColor>(init.color);
   const [note, setNote] = useState(init.note);
+  const [repeat, setRepeat] = useState<EventRepeat | null>(init.repeat);
+  const [repeatDays, setRepeatDays] = useState<number[]>(init.repeatDays);
+  const [repeatUntil, setRepeatUntil] = useState(init.repeatUntil);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -109,6 +150,9 @@ export function EventSheet({
     setEndTime(next.endTime);
     setColor(next.color);
     setNote(next.note);
+    setRepeat(next.repeat);
+    setRepeatDays(next.repeatDays);
+    setRepeatUntil(next.repeatUntil);
     setErrors({});
   }
 
@@ -122,6 +166,9 @@ export function EventSheet({
     setEndTime(next.endTime);
     setColor(next.color);
     setNote(next.note);
+    setRepeat(next.repeat);
+    setRepeatDays(next.repeatDays);
+    setRepeatUntil(next.repeatUntil);
     setErrors({});
   };
 
@@ -132,7 +179,10 @@ export function EventSheet({
     endDate !== init.endDate ||
     (!allDay && (startTime !== init.startTime || endTime !== init.endTime)) ||
     color !== init.color ||
-    note !== init.note;
+    note !== init.note ||
+    repeat !== init.repeat ||
+    (repeat === "weekly" && !sameDays(repeatDays, init.repeatDays)) ||
+    (repeat !== null && repeatUntil !== init.repeatUntil);
 
   const fieldId = (name: keyof FieldErrors) => `${baseId}-${name}`;
   const errId = (name: keyof FieldErrors) => `${baseId}-${name}-error`;
@@ -140,18 +190,22 @@ export function EventSheet({
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const effectiveEndDate = endDate || startDate;
     const parsed = eventSchema.safeParse({
       title,
       allDay,
       startDate,
-      endDate: endDate || startDate,
+      endDate: effectiveEndDate,
       startTime: allDay ? null : startTime,
       endTime: allDay ? null : endTime,
       color,
       note,
+      repeat,
+      repeatDays: repeat === "weekly" ? repeatDays : null,
+      repeatUntil: repeat ? repeatUntil : null,
     });
+    const nextErrors: FieldErrors = {};
     if (!parsed.success) {
-      const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const field = issue.path[0] as keyof FieldErrors | undefined;
         if (field && !nextErrors[field]) {
@@ -161,6 +215,20 @@ export function EventSheet({
           nextErrors[field] = msg;
         }
       }
+    }
+
+    const repeatErr = validateEventRepeat({
+      startDate,
+      endDate: effectiveEndDate,
+      repeat,
+      repeatDays: repeat === "weekly" ? repeatDays : null,
+      repeatUntil: repeat ? repeatUntil || null : null,
+    });
+    if (repeatErr && !nextErrors[repeatErr.field]) {
+      nextErrors[repeatErr.field] = repeatErr.message;
+    }
+
+    if (!parsed.success || Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setTimeout(() => summaryRef.current?.focus(), 0);
       return;
@@ -189,6 +257,8 @@ export function EventSheet({
   )
     .filter((entry): entry is [keyof FieldErrors, string] => Boolean(entry[1]))
     .map(([field, message]) => ({ id: fieldId(field), message }));
+
+  const showSeriesNote = isEdit && Boolean(event?.repeat || repeat);
 
   return (
     <Sheet
@@ -323,6 +393,9 @@ export function EventSheet({
                 if (!endDate || endDate < nextStart) {
                   setEndDate(nextStart);
                 }
+                if (errors.repeat) {
+                  setErrors((prev) => ({ ...prev, repeat: undefined }));
+                }
               }}
               aria-invalid={Boolean(errors.startDate) || undefined}
               aria-describedby={
@@ -385,13 +458,19 @@ export function EventSheet({
               name="endDate"
               type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(e) => {
+                setEndDate(e.target.value);
+                if (errors.repeat) {
+                  setErrors((prev) => ({ ...prev, repeat: undefined }));
+                }
+              }}
               aria-invalid={
-                Boolean(errors.endDate || errors.endTime) || undefined
+                Boolean(errors.endDate || errors.endTime || errors.repeat) ||
+                undefined
               }
               aria-describedby={errors.endDate ? errId("endDate") : undefined}
               className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.endDate || errors.endTime
+                errors.endDate || errors.endTime || errors.repeat
                   ? "border-danger"
                   : "border-field"
               }`}
@@ -437,6 +516,71 @@ export function EventSheet({
             ) : null}
           </div>
         </div>
+
+        <RepeatField
+          baseId={baseId}
+          repeat={repeat}
+          options={EVENT_REPEAT_OPTIONS}
+          onRepeatChange={(next) => {
+            setRepeat(next);
+            if (next === "weekly" && repeatDays.length === 0 && startDate) {
+              const wd = isoWeekday(startDate);
+              if (wd >= 1 && wd <= 7) {
+                setRepeatDays([wd]);
+              }
+            }
+            if (errors.repeat || errors.repeatDays || errors.repeatUntil) {
+              setErrors((prev) => ({
+                ...prev,
+                repeat: undefined,
+                repeatDays:
+                  next !== "weekly" ? undefined : prev.repeatDays,
+                repeatUntil: next === null ? undefined : prev.repeatUntil,
+              }));
+            }
+          }}
+          repeatDays={repeatDays}
+          onRepeatDaysChange={(next) => {
+            setRepeatDays(next);
+            if (errors.repeatDays || errors.repeat) {
+              setErrors((prev) => ({
+                ...prev,
+                repeat: undefined,
+                repeatDays: next.length > 0 ? undefined : prev.repeatDays,
+              }));
+            }
+          }}
+          repeatUntil={repeatUntil}
+          onRepeatUntilChange={(next) => {
+            setRepeatUntil(next);
+            if (errors.repeatUntil) {
+              setErrors((prev) => ({ ...prev, repeatUntil: undefined }));
+            }
+          }}
+          minUntilDate={startDate}
+          repeatError={errors.repeat}
+          repeatDaysError={errors.repeatDays}
+          repeatUntilError={errors.repeatUntil}
+        />
+
+        {showSeriesNote ? (
+          <p
+            data-event-series-note=""
+            className="flex items-start gap-1.5 text-[0.8125rem] text-ink-secondary"
+          >
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+              strokeWidth={1.75}
+            />
+            <span>
+              {t("calendar.repeat.seriesNote").replace(
+                "{date}",
+                formatDdMmYyyy(startDate),
+              )}
+            </span>
+          </p>
+        ) : null}
 
         <div>
           <span className="mb-1.5 block text-sm font-medium text-ink-primary">

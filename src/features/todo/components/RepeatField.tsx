@@ -3,14 +3,11 @@
 import { Check } from "lucide-react";
 import { Chip } from "@/components/shared/Chip";
 import type { TodoRepeat } from "@/features/todo/schema";
-import { t } from "@/lib/i18n/vi";
+import { t, type ViKey } from "@/lib/i18n/vi";
 
-const REPEAT_OPTIONS: {
+const DEFAULT_REPEAT_OPTIONS: readonly {
   value: TodoRepeat | null;
-  labelKey:
-    | "todo.repeat.none"
-    | "todo.repeat.daily"
-    | "todo.repeat.weekly";
+  labelKey: ViKey;
 }[] = [
   { value: null, labelKey: "todo.repeat.none" },
   { value: "daily", labelKey: "todo.repeat.daily" },
@@ -37,26 +34,28 @@ const WEEKDAYS: {
   { day: 7, labelKey: "todo.repeat.weekdays.d7" },
 ];
 
-type Props = {
+type Props<T extends string = TodoRepeat> = {
   baseId: string;
-  repeat: TodoRepeat | null;
-  onRepeatChange: (next: TodoRepeat | null) => void;
+  repeat: T | null;
+  onRepeatChange: (next: T | null) => void;
   repeatDays: number[];
   onRepeatDaysChange: (next: number[]) => void;
   repeatUntil: string;
   onRepeatUntilChange: (next: string) => void;
   minUntilDate?: string;
+  options?: readonly { value: T | null; labelKey: ViKey }[];
+  repeatError?: string;
   repeatDaysError?: string;
   repeatUntilError?: string;
 };
 
 /**
- * Khối chọn quy tắc lặp trong TodoSheet (Story 2.4, FR-17):
- * - Hàng chip "Lặp lại": Không / Hằng ngày / Hằng tuần (`role="group"`, `aria-pressed`, cao 44px)
+ * Khối chọn quy tắc lặp dùng chung cho TodoSheet (Story 2.4, FR-17) và EventSheet (Story 2.7, FR-10):
+ * - Hàng chip "Lặp lại": mặc định 3 mức (Không / Hằng ngày / Hằng tuần) hoặc nhận `options` tùy chỉnh (5 mức cho Sự kiện)
  * - Khi chọn "Hằng tuần": mở hàng 7 chip T2…CN (`role="group"`, chọn nhiều, lỗi inline liên kết `aria-describedby`)
- * - Khi chọn "Hằng ngày" hoặc "Hằng tuần": hiện ô "Đến ngày (tùy chọn)" kèm lỗi inline nếu ngày kết thúc < ngày bắt đầu.
+ * - Khi chọn lặp khác "Không": hiện ô "Đến ngày (tùy chọn)" kèm lỗi inline nếu ngày kết thúc < ngày bắt đầu.
  */
-export function RepeatField({
+export function RepeatField<T extends string = TodoRepeat>({
   baseId,
   repeat,
   onRepeatChange,
@@ -65,13 +64,24 @@ export function RepeatField({
   repeatUntil,
   onRepeatUntilChange,
   minUntilDate,
+  options,
+  repeatError,
   repeatDaysError,
   repeatUntilError,
-}: Props) {
+}: Props<T>) {
+  const repeatGroupId = `${baseId}-repeat`;
+  const repeatErrorId = `${baseId}-repeat-error`;
   const repeatDaysGroupId = `${baseId}-repeatDays`;
   const repeatDaysErrorId = `${baseId}-repeatDays-error`;
   const repeatUntilId = `${baseId}-repeatUntil`;
   const repeatUntilErrorId = `${baseId}-repeatUntil-error`;
+
+  const resolvedOptions =
+    options ??
+    (DEFAULT_REPEAT_OPTIONS as unknown as readonly {
+      value: T | null;
+      labelKey: ViKey;
+    }[]);
 
   function toggleWeekday(day: number) {
     if (repeatDays.includes(day)) {
@@ -88,11 +98,14 @@ export function RepeatField({
           {t("todo.repeat.label")}
         </span>
         <div
+          id={repeatGroupId}
           role="group"
           aria-label={t("todo.repeat.label")}
+          aria-describedby={repeatError ? repeatErrorId : undefined}
+          tabIndex={-1}
           className="flex flex-wrap gap-2"
         >
-          {REPEAT_OPTIONS.map((opt) => {
+          {resolvedOptions.map((opt) => {
             const selected = repeat === opt.value;
             return (
               <Chip
@@ -113,6 +126,14 @@ export function RepeatField({
             );
           })}
         </div>
+        {repeatError ? (
+          <p
+            id={repeatErrorId}
+            className="mt-1.5 text-[0.8125rem] text-danger"
+          >
+            {repeatError}
+          </p>
+        ) : null}
       </div>
 
       {repeat === "weekly" ? (

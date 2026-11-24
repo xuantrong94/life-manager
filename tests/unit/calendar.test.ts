@@ -3,10 +3,14 @@ import {
   buildMonthGrid,
   buildWeekDays,
   describeEventDay,
+  describeEventRepeat,
   type EventRecord,
+  expandEventOccurrences,
   groupEventsByDate,
+  minRepeatGapDays,
   shiftCalendarDate,
   sortEvents,
+  validateEventRepeat,
 } from "@/features/calendar/logic";
 import {
   CALENDAR_TYPE_CHIPS,
@@ -224,8 +228,8 @@ describe("buildMonthGrid, buildWeekDays, groupEventsByDate và shiftCalendarDate
   });
 });
 
-describe("eventSchema và EVENT_COLORS (Story 2.5)", () => {
-  it("EVENT_COLORS có 6 khóa màu cố định và eventSchema chấp nhận Sự kiện có giờ / cả ngày / nhiều ngày", () => {
+describe("eventSchema và EVENT_COLORS (Story 2.5 + 2.7)", () => {
+  it("EVENT_COLORS có 6 khóa màu cố định và eventSchema chấp nhận Sự kiện có giờ / cả ngày / nhiều ngày / lặp lại", () => {
     expect(EVENT_COLORS).toEqual([
       "blue",
       "green",
@@ -256,6 +260,9 @@ describe("eventSchema và EVENT_COLORS (Story 2.5)", () => {
         allDay: false,
         color: "green",
         note: "Phòng họp tầng 3",
+        repeat: null,
+        repeatDays: null,
+        repeatUntil: null,
       },
     });
 
@@ -278,6 +285,9 @@ describe("eventSchema và EVENT_COLORS (Story 2.5)", () => {
         allDay: true,
         color: "green",
         note: null,
+        repeat: null,
+        repeatDays: null,
+        repeatUntil: null,
       },
     });
 
@@ -298,30 +308,62 @@ describe("eventSchema và EVENT_COLORS (Story 2.5)", () => {
         allDay: false,
         color: "pink",
         note: null,
+        repeat: null,
+        repeatDays: null,
+        repeatUntil: null,
       },
     });
 
-    const multiDayTimed = eventSchema.safeParse({
-      title: "Hội thảo Đà Nẵng",
-      startDate: "2026-11-22",
+    const weeklyRecurring = eventSchema.safeParse({
+      title: "Họp đồng bộ tuần",
+      startDate: "2026-11-23",
       endDate: "2026-11-23",
-      startTime: "18:00",
-      endTime: "17:00",
-      color: "orange",
+      startTime: "09:00",
+      endTime: "09:30",
+      repeat: "weekly",
+      repeatDays: [3, 1, 3],
+      repeatUntil: "2026-12-31",
     });
-    expect(multiDayTimed.success).toBe(true);
+    expect(weeklyRecurring).toEqual({
+      success: true,
+      data: {
+        title: "Họp đồng bộ tuần",
+        startDate: "2026-11-23",
+        endDate: "2026-11-23",
+        startTime: "09:00",
+        endTime: "09:30",
+        allDay: false,
+        color: "green",
+        note: null,
+        repeat: "weekly",
+        repeatDays: [1, 3],
+        repeatUntil: "2026-12-31",
+      },
+    });
 
-    expect(
-      eventSchema.safeParse({
-        title: "Dự án dài hạn",
-        startDate: "2026-01-01",
-        endDate: "2027-01-02",
-        allDay: true,
-      }).success,
-    ).toBe(true);
+    const monthlyRecurring = eventSchema.safeParse({
+      title: "Chốt lương & đối soát",
+      startDate: "2026-11-23",
+      repeat: "monthly",
+      repeatUntil: "2027-06-30",
+    });
+    expect(monthlyRecurring.success).toBe(true);
+    if (monthlyRecurring.success) {
+      expect(monthlyRecurring.data.repeat).toBe("monthly");
+      expect(monthlyRecurring.data.repeatDays).toBeNull();
+      expect(monthlyRecurring.data.repeatUntil).toBe("2027-06-30");
+    }
+
+    const yearlyRecurring = eventSchema.safeParse({
+      title: "Sinh nhật Mẹ",
+      startDate: "2026-11-23",
+      allDay: true,
+      repeat: "yearly",
+    });
+    expect(yearlyRecurring.success).toBe(true);
   });
 
-  it("từ chối tiêu đề/ghi chú quá dài, chỉ có giờ kết thúc, giờ kết thúc <= giờ bắt đầu cùng ngày, ngày kết thúc < ngày bắt đầu hoặc quá 366 ngày", () => {
+  it("từ chối tiêu đề/ghi chú quá dài, chỉ có giờ kết thúc, giờ kết thúc <= giờ bắt đầu cùng ngày, ngày kết thúc < ngày bắt đầu, quá 366 ngày, hoặc quy tắc lặp sai", () => {
     expect(
       eventSchema.safeParse({ title: "   ", startDate: "2026-11-23" }).success,
     ).toBe(false);
@@ -396,6 +438,54 @@ describe("eventSchema và EVENT_COLORS (Story 2.5)", () => {
     if (!tooFar.success) {
       expect(tooFar.error.issues[0]?.message).toBe(
         "calendar.errors.endDateTooFar",
+      );
+    }
+
+    // Lặp tuần nhưng không chọn thứ
+    const weeklyNoDays = eventSchema.safeParse({
+      title: "Họp",
+      startDate: "2026-11-23",
+      repeat: "weekly",
+      repeatDays: [],
+    });
+    expect(weeklyNoDays.success).toBe(false);
+    if (!weeklyNoDays.success) {
+      expect(weeklyNoDays.error.issues[0]?.message).toBe(
+        "calendar.errors.repeatDaysRequired",
+      );
+    }
+
+    // Lặp ngày/tháng/năm nhưng gửi repeatDays
+    expect(
+      eventSchema.safeParse({
+        title: "Họp",
+        startDate: "2026-11-23",
+        repeat: "monthly",
+        repeatDays: [1],
+      }).success,
+    ).toBe(false);
+
+    // Không lặp nhưng gửi repeatUntil
+    expect(
+      eventSchema.safeParse({
+        title: "Họp",
+        startDate: "2026-11-23",
+        repeat: null,
+        repeatUntil: "2026-12-01",
+      }).success,
+    ).toBe(false);
+
+    // repeatUntil < startDate
+    const untilBeforeStart = eventSchema.safeParse({
+      title: "Họp",
+      startDate: "2026-11-23",
+      repeat: "daily",
+      repeatUntil: "2026-11-20",
+    });
+    expect(untilBeforeStart.success).toBe(false);
+    if (!untilBeforeStart.success) {
+      expect(untilBeforeStart.error.issues[0]?.message).toBe(
+        "calendar.errors.repeatUntilBeforeStart",
       );
     }
   });
@@ -524,5 +614,277 @@ describe("sortEvents và describeEventDay (Story 2.5)", () => {
     expect(describeEventDay(multiTimed, "2026-11-24")).toBe(
       "Ngày 3/3 · đến 17:00 · Cam",
     );
+  });
+});
+
+describe("Sự kiện lặp: minRepeatGapDays, validateEventRepeat, describeEventRepeat và expandEventOccurrences (Story 2.7, FR-10)", () => {
+  const baseEvent: EventRecord = {
+    id: "ev-rec-1",
+    title: "Sự kiện lặp",
+    startDate: "2026-11-23",
+    endDate: "2026-11-23",
+    startTime: "09:00",
+    endTime: "09:30",
+    allDay: false,
+    color: "green",
+    note: null,
+    repeat: null,
+    repeatDays: null,
+    repeatUntil: null,
+    createdAt: new Date("2026-11-20T08:00:00Z"),
+  };
+
+  it("minRepeatGapDays và validateEventRepeat kiểm tra độ dài sự kiện không vượt quá chu kỳ lặp", () => {
+    expect(minRepeatGapDays(null)).toBe(Number.POSITIVE_INFINITY);
+    expect(minRepeatGapDays("daily")).toBe(1);
+    expect(minRepeatGapDays("weekly", [1])).toBe(7);
+    expect(minRepeatGapDays("weekly", [1, 3])).toBe(2);
+    expect(minRepeatGapDays("weekly", [1, 6])).toBe(2); // T7 -> T2 cách 2 ngày
+    expect(minRepeatGapDays("monthly")).toBe(28);
+    expect(minRepeatGapDays("yearly")).toBe(365);
+
+    expect(
+      validateEventRepeat({
+        startDate: "2026-11-23",
+        endDate: "2026-11-23",
+        repeat: "daily",
+      }),
+    ).toBeNull();
+
+    // Sự kiện 3 ngày lặp hằng ngày -> lỗi
+    expect(
+      validateEventRepeat({
+        startDate: "2026-11-23",
+        endDate: "2026-11-25",
+        repeat: "daily",
+      }),
+    ).toEqual({
+      field: "repeat",
+      key: "calendar.errors.repeatSpanExceedsCycle",
+      message: "Sự kiện dài 3 ngày không thể lặp hằng ngày (tối đa 1 ngày)",
+    });
+
+    // Sự kiện 3 ngày lặp hằng tuần T2, T4 (cách nhau 2 ngày) -> lỗi (tối đa 2 ngày)
+    expect(
+      validateEventRepeat({
+        startDate: "2026-11-23",
+        endDate: "2026-11-25",
+        repeat: "weekly",
+        repeatDays: [1, 3],
+      }),
+    ).toEqual({
+      field: "repeat",
+      key: "calendar.errors.repeatSpanExceedsCycle",
+      message: "Sự kiện dài 3 ngày không thể lặp hằng tuần (tối đa 2 ngày)",
+    });
+
+    // Sự kiện 2 ngày lặp hằng tuần T2 -> hợp lệ (2 <= 7)
+    expect(
+      validateEventRepeat({
+        startDate: "2026-11-23",
+        endDate: "2026-11-24",
+        repeat: "weekly",
+        repeatDays: [1],
+      }),
+    ).toBeNull();
+
+    // Sự kiện 30 ngày lặp hằng tháng -> lỗi (tối đa 28 ngày)
+    expect(
+      validateEventRepeat({
+        startDate: "2026-11-01",
+        endDate: "2026-11-30",
+        repeat: "monthly",
+      }),
+    ).toEqual({
+      field: "repeat",
+      key: "calendar.errors.repeatSpanExceedsCycle",
+      message: "Sự kiện dài 30 ngày không thể lặp hằng tháng (tối đa 28 ngày)",
+    });
+
+    // Sự kiện 366 ngày lặp hằng năm -> lỗi (tối đa 365 ngày)
+    expect(
+      validateEventRepeat({
+        startDate: "2024-01-01",
+        endDate: "2024-12-31",
+        repeat: "yearly",
+      }),
+    ).toEqual({
+      field: "repeat",
+      key: "calendar.errors.repeatSpanExceedsCycle",
+      message: "Sự kiện dài 366 ngày không thể lặp hằng năm (tối đa 365 ngày)",
+    });
+  });
+
+  it("describeEventRepeat trả đúng tóm tắt tiếng Việt cho từng kiểu lặp", () => {
+    expect(
+      describeEventRepeat({
+        startDate: "2026-11-23",
+        repeat: null,
+        repeatDays: null,
+      }),
+    ).toBe("");
+    expect(
+      describeEventRepeat({
+        startDate: "2026-11-23",
+        repeat: "daily",
+        repeatDays: null,
+      }),
+    ).toBe("Hằng ngày");
+    expect(
+      describeEventRepeat({
+        startDate: "2026-11-23",
+        repeat: "weekly",
+        repeatDays: [3, 1],
+      }),
+    ).toBe("Hằng tuần · T2, T4");
+    expect(
+      describeEventRepeat({
+        startDate: "2026-11-23",
+        repeat: "monthly",
+        repeatDays: null,
+      }),
+    ).toBe("Hằng tháng · ngày 23");
+    expect(
+      describeEventRepeat({
+        startDate: "2026-11-23",
+        repeat: "yearly",
+        repeatDays: null,
+      }),
+    ).toBe("Hằng năm");
+  });
+
+  it("expandEventOccurrences mở rộng đúng lặp hằng ngày và hằng tuần (kể cả khi startDate không trùng thứ đã chọn và giới hạn repeatUntil)", () => {
+    // Hằng ngày từ 2026-11-23 đến 2026-11-25
+    const daily: EventRecord = {
+      ...baseEvent,
+      repeat: "daily",
+      repeatUntil: "2026-11-25",
+    };
+    const dailyOccs = expandEventOccurrences(daily, "2026-11-22", "2026-11-27");
+    expect(dailyOccs.map((o) => o.occurrenceStart)).toEqual([
+      "2026-11-23",
+      "2026-11-24",
+      "2026-11-25",
+    ]);
+
+    // Hằng tuần T2 (1) và T4 (3), nhưng startDate là Thứ Ba 2026-11-24 -> lần đầu là Thứ Tư 2026-11-25
+    const weeklyFromTue: EventRecord = {
+      ...baseEvent,
+      startDate: "2026-11-24",
+      endDate: "2026-11-24",
+      repeat: "weekly",
+      repeatDays: [1, 3],
+      repeatUntil: "2026-12-02",
+    };
+    const weeklyOccs = expandEventOccurrences(
+      weeklyFromTue,
+      "2026-11-23",
+      "2026-12-06",
+    );
+    expect(weeklyOccs.map((o) => o.occurrenceStart)).toEqual([
+      "2026-11-25", // T4
+      "2026-11-30", // T2
+      "2026-12-02", // T4 (= repeatUntil, inclusive)
+    ]);
+  });
+
+  it("expandEventOccurrences kẹp ngày 29/30/31 khi lặp hằng tháng và kẹp 29/02 khi lặp hằng năm qua năm thường / năm nhuận", () => {
+    // Lặp hằng tháng từ 2026-01-31 -> 28/02/2026, 31/03/2026, 30/04/2026
+    const monthly31: EventRecord = {
+      ...baseEvent,
+      startDate: "2026-01-31",
+      endDate: "2026-01-31",
+      repeat: "monthly",
+    };
+    const monthlyOccs = expandEventOccurrences(
+      monthly31,
+      "2026-01-01",
+      "2026-05-05",
+    );
+    expect(monthlyOccs.map((o) => o.occurrenceStart)).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+    ]);
+
+    // Lặp hằng tháng từ năm nhuận 2024-01-31 -> tháng 2 năm nhuận ra 2024-02-29
+    const monthlyLeap: EventRecord = {
+      ...baseEvent,
+      startDate: "2024-01-31",
+      endDate: "2024-01-31",
+      repeat: "monthly",
+    };
+    expect(
+      expandEventOccurrences(monthlyLeap, "2024-02-01", "2024-03-31").map(
+        (o) => o.occurrenceStart,
+      ),
+    ).toEqual(["2024-02-29", "2024-03-31"]);
+
+    // Lặp hằng năm từ 2024-02-29 -> 2025-02-28, 2026-02-28, 2027-02-28, 2028-02-29
+    const yearlyFeb29: EventRecord = {
+      ...baseEvent,
+      startDate: "2024-02-29",
+      endDate: "2024-02-29",
+      repeat: "yearly",
+    };
+    const yearlyOccs = expandEventOccurrences(
+      yearlyFeb29,
+      "2024-01-01",
+      "2028-12-31",
+    );
+    expect(yearlyOccs.map((o) => o.occurrenceStart)).toEqual([
+      "2024-02-29",
+      "2025-02-28",
+      "2026-02-28",
+      "2027-02-28",
+      "2028-02-29",
+    ]);
+  });
+
+  it("Sự kiện lặp kéo dài 2 ngày hiển thị ở cả 2 ngày mỗi chu kỳ và describeEventDay tính Ngày 1/2, Ngày 2/2 theo từng occurrence", () => {
+    // Sự kiện 2 ngày (Thứ Hai - Thứ Ba đầu tiên 23-24/11/2026) lặp hằng tuần vào Thứ Hai
+    const twoDayWeekly: EventRecord = {
+      ...baseEvent,
+      title: "Huấn luyện 2 ngày",
+      startDate: "2026-11-23",
+      endDate: "2026-11-24",
+      startTime: "08:30",
+      endTime: "17:00",
+      allDay: false,
+      color: "orange",
+      repeat: "weekly",
+      repeatDays: [1],
+    };
+
+    // Khoảng tuần kế tiếp [2026-11-30, 2026-12-02] -> occurrence thứ hai diễn ra ở 30/11 và 01/12
+    const grouped = groupEventsByDate(
+      [twoDayWeekly],
+      "2026-11-30",
+      "2026-12-02",
+    );
+    expect(Object.keys(grouped).sort()).toEqual(["2026-11-30", "2026-12-01"]);
+
+    const occOn30 = grouped["2026-11-30"]?.[0];
+    const occOn01 = grouped["2026-12-01"]?.[0];
+    expect(occOn30?.occurrenceStart).toBe("2026-11-30");
+    expect(occOn30?.occurrenceEnd).toBe("2026-12-01");
+    if (occOn30 && occOn01) {
+      expect(describeEventDay(occOn30, "2026-11-30")).toBe(
+        "Ngày 1/2 · từ 08:30 · Cam",
+      );
+      expect(describeEventDay(occOn01, "2026-12-01")).toBe(
+        "Ngày 2/2 · đến 17:00 · Cam",
+      );
+    }
+
+    // Occurrence bắt đầu ngày 2026-11-30 tràn sang ngày 2026-12-01 ngay cả khi chỉ truy vấn [2026-12-01, 2026-12-01]
+    const onlyDec01 = groupEventsByDate(
+      [twoDayWeekly],
+      "2026-12-01",
+      "2026-12-01",
+    );
+    expect(onlyDec01["2026-12-01"]).toHaveLength(1);
+    expect(onlyDec01["2026-12-01"]?.[0]?.occurrenceStart).toBe("2026-11-30");
   });
 });

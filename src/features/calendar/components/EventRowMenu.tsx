@@ -26,14 +26,15 @@ type Props = {
 };
 
 /**
- * Nút menu "⋯" (44×44px) trên một hàng Sự kiện (UX-DR4, UX-DR9):
- * aria-label nêu tên sự kiện; menu gồm Sửa và Xóa (danger);
- * Xóa mềm kèm toast "Đã xóa sự kiện · Hoàn tác" 6 giây gọi restoreEventAction.
+ * Nút menu "⋯" (44×44px) trên một hàng Sự kiện (UX-DR4, UX-DR9, Story 2.7):
+ * aria-label nêu tên sự kiện; với sự kiện đơn hiện "Sửa" / "Xóa", với sự kiện lặp hiện "Sửa cả chuỗi" / "Xóa cả chuỗi";
+ * Xóa mềm kèm toast ("Đã xóa sự kiện" hoặc "Đã xóa cả chuỗi sự kiện lặp") + nút Hoàn tác 6 giây gọi restoreEventAction.
  */
 export function EventRowMenu({ event, onEdit }: Props) {
   const [, startTransition] = useTransition();
   const online = useOnline();
   const { blocked } = useRequireOnline();
+  const isSeries = Boolean(event.repeat);
 
   function handleDelete() {
     if (!online) {
@@ -46,7 +47,10 @@ export function EventRowMenu({ event, onEdit }: Props) {
         notifyError(res.error.message || t("calendar.toasts.saveFailed"));
         return;
       }
-      notifyUndo(t("calendar.toasts.deleted"), () => {
+      const deletedToast = isSeries
+        ? t("calendar.toasts.deletedSeries")
+        : t("calendar.toasts.deleted");
+      notifyUndo(deletedToast, () => {
         if (!navigator.onLine) {
           notifyOffline();
           return;
@@ -92,7 +96,9 @@ export function EventRowMenu({ event, onEdit }: Props) {
             className="size-[18px] text-ink-secondary"
             strokeWidth={1.75}
           />
-          <span>{t("calendar.menu.edit")}</span>
+          <span>
+            {isSeries ? t("calendar.menu.editSeries") : t("calendar.menu.edit")}
+          </span>
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="danger"
@@ -111,7 +117,11 @@ export function EventRowMenu({ event, onEdit }: Props) {
             className="size-[18px]"
             strokeWidth={1.75}
           />
-          <span>{t("calendar.menu.delete")}</span>
+          <span>
+            {isSeries
+              ? t("calendar.menu.deleteSeries")
+              : t("calendar.menu.delete")}
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
