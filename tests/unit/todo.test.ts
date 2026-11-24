@@ -7,13 +7,16 @@ vi.mock("@/features/todo/actions", () => ({
 import { TODO_HANDLERS, toggleItem } from "@/features/todo/aggregate";
 import { toggleTodoDoneAction } from "@/features/todo/actions";
 import {
+  describeRepeat,
   formatTodoMeta,
   sortTodos,
   taskProgress,
+  todoOccursOn,
   todoViewCriteria,
 } from "@/features/todo/logic";
 import {
   parseTodoView,
+  TODO_REPEATS,
   todoSchema,
   toggleTodoSchema,
 } from "@/features/todo/schema";
@@ -35,6 +38,9 @@ describe("todoSchema (Zod)", () => {
         dueTime: "09:00",
         durationMin: 60,
         tag: "Công việc",
+        repeat: null,
+        repeatDays: null,
+        repeatUntil: null,
       },
     });
 
@@ -53,6 +59,9 @@ describe("todoSchema (Zod)", () => {
         dueTime: null,
         durationMin: null,
         tag: null,
+        repeat: null,
+        repeatDays: null,
+        repeatUntil: null,
       },
     });
   });
@@ -367,5 +376,145 @@ describe("parseTodoView và todoViewCriteria (Story 2.3)", () => {
         { includeDate: true },
       ),
     ).toBe("24/11 · 10:00 · 30 phút");
+  });
+});
+
+describe("Việc lặp (Routine — Story 2.4): schema, todoOccursOn, describeRepeat", () => {
+  it("TODO_REPEATS và todoSchema kiểm hợp lệ lặp daily/weekly, thứ và ngày kết thúc", () => {
+    expect(TODO_REPEATS).toEqual(["daily", "weekly"]);
+
+    const daily = todoSchema.safeParse({
+      title: "Tập thể dục",
+      dueDate: "2026-11-23",
+      repeat: "daily",
+      repeatUntil: "2026-12-31",
+    });
+    expect(daily).toEqual({
+      success: true,
+      data: {
+        title: "Tập thể dục",
+        dueDate: "2026-11-23",
+        dueTime: null,
+        durationMin: null,
+        tag: null,
+        repeat: "daily",
+        repeatDays: null,
+        repeatUntil: "2026-12-31",
+      },
+    });
+
+    const weekly = todoSchema.safeParse({
+      title: "Học tiếng Anh",
+      dueDate: "2026-11-23",
+      repeat: "weekly",
+      repeatDays: [5, 1, 3, 1],
+    });
+    expect(weekly).toEqual({
+      success: true,
+      data: {
+        title: "Học tiếng Anh",
+        dueDate: "2026-11-23",
+        dueTime: null,
+        durationMin: null,
+        tag: null,
+        repeat: "weekly",
+        repeatDays: [1, 3, 5],
+        repeatUntil: null,
+      },
+    });
+
+    // Weekly nhưng thiếu thứ -> lỗi todo.errors.repeatDaysRequired
+    const weeklyNoDays = todoSchema.safeParse({
+      title: "Học tiếng Anh",
+      dueDate: "2026-11-23",
+      repeat: "weekly",
+      repeatDays: [],
+    });
+    expect(weeklyNoDays.success).toBe(false);
+    if (!weeklyNoDays.success) {
+      expect(weeklyNoDays.error.issues[0]?.message).toBe(
+        "todo.errors.repeatDaysRequired",
+      );
+    }
+
+    // Daily nhưng truyền repeatDays không rỗng -> lỗi
+    expect(
+      todoSchema.safeParse({
+        title: "Tập thể dục",
+        dueDate: "2026-11-23",
+        repeat: "daily",
+        repeatDays: [1],
+      }).success,
+    ).toBe(false);
+
+    // repeatUntil trước dueDate -> lỗi todo.errors.repeatUntilBeforeStart
+    const untilBefore = todoSchema.safeParse({
+      title: "Tập thể dục",
+      dueDate: "2026-11-23",
+      repeat: "daily",
+      repeatUntil: "2026-11-22",
+    });
+    expect(untilBefore.success).toBe(false);
+    if (!untilBefore.success) {
+      expect(untilBefore.error.issues[0]?.message).toBe(
+        "todo.errors.repeatUntilBeforeStart",
+      );
+    }
+
+    // toggleTodoSchema hỗ trợ date tùy chọn
+    expect(
+      toggleTodoSchema.safeParse({
+        id: "11111111-1111-4111-8111-111111111111",
+        done: true,
+        date: "2026-11-25",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        id: "11111111-1111-4111-8111-111111111111",
+        done: true,
+        date: "2026-11-25",
+      },
+    });
+  });
+
+  it("todoOccursOn đúng ở trước ngày bắt đầu, ngày bắt đầu, biên tuần/tháng/năm nhuận và ngày kết thúc", () => {
+    const dailyBounded = {
+      dueDate: "2024-02-28",
+      repeat: "daily" as const,
+      repeatDays: null,
+      repeatUntil: "2024-03-01",
+    };
+    expect(todoOccursOn(dailyBounded, "2024-02-27")).toBe(false); // trước ngày bắt đầu
+    expect(todoOccursOn(dailyBounded, "2024-02-28")).toBe(true); // ngày bắt đầu
+    expect(todoOccursOn(dailyBounded, "2024-02-29")).toBe(true); // năm nhuận
+    expect(todoOccursOn(dailyBounded, "2024-03-01")).toBe(true); // gồm ngày kết thúc
+    expect(todoOccursOn(dailyBounded, "2024-03-02")).toBe(false); // sau ngày kết thúc
+
+    // Lặp hằng tuần T2 (1), T4 (3), CN (7) qua biên tuần, biên tháng và biên năm
+    const weeklyRule = {
+      dueDate: "2026-11-25", // Thứ Tư
+      repeat: "weekly" as const,
+      repeatDays: [1, 3, 7],
+      repeatUntil: "2027-01-03", // Chủ nhật đầu năm mới
+    };
+    expect(todoOccursOn(weeklyRule, "2026-11-23")).toBe(false); // T2 nhưng trước dueDate
+    expect(todoOccursOn(weeklyRule, "2026-11-25")).toBe(true); // T4 (ngày bắt đầu)
+    expect(todoOccursOn(weeklyRule, "2026-11-26")).toBe(false); // T5
+    expect(todoOccursOn(weeklyRule, "2026-11-29")).toBe(true); // CN cuối tuần
+    expect(todoOccursOn(weeklyRule, "2026-11-30")).toBe(true); // T2 cuối tháng 11
+    expect(todoOccursOn(weeklyRule, "2026-12-02")).toBe(true); // T4 đầu tháng 12
+    expect(todoOccursOn(weeklyRule, "2027-01-03")).toBe(true); // CN đúng ngày kết thúc
+    expect(todoOccursOn(weeklyRule, "2027-01-04")).toBe(false); // T2 sau ngày kết thúc
+  });
+
+  it("describeRepeat trả chuỗi tóm tắt tiếng Việt cho daily và weekly", () => {
+    expect(describeRepeat({ repeat: null, repeatDays: null })).toBe("");
+    expect(describeRepeat({ repeat: "daily", repeatDays: null })).toBe(
+      "Hằng ngày",
+    );
+    expect(
+      describeRepeat({ repeat: "weekly", repeatDays: [5, 1, 3, 7] }),
+    ).toBe("T2, T4, T6, CN");
   });
 });

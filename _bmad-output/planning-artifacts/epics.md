@@ -184,9 +184,9 @@ Là người dùng, tôi xem việc theo ngày và lọc để tìm đúng việ
 - **Cho** việc cần sắp xếp thủ công, **khi** dùng điện thoại, **thì** có cách thay thế không kéo thả; kéo thả chỉ ở desktop *(tách thành task tiếp theo của Story 2.3 — cột `sort_order` + migration; Story 2.3 chưa đóng hoàn toàn)*.
 
 ### Story 2.4 — Việc lặp (Routine) *(FR-17)*
-Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để không phải tạo lại. *Phủ: AR8. Bảng/migration: `todo_completions`.*
-- **Cho** một Việc lặp hằng ngày hoặc hằng tuần, **khi** tick một ngày, **thì** chỉ ngày đó hoàn thành (`todo_completions`, mỗi ngày độc lập).
-- **Cho** hàm mở rộng lặp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở biên đổi tuần, đổi tháng và múi giờ.
+Là người dùng, tôi lặp việc hằng ngày hoặc hằng tuần để không phải tạo lại. *Phủ: AR8. Bảng/migration: `todo_completions`.* *(Đã làm ở `feat-0022`.)*
+- **Cho** một Việc lặp hằng ngày hoặc hằng tuần, **khi** tick một ngày, **thì** chỉ ngày đó hoàn thành (`todo_completions`, mỗi ngày độc lập) *(đã làm ở `feat-0022`)*.
+- **Cho** hàm mở rộng lặp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở biên đổi tuần, đổi tháng và múi giờ *(đã làm ở `feat-0022` qua `todoOccursOn` và `isoWeekday`)*.
 
 ### Story 2.5 — Tạo, sửa, xóa Sự kiện *(FR-9)*
 Là người dùng, tôi ghi sự kiện vào lịch để không bỏ lỡ. *Phủ: UX-DR3, UX-DR9. Bảng/migration: `events`.*

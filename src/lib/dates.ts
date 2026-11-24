@@ -52,3 +52,22 @@ export function formatLongDate(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`));
   return text.replace("Chủ Nhật", "Chủ nhật");
 }
+
+/** "Thứ Ba, 24/11/2026" (Intl vi-VN). */
+export function formatWeekdayShort(date: string): string {
+  const [y, m, d] = date.split("-");
+  const weekday = new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    timeZone: "UTC",
+  })
+    .format(new Date(`${date}T00:00:00Z`))
+    .replace("Chủ Nhật", "Chủ nhật");
+  return `${weekday}, ${d}/${m}/${y}`;
+}
+
+/** Thứ ISO trong tuần của `date` (YYYY-MM-DD) tính theo lịch dương: 1 = Thứ Hai .. 7 = Chủ nhật (độc lập múi giờ máy). */
+export function isoWeekday(date: string): number {
+  const [y, m, d] = date.split("-").map(Number);
+  const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return utcDay === 0 ? 7 : utcDay;
+}

@@ -1,0 +1,12 @@
+- [ ] Tra lại registry (`registry.py find` ngày, header, chip) trước khi code
+- [ ] Thêm `formatWeekdayShort` vào `src/lib/dates.ts` + test Vitest (nhiều ngày, đầu/cuối năm, cả 7 thứ)
+- [ ] Thêm chuỗi mới vào `src/lib/i18n/vi.ts`, không hard-code
+- [ ] Tạo `TodoDayHeader` (eyebrow, h1, badge giữ chỗ) theo mockup đã duyệt
+- [ ] `TodoDateNav`: prop `disabled`, luôn render, giữ chỗ khi lọc, thanh pill desktop
+- [ ] `TodoList`: dùng TodoDayHeader, bỏ resolveHeading, bỏ max-w-[640px], bỏ nút Thêm khỏi header, khung trống nét đứt
+- [ ] Chip đang chọn nổi bật; hàng chip xuống dòng khi thiếu chỗ; nút ≥ 44px; chỉ dùng token màu
+- [ ] Đo chiều cao header và tọa độ y hàng chip ở hôm nay/ngày khác/lọc, 390 và 1280; ghi số đo
+- [ ] Chụp ảnh thật 390/768/1280 × sáng/tối vào `design/<id>/screens/`
+- [ ] Điền phần "Sau khi làm xong" của `truy-vet-thiet-ke.md`
+- [ ] Cập nhật registry (`+ cmp:TodoDayHeader`, `+ fn:formatWeekdayShort`, `~ cmp:TodoDateNav`, `~ cmp:TodoList`)
+- [ ] `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh

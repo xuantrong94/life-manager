@@ -1,5 +1,6 @@
+import { isoWeekday } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
-import type { TodoView } from "./schema";
+import type { TodoRepeat, TodoView } from "./schema";
 
 export type TodoRecord = {
   id: string;
@@ -8,10 +9,86 @@ export type TodoRecord = {
   dueTime: string | null;
   durationMin: number | null;
   tag: string | null;
+  repeat?: TodoRepeat | null;
+  repeatDays?: number[] | null;
+  repeatUntil?: string | null;
+  /** Ngày phát sinh của lần hiển thị này (`YYYY-MM-DD`); với Việc thường bằng `dueDate`, với Việc lặp là ngày đang xem hoặc ngày đã tick. */
+  occurrenceDate?: string;
   done: boolean;
   doneAt: Date | null;
   createdAt: Date;
 };
+
+export type TodoRepeatRule = {
+  dueDate: string;
+  repeat?: TodoRepeat | string | null;
+  repeatDays?: readonly number[] | null;
+  repeatUntil?: string | null;
+};
+
+const WEEKDAY_KEYS = [
+  "todo.repeat.weekdays.d1",
+  "todo.repeat.weekdays.d2",
+  "todo.repeat.weekdays.d3",
+  "todo.repeat.weekdays.d4",
+  "todo.repeat.weekdays.d5",
+  "todo.repeat.weekdays.d6",
+  "todo.repeat.weekdays.d7",
+] as const;
+
+/**
+ * Kiểm tra một Việc (có hoặc không có quy tắc lặp) có xuất hiện ở ngày `date` (`YYYY-MM-DD`) không (AD-6):
+ * - Không lặp (`repeat` null): chỉ xuất hiện khi `date === dueDate`
+ * - Có lặp (`daily` | `weekly`): `date >= dueDate`, (`repeatUntil` null hoặc `date <= repeatUntil`),
+ *   và nếu `weekly` thì `isoWeekday(date)` phải thuộc `repeatDays`.
+ */
+export function todoOccursOn(rule: TodoRepeatRule, date: string): boolean {
+  if (!rule.repeat) {
+    return date === rule.dueDate;
+  }
+  if (date < rule.dueDate) {
+    return false;
+  }
+  if (rule.repeatUntil && date > rule.repeatUntil) {
+    return false;
+  }
+  if (rule.repeat === "daily") {
+    return true;
+  }
+  if (rule.repeat === "weekly") {
+    if (!rule.repeatDays || rule.repeatDays.length === 0) {
+      return false;
+    }
+    return rule.repeatDays.includes(isoWeekday(date));
+  }
+  return false;
+}
+
+/**
+ * Mô tả ngắn quy tắc lặp bằng tiếng Việt (AD-6):
+ * - Không lặp → `""`
+ * - `daily` → `"Hằng ngày"`
+ * - `weekly` → các thứ tăng dần `"T2, T4, T6"`
+ */
+export function describeRepeat(
+  rule: Pick<TodoRepeatRule, "repeat" | "repeatDays">,
+): string {
+  if (rule.repeat === "daily") {
+    return t("todo.repeat.daily");
+  }
+  if (rule.repeat === "weekly") {
+    const days = Array.from(
+      new Set(
+        (rule.repeatDays ?? []).filter(
+          (d) => Number.isInteger(d) && d >= 1 && d <= 7,
+        ),
+      ),
+    ).sort((a, b) => a - b);
+    if (days.length === 0) return t("todo.repeat.weekly");
+    return days.map((d) => t(WEEKDAY_KEYS[d - 1])).join(", ");
+  }
+  return "";
+}
 
 export type TodoViewCriteria = {
   /** Lọc đúng một ngày (`due_date = exactDate`). */
@@ -76,7 +153,9 @@ export function taskProgress(
   return { done, total, percent, label };
 }
 
-function normalizeTimeDisplay(dueTime: string | null | undefined): string | null {
+function normalizeTimeDisplay(
+  dueTime: string | null | undefined,
+): string | null {
   if (!dueTime) return null;
   const trimmed = dueTime.trim();
   if (!trimmed) return null;
@@ -113,12 +192,14 @@ export function sortTodos<T extends Pick<TodoRecord, "dueTime" | "createdAt">>(
 export function formatTodoMeta(
   todo: Pick<TodoRecord, "dueTime" | "durationMin" | "tag"> & {
     dueDate?: string;
+    occurrenceDate?: string;
   },
   options?: { includeDate?: boolean },
 ): string {
   const parts: string[] = [];
-  if (options?.includeDate && todo.dueDate) {
-    const [, m, d] = todo.dueDate.split("-");
+  const displayDate = todo.occurrenceDate ?? todo.dueDate;
+  if (options?.includeDate && displayDate) {
+    const [, m, d] = displayDate.split("-");
     if (d && m) parts.push(`${d}/${m}`);
   }
   const time = normalizeTimeDisplay(todo.dueTime);

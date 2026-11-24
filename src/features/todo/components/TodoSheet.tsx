@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -10,9 +11,10 @@ import {
   updateTodoAction,
 } from "@/features/todo/actions";
 import type { TodoRecord } from "@/features/todo/logic";
-import { todoSchema } from "@/features/todo/schema";
+import { type TodoRepeat, todoSchema } from "@/features/todo/schema";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { RepeatField } from "./RepeatField";
 
 type Props = {
   open: boolean;
@@ -26,7 +28,17 @@ type Props = {
 };
 
 type FieldErrors = Partial<
-  Record<"title" | "dueDate" | "dueTime" | "durationMin" | "tag", string>
+  Record<
+    | "title"
+    | "dueDate"
+    | "dueTime"
+    | "durationMin"
+    | "tag"
+    | "repeat"
+    | "repeatDays"
+    | "repeatUntil",
+    string
+  >
 >;
 
 function initialValues(todo?: TodoRecord | null, defaultDate?: string) {
@@ -37,12 +49,24 @@ function initialValues(todo?: TodoRecord | null, defaultDate?: string) {
     durationMin:
       typeof todo?.durationMin === "number" ? String(todo.durationMin) : "",
     tag: todo?.tag ?? "",
+    repeat: (todo?.repeat ?? null) as TodoRepeat | null,
+    repeatDays: todo?.repeat === "weekly" ? [...(todo?.repeatDays ?? [])] : [],
+    repeatUntil: todo?.repeat ? (todo?.repeatUntil ?? "") : "",
   };
 }
 
+function sameDays(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  const sa = [...a].sort((x, y) => x - y);
+  const sb = [...b].sort((x, y) => x - y);
+  return sa.every((v, i) => v === sb[i]);
+}
+
 /**
- * Sheet thêm hoặc sửa Việc (UX-DR3): Tiêu đề (bắt buộc 1–120), Ngày (mặc định hôm nay),
- * Giờ (tùy chọn), Thời lượng phút (1–1440), Thẻ (≤30 + chip gợi ý Routine);
+ * Sheet thêm hoặc sửa Việc (UX-DR3, Story 2.1 + 2.4):
+ * Tiêu đề (bắt buộc 1–120), Ngày / Ngày bắt đầu, Giờ (tùy chọn), Thời lượng phút (1–1440),
+ * Thẻ (≤30 + chip gợi ý Routine), Lặp lại (Không / Hằng ngày / Hằng tuần + các thứ + Đến ngày);
+ * khi sửa Việc lặp hiện dòng ghi chú áp dụng cho cả chuỗi;
  * nút Lưu dính đáy có requiresOnline; nhập dở thì hỏi "Bỏ thay đổi?".
  */
 export function TodoSheet({
@@ -61,6 +85,9 @@ export function TodoSheet({
   const [dueTime, setDueTime] = useState(init.dueTime);
   const [durationMin, setDurationMin] = useState(init.durationMin);
   const [tag, setTag] = useState(init.tag);
+  const [repeat, setRepeat] = useState<TodoRepeat | null>(init.repeat);
+  const [repeatDays, setRepeatDays] = useState<number[]>(init.repeatDays);
+  const [repeatUntil, setRepeatUntil] = useState(init.repeatUntil);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -75,6 +102,9 @@ export function TodoSheet({
     setDueTime(next.dueTime);
     setDurationMin(next.durationMin);
     setTag(next.tag);
+    setRepeat(next.repeat);
+    setRepeatDays(next.repeatDays);
+    setRepeatUntil(next.repeatUntil);
     setErrors({});
   }
 
@@ -85,6 +115,9 @@ export function TodoSheet({
     setDueTime(next.dueTime);
     setDurationMin(next.durationMin);
     setTag(next.tag);
+    setRepeat(next.repeat);
+    setRepeatDays(next.repeatDays);
+    setRepeatUntil(next.repeatUntil);
     setErrors({});
   };
 
@@ -93,7 +126,10 @@ export function TodoSheet({
     dueDate !== init.dueDate ||
     dueTime !== init.dueTime ||
     durationMin !== init.durationMin ||
-    tag !== init.tag;
+    tag !== init.tag ||
+    repeat !== init.repeat ||
+    (repeat === "weekly" && !sameDays(repeatDays, init.repeatDays)) ||
+    (repeat !== null && repeatUntil !== init.repeatUntil);
 
   const fieldId = (name: keyof FieldErrors) => `${baseId}-${name}`;
   const errId = (name: keyof FieldErrors) => `${baseId}-${name}-error`;
@@ -106,6 +142,9 @@ export function TodoSheet({
       dueTime,
       durationMin,
       tag,
+      repeat,
+      repeatDays: repeat === "weekly" ? repeatDays : null,
+      repeatUntil: repeat ? repeatUntil : null,
     });
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
@@ -147,6 +186,7 @@ export function TodoSheet({
 
   const routineTag = t("todo.chips.routine");
   const isRoutine = tag.trim() === routineTag;
+  const showSeriesNote = isEdit && Boolean(todo?.repeat || repeat);
 
   return (
     <Sheet
@@ -221,7 +261,9 @@ export function TodoSheet({
               htmlFor={fieldId("dueDate")}
               className="mb-1.5 block text-sm font-medium text-ink-primary"
             >
-              {t("todo.fields.dueDate")}
+              {repeat !== null
+                ? t("todo.fields.startDate")
+                : t("todo.fields.dueDate")}
             </label>
             <input
               id={fieldId("dueDate")}
@@ -274,6 +316,37 @@ export function TodoSheet({
             ) : null}
           </div>
         </div>
+
+        <RepeatField
+          baseId={baseId}
+          repeat={repeat}
+          onRepeatChange={(next) => {
+            setRepeat(next);
+            if (next !== "weekly" && errors.repeatDays) {
+              setErrors((prev) => ({ ...prev, repeatDays: undefined }));
+            }
+            if (next === null && errors.repeatUntil) {
+              setErrors((prev) => ({ ...prev, repeatUntil: undefined }));
+            }
+          }}
+          repeatDays={repeatDays}
+          onRepeatDaysChange={(next) => {
+            setRepeatDays(next);
+            if (next.length > 0 && errors.repeatDays) {
+              setErrors((prev) => ({ ...prev, repeatDays: undefined }));
+            }
+          }}
+          repeatUntil={repeatUntil}
+          onRepeatUntilChange={(next) => {
+            setRepeatUntil(next);
+            if (errors.repeatUntil) {
+              setErrors((prev) => ({ ...prev, repeatUntil: undefined }));
+            }
+          }}
+          minUntilDate={dueDate}
+          repeatDaysError={errors.repeatDays}
+          repeatUntilError={errors.repeatUntil}
+        />
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -350,6 +423,20 @@ export function TodoSheet({
             {routineTag}
           </Chip>
         </div>
+
+        {showSeriesNote ? (
+          <p
+            data-todo-series-note=""
+            className="mt-1 flex items-start gap-1.5 text-[0.8125rem] text-ink-secondary"
+          >
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+              strokeWidth={1.75}
+            />
+            <span>{t("todo.repeat.seriesNote")}</span>
+          </p>
+        ) : null}
       </form>
     </Sheet>
   );

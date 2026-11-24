@@ -3,6 +3,8 @@ import {
   addDays,
   DEFAULT_TIMEZONE,
   formatLongDate,
+  formatWeekdayShort,
+  isoWeekday,
   startOfMonth,
   startOfWeek,
   toLocalDate,
@@ -48,6 +50,20 @@ describe("formatLongDate", () => {
   });
 });
 
+describe("formatWeekdayShort", () => {
+  it("định dạng ngắn cả 7 thứ và ngày đầu/cuối năm", () => {
+    expect(formatWeekdayShort("2026-11-22")).toBe("Chủ nhật, 22/11/2026");
+    expect(formatWeekdayShort("2026-11-23")).toBe("Thứ Hai, 23/11/2026");
+    expect(formatWeekdayShort("2026-11-24")).toBe("Thứ Ba, 24/11/2026");
+    expect(formatWeekdayShort("2026-11-25")).toBe("Thứ Tư, 25/11/2026");
+    expect(formatWeekdayShort("2026-11-26")).toBe("Thứ Năm, 26/11/2026");
+    expect(formatWeekdayShort("2026-11-27")).toBe("Thứ Sáu, 27/11/2026");
+    expect(formatWeekdayShort("2026-11-28")).toBe("Thứ Bảy, 28/11/2026");
+    expect(formatWeekdayShort("2026-01-01")).toBe("Thứ Năm, 01/01/2026");
+    expect(formatWeekdayShort("2026-12-31")).toBe("Thứ Năm, 31/12/2026");
+  });
+});
+
 describe("addDays", () => {
   it("cộng/trừ ngày qua biên tháng, năm, năm nhuận và kẹp trong 2000-01-01..2100-12-31", () => {
     expect(addDays("2026-11-23", 1)).toBe("2026-11-24");
@@ -60,5 +76,19 @@ describe("addDays", () => {
     expect(addDays("2000-01-02", -5)).toBe("2000-01-01");
     expect(addDays("2100-12-31", 1)).toBe("2100-12-31");
     expect(addDays("2100-12-30", 10)).toBe("2100-12-31");
+  });
+});
+
+describe("isoWeekday", () => {
+  it("trả về 1=T2..7=CN cho cả 7 thứ, biên năm và năm nhuận", () => {
+    expect(isoWeekday("2026-11-23")).toBe(1); // T2
+    expect(isoWeekday("2026-11-24")).toBe(2); // T3
+    expect(isoWeekday("2026-11-25")).toBe(3); // T4
+    expect(isoWeekday("2026-11-26")).toBe(4); // T5
+    expect(isoWeekday("2026-11-27")).toBe(5); // T6
+    expect(isoWeekday("2026-11-28")).toBe(6); // T7
+    expect(isoWeekday("2026-11-29")).toBe(7); // CN
+    expect(isoWeekday("2024-02-29")).toBe(4); // T5 năm nhuận
+    expect(isoWeekday("2026-01-01")).toBe(4); // T5 đầu năm
   });
 });

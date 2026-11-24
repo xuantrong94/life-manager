@@ -9,6 +9,9 @@ const MAX_VIEW_DATE = "2100-12-31";
 export const TODO_FILTERS = ["today", "upcoming", "overdue", "done"] as const;
 export type TodoFilter = (typeof TODO_FILTERS)[number];
 
+export const TODO_REPEATS = ["daily", "weekly"] as const;
+export type TodoRepeat = (typeof TODO_REPEATS)[number];
+
 export type TodoView = {
   date: string;
   filter: TodoFilter | null;
@@ -25,13 +28,15 @@ function isValidCalendarDate(value: string): boolean {
   );
 }
 
-const viewDateSchema = z
-  .string()
-  .trim()
-  .refine(
-    (v) =>
-      isValidCalendarDate(v) && v >= MIN_VIEW_DATE && v <= MAX_VIEW_DATE,
+function isDateInBounds(value: string): boolean {
+  return (
+    isValidCalendarDate(value) &&
+    value >= MIN_VIEW_DATE &&
+    value <= MAX_VIEW_DATE
   );
+}
+
+const viewDateSchema = z.string().trim().refine(isDateInBounds);
 
 const viewFilterSchema = z.enum(TODO_FILTERS);
 
@@ -111,7 +116,49 @@ const optionalTagSchema = z
     message: "todo.errors.tagLength",
   });
 
-export const todoSchema = z.object({
+const optionalRepeatSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    if (!s || s === "none") return null;
+    return s;
+  })
+  .refine(
+    (v): v is TodoRepeat | null =>
+      v === null || v === "daily" || v === "weekly",
+    { message: "todo.errors.repeatInvalid" },
+  );
+
+const optionalRepeatDaysSchema = z
+  .union([z.array(z.number()), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === null || v === undefined) return null;
+    return v;
+  })
+  .refine(
+    (v) =>
+      v === null ||
+      v.every((n) => Number.isInteger(n) && n >= 1 && n <= 7),
+    { message: "todo.errors.repeatDaysRequired" },
+  )
+  .transform((v) =>
+    v === null ? null : Array.from(new Set(v)).sort((a, b) => a - b),
+  );
+
+const optionalRepeatUntilSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    return s || null;
+  })
+  .refine((v) => v === null || isDateInBounds(v), {
+    message: "todo.errors.repeatUntilInvalid",
+  });
+
+const todoBaseObject = z.object({
   title: z
     .string({ error: "todo.errors.titleLength" })
     .trim()
@@ -120,19 +167,96 @@ export const todoSchema = z.object({
   dueDate: z
     .string({ error: "todo.errors.dueDateInvalid" })
     .trim()
-    .refine(isValidCalendarDate, { message: "todo.errors.dueDateInvalid" }),
+    .refine(isDateInBounds, { message: "todo.errors.dueDateInvalid" }),
   dueTime: optionalTimeSchema,
   durationMin: optionalDurationSchema,
   tag: optionalTagSchema,
+  repeat: optionalRepeatSchema,
+  repeatDays: optionalRepeatDaysSchema,
+  repeatUntil: optionalRepeatUntilSchema,
 });
 
-export const updateTodoSchema = todoSchema.extend({
-  id: idSchema,
-});
+function refineTodoRecurrence<
+  T extends {
+    dueDate: string;
+    repeat: TodoRepeat | null;
+    repeatDays: number[] | null;
+    repeatUntil: string | null;
+  },
+>(data: T, ctx: z.RefinementCtx) {
+  if (data.repeat === "weekly") {
+    if (!data.repeatDays || data.repeatDays.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["repeatDays"],
+        message: "todo.errors.repeatDaysRequired",
+      });
+    }
+  } else if (data.repeatDays && data.repeatDays.length > 0) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatDays"],
+      message: "todo.errors.repeatInvalid",
+    });
+  }
+  if (data.repeat === null && data.repeatUntil !== null) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatUntil"],
+      message: "todo.errors.repeatInvalid",
+    });
+  }
+  if (
+    data.repeat !== null &&
+    data.repeatUntil !== null &&
+    data.repeatUntil < data.dueDate
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["repeatUntil"],
+      message: "todo.errors.repeatUntilBeforeStart",
+    });
+  }
+}
+
+function normalizeTodoRecurrence<
+  T extends {
+    repeat: TodoRepeat | null;
+    repeatDays: number[] | null;
+    repeatUntil: string | null;
+  },
+>(data: T): T {
+  return {
+    ...data,
+    repeatDays: data.repeat === "weekly" ? data.repeatDays : null,
+    repeatUntil: data.repeat ? data.repeatUntil : null,
+  };
+}
+
+export const todoSchema = todoBaseObject
+  .superRefine(refineTodoRecurrence)
+  .transform(normalizeTodoRecurrence);
+
+export const updateTodoSchema = todoBaseObject
+  .extend({
+    id: idSchema,
+  })
+  .superRefine(refineTodoRecurrence)
+  .transform(normalizeTodoRecurrence);
 
 export const toggleTodoSchema = z.object({
   id: idSchema,
   done: z.boolean({ error: "todo.toasts.saveFailed" }),
+  date: z
+    .union([z.string(), z.null(), z.undefined()])
+    .optional()
+    .transform((v) => {
+      const s = typeof v === "string" ? v.trim() : "";
+      return s || undefined;
+    })
+    .refine((v) => v === undefined || isDateInBounds(v), {
+      message: "todo.errors.dueDateInvalid",
+    }),
 });
 
 export type TodoInput = z.infer<typeof todoSchema>;

@@ -1,10 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
-import { ChipRow } from "@/components/shared/ChipRow";
 import type { TodoFilter } from "@/features/todo/schema";
 import { t } from "@/lib/i18n/vi";
 
@@ -45,9 +43,10 @@ function buildFilterUrl(
 }
 
 /**
- * Hàng chip lọc Việc cuộn ngang (UX-DR5): Hôm nay / Sắp tới / Quá hạn / Đã xong;
- * bọc trong ChipRow (role="group", aria-label="Bộ lọc"), chip đang chọn có dấu tích + aria-pressed,
- * chạm lại chip đang chọn để bỏ lọc và quay về xem theo ngày (giữ nguyên `date` trong URL).
+ * Hàng chip lọc Việc (UX-DR5, feat-0021): Hôm nay / Sắp tới / Quá hạn / Đã xong;
+ * bọc trong nhóm `role="group"` với `aria-label="Bộ lọc"`, cao 44px (`h-11`),
+ * chip đang chọn nổi bật với nền `bg-accent` và chữ `text-on-accent` kèm `aria-pressed`,
+ * xuống dòng khi không đủ chỗ (`flex-wrap`, chữ phóng 200%), chạm lại để bỏ lọc.
  */
 export function TodoFilterChips({ date, today, filter }: Props) {
   const router = useRouter();
@@ -62,28 +61,30 @@ export function TodoFilterChips({ date, today, filter }: Props) {
   }
 
   return (
-    <div aria-busy={pending || undefined} className="mb-3">
-      <ChipRow label={t("todo.filters.groupLabel")}>
-        {FILTER_ITEMS.map((item) => {
-          const selected = filter === item.key;
-          return (
-            <Chip
-              key={item.key}
-              selected={selected}
-              onSelect={() => handleSelect(item.key)}
-            >
-              {selected ? (
-                <Check
-                  aria-hidden="true"
-                  className="size-4 text-accent"
-                  strokeWidth={2.25}
-                />
-              ) : null}
-              <span>{t(item.labelKey)}</span>
-            </Chip>
-          );
-        })}
-      </ChipRow>
+    <div
+      data-todo-chips=""
+      role="group"
+      aria-label={t("todo.filters.groupLabel")}
+      aria-busy={pending || undefined}
+      className="my-3 flex flex-wrap gap-1.5 md:my-4"
+    >
+      {FILTER_ITEMS.map((item) => {
+        const selected = filter === item.key;
+        return (
+          <Chip
+            key={item.key}
+            selected={selected}
+            onSelect={() => handleSelect(item.key)}
+            className={
+              selected
+                ? "h-11 border-accent bg-accent px-3 font-bold text-on-accent before:inset-0"
+                : "h-11 border-field bg-surface-base px-3 font-medium text-ink-primary before:inset-0"
+            }
+          >
+            <span>{t(item.labelKey)}</span>
+          </Chip>
+        );
+      })}
     </div>
   );
 }

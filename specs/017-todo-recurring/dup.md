@@ -1,0 +1,9 @@
+| mục registry cũ | ý định mới | giống/khác | mức cần thiết | quyết định | lý do | nguyên văn người dùng |
+|---|---|---|---|---|---|---|
+| feat:FR-17 (planned), tbl:todo_completions (planned), mod:todo (active) | Việc lặp hằng ngày/tuần với tick theo ngày | giống: đúng mục đã lên kế hoạch; khác: chưa có mã | cao | Mở rộng | hiện thực mục planned và mở rộng mod:todo | Hằng ngày + hằng tuần; mở rộng khi đọc theo từng ngày |
+| tbl:todos, act:createTodoAction, act:updateTodoAction, fn:listTodosForView, act:toggleTodoDoneAction (active) | thêm cột lặp, đọc theo ngày và tick theo ngày | giống: cùng thực thể; khác: thêm quy tắc lặp và completions | cao | Mở rộng | không tạo bảng Việc thứ hai | Áp dụng cho cả chuỗi |
+| cmp:TodoSheet, cmp:TodoList, cmp:TodoCheckbox, cmp:TodoProgress, cmp:Chip (active) | chọn lặp, hàng Việc lặp, tick, tiến độ | giống: cùng thành phần; khác: thêm trường lặp và dòng phụ | cao | Mở rộng | chỉ thêm khối RepeatField và dòng phụ | Hàng chip Không / Hằng ngày / Hằng tuần |
+| fn:addDays, fn:toLocalDate (active, src/lib/dates.ts) | duyệt ngày trong quy tắc lặp | giống: dùng lại; khác: thêm isoWeekday | cao | Mở rộng | thêm fn:isoWeekday vào dates.ts | Mở rộng khi đọc theo từng ngày |
+| fn:toggleItem, const:TODO_HANDLERS, type:TodoItem (active) | tick Việc lặp theo ngày qua bảng ánh xạ | giống: cùng luồng; khác: kèm ngày | cao | Mở rộng | TodoItem đã có `date`; handler `todo` truyền ngày | Cho tick mọi ngày đang xem |
+| mod:calendar-logic (planned) | hàm mở rộng lặp | giống: ý tưởng mở rộng khi đọc; khác: Việc khác Sự kiện (Story 2.7) | thấp | Tạo mới | đặt trong features/todo/logic.ts; Story 2.7 tạo hàm riêng | Hằng ngày + hằng tuần (không hằng tháng/năm) |
+| Không có: repeat, recurrence, expand, occursOn, isoWeekday, RepeatField | fn:todoOccursOn, fn:isoWeekday, fn:describeRepeat, type:TodoRepeat, cmp:RepeatField | không có mục tương đương | cao | Tạo mới | đăng ký mục mới | Chọn nhiều thứ (tối thiểu 1) |

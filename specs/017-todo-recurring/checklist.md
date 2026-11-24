@@ -1,0 +1,15 @@
+- [ ] schema.ts: cột repeat/repeat_days/repeat_until và bảng todo_completions; migration bằng drizzle-kit generate (AD-9)
+- [ ] lib/dates.ts: isoWeekday + unit test
+- [ ] todo/schema.ts: TODO_REPEATS, TodoRepeat, kiểm hợp lệ lặp (thứ, ngày kết thúc), schema toggle có date; unit test
+- [ ] todo/logic.ts: todoOccursOn, describeRepeat (thuần) + unit test biên tuần/tháng/năm nhuận/bắt đầu/kết thúc
+- [ ] queries.ts: listTodosForView gộp Việc lặp, lọc Sắp tới/Quá hạn chỉ Việc thường, Đã xong gộp completions (≤ 200)
+- [ ] actions.ts: create/update nhận lặp; toggle theo ngày (chèn/xóa completions, kiểm quy tắc, idempotent); xóa mềm giữ lịch sử
+- [ ] aggregate.ts và aggregate-types: handler todo truyền date
+- [ ] RepeatField trong TodoSheet (chip, thứ, Đến ngày, lỗi inline) + ghi chú chuỗi khi sửa
+- [ ] TodoList: dòng phụ icon repeat + chữ tóm tắt; key id + ngày; toast xóa chuỗi
+- [ ] Chuỗi vi.ts cho lặp, thứ, ghi chú, lỗi, toast; không chuỗi cứng
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy/ownedById cho todos và todo_completions; ghi pnpm test:db vào report
+- [ ] DB test: mở rộng theo ngày, tick độc lập, idempotent, ngày sai, lọc, xóa mềm giữ lịch sử, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối, ảnh chụp 375px và 1280px sáng/tối, bàn phím, chữ 200%
+- [ ] epics.md Story 2.4: ghi đã làm; registry: tbl:todo_completions planned→active, feat:FR-17 planned→active, mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, lint, tsc, build, registry check, validate

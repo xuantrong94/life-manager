@@ -68,6 +68,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
+| [bug-0020](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/bug-0020-sua-loi-modal-desktop-keo-xuong-day-va-dong-hai-nh.md) | bug | done | 10/10 | UX-DR3 | Sửa lỗi modal desktop: kéo xuống đáy và đóng hai nhịp |
 | [feat-0014](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0014-khung-dieu-huong-di-dong-truoc-token-va-banner-mat.md) | feat | done | 11/11 | UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7 | Khung điều hướng di động trước, token và banner mất mạng |
 | [feat-0015](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0015-thanh-phan-dung-chung-card-chip-progressbar-skelet.md) | feat | done | 12/12 | UX-DR3, UX-DR7, UX-DR10, UX-DR12, NFR-1, NFR-4, NFR-7 | Thành phần dùng chung: Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet |
 
@@ -96,3 +97,10 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0019](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0019-viec-chuyen-ngay-hom-nay-va-chip-loc-tham-so-url.md) | feat | done | 13/13 | FR-15, UX-DR5, UX-DR6, UX-DR11 | Việc: chuyển ngày ‹ Hôm nay › và chip lọc (tham số URL) |
+| [feat-0021](epic-2-lich-va-to-do/story-2.3-chuyen-ngay-va-loc/feat-0021-toi-uu-header-todo-khong-nhay-bo-cuc-khi-doi-ngay-.md) | feat | done | 12/12 | FR-15, UX-DR6 | Tối ưu header /todo: không nhảy bố cục khi đổi ngày hoặc lọc |
+
+### Story 2.4 — Việc lặp (Routine)
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0022](epic-2-lich-va-to-do/story-2.4-viec-lap/feat-0022-viec-lap-routine-hang-ngay-hang-tuan-tick-theo-nga.md) | feat | done | 15/15 | FR-17, AR8 | Việc lặp (Routine): hằng ngày, hằng tuần, tick theo ngày |

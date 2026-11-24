@@ -9,6 +9,7 @@ const MAX_VIEW_DATE = "2100-12-31";
 type Props = {
   date: string;
   today: string;
+  disabled?: boolean;
 };
 
 function dateHref(targetDate: string, today: string): string {
@@ -17,61 +18,72 @@ function dateHref(targetDate: string, today: string): string {
 
 /**
  * Thanh chuyển ngày ‹ Hôm nay › trên trang /todo (UX-DR6):
- * các nút ‹ và › là liên kết 44×44px có aria-label Ngày trước / Ngày sau,
- * vô hiệu khi ở biên 2000-01-01 hoặc 2100-12-31; nút Hôm nay mờ khi đang xem đúng ngày hôm nay.
+ * luôn render để giữ chiều cao header cố định; khi `disabled` (chế độ lọc) thì mờ,
+ * `aria-disabled="true"` và bỏ khỏi thứ tự tiêu điểm; trên mobile hiển thị 3 nút pill rời,
+ * trên desktop (`md:`) hiển thị thanh pill liền khối có vạch ngăn.
  */
-export function TodoDateNav({ date, today }: Props) {
+export function TodoDateNav({ date, today, disabled = false }: Props) {
   const isToday = date === today;
-  const atMin = date <= MIN_VIEW_DATE;
-  const atMax = date >= MAX_VIEW_DATE;
+  const atMin = disabled || date <= MIN_VIEW_DATE;
+  const atMax = disabled || date >= MAX_VIEW_DATE;
   const prevDate = addDays(date, -1);
   const nextDate = addDays(date, 1);
 
-  const arrowClass =
-    "grid size-11 shrink-0 place-items-center rounded-pill border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
-  const disabledArrowClass =
-    "grid size-11 shrink-0 cursor-not-allowed place-items-center rounded-pill border border-field bg-surface-base text-ink-disabled opacity-60";
+  const arrowBase =
+    "inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-ink-primary outline-none md:rounded-none md:border-0 md:px-4";
+  const arrowInteractive = `${arrowBase} hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset`;
+  const arrowDisabled = `${arrowBase} cursor-not-allowed text-ink-disabled`;
+
+  const todayBase =
+    "inline-flex h-11 min-w-11 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-sm whitespace-nowrap md:rounded-none md:border-0 md:border-l md:border-hairline md:px-4";
 
   return (
-    <div className="mb-3 flex items-center gap-2">
+    <div
+      data-todo-date-nav=""
+      aria-disabled={disabled ? "true" : undefined}
+      className={`inline-flex items-center gap-2 md:gap-0 md:overflow-hidden md:rounded-pill md:border md:border-hairline md:bg-surface-base ${
+        disabled ? "pointer-events-none opacity-40" : ""
+      }`}
+    >
       {atMin ? (
         <span
           role="link"
           aria-disabled="true"
           aria-label={t("todo.dateNav.prevDay")}
-          className={disabledArrowClass}
+          className={arrowDisabled}
         >
           <ChevronLeft
             aria-hidden="true"
-            className="size-[22px]"
-            strokeWidth={1.75}
+            className="size-5"
+            strokeWidth={2}
           />
         </span>
       ) : (
         <Link
           href={dateHref(prevDate, today)}
           aria-label={t("todo.dateNav.prevDay")}
-          className={arrowClass}
+          className={arrowInteractive}
         >
           <ChevronLeft
             aria-hidden="true"
-            className="size-[22px]"
-            strokeWidth={1.75}
+            className="size-5"
+            strokeWidth={2}
           />
         </Link>
       )}
 
-      {isToday ? (
+      {disabled || isToday ? (
         <span
-          aria-current="date"
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] text-ink-secondary"
+          aria-current={!disabled && isToday ? "date" : undefined}
+          aria-disabled={disabled ? "true" : undefined}
+          className={`${todayBase} font-medium text-ink-secondary md:font-semibold`}
         >
           {t("todo.dateNav.today")}
         </span>
       ) : (
         <Link
           href="/todo"
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+          className={`${todayBase} font-semibold text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset`}
         >
           {t("todo.dateNav.today")}
         </Link>
@@ -82,24 +94,24 @@ export function TodoDateNav({ date, today }: Props) {
           role="link"
           aria-disabled="true"
           aria-label={t("todo.dateNav.nextDay")}
-          className={disabledArrowClass}
+          className={`${arrowDisabled} md:border-l md:border-hairline`}
         >
           <ChevronRight
             aria-hidden="true"
-            className="size-[22px]"
-            strokeWidth={1.75}
+            className="size-5"
+            strokeWidth={2}
           />
         </span>
       ) : (
         <Link
           href={dateHref(nextDate, today)}
           aria-label={t("todo.dateNav.nextDay")}
-          className={arrowClass}
+          className={`${arrowInteractive} md:border-l md:border-hairline`}
         >
           <ChevronRight
             aria-hidden="true"
-            className="size-[22px]"
-            strokeWidth={1.75}
+            className="size-5"
+            strokeWidth={2}
           />
         </Link>
       )}

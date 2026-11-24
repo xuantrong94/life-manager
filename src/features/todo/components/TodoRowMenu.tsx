@@ -46,7 +46,10 @@ export function TodoRowMenu({ todo, onEdit }: Props) {
         notifyError(res.error.message || t("todo.toasts.saveFailed"));
         return;
       }
-      notifyUndo(t("todo.toasts.deleted"), () => {
+      const toastMessage = todo.repeat
+        ? t("todo.toasts.deletedSeries")
+        : t("todo.toasts.deleted");
+      notifyUndo(toastMessage, () => {
         if (!navigator.onLine) {
           notifyOffline();
           return;

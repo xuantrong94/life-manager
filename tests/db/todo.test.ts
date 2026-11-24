@@ -14,7 +14,7 @@ vi.mock("@/lib/auth", async () => {
   return { requireUser: h.requireUserMock };
 });
 
-import { todos, users } from "@/db/schema";
+import { todoCompletions, todos, users } from "@/db/schema";
 import {
   createTodoAction,
   deleteTodoAction,
@@ -450,5 +450,246 @@ describe("listTodosForView: theo ngày và 4 bộ lọc + cách ly A/B (Story 2.
       "Hôm nay đã xong",
       "Quá hạn nhưng đã xong",
     ]);
+  });
+});
+
+describe("Việc lặp (Routine — Story 2.4): mở rộng theo ngày, tick độc lập, lọc, xóa mềm giữ lịch sử và cách ly A/B", () => {
+  it("mở rộng Việc lặp hằng ngày và hằng tuần theo từng ngày, không hiện trước ngày bắt đầu hoặc sau ngày kết thúc", async () => {
+    const daily = await createTodoAction({
+      title: "Tập thể dục",
+      dueDate: "2026-11-23",
+      dueTime: "06:30",
+      durationMin: 30,
+      repeat: "daily",
+      repeatUntil: "2026-11-25",
+    });
+    const weekly = await createTodoAction({
+      title: "Học tiếng Anh",
+      dueDate: "2026-11-23", // Thứ Hai
+      dueTime: "20:00",
+      repeat: "weekly",
+      repeatDays: [1, 3, 5], // T2, T4, T6
+    });
+    expect(daily.ok && weekly.ok).toBe(true);
+
+    // Trước ngày bắt đầu (22/11 CN): không hiện
+    expect(await listTodosByDate(A.id, "2026-11-22")).toEqual([]);
+
+    // Ngày 23/11 (T2): hiện cả Tập thể dục và Học tiếng Anh
+    const mon = await listTodosByDate(A.id, "2026-11-23");
+    expect(mon.map((x) => ({ title: x.title, date: x.occurrenceDate }))).toEqual([
+      { title: "Tập thể dục", date: "2026-11-23" },
+      { title: "Học tiếng Anh", date: "2026-11-23" },
+    ]);
+
+    // Ngày 24/11 (T3): chỉ Tập thể dục
+    const tue = await listTodosByDate(A.id, "2026-11-24");
+    expect(tue.map((x) => x.title)).toEqual(["Tập thể dục"]);
+
+    // Ngày 25/11 (T4, đúng ngày kết thúc của Tập thể dục): cả hai
+    const wed = await listTodosByDate(A.id, "2026-11-25");
+    expect(wed.map((x) => x.title)).toEqual(["Tập thể dục", "Học tiếng Anh"]);
+
+    // Ngày 27/11 (T6, sau repeatUntil của Tập thể dục): chỉ Học tiếng Anh
+    const fri = await listTodosByDate(A.id, "2026-11-27");
+    expect(fri.map((x) => x.title)).toEqual(["Học tiếng Anh"]);
+  });
+
+  it("tick theo ngày độc lập qua todo_completions, idempotent, từ chối ngày không thuộc quy tắc lặp", async () => {
+    const created = await createTodoAction({
+      title: "Học tiếng Anh",
+      dueDate: "2026-11-23", // T2
+      repeat: "weekly",
+      repeatDays: [1, 3, 5], // T2, T4, T6
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const id = created.data.id;
+
+    // Tick ngày T2 (2026-11-23) qua toggleItem
+    const tickMon = await toggleItem(
+      { source: "todo", sourceId: id, date: "2026-11-23" },
+      true,
+    );
+    expect(tickMon).toEqual({ ok: true, data: { done: true } });
+
+    // Gọi lặp lần 2 (idempotent): vẫn done = true và chỉ có 1 bản ghi trong todo_completions
+    const tickMonAgain = await toggleTodoDoneAction({
+      id,
+      done: true,
+      date: "2026-11-23",
+    });
+    expect(tickMonAgain.ok).toBe(true);
+    const compRows = await db
+      .select()
+      .from(todoCompletions)
+      .where(eq(todoCompletions.todoId, id));
+    expect(compRows).toHaveLength(1);
+
+    // Kiểm tra ngày T2 đã done = true, nhưng ngày T4 (2026-11-25) vẫn done = false
+    expect((await listTodosByDate(A.id, "2026-11-23"))[0]?.done).toBe(true);
+    expect((await listTodosByDate(A.id, "2026-11-25"))[0]?.done).toBe(false);
+
+    // Từ chối tick ở ngày không thuộc quy tắc lặp (T3 2026-11-24 hoặc trước ngày bắt đầu 2026-11-16) hoặc thiếu date
+    expect(
+      await toggleTodoDoneAction({ id, done: true, date: "2026-11-24" }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Chọn ngày hợp lệ (YYYY-MM-DD)" },
+    });
+    expect(
+      await toggleTodoDoneAction({ id, done: true, date: "2026-11-16" }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Chọn ngày hợp lệ (YYYY-MM-DD)" },
+    });
+    expect(await toggleTodoDoneAction({ id, done: true })).toEqual({
+      ok: false,
+      error: { message: "Chọn ngày hợp lệ (YYYY-MM-DD)" },
+    });
+
+    // Bỏ tick ngày T2: xóa bản ghi completion, idempotent khi bỏ tick lần 2
+    const untickMon = await toggleTodoDoneAction({
+      id,
+      done: false,
+      date: "2026-11-23",
+    });
+    expect(untickMon.ok).toBe(true);
+    expect((await listTodosByDate(A.id, "2026-11-23"))[0]?.done).toBe(false);
+    expect(
+      (
+        await db
+          .select()
+          .from(todoCompletions)
+          .where(eq(todoCompletions.todoId, id))
+      ).length,
+    ).toBe(0);
+  });
+
+  it("bộ lọc Sắp tới/Quá hạn chỉ tính Việc thường; Đã xong gồm cả các lần lặp đã tick; sửa/xóa mềm giữ nguyên lịch sử tick", async () => {
+    const routine = await createTodoAction({
+      title: "Skincare tối",
+      dueDate: "2026-11-20",
+      dueTime: "21:00",
+      repeat: "daily",
+    });
+    const normalUpcoming = await createTodoAction({
+      title: "Việc thường ngày mai",
+      dueDate: "2026-11-24",
+    });
+    const normalOverdue = await createTodoAction({
+      title: "Việc thường quá hạn",
+      dueDate: "2026-11-21",
+    });
+    expect(routine.ok && normalUpcoming.ok && normalOverdue.ok).toBe(true);
+    if (!routine.ok) return;
+    const routineId = routine.data.id;
+
+    // Tick 2 ngày cho Việc lặp: 2026-11-21 và 2026-11-23
+    await toggleTodoDoneAction({
+      id: routineId,
+      done: true,
+      date: "2026-11-21",
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await toggleTodoDoneAction({
+      id: routineId,
+      done: true,
+      date: "2026-11-23",
+    });
+
+    // Sắp tới và Quá hạn KHÔNG chứa Việc lặp
+    const upcoming = await listTodosForView(
+      A.id,
+      { date: DATE, filter: "upcoming" },
+      DATE,
+    );
+    expect(upcoming.map((x) => x.title)).toEqual(["Việc thường ngày mai"]);
+
+    const overdue = await listTodosForView(
+      A.id,
+      { date: DATE, filter: "overdue" },
+      DATE,
+    );
+    expect(overdue.map((x) => x.title)).toEqual(["Việc thường quá hạn"]);
+
+    // Đã xong liệt kê cả 2 lần lặp đã tick (mới nhất trước)
+    const doneList = await listTodosForView(
+      A.id,
+      { date: DATE, filter: "done" },
+      DATE,
+    );
+    expect(
+      doneList.map((x) => ({ title: x.title, date: x.occurrenceDate })),
+    ).toEqual([
+      { title: "Skincare tối", date: "2026-11-23" },
+      { title: "Skincare tối", date: "2026-11-21" },
+    ]);
+
+    // Sửa chuỗi Việc lặp: áp dụng cho cả chuỗi, lịch sử đã tick giữ nguyên
+    const updated = await updateTodoAction({
+      id: routineId,
+      title: "Skincare tối đầy đủ",
+      dueDate: "2026-11-20",
+      dueTime: "21:30",
+      repeat: "daily",
+    });
+    expect(updated.ok).toBe(true);
+    expect((await listTodosByDate(A.id, "2026-11-23"))[0]).toMatchObject({
+      title: "Skincare tối đầy đủ",
+      done: true,
+    });
+
+    // Xóa mềm chuỗi rồi Hoàn tác: khôi phục cả chuỗi và lịch sử đã tick
+    await deleteTodoAction(routineId);
+    expect(await listTodosByDate(A.id, "2026-11-23")).toEqual([]);
+    expect(
+      await listTodosForView(A.id, { date: DATE, filter: "done" }, DATE),
+    ).toEqual([]);
+
+    await restoreTodoAction(routineId);
+    expect((await listTodosByDate(A.id, "2026-11-23"))[0]).toMatchObject({
+      title: "Skincare tối đầy đủ",
+      done: true,
+    });
+    expect(
+      (await listTodosForView(A.id, { date: DATE, filter: "done" }, DATE)).length,
+    ).toBe(2);
+  });
+
+  it("cách ly A/B cho Việc lặp và todo_completions (AD-1)", async () => {
+    asUser(B);
+    const bRoutine = await createTodoAction({
+      title: "Routine riêng của B",
+      dueDate: DATE,
+      repeat: "daily",
+    });
+    expect(bRoutine.ok).toBe(true);
+    if (!bRoutine.ok) return;
+    await toggleTodoDoneAction({
+      id: bRoutine.data.id,
+      done: true,
+      date: DATE,
+    });
+
+    // A không đọc và không tick/bỏ tick được Việc lặp của B
+    asUser(A);
+    expect(await listTodosByDate(A.id, DATE)).toEqual([]);
+    expect(
+      await listTodosForView(A.id, { date: DATE, filter: "done" }, DATE),
+    ).toEqual([]);
+
+    const hijack = await toggleTodoDoneAction({
+      id: bRoutine.data.id,
+      done: false,
+      date: DATE,
+    });
+    expect(hijack).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // Lần tick của B vẫn còn nguyên
+    expect((await listTodosByDate(B.id, DATE))[0]?.done).toBe(true);
   });
 });

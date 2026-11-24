@@ -7,6 +7,7 @@ import {
   text,
   time,
   timestamp,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -90,12 +91,36 @@ export const todos = pgTable(
     dueTime: time("due_time"),
     durationMin: integer("duration_min"),
     tag: text("tag"),
+    repeat: text("repeat"),
+    repeatDays: integer("repeat_days").array(),
+    repeatUntil: date("repeat_until"),
     done: boolean("done").notNull().default(false),
     doneAt: timestamp("done_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
   },
   (table) => [index("todos_user_id_due_date_idx").on(table.userId, table.dueDate)],
+);
+
+export const todoCompletions = pgTable(
+  "todo_completions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    todoId: uuid("todo_id")
+      .notNull()
+      .references(() => todos.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    unique("todo_completions_todo_id_date_unique").on(table.todoId, table.date),
+    index("todo_completions_user_id_date_idx").on(table.userId, table.date),
+  ],
 );
 
 

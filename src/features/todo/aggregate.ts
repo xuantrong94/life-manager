@@ -5,8 +5,12 @@ import { toggleTodoDoneAction } from "./actions";
 
 export type { TodoSource };
 
+export type TodoToggleTarget = Pick<TodoItem, "source" | "sourceId"> & {
+  date?: string;
+};
+
 export type TodoToggleHandler = (
-  item: Pick<TodoItem, "source" | "sourceId">,
+  item: TodoToggleTarget,
   done: boolean,
 ) => Promise<ActionResult<{ done: boolean }>>;
 
@@ -17,7 +21,11 @@ export type TodoToggleHandler = (
  */
 export const TODO_HANDLERS: Partial<Record<TodoSource, TodoToggleHandler>> = {
   todo: async (item, done) => {
-    const res = await toggleTodoDoneAction({ id: item.sourceId, done });
+    const res = await toggleTodoDoneAction({
+      id: item.sourceId,
+      done,
+      ...(item.date ? { date: item.date } : {}),
+    });
     if (!res.ok) return res;
     return { ok: true, data: { done: res.data.done } };
   },
@@ -28,7 +36,7 @@ export const TODO_HANDLERS: Partial<Record<TodoSource, TodoToggleHandler>> = {
  * Nguồn chưa có trong bảng hoặc không hợp lệ trả về `{ ok: false }` tiếng Việt.
  */
 export async function toggleItem(
-  item: Pick<TodoItem, "source" | "sourceId">,
+  item: TodoToggleTarget,
   done: boolean,
 ): Promise<ActionResult<{ done: boolean }>> {
   const handler = TODO_HANDLERS[item.source as TodoSource];

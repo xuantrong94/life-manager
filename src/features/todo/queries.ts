@@ -1,13 +1,29 @@
-import { and, desc, eq, gt, isNull, lt, type SQL } from "drizzle-orm";
-import { todos } from "@/db/schema";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  or,
+  type SQL,
+} from "drizzle-orm";
+import { todoCompletions, todos } from "@/db/schema";
 import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
 import {
   sortTodos,
+  todoOccursOn,
   todoViewCriteria,
   type TodoRecord,
 } from "./logic";
-import type { TodoView } from "./schema";
+import type { TodoRepeat, TodoView } from "./schema";
+
+const DONE_VIEW_LIMIT = 200;
 
 const todoSelectFields = {
   id: todos.id,
@@ -16,16 +32,56 @@ const todoSelectFields = {
   dueTime: todos.dueTime,
   durationMin: todos.durationMin,
   tag: todos.tag,
+  repeat: todos.repeat,
+  repeatDays: todos.repeatDays,
+  repeatUntil: todos.repeatUntil,
   done: todos.done,
   doneAt: todos.doneAt,
   createdAt: todos.createdAt,
 };
 
-function normalizeRows(rows: TodoRecord[]): TodoRecord[] {
-  return rows.map((r) => ({
-    ...r,
-    dueTime: r.dueTime ? r.dueTime.slice(0, 5) : null,
-  }));
+type RawTodoRow = {
+  id: string;
+  title: string;
+  dueDate: string;
+  dueTime: string | null;
+  durationMin: number | null;
+  tag: string | null;
+  repeat: string | null;
+  repeatDays: number[] | null;
+  repeatUntil: string | null;
+  done: boolean;
+  doneAt: Date | null;
+  createdAt: Date;
+};
+
+function normalizeRow(
+  row: RawTodoRow,
+  overrides?: {
+    occurrenceDate?: string;
+    done?: boolean;
+    doneAt?: Date | null;
+  },
+): TodoRecord {
+  const repeat =
+    row.repeat === "daily" || row.repeat === "weekly"
+      ? (row.repeat as TodoRepeat)
+      : null;
+  return {
+    id: row.id,
+    title: row.title,
+    dueDate: row.dueDate,
+    dueTime: row.dueTime ? row.dueTime.slice(0, 5) : null,
+    durationMin: row.durationMin,
+    tag: row.tag,
+    repeat,
+    repeatDays: repeat === "weekly" ? (row.repeatDays ?? null) : null,
+    repeatUntil: repeat ? (row.repeatUntil ?? null) : null,
+    occurrenceDate: overrides?.occurrenceDate ?? row.dueDate,
+    done: overrides?.done ?? row.done,
+    doneAt: overrides?.doneAt !== undefined ? overrides.doneAt : row.doneAt,
+    createdAt: row.createdAt,
+  };
 }
 
 /**
@@ -40,8 +96,12 @@ export async function listTodosByDate(
 }
 
 /**
- * Lấy danh sách Việc của người dùng theo `TodoView` (`date` và `filter`) và ngày `today`,
- * lọc trực tiếp ở DB qua `todoViewCriteria`, `ownedBy(todos, userId)` và `deleted_at IS NULL` (AD-1).
+ * Lấy danh sách Việc của người dùng theo `TodoView` (`date` và `filter`) và ngày `today` (AD-1):
+ * - Xem theo ngày cụ thể hoặc bộ lọc `today`: gộp Việc thường của ngày `D` và Việc lặp xuất hiện ở `D`
+ *   (trạng thái `done` lấy từ `todo_completions` của ngày `D`).
+ * - `upcoming` / `overdue`: chỉ tính Việc thường (`repeat IS NULL`).
+ * - `done`: gộp Việc thường đã xong (`repeat IS NULL AND done = true`) và các lần lặp đã tick trong `todo_completions`
+ *   (của Việc đang có `repeat IS NOT NULL`), mới nhất trước, tối đa 200 dòng.
  */
 export async function listTodosForView(
   userId: string,
@@ -49,14 +109,147 @@ export async function listTodosForView(
   today: string,
 ): Promise<TodoRecord[]> {
   const criteria = todoViewCriteria(view, today);
+
+  // 1. Chế độ theo ngày cụ thể hoặc bộ lọc Hôm nay
+  if (criteria.exactDate) {
+    const targetDate = criteria.exactDate;
+    const [regularRows, repeatCandidates] = await Promise.all([
+      db
+        .select(todoSelectFields)
+        .from(todos)
+        .where(
+          and(
+            ownedBy(todos, userId),
+            isNull(todos.deletedAt),
+            isNull(todos.repeat),
+            eq(todos.dueDate, targetDate),
+          ),
+        ),
+      db
+        .select(todoSelectFields)
+        .from(todos)
+        .where(
+          and(
+            ownedBy(todos, userId),
+            isNull(todos.deletedAt),
+            isNotNull(todos.repeat),
+            lte(todos.dueDate, targetDate),
+            or(
+              isNull(todos.repeatUntil),
+              gte(todos.repeatUntil, targetDate),
+            ),
+          ),
+        ),
+    ]);
+
+    const matchingRepeats = repeatCandidates.filter((row) =>
+      todoOccursOn(row, targetDate),
+    );
+
+    const completionMap = new Map<string, Date>();
+    if (matchingRepeats.length > 0) {
+      const repeatIds = matchingRepeats.map((r) => r.id);
+      const completions = await db
+        .select({
+          todoId: todoCompletions.todoId,
+          createdAt: todoCompletions.createdAt,
+        })
+        .from(todoCompletions)
+        .where(
+          and(
+            ownedBy(todoCompletions, userId),
+            eq(todoCompletions.date, targetDate),
+            inArray(todoCompletions.todoId, repeatIds),
+          ),
+        );
+      for (const comp of completions) {
+        completionMap.set(comp.todoId, comp.createdAt);
+      }
+    }
+
+    const combined: TodoRecord[] = [
+      ...regularRows.map((row) =>
+        normalizeRow(row, { occurrenceDate: targetDate }),
+      ),
+      ...matchingRepeats.map((row) => {
+        const doneAt = completionMap.get(row.id) ?? null;
+        return normalizeRow(row, {
+          occurrenceDate: targetDate,
+          done: doneAt !== null,
+          doneAt,
+        });
+      }),
+    ];
+
+    return sortTodos(combined);
+  }
+
+  // 2. Bộ lọc Đã xong: Việc thường đã xong + các lần lặp đã tick (tối đa 200 dòng mới nhất)
+  if (criteria.order === "doneAtDesc") {
+    const [regularDoneRows, completionRows] = await Promise.all([
+      db
+        .select(todoSelectFields)
+        .from(todos)
+        .where(
+          and(
+            ownedBy(todos, userId),
+            isNull(todos.deletedAt),
+            isNull(todos.repeat),
+            eq(todos.done, true),
+          ),
+        )
+        .orderBy(desc(todos.doneAt), desc(todos.createdAt))
+        .limit(DONE_VIEW_LIMIT),
+      db
+        .select({
+          todo: todoSelectFields,
+          completionDate: todoCompletions.date,
+          completionCreatedAt: todoCompletions.createdAt,
+        })
+        .from(todoCompletions)
+        .innerJoin(todos, eq(todoCompletions.todoId, todos.id))
+        .where(
+          and(
+            ownedBy(todoCompletions, userId),
+            ownedBy(todos, userId),
+            isNull(todos.deletedAt),
+            isNotNull(todos.repeat),
+          ),
+        )
+        .orderBy(desc(todoCompletions.createdAt), desc(todoCompletions.date))
+        .limit(DONE_VIEW_LIMIT),
+    ]);
+
+    const items: TodoRecord[] = [
+      ...regularDoneRows.map((row) =>
+        normalizeRow(row, { occurrenceDate: row.dueDate }),
+      ),
+      ...completionRows.map((row) =>
+        normalizeRow(row.todo, {
+          occurrenceDate: row.completionDate,
+          done: true,
+          doneAt: row.completionCreatedAt,
+        }),
+      ),
+    ];
+
+    items.sort((a, b) => {
+      const ta = (a.doneAt ?? a.createdAt).getTime();
+      const tb = (b.doneAt ?? b.createdAt).getTime();
+      if (tb !== ta) return tb - ta;
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
+
+    return items.slice(0, DONE_VIEW_LIMIT);
+  }
+
+  // 3. Bộ lọc Sắp tới / Quá hạn: chỉ Việc thường (repeat IS NULL)
   const conditions: SQL[] = [
     ownedBy(todos, userId),
     isNull(todos.deletedAt),
+    isNull(todos.repeat),
   ];
 
-  if (criteria.exactDate) {
-    conditions.push(eq(todos.dueDate, criteria.exactDate));
-  }
   if (criteria.afterDate) {
     conditions.push(gt(todos.dueDate, criteria.afterDate));
   }
@@ -67,26 +260,15 @@ export async function listTodosForView(
     conditions.push(eq(todos.done, criteria.done));
   }
 
-  if (criteria.order === "doneAtDesc") {
-    const rows = await db
-      .select(todoSelectFields)
-      .from(todos)
-      .where(and(...conditions))
-      .orderBy(desc(todos.doneAt), desc(todos.createdAt));
-    return normalizeRows(rows);
-  }
-
   const rows = await db
     .select(todoSelectFields)
     .from(todos)
     .where(and(...conditions));
-  const normalized = normalizeRows(rows);
+  const normalized = rows.map((row) =>
+    normalizeRow(row, { occurrenceDate: row.dueDate }),
+  );
 
-  if (criteria.exactDate) {
-    return sortTodos(normalized);
-  }
-
-  // Với Sắp tới / Quá hạn (nhiều ngày): xếp theo ngày tăng dần, trong cùng ngày xếp bằng sortTodos.
+  // Xếp theo ngày tăng dần, trong cùng ngày xếp bằng sortTodos.
   const byDate = new Map<string, TodoRecord[]>();
   for (const item of normalized) {
     const list = byDate.get(item.dueDate) ?? [];

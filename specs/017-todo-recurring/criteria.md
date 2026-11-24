@@ -1,0 +1,9 @@
+- Cho sheet thêm Việc, khi chọn Hằng ngày hoặc Hằng tuần (kèm thứ) và ngày kết thúc tùy chọn rồi Lưu, thì Việc lưu có quy tắc lặp và hiện ở mọi ngày thuộc quy tắc kể từ ngày bắt đầu đến ngày kết thúc (gồm ngày kết thúc), không hiện trước ngày bắt đầu hoặc ở thứ không chọn.
+- Cho Việc lặp, khi tick một ngày, thì chỉ ngày đó hoàn thành (todo_completions, mỗi ngày độc lập); tick/bỏ tick ngày quá khứ hoặc tương lai đang xem đều được; ngày không thuộc quy tắc bị từ chối; thao tác lặp lại không tạo trùng; x/y và thanh tiến độ đếm Việc lặp theo ngày đang xem.
+- Cho hàng Việc lặp, khi hiển thị, thì dòng phụ có icon lặp (aria-hidden) và chữ "Hằng ngày" hoặc các thứ (ví dụ "T2, T4, T6").
+- Cho bộ lọc, khi chọn Sắp tới hoặc Quá hạn, thì chỉ Việc thường; Hôm nay và ngày cụ thể gồm Việc lặp của ngày đó; Đã xong gồm cả các lần lặp đã tick (mới nhất trước, tối đa 200).
+- Cho sửa Việc lặp, khi lưu, thì áp dụng cho cả chuỗi, sheet ghi chú "áp dụng cho tất cả các ngày lặp", các tick đã có giữ nguyên; xóa hiện toast "Đã xóa toàn bộ chuỗi lặp · Hoàn tác" 6 giây và Hoàn tác khôi phục cả lịch sử tick.
+- Cho biểu mẫu, khi chọn Hằng tuần mà chưa chọn thứ, hoặc ngày kết thúc trước ngày bắt đầu, thì hiện lỗi inline tiếng Việt, không gọi server.
+- Cho hàm todoOccursOn, khi chạy Vitest, thì đúng ở biên đổi tuần, đổi tháng, năm nhuận, ngày bắt đầu và kết thúc, độc lập múi giờ máy.
+- Cho hai người dùng A và B, khi A đọc hoặc tick, thì không thấy hay đổi được Việc lặp hoặc tick của B (pnpm test:db).
+- Cho trợ năng và giao diện, thì chip là nút + aria-pressed trong role group có nhãn, vùng chạm 44px, lỗi liên kết aria-describedby, tương phản sáng/tối đạt 4,5:1 chữ và 3:1 ranh giới, chữ 200% không vỡ, token màu không hex.

@@ -1,12 +1,12 @@
 "use client";
 
-import { ListChecks, Plus } from "lucide-react";
+import { ClipboardCheck, Plus, Repeat } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
-import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { toggleItem } from "@/features/todo/aggregate";
 import {
+  describeRepeat,
   formatTodoMeta,
   taskProgress,
   type TodoRecord,
@@ -16,6 +16,7 @@ import { t } from "@/lib/i18n/vi";
 import { notifyError } from "@/lib/notify";
 import { TodoCheckbox } from "./TodoCheckbox";
 import { TodoDateNav } from "./TodoDateNav";
+import { TodoDayHeader } from "./TodoDayHeader";
 import { TodoFilterChips } from "./TodoFilterChips";
 import { TodoProgress } from "./TodoProgress";
 import { TodoRowMenu } from "./TodoRowMenu";
@@ -25,27 +26,30 @@ type Props = {
   todos: TodoRecord[];
   today: string;
   view?: TodoView;
-  formattedDate: string;
+  formattedDate?: string;
 };
 
 type OptimisticToggle = {
-  id: string;
+  key: string;
   done: boolean;
 };
 
-function resolveHeading(
-  view: TodoView,
-  today: string,
-  formattedDate: string,
-): { title: string; subtitle: string | null } {
-  if (view.filter) {
-    const titleKey = `todo.filters.titles.${view.filter}` as const;
-    return { title: t(titleKey), subtitle: null };
+function rowOccurrenceDate(item: TodoRecord, fallbackDate: string): string {
+  return item.occurrenceDate ?? item.dueDate ?? fallbackDate;
+}
+
+function rowKey(item: TodoRecord, fallbackDate: string): string {
+  return `${item.id}:${rowOccurrenceDate(item, fallbackDate)}`;
+}
+
+function resolveEmptyTitle(
+  filter: TodoFilter | null,
+  isToday: boolean,
+): string {
+  if (filter) {
+    return t(`todo.filters.titles.${filter}` as const);
   }
-  if (view.date === today) {
-    return { title: t("todo.titleToday"), subtitle: formattedDate };
-  }
-  return { title: formattedDate, subtitle: null };
+  return isToday ? t("todo.titleToday") : t("todo.titleOtherDate");
 }
 
 function resolveEmptyMessage(
@@ -59,13 +63,12 @@ function resolveEmptyMessage(
 }
 
 /**
- * Danh sách Việc trên trang /todo (Story 2.1 + 2.2 + 2.3):
- * hỗ trợ chuyển ngày ‹ Hôm nay › (TodoDateNav), chip lọc Hôm nay / Sắp tới / Quá hạn / Đã xong (TodoFilterChips),
- * tiến độ x/y khi xem theo ngày (TodoProgress) hoặc số kết quả "{n} việc" khi có lọc,
- * cập nhật lạc quan useOptimistic (khi tick ở bộ lọc thì hàng đứng nguyên đến khi server làm mới xong),
- * và trạng thái rỗng riêng cho từng bộ lọc kèm liên kết "Xem việc hôm nay".
+ * Danh sách Việc trên trang /todo (Story 2.1 + 2.2 + 2.3 + 2.4 + feat-0021):
+ * dùng TodoDayHeader chiều cao cố định, nội dung Main Content full width, hàng chip lọc cao 44px,
+ * hỗ trợ Việc lặp (dòng phụ có icon Repeat + describeRepeat, key hàng theo id + ngày, tick theo ngày),
+ * và khung trống nét đứt có icon ClipboardCheck kèm nút "+ Thêm việc".
  */
-export function TodoList({ todos, today, view, formattedDate }: Props) {
+export function TodoList({ todos, today, view }: Props) {
   const activeView: TodoView = view ?? { date: today, filter: null };
   const hasFilter = activeView.filter !== null;
   const isToday = activeView.date === today;
@@ -84,25 +87,28 @@ export function TodoList({ todos, today, view, formattedDate }: Props) {
     OptimisticToggle
   >(todos, (current, patch) =>
     current.map((item) =>
-      item.id === patch.id ? { ...item, done: patch.done } : item,
+      rowKey(item, activeView.date) === patch.key
+        ? { ...item, done: patch.done }
+        : item,
     ),
   );
 
   const progress = hasFilter ? null : taskProgress(optimisticTodos);
-  const heading = resolveHeading(activeView, today, formattedDate);
+  const emptyTitle = resolveEmptyTitle(activeView.filter, isToday);
   const emptyMessage = resolveEmptyMessage(activeView.filter, isToday);
   const showViewTodayAction =
-    activeView.filter === "upcoming" ||
-    activeView.filter === "overdue" ||
-    activeView.filter === "done";
+    activeView.filter === "overdue" || activeView.filter === "done";
 
   function handleToggle(item: TodoRecord, nextDone: boolean) {
+    const occDate = rowOccurrenceDate(item, activeView.date);
+    const key = rowKey(item, activeView.date);
     startTransition(async () => {
-      applyOptimisticToggle({ id: item.id, done: nextDone });
+      applyOptimisticToggle({ key, done: nextDone });
       const res = await toggleItem(
         {
           source: "todo",
           sourceId: item.id,
+          date: occDate,
         },
         nextDone,
       );
@@ -113,32 +119,18 @@ export function TodoList({ todos, today, view, formattedDate }: Props) {
   }
 
   return (
-    <div className="max-w-[640px]">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div aria-live="polite">
-          <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-            {heading.title}
-          </h1>
-          {heading.subtitle ? (
-            <p className="text-base text-ink-secondary">{heading.subtitle}</p>
-          ) : null}
-        </div>
-        {optimisticTodos.length > 0 ? (
-          <Button
-            type="button"
-            requiresOnline
-            onClick={() => setAddOpen(true)}
-            className="shrink-0 cursor-pointer"
-          >
-            <Plus aria-hidden="true" strokeWidth={2} />
-            <span>{t("todo.addButton")}</span>
-          </Button>
-        ) : null}
-      </div>
-
-      {!hasFilter ? (
-        <TodoDateNav date={activeView.date} today={today} />
-      ) : null}
+    <div className="w-full">
+      <TodoDayHeader
+        date={activeView.date}
+        today={today}
+        filter={activeView.filter}
+      >
+        <TodoDateNav
+          date={activeView.date}
+          today={today}
+          disabled={hasFilter}
+        />
+      </TodoDayHeader>
 
       <TodoFilterChips
         date={activeView.date}
@@ -158,38 +150,53 @@ export function TodoList({ todos, today, view, formattedDate }: Props) {
       <TodoProgress progress={progress} />
 
       {optimisticTodos.length === 0 ? (
-        <EmptyState
-          icon={ListChecks}
-          title={heading.title}
-          message={emptyMessage}
-          titleAs="h2"
-          action={
-            showViewTodayAction ? (
-              <Button asChild variant="outline">
+        <div
+          data-todo-empty=""
+          className="flex flex-col items-center gap-2 rounded-sheet border-2 border-dashed border-hairline px-6 py-10 text-center md:py-14"
+        >
+          <div className="mb-2 flex size-16 items-center justify-center rounded-[20px] bg-card-green text-ink-green">
+            <ClipboardCheck
+              aria-hidden="true"
+              className="size-7"
+              strokeWidth={2}
+            />
+          </div>
+          <h2 className="text-lg font-semibold text-ink-primary">
+            {emptyTitle}
+          </h2>
+          <p className="mb-2 text-sm text-ink-secondary">{emptyMessage}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              type="button"
+              requiresOnline
+              onClick={() => setAddOpen(true)}
+              className="h-11 cursor-pointer rounded-pill bg-accent px-5 text-sm font-semibold text-on-accent"
+            >
+              <Plus aria-hidden="true" className="size-5" strokeWidth={2} />
+              <span>{t("todo.addButton")}</span>
+            </Button>
+            {showViewTodayAction ? (
+              <Button
+                asChild
+                variant="outline"
+                className="h-11 rounded-pill px-5 text-sm font-semibold"
+              >
                 <Link href="/todo">{t("todo.viewTodayButton")}</Link>
               </Button>
-            ) : (
-              <Button
-                type="button"
-                requiresOnline
-                onClick={() => setAddOpen(true)}
-                className="cursor-pointer"
-              >
-                <Plus aria-hidden="true" strokeWidth={2} />
-                <span>{t("todo.addButton")}</span>
-              </Button>
-            )
-          }
-        />
+            ) : null}
+          </div>
+        </div>
       ) : (
         <ul className="overflow-hidden rounded-card border border-hairline">
           {optimisticTodos.map((item) => {
+            const repeatText = describeRepeat(item);
             const meta = formatTodoMeta(item, {
               includeDate: showDateInMeta,
             });
+            const hasSubline = Boolean(repeatText || meta);
             return (
               <li
-                key={item.id}
+                key={rowKey(item, activeView.date)}
                 className="flex min-h-14 items-center gap-2 border-t border-hairline py-1.5 pr-1 pl-3 first:border-t-0"
               >
                 <TodoCheckbox
@@ -211,9 +218,25 @@ export function TodoList({ todos, today, view, formattedDate }: Props) {
                   >
                     {item.title}
                   </p>
-                  {meta ? (
-                    <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
-                      {meta}
+                  {hasSubline ? (
+                    <p className="mt-0.5 flex items-center gap-1 truncate text-[0.8125rem] text-ink-secondary">
+                      {repeatText ? (
+                        <span
+                          data-todo-repeat-summary=""
+                          className="inline-flex shrink-0 items-center gap-1"
+                        >
+                          <Repeat
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0"
+                            strokeWidth={1.75}
+                          />
+                          <span>{repeatText}</span>
+                        </span>
+                      ) : null}
+                      {repeatText && meta ? (
+                        <span aria-hidden="true">·</span>
+                      ) : null}
+                      {meta ? <span className="truncate">{meta}</span> : null}
                     </p>
                   ) : null}
                 </button>

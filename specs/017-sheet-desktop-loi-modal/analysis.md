@@ -1,0 +1,7 @@
+Truy vết nguồn gốc lỗi (đã kiểm bằng cách đọc mã, mockup và ảnh chụp cũ):
+1. `src/components/ui/drawer.tsx` (tạo ở feat-0015) có `md:inset-0 md:m-auto md:h-fit … md:!transform-none` trên `DrawerPrimitive.Content`; comment trong file ghi mục đích "căn giữa bằng CSS, không đổi cây React". Hai lỗi đều nằm ở vùng này (giả thuyết, chờ xác minh).
+2. Mockup `design/feat-0017/mockup.html` chỉ vẽ sheet trong các khung mobile (`frame m`); khung desktop (`frame d`) không có sheet/scrim → **hộp thoại desktop không có thiết kế gốc**, trong khi EXPERIENCE.md ("Responsive & Platform") yêu cầu hộp thoại giữa màn hình. Lỗi không bị bắt vì không có chuẩn để so.
+3. Ảnh chụp thật lúc đóng feat-0017 (`design/feat-0017/screens/todo-sheet-1280-dark.png`) **đã hiện đúng lỗi 1** (khung kéo xuống đáy) nhưng task vẫn đóng: bước chụp ảnh chỉ lưu, không đối chiếu với thiết kế/EXPERIENCE.
+4. Không có test tự động cho bố cục sheet ở desktop (dự án chưa cài Chromium cho Playwright; unit test không đo được bố cục).
+Rủi ro: (a) nguyên nhân thật khác giả thuyết → sửa theo nguyên nhân thật, ghi report; (b) đổi cách đóng ảnh hưởng nhập dở/dirty và nút Back của trình duyệt (Sheet.tsx có xử lý history); (c) trang /dev/components dùng cùng component, cần kiểm lại.
+Gợi ý quy trình (ngoài task này): đóng task giao diện cần bước đối chiếu ảnh chụp thật với thiết kế và EXPERIENCE.md; khung nền tảng (SideNav) nên có mockup cho cả desktop.

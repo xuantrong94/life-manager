@@ -1,0 +1,10 @@
+- [ ] Tái hiện lỗi 1 và 2 ở 768/1024/1280, lưu ảnh "trước" và số đo (chiều cao, khoảng trống, thời điểm đóng) vào evidence/
+- [ ] Xác minh nguyên nhân gốc (thử bỏ md:!transform-none, kiểm vaul) và ghi vào report
+- [ ] Sửa drawer.tsx / Sheet.tsx: khung desktop ôm nội dung, căn giữa, không chạm đáy
+- [ ] Đóng đồng bộ khung + lớp phủ bằng click ngoài, X, Hủy, Esc; fade ≤ 150ms; reduced-motion tức thì
+- [ ] Giữ mobile < 768px là bottom sheet; giữ dirty-check "Bỏ thay đổi?" và nút Back
+- [ ] Test đơn vị hồi quy cho phần logic đã xác minh
+- [ ] Kiểm lại TodoSheet, QuickAddSheet và trang /dev/components
+- [ ] Ảnh "sau" ở 768/1024/1280 (sáng, tối) và số đo vào evidence/
+- [ ] Report: nguyên nhân gốc, vì sao feat-0015 và feat-0017 không phát hiện, ảnh trước/sau
+- [ ] Chạy pnpm test, pnpm lint, pnpm build, registry check, validate

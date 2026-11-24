@@ -1,0 +1,7 @@
+- Cho /todo ở 390 và 1280px, khi chuyển giữa hôm nay, ngày khác và bộ lọc "Sắp tới", thì chiều cao header và tọa độ y hàng chip bằng nhau (đo bằng số px, ghi trong report).
+- Cho ngày khác hôm nay, khi hiển thị header, thì badge "Hôm nay" giữ chỗ nhưng ẩn; ngày hiển thị 1 dòng dạng "Thứ Ba, 24/11/2026" (`h1`), eyebrow "Kế hoạch ngày" không phải heading.
+- Cho chế độ lọc, khi hiển thị cụm ‹ Hôm nay ›, thì cụm vẫn chiếm chỗ, mờ, `aria-disabled`, không nhận tiêu điểm và không bấm được.
+- Cho mọi điều khiển (nút ngày, chip, nút Thêm trong khung trống), thì cao ≥ 44px; chip đang chọn nền accent chữ on-accent; chữ phóng 200% không bị cắt.
+- Cho ngày không có việc, khi hiển thị khung trống, thì khung nét đứt có icon, tiêu đề (hôm nay theo hiện tại, ngày khác "Việc ngày này"), mô tả và nút "+ Thêm việc"; header không đổi khi đang tải (chỉ danh sách là skeleton).
+- Cho desktop, thì nội dung Main Content full width, không lệch trái 640px; sáng và tối đúng token.
+- Chuỗi mới qua `vi.ts`; `formatWeekdayShort` có test; `pnpm test`, `lint`, `build`, `registry.py check`, `validate.py` xanh; ảnh thật 390/768/1280 × sáng/tối trong `design/<id>/screens/`; bảng `truy-vet-thiet-ke.md` điền phần "Sau khi làm xong".

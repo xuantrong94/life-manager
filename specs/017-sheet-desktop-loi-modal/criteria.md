@@ -1,0 +1,7 @@
+- Cho cửa sổ 768, 1024 hoặc 1280px, khi mở modal Thêm việc, thì khung modal có chiều cao vừa nội dung, căn giữa, không chạm đáy viewport và không có vùng trắng dưới nút Lưu (đo trong ảnh/số đo).
+- Cho modal đang mở ở desktop, khi đóng bằng click ngoài, nút X, nút Hủy hoặc phím Esc (chưa nhập dở), thì khung và lớp phủ biến mất cùng lúc (fade ≤ 150ms), không có trạng thái khung đứng yên; bật prefers-reduced-motion thì đóng tức thì.
+- Cho người dùng đã nhập dở, khi đóng bằng bất kỳ cách nào, thì vẫn hiện "Bỏ thay đổi?" và không đóng ngay.
+- Cho màn hình < 768px, khi mở modal, thì vẫn là bottom sheet và vuốt xuống đóng như trước.
+- Cho TodoSheet, QuickAddSheet và trang /dev/components, khi mở/đóng, thì hoạt động đúng, không hồi quy.
+- Có test đơn vị hồi quy cho phần logic đã xác minh; ảnh "trước" và "sau" ở 768/1024/1280 (sáng, tối) và số đo nằm trong evidence/; report nêu nguyên nhân gốc đã xác minh.
+- `pnpm test`, `pnpm lint`, `pnpm build`, `registry.py check`, `validate.py` xanh.

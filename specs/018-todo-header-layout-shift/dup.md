@@ -1,0 +1,5 @@
+| mục registry cũ | ý định mới | giống/khác | mức cần thiết | quyết định | lý do | nguyên văn người dùng |
+|---|---|---|---|---|---|---|
+| fn:formatLongDate (active, src/lib/dates.ts) | định dạng ngày ngắn "Thứ Ba, 24/11/2026" | giống: cùng Intl vi-VN; khác: dạng ngắn dd/mm/yyyy thay vì "22 tháng 11, 2026" | cao | Tạo mới | giữ nguyên formatLongDate cho nơi đang dùng; thêm hàm cạnh nó trong dates.ts | Tạo mới formatWeekdayShort (Recommended) |
+| cmp:TodoList (active, src/features/todo/components/TodoList.tsx) | header cố định chiều cao | giống: cùng trang; khác: tách phần header thành component riêng | cao | Mở rộng | TodoList giữ danh sách, nhận TodoDayHeader thay resolveHeading | Tạo mới TodoDayHeader, tái sử dụng phần còn lại (Recommended) |
+| cmp:TodoDateNav (active) | giữ chỗ và vô hiệu hóa khi lọc | giống: cùng cụm ‹ Hôm nay ›; khác: có trạng thái disabled, kiểu thanh pill | cao | Mở rộng | không tạo cụm ngày thứ hai | Tạo mới TodoDayHeader, tái sử dụng phần còn lại (Recommended) |

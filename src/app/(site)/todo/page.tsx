@@ -1,10 +1,13 @@
 import { Suspense } from "react";
-import { Skeleton, SkeletonRow } from "@/components/shared/Skeleton";
+import { SkeletonRow } from "@/components/shared/Skeleton";
+import { TodoDateNav } from "@/features/todo/components/TodoDateNav";
+import { TodoDayHeader } from "@/features/todo/components/TodoDayHeader";
+import { TodoFilterChips } from "@/features/todo/components/TodoFilterChips";
 import { TodoList } from "@/features/todo/components/TodoList";
 import { listTodosForView } from "@/features/todo/queries";
 import { parseTodoView } from "@/features/todo/schema";
 import { requireUser } from "@/lib/auth";
-import { formatLongDate, toLocalDate } from "@/lib/dates";
+import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 type SearchParamsPromise = Promise<
@@ -12,28 +15,15 @@ type SearchParamsPromise = Promise<
 >;
 
 function TodoPageSkeleton() {
+  const today = "2026-01-01";
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="max-w-[640px]"
-    >
+    <div role="status" aria-busy="true" className="w-full">
       <span className="sr-only">{t("common.loading")}</span>
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("todo.titleToday")}
-      </h1>
-      <div className="mt-3 flex gap-2">
-        <Skeleton className="size-11 rounded-pill" />
-        <Skeleton className="h-11 w-24 rounded-pill" />
-        <Skeleton className="size-11 rounded-pill" />
-      </div>
-      <div className="mt-3 flex gap-2">
-        <Skeleton className="h-8 w-20 rounded-pill" />
-        <Skeleton className="h-8 w-20 rounded-pill" />
-        <Skeleton className="h-8 w-20 rounded-pill" />
-        <Skeleton className="h-8 w-20 rounded-pill" />
-      </div>
-      <div className="mt-4 overflow-hidden rounded-card border border-hairline px-4">
+      <TodoDayHeader date={today} today={today} filter={null}>
+        <TodoDateNav date={today} today={today} disabled />
+      </TodoDayHeader>
+      <TodoFilterChips date={today} today={today} filter={null} />
+      <div className="overflow-hidden rounded-card border border-hairline px-4">
         <SkeletonRow />
         <SkeletonRow />
         <SkeletonRow />
@@ -53,16 +43,8 @@ async function TodoPageContent({
   ]);
   const today = toLocalDate(new Date());
   const view = parseTodoView(rawSearchParams, today);
-  const formattedDate = formatLongDate(view.date);
   const items = await listTodosForView(user.id, view, today);
-  return (
-    <TodoList
-      todos={items}
-      today={today}
-      view={view}
-      formattedDate={formattedDate}
-    />
-  );
+  return <TodoList todos={items} today={today} view={view} />;
 }
 
 export default function TodoPage({
