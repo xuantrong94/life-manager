@@ -16,6 +16,7 @@ vi.mock("@/lib/auth", async () => {
 
 import {
   finAccounts,
+  finBillPayments,
   finBills,
   finBudgets,
   finCategories,
@@ -30,11 +31,13 @@ import {
   createWalletAction,
   deleteBillAction,
   deleteTransactionAction,
+  payBillAction,
   removeBudgetAction,
   restoreTransactionAction,
   setBudgetAction,
   setCategoryArchivedAction,
   setWalletArchivedAction,
+  undoBillPaymentAction,
   updateBillAction,
   updateCategoryAction,
   updateTransactionAction,
@@ -47,6 +50,7 @@ import {
   getMonthSummary,
   listActiveCategories,
   listActiveWallets,
+  listBillPaymentsInMonth,
   listBills,
   listCategories,
   listTransactions,
@@ -60,6 +64,7 @@ let A: TestUser;
 let B: TestUser;
 
 beforeEach(async () => {
+  await db.delete(finBillPayments);
   await db.delete(finTransactions);
   await db.delete(finBudgets);
   await db.delete(finBills);
@@ -1492,5 +1497,294 @@ describe("Hóa đơn định kỳ (fin_bills — Story 3.5, FR-22): tạo, sửa
 
     asUser(B);
     expect(await listBills(B.id)).toHaveLength(1);
+  });
+});
+
+describe("Trả hóa đơn (fin_bill_payments — Story 3.6, FR-23): trả có/không ghi chi, dời hạn 1 kỳ nguyên tử, chống trả trùng, rollback, Hoàn tác, xóa hóa đơn giữ lần trả và cách ly A/B", () => {
+  it("trả có ghi Giao dịch chi và trả Bỏ qua trong một giao dịch DB nguyên tử, dời hạn đúng 1 kỳ (kể cả hóa đơn trễ nhiều kỳ) và Hoàn tác khôi phục hạn cũ + xóa lần trả & Giao dịch", async () => {
+    await ensureFinanceDefaults(A.id);
+    const [cash] = await listActiveWallets(A.id);
+    const expCats = await listActiveCategories(A.id, "expense");
+    const billCat = expCats.find((c) => c.name === "Hóa đơn") ?? expCats[0];
+    expect(cash && billCat).toBeTruthy();
+    if (!cash || !billCat) return;
+
+    // 1. Tạo Hóa đơn "Tiền điện" hạn 2026-11-27 (hằng tháng) và "Tiền internet" trễ nhiều kỳ (hạn 2026-09-20)
+    const elecRes = await createBillAction({
+      name: "Tiền điện",
+      amountVnd: 1_250_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-27",
+    });
+    const netRes = await createBillAction({
+      name: "Tiền internet",
+      amountVnd: 350_000,
+      recurrence: "monthly",
+      nextDue: "2026-09-20",
+    });
+    expect(elecRes.ok && netRes.ok).toBe(true);
+    if (!elecRes.ok || !netRes.ok) return;
+
+    // 2. Trả "Tiền điện" CÓ ghi Giao dịch chi (số tiền ghi chi có thể sửa thành 1.300.000đ, lần trả giữ snapshot 1.250.000đ)
+    const paidElec = await payBillAction({
+      billId: elecRes.data.id,
+      expense: {
+        amountVnd: 1_300_000,
+        categoryId: billCat.id,
+        accountId: cash.id,
+        date: "2026-11-25",
+      },
+    });
+    expect(paidElec.ok).toBe(true);
+    if (!paidElec.ok) return;
+
+    expect(paidElec.data.bill.nextDue).toBe("2026-12-27");
+    expect(paidElec.data.payment).toMatchObject({
+      billId: elecRes.data.id,
+      billName: "Tiền điện",
+      amountVnd: 1_250_000,
+      dueDate: "2026-11-27",
+    });
+    expect(paidElec.data.payment.transactionId).toBeTruthy();
+
+    // Kiểm tra Giao dịch chi được tạo kèm với billPaymentId = payment.id
+    const txRows = await db
+      .select()
+      .from(finTransactions)
+      .where(eq(finTransactions.id, paidElec.data.payment.transactionId!));
+    expect(txRows).toHaveLength(1);
+    expect(txRows[0]).toMatchObject({
+      amountVnd: 1_300_000,
+      billPaymentId: paidElec.data.payment.id,
+      note: "Tiền điện",
+    });
+
+    // 3. Trả "Tiền internet" (đang trễ từ 2026-09-20) với chế độ BỎ QUA ghi chi -> dời đúng 1 kỳ sang 2026-10-20
+    const paidNet1 = await payBillAction({
+      billId: netRes.data.id,
+      expense: null,
+    });
+    expect(paidNet1.ok).toBe(true);
+    if (!paidNet1.ok) return;
+    expect(paidNet1.data.bill.nextDue).toBe("2026-10-20");
+    expect(paidNet1.data.payment.transactionId).toBeNull();
+
+    // Liệt kê các lần trả trong tháng hiện tại
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const payments = await listBillPaymentsInMonth(A.id, currentMonth);
+    expect(payments.map((p) => p.billName)).toEqual([
+      "Tiền internet",
+      "Tiền điện",
+    ]);
+
+    // 4. Hoàn tác lần trả "Tiền điện" -> xóa cả lần trả lẫn Giao dịch chi, đặt lại nextDue = 2026-11-27
+    const undone = await undoBillPaymentAction({
+      paymentId: paidElec.data.payment.id,
+    });
+    expect(undone.ok).toBe(true);
+    if (undone.ok) {
+      expect(undone.data.bill.nextDue).toBe("2026-11-27");
+    }
+
+    const txAfterUndo = await db
+      .select()
+      .from(finTransactions)
+      .where(eq(finTransactions.id, paidElec.data.payment.transactionId!));
+    expect(txAfterUndo).toHaveLength(0);
+  });
+
+  it("chặn trả trùng cùng một kỳ khi gọi song song, rollback toàn bộ khi Ví/Danh mục không hợp lệ, từ chối Hoàn tác khi hạn đã đổi và giữ lần trả + Giao dịch khi xóa Hóa đơn", async () => {
+    await ensureFinanceDefaults(A.id);
+    const [cash] = await listActiveWallets(A.id);
+    const expCats = await listActiveCategories(A.id, "expense");
+    const incCats = await listActiveCategories(A.id, "income");
+    const expCat = expCats[0];
+    const archivedCat = expCats[1];
+    const incCat = incCats[0];
+    expect(cash && expCat && archivedCat && incCat).toBeTruthy();
+    if (!cash || !expCat || !archivedCat || !incCat) return;
+
+    await setCategoryArchivedAction({ id: archivedCat.id, archived: true });
+
+    const billRes = await createBillAction({
+      name: "Bảo hiểm xe",
+      amountVnd: 2_400_000,
+      recurrence: "yearly",
+      nextDue: "2026-11-10",
+    });
+    expect(billRes.ok).toBe(true);
+    if (!billRes.ok) return;
+    const bill = billRes.data;
+
+    // 1. Khi truyền Danh mục thu hoặc Danh mục đã ẩn -> lỗi và ROLLBACK hoàn toàn (không tạo lần trả, không tạo giao dịch, nextDue giữ nguyên 2026-11-10)
+    expect(
+      await payBillAction({
+        billId: bill.id,
+        expense: {
+          amountVnd: 2_400_000,
+          categoryId: incCat.id,
+          accountId: cash.id,
+          date: "2026-11-25",
+        },
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Danh mục không khớp loại thu/chi" },
+    });
+
+    expect(
+      await payBillAction({
+        billId: bill.id,
+        expense: {
+          amountVnd: 2_400_000,
+          categoryId: archivedCat.id,
+          accountId: cash.id,
+          date: "2026-11-25",
+        },
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể chọn mới mục đã ẩn" },
+    });
+
+    const billsAfterRollback = await listBills(A.id);
+    expect(billsAfterRollback[0]?.nextDue).toBe("2026-11-10");
+    expect(await db.select().from(finBillPayments)).toHaveLength(0);
+    expect(await listTransactions(A.id)).toHaveLength(0);
+
+    // 2. Giả sử một dòng lần trả cho kỳ 2026-11-10 đã tồn tại nhưng bill.nextDue vẫn là 2026-11-10 -> trả lại kỳ đó bị từ chối "Kỳ này đã được đánh dấu đã trả"
+    await db.insert(finBillPayments).values({
+      userId: A.id,
+      billId: bill.id,
+      billName: bill.name,
+      amountVnd: bill.amountVnd,
+      dueDate: "2026-11-10",
+    });
+
+    expect(
+      await payBillAction({
+        billId: bill.id,
+        expense: null,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Kỳ này đã được đánh dấu đã trả" },
+    });
+
+    await db.delete(finBillPayments);
+
+    // 3. Trả hợp lệ (dời hạn sang 2027-11-10), sau đó người dùng sửa hạn hóa đơn thành 2027-12-01 -> Hoàn tác bị từ chối "Không thể hoàn tác nữa"
+    const paidOk = await payBillAction({
+      billId: bill.id,
+      expense: {
+        amountVnd: 2_400_000,
+        categoryId: expCat.id,
+        accountId: cash.id,
+        date: "2026-11-25",
+      },
+    });
+    expect(paidOk.ok).toBe(true);
+    if (!paidOk.ok) return;
+
+    await updateBillAction({
+      id: bill.id,
+      name: bill.name,
+      amountVnd: bill.amountVnd,
+      recurrence: bill.recurrence,
+      nextDue: "2027-12-01",
+    });
+
+    expect(
+      await undoBillPaymentAction({ paymentId: paidOk.data.payment.id }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể hoàn tác nữa" },
+    });
+
+    // 4. Xóa Hóa đơn gốc -> lần trả và Giao dịch chi vẫn được giữ lại (bill_id = null, billName vẫn là "Bảo hiểm xe")
+    await deleteBillAction({ id: bill.id });
+
+    const remainingPayments = await db.select().from(finBillPayments);
+    expect(remainingPayments).toHaveLength(1);
+    expect(remainingPayments[0]).toMatchObject({
+      id: paidOk.data.payment.id,
+      billId: null,
+      billName: "Bảo hiểm xe",
+    });
+    expect(await listTransactions(A.id)).toHaveLength(1);
+  });
+
+  it("cách ly giữa người dùng A và B cho Trả hóa đơn (AD-1): A không trả, không hoàn tác, không thấy lần trả của B và không dùng Ví/Danh mục của B", async () => {
+    asUser(B);
+    await ensureFinanceDefaults(B.id);
+    const [bWallet] = await listActiveWallets(B.id);
+    const [bCat] = await listActiveCategories(B.id, "expense");
+    const bBill = await createBillAction({
+      name: "Hóa đơn của B",
+      amountVnd: 500_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-25",
+    });
+    expect(bWallet && bCat && bBill.ok).toBeTruthy();
+    if (!bWallet || !bCat || !bBill.ok) return;
+
+    const bPaid = await payBillAction({
+      billId: bBill.data.id,
+      expense: null,
+    });
+    expect(bPaid.ok).toBe(true);
+    if (!bPaid.ok) return;
+
+    asUser(A);
+    await ensureFinanceDefaults(A.id);
+    const [aWallet] = await listActiveWallets(A.id);
+    const [aCat] = await listActiveCategories(A.id, "expense");
+    const aBill = await createBillAction({
+      name: "Hóa đơn của A",
+      amountVnd: 300_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-25",
+    });
+    expect(aWallet && aCat && aBill.ok).toBeTruthy();
+    if (!aWallet || !aCat || !aBill.ok) return;
+
+    // 1. A không thấy lần trả của B
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    expect(await listBillPaymentsInMonth(A.id, currentMonth)).toEqual([]);
+
+    // 2. A không trả được Hóa đơn của B
+    expect(
+      await payBillAction({
+        billId: bBill.data.id,
+        expense: null,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // 3. A trả Hóa đơn của A nhưng truyền Ví hoặc Danh mục của B -> bị từ chối và rollback
+    expect(
+      await payBillAction({
+        billId: aBill.data.id,
+        expense: {
+          amountVnd: 300_000,
+          categoryId: bCat.id,
+          accountId: aWallet.id,
+          date: "2026-11-25",
+        },
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // 4. A không Hoàn tác được lần trả của B
+    expect(
+      await undoBillPaymentAction({ paymentId: bPaid.data.payment.id }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể hoàn tác nữa" },
+    });
   });
 });

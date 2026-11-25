@@ -1,0 +1,14 @@
+- [ ] schema.ts: fin_bill_payments (duy nhất từng phần, chỉ mục) + FK cho fin_transactions.bill_payment_id + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: BillPaymentRow, describeBillPayment, isPaidInMonth, groupBills điền nhóm paid + unit test biên (trả trễ nhiều kỳ, tháng 28–31, ranh giới tháng)
+- [ ] finance/schema.ts: payBillSchema, undoBillPaymentSchema + unit test
+- [ ] finance/queries.ts: listBillPaymentsInMonth (ownedBy, múi giờ)
+- [ ] finance/actions.ts: payBillAction (nguyên tử, khóa tư vấn, kỳ đã trả bị từ chối, kiểm Ví/Danh mục), undoBillPaymentAction (kiểm next_due)
+- [ ] BillPaySheet (số tiền, Danh mục radio nhớ theo hóa đơn, Ví gần nhất, Ngày; Ghi giao dịch / Bỏ qua) và BillList (nút Đã trả, menu, nhóm Đã trả, toast Hoàn tác 6 giây)
+- [ ] /finance tab Hóa đơn nạp lần trả trong tháng; skeleton khớp kích thước
+- [ ] Offline (requiresOnline), lỗi dưới trường, aria-live kết quả
+- [ ] Chuỗi vi.ts cho finance.bills.pay; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: trả có/không ghi chi, kỳ đã trả bị từ chối (kể cả song song), rollback, Hoàn tác, Hoàn tác khi đã đổi hạn, xóa hóa đơn giữ lần trả, cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối (kể cả danger), ảnh chụp 375/768/1280 sáng/tối, chữ 200%
+- [ ] epics.md Story 3.6 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

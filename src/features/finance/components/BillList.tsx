@@ -2,6 +2,7 @@
 
 import {
   CalendarClock,
+  Check,
   EllipsisVertical,
   Pencil,
   Plus,
@@ -25,26 +26,37 @@ import {
 import {
   createBillAction,
   deleteBillAction,
+  undoBillPaymentAction,
 } from "@/features/finance/actions";
 import {
+  type BillPaymentRow,
   type BillRow,
+  type CategoryRecord,
   describeBill,
+  describeBillPayment,
   groupBills,
+  type WalletRecord,
 } from "@/features/finance/logic";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyOffline, notifyUndo } from "@/lib/notify";
+import { BillPaySheet } from "./BillPaySheet";
 import { BillSheet } from "./BillSheet";
 
 type Props = {
   bills: BillRow[];
+  paymentsInMonth?: BillPaymentRow[];
+  wallets?: readonly WalletRecord[];
+  categories?: readonly CategoryRecord[];
   today: string;
 };
 
 function BillItemMenu({
   bill,
+  onPay,
   onEdit,
 }: {
   bill: BillRow;
+  onPay: (target: BillRow) => void;
   onEdit: (target: BillRow) => void;
 }) {
   const router = useRouter();
@@ -106,6 +118,24 @@ function BillItemMenu({
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          aria-disabled={blocked || undefined}
+          onSelect={(e) => {
+            if (blocked) {
+              e.preventDefault();
+              notifyOffline();
+              return;
+            }
+            onPay(bill);
+          }}
+        >
+          <Check
+            aria-hidden="true"
+            className="size-[18px] text-accent"
+            strokeWidth={2}
+          />
+          <span>{t("finance.bills.pay.button")}</span>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onEdit(bill)}>
           <Pencil
             aria-hidden="true"
@@ -141,12 +171,16 @@ function BillItemMenu({
 function BillGroupRows({
   items,
   today,
+  onPay,
   onEdit,
 }: {
   items: BillRow[];
   today: string;
+  onPay: (target: BillRow) => void;
   onEdit: (target: BillRow) => void;
 }) {
+  const { blocked, guard } = useRequireOnline();
+
   return (
     <ul className="overflow-hidden rounded-card border border-hairline">
       {items.map((bill) => {
@@ -154,12 +188,16 @@ function BillGroupRows({
         const subline = bill.note
           ? `${desc.subtitle} · ${bill.note}`
           : desc.subtitle;
+        const payLabel = t("finance.bills.pay.markPaidFor").replace(
+          "{name}",
+          bill.name,
+        );
 
         return (
           <li
             key={bill.id}
             data-bill-row={bill.id}
-            className="flex min-h-16 items-center gap-3 border-t border-hairline py-2.5 pr-1 pl-3.5 first:border-t-0"
+            className="flex flex-wrap items-center gap-3 border-t border-hairline pt-2.5 pr-1 pb-2 pl-3.5 first:border-t-0"
           >
             <span
               aria-hidden="true"
@@ -204,7 +242,25 @@ function BillGroupRows({
               </div>
             </button>
 
-            <BillItemMenu bill={bill} onEdit={onEdit} />
+            <BillItemMenu bill={bill} onPay={onPay} onEdit={onEdit} />
+
+            <div className="flex basis-full justify-end pr-2.5 pb-0.5">
+              <button
+                type="button"
+                aria-label={payLabel}
+                aria-disabled={blocked || undefined}
+                data-bill-pay-btn={bill.id}
+                onClick={guard(() => onPay(bill))}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary outline-none hover:bg-card-green focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+              >
+                <Check
+                  aria-hidden="true"
+                  className="size-[18px] text-accent"
+                  strokeWidth={2}
+                />
+                <span>{t("finance.bills.pay.button")}</span>
+              </button>
+            </div>
           </li>
         );
       })}
@@ -213,21 +269,66 @@ function BillGroupRows({
 }
 
 /**
- * Danh sách Hóa đơn định kỳ trên `/finance?tab=bills` (Story 3.5, FR-22):
- * - Chia thành 3 nhóm `Quá hạn` (`overdue`, đứng đầu khi có mục), `Sắp đến hạn` (`upcoming`) và `Đã trả` (`paid`, trống đến Story 3.6);
- *   mỗi nhóm có tiêu đề cấp 2 kèm số lượng (`· N`).
- * - Mỗi dòng hiển thị tên Hóa đơn, chu kỳ & hạn kế tiếp, số tiền VND, nhãn trạng thái chữ (`"Trễ n ngày"` màu `text-danger font-semibold`, `"Hôm nay"` hoặc `"Còn n ngày"`) và menu `⋯` (`Sửa hóa đơn` / `Xóa hóa đơn` + Hoàn tác 6 giây).
- * - Khi chưa có Hóa đơn nào, hiển thị `EmptyState` `"Chưa có hóa đơn nào"` + nút `"+ Thêm hóa đơn"`.
+ * Danh sách Hóa đơn định kỳ và các lần trả trong tháng trên `/finance?tab=bills` (Story 3.5 + 3.6, FR-22, FR-23):
+ * - Chia thành 3 nhóm `Quá hạn` (`overdue`, đứng đầu khi có mục), `Sắp đến hạn` (`upcoming`) và `Đã trả` (`paid`, các lần trả có ngày trả trong tháng hiện tại theo múi giờ người dùng).
+ * - Mỗi dòng Hóa đơn có nút `"Đã trả"` (cao ≥ 44px, `aria-label="Đánh dấu đã trả {name}"`) trên dòng và trong menu `⋯`, mở `BillPaySheet` (`"Ghi giao dịch chi … ?"`).
+ * - Sau khi đánh dấu đã trả: thông báo qua vùng `aria-live="polite"` và hiện toast `"Đã đánh dấu đã trả {name} · Hoàn tác"` 6 giây gọi `undoBillPaymentAction`.
  */
-export function BillList({ bills, today }: Props) {
+export function BillList({
+  bills,
+  paymentsInMonth = [],
+  wallets = [],
+  categories = [],
+  today,
+}: Props) {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<BillRow | null>(null);
+  const [paying, setPaying] = useState<BillRow | null>(null);
+  const [liveMessage, setLiveMessage] = useState("");
 
-  const grouped = groupBills(bills, today);
+  const grouped = groupBills(bills, today, paymentsInMonth);
+  const hasAnyContent = bills.length > 0 || grouped.paid.length > 0;
+
+  function handlePaidResult(result: {
+    bill: BillRow;
+    payment: BillPaymentRow;
+  }) {
+    const toastMsg = t("finance.bills.pay.paidToast").replace(
+      "{name}",
+      result.payment.billName,
+    );
+    setLiveMessage(toastMsg);
+    router.refresh();
+
+    notifyUndo(toastMsg, () => {
+      if (!navigator.onLine) {
+        notifyOffline();
+        return;
+      }
+      startTransition(async () => {
+        const undone = await undoBillPaymentAction({
+          paymentId: result.payment.id,
+        });
+        if (!undone.ok) {
+          notifyError(
+            undone.error.message || t("finance.bills.pay.cannotUndoError"),
+          );
+          return;
+        }
+        router.refresh();
+      });
+    });
+  }
 
   return (
     <div data-bill-list="">
-      {bills.length === 0 ? (
+      <div aria-live="polite" className="sr-only">
+        {liveMessage}
+      </div>
+
+      {!hasAnyContent ? (
         <EmptyState
           icon={Receipt}
           title={t("finance.bills.emptyTitle")}
@@ -261,6 +362,7 @@ export function BillList({ bills, today }: Props) {
                 <BillGroupRows
                   items={grouped.overdue}
                   today={today}
+                  onPay={(target) => setPaying(target)}
                   onEdit={(target) => setEditing(target)}
                 />
               </section>
@@ -278,22 +380,74 @@ export function BillList({ bills, today }: Props) {
                 <BillGroupRows
                   items={grouped.upcoming}
                   today={today}
+                  onPay={(target) => setPaying(target)}
                   onEdit={(target) => setEditing(target)}
                 />
               </section>
             ) : null}
 
-            {/* Nhóm 3: Đã trả */}
+            {/* Nhóm 3: Đã trả trong tháng này */}
             <section data-bill-group="paid">
               <h2 className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-ink-primary">
                 <span>{t("finance.bills.groups.paid")}</span>
                 <span className="font-normal text-ink-secondary">
-                  · {grouped.paid.length}
+                  · {grouped.paid.length}{" "}
+                  {grouped.paid.length > 0
+                    ? t("finance.bills.groups.paidInMonthSuffix")
+                    : ""}
                 </span>
               </h2>
-              <div className="rounded-card border border-dashed border-field p-4 text-center text-sm text-ink-secondary">
-                {t("finance.bills.groups.paidEmpty")}
-              </div>
+              {grouped.paid.length === 0 ? (
+                <div className="rounded-card border border-dashed border-field p-4 text-center text-sm text-ink-secondary">
+                  {t("finance.bills.groups.paidEmpty")}
+                </div>
+              ) : (
+                <ul
+                  data-bill-paid-list=""
+                  className="overflow-hidden rounded-card border border-hairline"
+                >
+                  {grouped.paid.map((payment) => {
+                    const desc = describeBillPayment(payment, today);
+                    return (
+                      <li
+                        key={payment.id}
+                        data-bill-payment-row={payment.id}
+                        aria-label={desc.ariaLabel}
+                        className="flex min-h-[60px] items-center gap-3 border-t border-hairline px-3.5 py-2.5 first:border-t-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="grid size-9 shrink-0 place-items-center rounded-full bg-card-green text-accent"
+                        >
+                          <Check
+                            aria-hidden="true"
+                            className="size-5"
+                            strokeWidth={2}
+                          />
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-base font-medium text-ink-primary">
+                            {payment.billName}
+                          </p>
+                          <p
+                            data-bill-payment-mode={
+                              desc.recordedExpense ? "recorded" : "skipped"
+                            }
+                            className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary"
+                          >
+                            {desc.subtitle}
+                          </p>
+                        </div>
+
+                        <p className="shrink-0 text-[0.9375rem] font-semibold tabular-nums text-ink-primary">
+                          {desc.amountText}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </section>
           </div>
 
@@ -311,11 +465,7 @@ export function BillList({ bills, today }: Props) {
         </>
       )}
 
-      <BillSheet
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        today={today}
-      />
+      <BillSheet open={addOpen} onOpenChange={setAddOpen} today={today} />
 
       <BillSheet
         open={Boolean(editing)}
@@ -324,6 +474,18 @@ export function BillList({ bills, today }: Props) {
         }}
         today={today}
         editingBill={editing}
+      />
+
+      <BillPaySheet
+        open={Boolean(paying)}
+        onOpenChange={(next) => {
+          if (!next) setPaying(null);
+        }}
+        bill={paying}
+        today={today}
+        wallets={wallets}
+        categories={categories}
+        onPaid={handlePaidResult}
       />
     </div>
   );

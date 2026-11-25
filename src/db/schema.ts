@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   date,
@@ -202,7 +203,10 @@ export const finTransactions = pgTable(
     amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
     date: date("date").notNull(),
     note: text("note"),
-    billPaymentId: uuid("bill_payment_id"),
+    billPaymentId: uuid("bill_payment_id").references(
+      (): AnyPgColumn => finBillPayments.id,
+      { onDelete: "set null" },
+    ),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
   },
@@ -257,6 +261,41 @@ export const finBills = pgTable(
   },
   (table) => [
     index("fin_bills_user_id_next_due_idx").on(table.userId, table.nextDue),
+  ],
+);
+
+export const finBillPayments = pgTable(
+  "fin_bill_payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    billId: uuid("bill_id").references(() => finBills.id, {
+      onDelete: "set null",
+    }),
+    billName: text("bill_name").notNull(),
+    amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
+    dueDate: date("due_date").notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    transactionId: uuid("transaction_id").references(
+      (): AnyPgColumn => finTransactions.id,
+      { onDelete: "set null" },
+    ),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("fin_bill_payments_user_id_paid_at_idx").on(
+      table.userId,
+      table.paidAt,
+    ),
+    uniqueIndex("fin_bill_payments_bill_id_due_date_unique")
+      .on(table.billId, table.dueDate)
+      .where(sql`${table.billId} IS NOT NULL`),
   ],
 );
 

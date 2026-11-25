@@ -4,6 +4,7 @@ import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import {
   finAccounts,
+  finBillPayments,
   finBills,
   finBudgets,
   finCategories,
@@ -14,6 +15,7 @@ import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import {
+  type BillPaymentRow,
   type BillRecurrence,
   type BillRow,
   canArchiveWallet,
@@ -25,6 +27,7 @@ import {
   type CategoryRecord,
   categoryMatchesKind,
   isDuplicateName,
+  nextDueDate,
   shiftFinanceMonth,
   type TransactionKind,
   type TransactionRecord,
@@ -38,8 +41,10 @@ import {
   categorySchema,
   copyBudgetsSchema,
   deleteBillSchema,
+  payBillSchema,
   removeBudgetSchema,
   transactionSchema,
+  undoBillPaymentSchema,
   updateBillSchema,
   updateCategorySchema,
   updateTransactionSchema,
@@ -1206,6 +1211,324 @@ export async function deleteBillAction(
       return ok(normalizeBillRow(deleted));
     } catch {
       return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+const billPaymentReturning = {
+  id: finBillPayments.id,
+  billId: finBillPayments.billId,
+  billName: finBillPayments.billName,
+  amountVnd: finBillPayments.amountVnd,
+  dueDate: finBillPayments.dueDate,
+  paidAt: finBillPayments.paidAt,
+  transactionId: finBillPayments.transactionId,
+  createdAt: finBillPayments.createdAt,
+};
+
+function normalizeBillPaymentRow(row: {
+  id: string;
+  billId: string | null;
+  billName: string;
+  amountVnd: number;
+  dueDate: string;
+  paidAt: Date;
+  transactionId: string | null;
+  createdAt: Date;
+}): BillPaymentRow {
+  return {
+    id: row.id,
+    billId: row.billId,
+    billName: row.billName,
+    amountVnd: Number(row.amountVnd),
+    dueDate: row.dueDate,
+    paidAt: row.paidAt,
+    transactionId: row.transactionId,
+    createdAt: row.createdAt,
+  };
+}
+
+class BillPayRuleError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BillPayRuleError";
+  }
+}
+
+/**
+ * Đánh dấu đã trả một Hóa đơn định kỳ trong một giao dịch DB nguyên tử (Story 3.6, FR-23, AD-1, AD-2, AD-3):
+ * - Khóa tư vấn `pg_advisory_xact_lock(hashtext("${userId}:bill:${billId}"))` để chặn trả trùng từ nhiều tab/request song song.
+ * - Kiểm Hóa đơn thuộc người dùng (`ownedById`) và kỳ `due_date = bill.nextDue` chưa được trả (nếu đã trả, từ chối `"Kỳ này đã được đánh dấu đã trả"`).
+ * - Ghi một dòng vào `fin_bill_payments` với `billName = bill.name`, `amountVnd = bill.amountVnd`, `dueDate = bill.nextDue`.
+ * - Nếu `expense` không null: kiểm Ví (`accountId`) và Danh mục (`categoryId`) thuộc người dùng, đang hoạt động (`archived_at IS NULL`) và Danh mục có `kind === "expense"`;
+ *   chèn Giao dịch chi (`fin_transactions`) với `billPaymentId = payment.id` và gắn `payment.transactionId = tx.id`.
+ * - Dời `bill.nextDue` đúng 1 kỳ bằng `nextDueDate(bill.nextDue, bill.recurrence)`.
+ * - Bất kỳ lỗi nào ở giữa đều ném ngoại lệ để rollback toàn bộ giao dịch DB, không để lại dữ liệu dở dang.
+ */
+export async function payBillAction(
+  input: unknown,
+): Promise<
+  ActionResult<{
+    bill: BillRow;
+    payment: BillPaymentRow;
+  }>
+> {
+  return safeAction(async (user) => {
+    const parsed = payBillSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    const { billId, expense } = parsed.data;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:bill:${billId}`}))`,
+        );
+
+        const [billRow] = await tx
+          .select(billReturning)
+          .from(finBills)
+          .where(ownedById(finBills, user.id, billId));
+
+        if (!billRow) {
+          throw new BillPayRuleError(t("common.errors.notFound"));
+        }
+
+        const bill = normalizeBillRow(billRow);
+
+        const [existingPayment] = await tx
+          .select({ id: finBillPayments.id })
+          .from(finBillPayments)
+          .where(
+            and(
+              ownedBy(finBillPayments, user.id),
+              eq(finBillPayments.billId, bill.id),
+              eq(finBillPayments.dueDate, bill.nextDue),
+            ),
+          )
+          .limit(1);
+
+        if (existingPayment) {
+          throw new BillPayRuleError(
+            t("finance.bills.pay.alreadyPaidError"),
+          );
+        }
+
+        // 1. Chèn lần trả trước (để có payment.id cho FK fin_transactions.bill_payment_id)
+        const [insertedPayment] = await tx
+          .insert(finBillPayments)
+          .values({
+            userId: user.id,
+            billId: bill.id,
+            billName: bill.name,
+            amountVnd: bill.amountVnd,
+            dueDate: bill.nextDue,
+            paidAt: new Date(),
+            transactionId: null,
+          })
+          .returning(billPaymentReturning);
+
+        if (!insertedPayment) {
+          throw new BillPayRuleError(t("finance.toasts.saveFailed"));
+        }
+
+        let finalPayment = insertedPayment;
+
+        // 2. Nếu người dùng chọn "Ghi giao dịch", kiểm Ví + Danh mục chi đang hoạt động và chèn Giao dịch chi trong CÙNG giao dịch DB
+        if (expense !== null) {
+          const [[walletRow], [categoryRow]] = await Promise.all([
+            tx
+              .select(walletReturning)
+              .from(finAccounts)
+              .where(ownedById(finAccounts, user.id, expense.accountId)),
+            tx
+              .select(categoryReturning)
+              .from(finCategories)
+              .where(ownedById(finCategories, user.id, expense.categoryId)),
+          ]);
+
+          if (!walletRow || !categoryRow) {
+            throw new BillPayRuleError(t("common.errors.notFound"));
+          }
+
+          if (
+            walletRow.archivedAt !== null ||
+            categoryRow.archivedAt !== null
+          ) {
+            throw new BillPayRuleError(
+              t("finance.errors.archivedItemNotAllowed"),
+            );
+          }
+
+          if (categoryRow.kind !== "expense") {
+            throw new BillPayRuleError(
+              t("finance.errors.categoryKindMismatch"),
+            );
+          }
+
+          const [createdTx] = await tx
+            .insert(finTransactions)
+            .values({
+              userId: user.id,
+              accountId: expense.accountId,
+              categoryId: expense.categoryId,
+              kind: "expense",
+              amountVnd: expense.amountVnd,
+              date: expense.date,
+              note: bill.name,
+              billPaymentId: insertedPayment.id,
+            })
+            .returning({ id: finTransactions.id });
+
+          if (!createdTx) {
+            throw new BillPayRuleError(t("finance.toasts.saveFailed"));
+          }
+
+          const [updatedPayment] = await tx
+            .update(finBillPayments)
+            .set({ transactionId: createdTx.id })
+            .where(ownedById(finBillPayments, user.id, insertedPayment.id))
+            .returning(billPaymentReturning);
+
+          if (!updatedPayment) {
+            throw new BillPayRuleError(t("finance.toasts.saveFailed"));
+          }
+          finalPayment = updatedPayment;
+        }
+
+        // 3. Dời hạn kế tiếp của Hóa đơn đúng 1 kỳ
+        const advancedDue = nextDueDate(bill.nextDue, bill.recurrence);
+        const [updatedBill] = await tx
+          .update(finBills)
+          .set({
+            nextDue: advancedDue,
+            updatedAt: new Date(),
+          })
+          .where(ownedById(finBills, user.id, bill.id))
+          .returning(billReturning);
+
+        if (!updatedBill) {
+          throw new BillPayRuleError(t("finance.toasts.saveFailed"));
+        }
+
+        return {
+          bill: normalizeBillRow(updatedBill),
+          payment: normalizeBillPaymentRow(finalPayment),
+        };
+      });
+
+      await revalidateFinancePage();
+      return ok(result);
+    } catch (err) {
+      if (err instanceof BillPayRuleError) {
+        return fail(err.message);
+      }
+      if (
+        typeof err === "object" &&
+        err !== null &&
+        "code" in err &&
+        (err as { code?: unknown }).code === "23505"
+      ) {
+        return fail(t("finance.bills.pay.alreadyPaidError"));
+      }
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Hoàn tác một lần đánh dấu đã trả Hóa đơn trong vòng 6 giây (Story 3.6, FR-23, AD-1, UX-DR9):
+ * - Chỉ cho phép Hoàn tác khi Hóa đơn gốc vẫn còn tồn tại thuộc người dùng và `bill.nextDue` hiện tại
+ *   đúng bằng `nextDueDate(payment.dueDate, bill.recurrence)` (nếu hạn đã bị sửa hoặc đã trả thêm kỳ sau hoặc hóa đơn đã bị xóa thì từ chối `"Không thể hoàn tác nữa"`).
+ * - Trong một giao dịch DB: đặt lại `bill.nextDue = payment.dueDate`, xóa hẳn Giao dịch chi đã tạo kèm (nếu có) và xóa hẳn dòng `fin_bill_payments`.
+ */
+export async function undoBillPaymentAction(
+  input: unknown,
+): Promise<ActionResult<{ bill: BillRow }>> {
+  return safeAction(async (user) => {
+    const rawId =
+      typeof input === "object" && input !== null && "paymentId" in input
+        ? (input as { paymentId?: unknown }).paymentId
+        : input;
+    const parsed = undoBillPaymentSchema.safeParse({ paymentId: rawId });
+    if (!parsed.success) {
+      return fail(t("finance.bills.pay.cannotUndoError"));
+    }
+
+    try {
+      const restoredBill = await db.transaction(async (tx) => {
+        const [paymentRow] = await tx
+          .select(billPaymentReturning)
+          .from(finBillPayments)
+          .where(ownedById(finBillPayments, user.id, parsed.data.paymentId));
+
+        if (!paymentRow || !paymentRow.billId) {
+          throw new BillPayRuleError(t("finance.bills.pay.cannotUndoError"));
+        }
+
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:bill:${paymentRow.billId}`}))`,
+        );
+
+        const [billRow] = await tx
+          .select(billReturning)
+          .from(finBills)
+          .where(ownedById(finBills, user.id, paymentRow.billId));
+
+        if (!billRow) {
+          throw new BillPayRuleError(t("finance.bills.pay.cannotUndoError"));
+        }
+
+        const bill = normalizeBillRow(billRow);
+        const expectedCurrentNextDue = nextDueDate(
+          paymentRow.dueDate,
+          bill.recurrence,
+        );
+
+        if (bill.nextDue !== expectedCurrentNextDue) {
+          throw new BillPayRuleError(t("finance.bills.pay.cannotUndoError"));
+        }
+
+        // 1. Đặt lại next_due về due_date cũ của lần trả
+        const [revertedBill] = await tx
+          .update(finBills)
+          .set({
+            nextDue: paymentRow.dueDate,
+            updatedAt: new Date(),
+          })
+          .where(ownedById(finBills, user.id, bill.id))
+          .returning(billReturning);
+
+        if (!revertedBill) {
+          throw new BillPayRuleError(t("finance.bills.pay.cannotUndoError"));
+        }
+
+        // 2. Xóa hẳn lần trả (nhờ FK ON DELETE SET NULL sẽ tự gỡ liên kết trước khi xóa giao dịch)
+        await tx
+          .delete(finBillPayments)
+          .where(ownedById(finBillPayments, user.id, paymentRow.id));
+
+        // 3. Nếu lần trả có tạo kèm một Giao dịch chi, xóa hẳn Giao dịch đó
+        if (paymentRow.transactionId) {
+          await tx
+            .delete(finTransactions)
+            .where(
+              ownedById(finTransactions, user.id, paymentRow.transactionId),
+            );
+        }
+
+        return normalizeBillRow(revertedBill);
+      });
+
+      await revalidateFinancePage();
+      return ok({ bill: restoredBill });
+    } catch (err) {
+      if (err instanceof BillPayRuleError) {
+        return fail(err.message);
+      }
+      return fail(t("finance.bills.pay.cannotUndoError"));
     }
   });
 }

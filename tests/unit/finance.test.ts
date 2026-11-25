@@ -8,11 +8,13 @@ import {
   categoryMatchesKind,
   DEFAULT_CATEGORIES,
   describeBill,
+  describeBillPayment,
   describeBudget,
   formatAmountInput,
   groupBills,
   groupTransactionsByDate,
   isDuplicateName,
+  isPaidInMonth,
   monthRange,
   nextDueDate,
   normalizeFinanceName,
@@ -30,8 +32,10 @@ import {
   deleteBillSchema,
   parseFinanceMonthView,
   parseFinanceTab,
+  payBillSchema,
   removeBudgetSchema,
   transactionSchema,
+  undoBillPaymentSchema,
   updateBillSchema,
   updateCategorySchema,
   updateTransactionSchema,
@@ -873,5 +877,156 @@ describe("Story 3.5 (FR-22): nextDueDate, groupBills, describeBill, parseFinance
       }).success,
     ).toBe(true);
     expect(deleteBillSchema.safeParse({ id: billId }).success).toBe(true);
+  });
+});
+
+describe("Story 3.6 (FR-23): isPaidInMonth, describeBillPayment, groupBills(payments), payBillSchema, undoBillPaymentSchema", () => {
+  it("isPaidInMonth kiểm đúng ranh giới tháng theo múi giờ người dùng (Asia/Ho_Chi_Minh UTC+7)", () => {
+    // 2026-10-31T17:00:00Z là 2026-11-01 00:00:00 giờ Việt Nam -> thuộc tháng 2026-11
+    expect(
+      isPaidInMonth(
+        new Date("2026-10-31T17:00:00Z"),
+        "2026-11",
+        "Asia/Ho_Chi_Minh",
+      ),
+    ).toBe(true);
+    expect(
+      isPaidInMonth(
+        new Date("2026-10-31T16:59:59Z"),
+        "2026-11",
+        "Asia/Ho_Chi_Minh",
+      ),
+    ).toBe(false);
+
+    // 2026-11-30T16:59:59Z là 2026-11-30 23:59:59 giờ Việt Nam -> vẫn thuộc tháng 2026-11
+    expect(
+      isPaidInMonth(
+        new Date("2026-11-30T16:59:59Z"),
+        "2026-11",
+        "Asia/Ho_Chi_Minh",
+      ),
+    ).toBe(true);
+    expect(
+      isPaidInMonth(
+        new Date("2026-11-30T17:00:00Z"),
+        "2026-11",
+        "Asia/Ho_Chi_Minh",
+      ),
+    ).toBe(false);
+  });
+
+  it("describeBillPayment và groupBills(bills, today, payments) sắp nhóm Đã trả theo paidAt giảm dần và ghép nhãn đã ghi chi / bỏ qua ghi chi", () => {
+    const p1 = {
+      id: "pay-1",
+      billId: "b-1",
+      billName: "Bảo hiểm xe",
+      amountVnd: 2_400_000,
+      dueDate: "2026-11-10",
+      paidAt: new Date("2026-11-10T08:00:00Z"),
+      transactionId: null,
+      createdAt: new Date("2026-11-10T08:00:00Z"),
+    };
+    const p2 = {
+      id: "pay-2",
+      billId: "b-2",
+      billName: "Tiền nước",
+      amountVnd: 180_000,
+      dueDate: "2026-11-20",
+      paidAt: new Date("2026-11-24T09:00:00Z"),
+      transactionId: "tx-123",
+      createdAt: new Date("2026-11-24T09:00:00Z"),
+    };
+
+    const grouped = groupBills([], "2026-11-25", [p1, p2]);
+    expect(grouped.paid.map((p) => p.id)).toEqual(["pay-2", "pay-1"]);
+
+    const descRecorded = describeBillPayment(
+      p2,
+      "2026-11-25",
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(descRecorded).toMatchObject({
+      recordedExpense: true,
+      modeLabel: "đã ghi chi",
+      paidDateShort: "24/11",
+      dueDateShort: "20/11",
+      subtitle: "Trả 24/11 · kỳ hạn 20/11 · đã ghi chi",
+      amountText: "180.000đ",
+    });
+
+    const descSkipped = describeBillPayment(
+      p1,
+      "2026-11-25",
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(descSkipped).toMatchObject({
+      recordedExpense: false,
+      modeLabel: "bỏ qua ghi chi",
+      paidDateShort: "10/11",
+      dueDateShort: "10/11",
+      subtitle: "Trả 10/11 · kỳ hạn 10/11 · bỏ qua ghi chi",
+      amountText: "2.400.000đ",
+    });
+  });
+
+  it("payBillSchema và undoBillPaymentSchema kiểm cả 2 chế độ Ghi giao dịch (expense != null) và Bỏ qua (expense = null)", () => {
+    const billId = "11111111-1111-4111-8111-111111111111";
+    const catId = "22222222-2222-4222-8222-222222222222";
+    const accId = "33333333-3333-4333-8333-333333333333";
+
+    expect(
+      payBillSchema.safeParse({
+        billId,
+        expense: null,
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        billId,
+        expense: null,
+      },
+    });
+
+    expect(
+      payBillSchema.safeParse({
+        billId,
+        expense: {
+          amountVnd: "1.250.000",
+          categoryId: catId,
+          accountId: accId,
+          date: "2026-11-25",
+        },
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        billId,
+        expense: {
+          amountVnd: 1_250_000,
+          categoryId: catId,
+          accountId: accId,
+          date: "2026-11-25",
+        },
+      },
+    });
+
+    expect(
+      payBillSchema.safeParse({
+        billId,
+        expense: {
+          amountVnd: 0,
+          categoryId: catId,
+          accountId: accId,
+          date: "2026-11-25",
+        },
+      }).success,
+    ).toBe(false);
+
+    expect(undoBillPaymentSchema.safeParse({ paymentId: billId }).success).toBe(
+      true,
+    );
+    expect(
+      undoBillPaymentSchema.safeParse({ paymentId: "not-uuid" }).success,
+    ).toBe(false);
   });
 });

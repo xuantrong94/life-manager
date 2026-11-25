@@ -155,3 +155,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0031](epic-3-thu-chi-va-hoa-don/story-3.5-hoa-don-dinh-ky/feat-0031-thu-chi-hoa-don-dinh-ky-tab-hoa-don-them-sua-xoa-n.md) | feat | done | 14/14 | FR-22 | Thu chi: Hóa đơn định kỳ (tab Hóa đơn, thêm/sửa/xóa, nhóm Quá hạn / Sắp đến hạn / Đã trả, hàm kỳ kế tiếp) |
+
+### Story 3.6 — Trả hóa đơn
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0032](epic-3-thu-chi-va-hoa-don/story-3.6-tra-hoa-don/feat-0032-thu-chi-tra-hoa-don-nut-da-tra-sheet-ghi-giao-dich.md) | feat | done | 14/14 | FR-23 | Thu chi: Trả hóa đơn (nút Đã trả, sheet ghi giao dịch chi, dời hạn 1 kỳ, nhóm Đã trả, Hoàn tác) |

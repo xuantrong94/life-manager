@@ -1,15 +1,18 @@
 import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import {
   finAccounts,
+  finBillPayments,
   finBills,
   finBudgets,
   finCategories,
   finTransactions,
 } from "@/db/schema";
+import { DEFAULT_TIMEZONE } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
 import {
+  type BillPaymentRow,
   type BillRecurrence,
   type BillRow,
   type BudgetRow,
@@ -21,6 +24,7 @@ import {
   type CategoryKind,
   type CategoryRecord,
   DEFAULT_CATEGORIES,
+  isPaidInMonth,
   type MonthSummary,
   monthRange,
   percentOfTotal,
@@ -801,4 +805,71 @@ export async function listBills(userId: string): Promise<BillRow[]> {
     .where(ownedBy(finBills, userId))
     .orderBy(asc(finBills.nextDue), asc(finBills.name));
   return rows.map(normalizeBillRow);
+}
+
+const billPaymentSelectFields = {
+  id: finBillPayments.id,
+  billId: finBillPayments.billId,
+  billName: finBillPayments.billName,
+  amountVnd: finBillPayments.amountVnd,
+  dueDate: finBillPayments.dueDate,
+  paidAt: finBillPayments.paidAt,
+  transactionId: finBillPayments.transactionId,
+  createdAt: finBillPayments.createdAt,
+};
+
+function normalizeBillPaymentRow(row: {
+  id: string;
+  billId: string | null;
+  billName: string;
+  amountVnd: number;
+  dueDate: string;
+  paidAt: Date;
+  transactionId: string | null;
+  createdAt: Date;
+}): BillPaymentRow {
+  return {
+    id: row.id,
+    billId: row.billId,
+    billName: row.billName,
+    amountVnd: Number(row.amountVnd),
+    dueDate: row.dueDate,
+    paidAt: row.paidAt,
+    transactionId: row.transactionId,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Lấy các lần trả Hóa đơn (`fin_bill_payments`) của người dùng `userId` có thời điểm trả (`paid_at`)
+ * rơi vào tháng `month` (`YYYY-MM`) theo múi giờ người dùng (`tz`, mặc định `DEFAULT_TIMEZONE`),
+ * sắp theo `paid_at` giảm dần rồi `created_at` giảm dần (Story 3.6, FR-23, AD-1, AD-4).
+ */
+export async function listBillPaymentsInMonth(
+  userId: string,
+  month: string,
+  tz: string = DEFAULT_TIMEZONE,
+): Promise<BillPaymentRow[]> {
+  const { from, to } = monthRange(month);
+  // Mở rộng cửa sổ UTC 2 ngày hai đầu rồi lọc chính xác bằng isPaidInMonth(paidAt, month, tz)
+  const lowerBound = new Date(`${from}T00:00:00Z`);
+  lowerBound.setUTCDate(lowerBound.getUTCDate() - 2);
+  const upperBound = new Date(`${to}T23:59:59.999Z`);
+  upperBound.setUTCDate(upperBound.getUTCDate() + 2);
+
+  const rows = await db
+    .select(billPaymentSelectFields)
+    .from(finBillPayments)
+    .where(
+      and(
+        ownedBy(finBillPayments, userId),
+        gte(finBillPayments.paidAt, lowerBound),
+        lte(finBillPayments.paidAt, upperBound),
+      ),
+    )
+    .orderBy(desc(finBillPayments.paidAt), desc(finBillPayments.createdAt));
+
+  return rows
+    .map(normalizeBillPaymentRow)
+    .filter((item) => isPaidInMonth(item.paidAt, month, tz));
 }

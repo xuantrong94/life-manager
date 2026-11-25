@@ -14,6 +14,7 @@ import {
   getBudgetsForMonth,
   getExpenseByCategory,
   getMonthSummary,
+  listBillPaymentsInMonth,
   listBills,
   listCategories,
   listTransactionsInMonth,
@@ -221,7 +222,12 @@ async function FinancePageContent({
   }
 
   if (activeTab === "bills") {
-    const bills = await listBills(user.id);
+    const [bills, paymentsInMonth, wallets, categories] = await Promise.all([
+      listBills(user.id),
+      listBillPaymentsInMonth(user.id, currentMonth),
+      listWallets(user.id),
+      listCategories(user.id),
+    ]);
     return (
       <div className="mx-auto w-full max-w-[640px]">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
@@ -232,7 +238,13 @@ async function FinancePageContent({
           monthView={monthView}
           currentMonth={currentMonth}
         />
-        <BillList bills={bills} today={today} />
+        <BillList
+          bills={bills}
+          paymentsInMonth={paymentsInMonth}
+          wallets={wallets}
+          categories={categories}
+          today={today}
+        />
       </div>
     );
   }

@@ -241,10 +241,10 @@ Là người dùng, tôi theo dõi hóa đơn định kỳ để không trễ h�
 - **Cho** hàm tính kỳ kế tiếp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở tháng 28–31 ngày và năm nhuận *(đã làm ở `feat-0031` qua `nextDueDate(due, recurrence, anchorDay?)` trong `src/features/finance/logic.ts`)*.
 
 ### Story 3.6 — Trả hóa đơn *(FR-23)*
-Là người dùng, tôi đánh dấu đã trả để hạn tự dời sang kỳ sau. *Bảng/migration: `fin_bill_payments`.*
-- **Cho** một Hóa đơn, **khi** đánh dấu đã trả, **thì** ghi lần trả, tùy chọn tạo Giao dịch chi tương ứng và dời hạn sang kỳ kế tiếp trong một thao tác nguyên tử.
-- **Cho** bottom sheet "Ghi giao dịch chi … ?", **khi** chọn "Bỏ qua", **thì** chỉ đánh dấu đã trả, không tạo Giao dịch.
-- **Cho** lỗi giữa chừng, **khi** lưu thất bại, **thì** không có thay đổi dở dang.
+Là người dùng, tôi đánh dấu đã trả để hạn tự dời sang kỳ sau. *Bảng/migration: `fin_bill_payments` (`0012`).* *(Đã làm ở `feat-0032`.)*
+- **Cho** một Hóa đơn, **khi** đánh dấu đã trả, **thì** ghi lần trả, tùy chọn tạo Giao dịch chi tương ứng và dời hạn sang kỳ kế tiếp trong một thao tác nguyên tử *(đã làm ở `feat-0032` qua `payBillAction` với `pg_advisory_xact_lock`, chỉ mục duy nhất từng phần `(bill_id, due_date)` trên `fin_bill_payments`, gắn `bill_payment_id` vào `fin_transactions`, dời hạn đúng 1 kỳ bằng `nextDueDate` và nút Hoàn tác 6 giây `undoBillPaymentAction`)*.
+- **Cho** bottom sheet "Ghi giao dịch chi … ?", **khi** chọn "Bỏ qua", **thì** chỉ đánh dấu đã trả, không tạo Giao dịch *(đã làm ở `feat-0032` qua `BillPaySheet` với hai nút `"Ghi giao dịch"` và `"Bỏ qua"`, hiển thị các lần trả trong tháng ở nhóm `"Đã trả · N trong tháng này"` kèm nhãn chữ `"đã ghi chi"` / `"bỏ qua ghi chi"`)*.
+- **Cho** lỗi giữa chừng, **khi** lưu thất bại, **thì** không có thay đổi dở dang *(đã làm ở `feat-0032` trong một giao dịch DB nguyên tử `db.transaction`, tự động rollback khi Ví/Danh mục không hợp lệ hoặc kỳ đã được trả)*.
 
 ### Story 3.7 — Mục tiêu tiết kiệm *(FR-24)*
 Là người dùng, tôi đặt mục tiêu tiết kiệm để theo dõi mức tích lũy. *Bảng/migration: `fin_savings_goals`.*

@@ -1,4 +1,4 @@
-import { addDays } from "@/lib/dates";
+import { addDays, DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
 
@@ -576,19 +576,51 @@ export function nextDueDate(
   return clampCalendarDate(formatted);
 }
 
+export type BillPaymentRow = {
+  id: string;
+  billId: string | null;
+  billName: string;
+  amountVnd: number;
+  dueDate: string;
+  paidAt: Date;
+  transactionId: string | null;
+  createdAt: Date;
+};
+
 /**
- * Chia danh sách Hóa đơn thành 3 nhóm `overdue` (`nextDue < today`), `upcoming` (`nextDue >= today`), `paid` (rỗng đến Story 3.6);
- * mỗi nhóm sắp theo `nextDue` tăng dần rồi `name` tăng dần theo tiếng Việt (Story 3.5, FR-22, AD-6).
+ * Kiểm tra thời điểm trả hóa đơn `paidAt` (`Date` hoặc chuỗi ngày `YYYY-MM-DD`) có nằm trong tháng `month` (`YYYY-MM`)
+ * theo múi giờ người dùng (`tz`, mặc định `DEFAULT_TIMEZONE`) hay không (Story 3.6, FR-23, AD-4, AD-6).
+ */
+export function isPaidInMonth(
+  paidAt: Date | string,
+  month: string,
+  tz: string = DEFAULT_TIMEZONE,
+): boolean {
+  const localDate =
+    typeof paidAt === "string"
+      ? /^\d{4}-\d{2}-\d{2}/.test(paidAt)
+        ? paidAt.slice(0, 10)
+        : toLocalDate(new Date(paidAt), tz)
+      : toLocalDate(paidAt, tz);
+  return localDate.slice(0, 7) === month;
+}
+
+/**
+ * Chia danh sách Hóa đơn thành 3 nhóm `overdue` (`nextDue < today`), `upcoming` (`nextDue >= today`),
+ * và `paid` (danh sách các lần trả trong tháng `payments`, sắp theo `paidAt` giảm dần);
+ * hai nhóm `overdue` và `upcoming` sắp theo `nextDue` tăng dần rồi `name` tăng dần theo tiếng Việt (Story 3.5 + 3.6, FR-22, FR-23, AD-6).
  */
 export function groupBills<
   T extends Pick<BillRow, "name" | "nextDue">,
+  P extends Pick<BillPaymentRow, "paidAt"> = BillPaymentRow,
 >(
   bills: readonly T[],
   today: string,
+  payments: readonly P[] = [],
 ): {
   overdue: T[];
   upcoming: T[];
-  paid: T[];
+  paid: P[];
 } {
   const sorted = [...bills].sort((a, b) => {
     if (a.nextDue !== b.nextDue) return a.nextDue.localeCompare(b.nextDue);
@@ -606,10 +638,14 @@ export function groupBills<
     }
   }
 
+  const paid = [...payments].sort(
+    (a, b) => b.paidAt.getTime() - a.paidAt.getTime(),
+  );
+
   return {
     overdue,
     upcoming,
-    paid: [],
+    paid,
   };
 }
 
@@ -690,6 +726,68 @@ export function describeBill(
     statusLabel,
     recurrenceLabel,
     dueShort,
+    subtitle,
+    amountText,
+    ariaLabel,
+  };
+}
+
+/**
+ * Ghép các chuỗi nhãn hiển thị và trợ năng cho một lần trả Hóa đơn (`BillPaymentRow`) trong nhóm Đã trả (Story 3.6, FR-23, AD-6, AD-8):
+ * - `recordedExpense`: `payment.transactionId !== null`
+ * - `modeLabel`: `"đã ghi chi"` hoặc `"bỏ qua ghi chi"`
+ * - `paidDateShort` / `dueDateShort`: `"DD/MM"` (hoặc `"DD/MM/YYYY"` nếu khác năm với `today`)
+ * - `subtitle`: `"Trả 25/11 · kỳ hạn 27/11 · đã ghi chi"`
+ * - `amountText`: `formatVnd(payment.amountVnd)`
+ * - `ariaLabel`: nhãn đầy đủ cho trình đọc màn hình.
+ */
+export function describeBillPayment(
+  payment: Pick<
+    BillPaymentRow,
+    "billName" | "amountVnd" | "dueDate" | "paidAt" | "transactionId"
+  >,
+  today: string,
+  tz: string = DEFAULT_TIMEZONE,
+): {
+  recordedExpense: boolean;
+  modeLabel: string;
+  paidLocalDate: string;
+  paidDateShort: string;
+  dueDateShort: string;
+  subtitle: string;
+  amountText: string;
+  ariaLabel: string;
+} {
+  const paidLocalDate = toLocalDate(payment.paidAt, tz);
+  const [todayY] = today.split("-");
+
+  const [pY, pM, pD] = paidLocalDate.split("-");
+  const paidDateShort =
+    pY && todayY && pY !== todayY ? `${pD}/${pM}/${pY}` : `${pD}/${pM}`;
+
+  const [dY, dM, dD] = payment.dueDate.split("-");
+  const dueDateShort =
+    dY && todayY && dY !== todayY ? `${dD}/${dM}/${dY}` : `${dD}/${dM}`;
+
+  const recordedExpense = payment.transactionId !== null;
+  const modeLabel = recordedExpense
+    ? t("finance.bills.pay.recordedLabel")
+    : t("finance.bills.pay.skippedLabel");
+
+  const subtitle = t("finance.bills.pay.paidRowSubtitle")
+    .replace("{paidDate}", paidDateShort)
+    .replace("{dueDate}", dueDateShort)
+    .replace("{mode}", modeLabel);
+
+  const amountText = formatVnd(payment.amountVnd);
+  const ariaLabel = `${payment.billName}: ${amountText} · ${subtitle}`;
+
+  return {
+    recordedExpense,
+    modeLabel,
+    paidLocalDate,
+    paidDateShort,
+    dueDateShort,
     subtitle,
     amountText,
     ariaLabel,

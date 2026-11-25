@@ -421,6 +421,22 @@ export const deleteBillSchema = z.object({
   id: idSchema,
 });
 
+const billPaymentExpenseSchema = z.object({
+  amountVnd: amountVndSchema,
+  categoryId: transactionCategoryIdSchema,
+  accountId: transactionAccountIdSchema,
+  date: transactionDateSchema,
+});
+
+export const payBillSchema = z.object({
+  billId: idSchema,
+  expense: z.union([billPaymentExpenseSchema, z.null()]).optional().transform((v) => v ?? null),
+});
+
+export const undoBillPaymentSchema = z.object({
+  paymentId: idSchema,
+});
+
 export type WalletInput = z.infer<typeof walletSchema>;
 export type UpdateWalletInput = z.infer<typeof updateWalletSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -434,3 +450,5 @@ export type CopyBudgetsInput = z.infer<typeof copyBudgetsSchema>;
 export type BillInput = z.infer<typeof billSchema>;
 export type UpdateBillInput = z.infer<typeof updateBillSchema>;
 export type DeleteBillInput = z.infer<typeof deleteBillSchema>;
+export type PayBillInput = z.infer<typeof payBillSchema>;
+export type UndoBillPaymentInput = z.infer<typeof undoBillPaymentSchema>;
