@@ -1,8 +1,13 @@
 "use server";
 
-import { and, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { finAccounts, finCategories, finTransactions } from "@/db/schema";
+import {
+  finAccounts,
+  finBudgets,
+  finCategories,
+  finTransactions,
+} from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
@@ -17,6 +22,7 @@ import {
   type CategoryRecord,
   categoryMatchesKind,
   isDuplicateName,
+  shiftFinanceMonth,
   type TransactionKind,
   type TransactionRecord,
   type WalletKind,
@@ -24,7 +30,10 @@ import {
 } from "./logic";
 import {
   archiveSchema,
+  budgetSchema,
   categorySchema,
+  copyBudgetsSchema,
+  removeBudgetSchema,
   transactionSchema,
   updateCategorySchema,
   updateTransactionSchema,
@@ -45,7 +54,11 @@ async function revalidateFinancePage() {
 
 function firstErrorMessage(issues: { message: string }[]): string {
   const key = issues[0]?.message;
-  if (key && key.startsWith("finance.errors.")) {
+  if (
+    key &&
+    (key.startsWith("finance.errors.") ||
+      key.startsWith("finance.budgets.errors."))
+  ) {
     return t(key as ViKey);
   }
   if (key === "common.errors.invalidId") {
@@ -680,6 +693,347 @@ export async function restoreTransactionAction(
       );
     } catch {
       return fail(t("finance.toasts.restoreFailed"));
+    }
+  });
+}
+
+/**
+ * Đặt hoặc cập nhật hạn mức Ngân sách tháng (`month` dạng `YYYY-MM`, `categoryId` là `null` cho Tổng hoặc UUID Danh mục chi, `limitVnd` nguyên 1..10^13)
+ * của chính người dùng đang đăng nhập (Story 3.4, FR-20, AD-1, AD-2, AD-3):
+ * - Upsert tuyệt đối, idempotent (không tạo trùng dòng dù gọi lặp hoặc song song, kể cả hạn mức Tổng `category_id IS NULL`).
+ * - Danh mục phải thuộc người dùng, có `kind === "expense"`.
+ * - Nếu đặt mới cho một Danh mục chưa có hạn mức ở tháng đó thì Danh mục phải đang hoạt động (`archived_at IS NULL`);
+ *   nếu Danh mục đã ẩn nhưng tháng đó đã có sẵn hạn mức của Danh mục đó (hoặc truyền `allowArchivedRestore: true` từ Hoàn tác) thì vẫn cho phép cập nhật.
+ */
+export async function setBudgetAction(
+  input: unknown,
+): Promise<
+  ActionResult<{
+    id: string;
+    month: string;
+    categoryId: string | null;
+    limitVnd: number;
+  }>
+> {
+  return safeAction(async (user) => {
+    const allowArchivedRestore =
+      typeof input === "object" &&
+      input !== null &&
+      "allowArchivedRestore" in input &&
+      (input as { allowArchivedRestore?: unknown }).allowArchivedRestore ===
+        true;
+
+    const parsed = budgetSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    const { month, categoryId, limitVnd } = parsed.data;
+    const monthDate = `${month}-01`;
+
+    try {
+      const saved = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:budget:${monthDate}`}))`,
+        );
+
+        if (categoryId !== null) {
+          const [cat] = await tx
+            .select({
+              id: finCategories.id,
+              kind: finCategories.kind,
+              archivedAt: finCategories.archivedAt,
+            })
+            .from(finCategories)
+            .where(ownedById(finCategories, user.id, categoryId));
+
+          if (!cat) {
+            return { error: t("common.errors.notFound") } as const;
+          }
+          if (cat.kind !== "expense") {
+            return {
+              error: t("finance.budgets.errors.categoryExpenseOnly"),
+            } as const;
+          }
+
+          const [existingCatBudget] = await tx
+            .select({ id: finBudgets.id })
+            .from(finBudgets)
+            .where(
+              and(
+                ownedBy(finBudgets, user.id),
+                eq(finBudgets.month, monthDate),
+                eq(finBudgets.categoryId, categoryId),
+              ),
+            );
+
+          if (
+            cat.archivedAt !== null &&
+            !existingCatBudget &&
+            !allowArchivedRestore
+          ) {
+            return { error: t("finance.errors.archivedItemNotAllowed") } as const;
+          }
+
+          if (existingCatBudget) {
+            const [updated] = await tx
+              .update(finBudgets)
+              .set({
+                limitVnd,
+                updatedAt: new Date(),
+              })
+              .where(ownedById(finBudgets, user.id, existingCatBudget.id))
+              .returning({
+                id: finBudgets.id,
+                categoryId: finBudgets.categoryId,
+                limitVnd: finBudgets.limitVnd,
+              });
+            return { data: updated } as const;
+          }
+
+          const [inserted] = await tx
+            .insert(finBudgets)
+            .values({
+              userId: user.id,
+              month: monthDate,
+              categoryId,
+              limitVnd,
+            })
+            .returning({
+              id: finBudgets.id,
+              categoryId: finBudgets.categoryId,
+              limitVnd: finBudgets.limitVnd,
+            });
+          return { data: inserted } as const;
+        }
+
+        // Hạn mức Tổng (categoryId === null)
+        const [existingTotal] = await tx
+          .select({ id: finBudgets.id })
+          .from(finBudgets)
+          .where(
+            and(
+              ownedBy(finBudgets, user.id),
+              eq(finBudgets.month, monthDate),
+              isNull(finBudgets.categoryId),
+            ),
+          );
+
+        if (existingTotal) {
+          const [updated] = await tx
+            .update(finBudgets)
+            .set({
+              limitVnd,
+              updatedAt: new Date(),
+            })
+            .where(ownedById(finBudgets, user.id, existingTotal.id))
+            .returning({
+              id: finBudgets.id,
+              categoryId: finBudgets.categoryId,
+              limitVnd: finBudgets.limitVnd,
+            });
+          return { data: updated } as const;
+        }
+
+        const [inserted] = await tx
+          .insert(finBudgets)
+          .values({
+            userId: user.id,
+            month: monthDate,
+            categoryId: null,
+            limitVnd,
+          })
+          .returning({
+            id: finBudgets.id,
+            categoryId: finBudgets.categoryId,
+            limitVnd: finBudgets.limitVnd,
+          });
+        return { data: inserted } as const;
+      });
+
+      if ("error" in saved && saved.error) {
+        return fail(saved.error);
+      }
+      if (!saved.data) {
+        return fail(t("finance.toasts.saveFailed"));
+      }
+
+      await revalidateFinancePage();
+      return ok({
+        id: saved.data.id,
+        month,
+        categoryId: saved.data.categoryId,
+        limitVnd: Number(saved.data.limitVnd),
+      });
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Bỏ (xóa hẳn) hạn mức Ngân sách Tổng hoặc theo Danh mục của tháng `month` (`YYYY-MM`) của chính người dùng đang đăng nhập,
+ * trả lại `previousLimitVnd` để nút Hoàn tác 6 giây có thể đặt lại đúng hạn mức cũ (Story 3.4, FR-20, AD-1, UX-DR9).
+ */
+export async function removeBudgetAction(
+  input: unknown,
+): Promise<
+  ActionResult<{
+    month: string;
+    categoryId: string | null;
+    previousLimitVnd: number;
+  }>
+> {
+  return safeAction(async (user) => {
+    const parsed = removeBudgetSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    const { month, categoryId } = parsed.data;
+    const monthDate = `${month}-01`;
+
+    try {
+      const whereClause =
+        categoryId === null
+          ? and(
+              ownedBy(finBudgets, user.id),
+              eq(finBudgets.month, monthDate),
+              isNull(finBudgets.categoryId),
+            )
+          : and(
+              ownedBy(finBudgets, user.id),
+              eq(finBudgets.month, monthDate),
+              eq(finBudgets.categoryId, categoryId),
+            );
+
+      const [deleted] = await db
+        .delete(finBudgets)
+        .where(whereClause)
+        .returning({
+          categoryId: finBudgets.categoryId,
+          limitVnd: finBudgets.limitVnd,
+        });
+
+      if (!deleted) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      await revalidateFinancePage();
+      return ok({
+        month,
+        categoryId: deleted.categoryId,
+        previousLimitVnd: Number(deleted.limitVnd),
+      });
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Sao chép các hạn mức Ngân sách từ tháng liền trước sang tháng `month` (`YYYY-MM`) trong một giao dịch DB (Story 3.4, FR-20, AD-1):
+ * - Chỉ thêm các hạn mức còn thiếu ở tháng `month` (không ghi đè hạn mức đã có).
+ * - Chỉ sao chép hạn mức Tổng và các Danh mục chi đang hoạt động (`archived_at IS NULL`) thuộc chính người dùng đó.
+ * - Khi tháng trước không có hạn mức nào, trả lỗi `"Tháng trước chưa đặt ngân sách"`.
+ * - Khi mọi hạn mức hợp lệ của tháng trước đều đã có ở tháng này, trả `{ copiedCount: 0 }`.
+ */
+export async function copyBudgetsFromPreviousMonthAction(
+  input: unknown,
+): Promise<ActionResult<{ copiedCount: number }>> {
+  return safeAction(async (user) => {
+    const parsed = copyBudgetsSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    const { month } = parsed.data;
+    const prevMonth = shiftFinanceMonth(month, -1);
+    if (!prevMonth) {
+      return fail(t("finance.budgets.toasts.prevMonthEmpty"));
+    }
+
+    const monthDate = `${month}-01`;
+    const prevMonthDate = `${prevMonth}-01`;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:budget:${monthDate}`}))`,
+        );
+
+        const prevRows = await tx
+          .select({
+            categoryId: finBudgets.categoryId,
+            limitVnd: finBudgets.limitVnd,
+            categoryKind: finCategories.kind,
+            categoryArchivedAt: finCategories.archivedAt,
+          })
+          .from(finBudgets)
+          .leftJoin(
+            finCategories,
+            and(
+              eq(finBudgets.categoryId, finCategories.id),
+              ownedBy(finCategories, user.id),
+            ),
+          )
+          .where(
+            and(
+              ownedBy(finBudgets, user.id),
+              eq(finBudgets.month, prevMonthDate),
+            ),
+          );
+
+        const eligiblePrev = prevRows.filter((r) => {
+          if (r.categoryId === null) return true;
+          return r.categoryKind === "expense" && r.categoryArchivedAt === null;
+        });
+
+        if (eligiblePrev.length === 0) {
+          return { emptyPrev: true, copiedCount: 0 } as const;
+        }
+
+        const currentRows = await tx
+          .select({
+            categoryId: finBudgets.categoryId,
+          })
+          .from(finBudgets)
+          .where(
+            and(ownedBy(finBudgets, user.id), eq(finBudgets.month, monthDate)),
+          );
+
+        const existingKeys = new Set(
+          currentRows.map((r) => r.categoryId ?? "__total__"),
+        );
+
+        const toInsert = eligiblePrev.filter(
+          (r) => !existingKeys.has(r.categoryId ?? "__total__"),
+        );
+
+        if (toInsert.length > 0) {
+          await tx.insert(finBudgets).values(
+            toInsert.map((r) => ({
+              userId: user.id,
+              month: monthDate,
+              categoryId: r.categoryId,
+              limitVnd: Number(r.limitVnd),
+            })),
+          );
+        }
+
+        return { emptyPrev: false, copiedCount: toInsert.length } as const;
+      });
+
+      if (result.emptyPrev) {
+        return fail(t("finance.budgets.toasts.prevMonthEmpty"));
+      }
+
+      if (result.copiedCount > 0) {
+        await revalidateFinancePage();
+      }
+      return ok({ copiedCount: result.copiedCount });
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
     }
   });
 }

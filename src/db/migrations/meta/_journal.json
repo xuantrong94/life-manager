@@ -71,6 +71,13 @@
       "when": 1795529322457,
       "tag": "0009_volatile_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795534639762,
+      "tag": "0010_windy_jigsaw",
+      "breakpoints": true
     }
   ]
 }

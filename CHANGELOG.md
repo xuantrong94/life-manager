@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Story 3.4 (FR-20, UX-DR7, UX-DR10): Thu chi — Ngân sách tháng (bảng fin_budgets, tab Ngân sách, đặt/sửa/bỏ hạn mức Tổng và Danh mục chi kèm Hoàn tác, cảnh báo vượt danger, Sao chép từ tháng trước) (feat-0030)
 - Story 3.3 (FR-21, UX-DR6): Thu chi — Tổng quan tháng (3 thẻ Tổng thu/Tổng chi/Còn lại, nhãn Vượt thu, phân rã Chi theo danh mục kèm ProgressBar), điều hướng tháng ‹ Hôm nay › và bộ lọc Danh mục/Ví (feat-0029)
 - Hoàn thành Story 3.2 (FR-18): tạo bảng fin_transactions có deleted_at (migration 0009); bổ sung formatAmountInput, signedAmount, groupTransactionsByDate, categoryMatchesKind, pickDefaultWalletId, transactionSchema, listTransactions và 4 Server Action create/update/delete/restoreTransactionAction; dựng TransactionSheet (ghi nhanh <= 3 thao tác từ nút +), TransactionList, TransactionRowMenu trên tab Giao dịch của /finance. (feat-0028)
 - Hoàn thành Story 3.1 (FR-19, FR-25): hiện thực src/lib/money.ts (formatVnd, formatVndShort, parseVnd bằng số học nguyên BigInt); tạo bảng fin_accounts và fin_categories (migration 0008); gieo lười Ví Tiền mặt và 11 Danh mục mặc định qua ensureFinanceDefaults có advisory lock; dựng trang /finance với 2 tab Ví và Danh mục (thêm, sửa, ẩn/hiện, kiểm trùng tên, chặn ẩn Ví hoạt động cuối cùng). (feat-0027)

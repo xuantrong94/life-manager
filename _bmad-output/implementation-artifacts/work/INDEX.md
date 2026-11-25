@@ -143,3 +143,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0029](epic-3-thu-chi-va-hoa-don/story-3.3-tong-quan-thang-va-danh-sach-giao-dich/feat-0029-thu-chi-tong-quan-thang-va-loc-giao-dich-tab-tong-.md) | feat | done | 12/12 | FR-21 | Thu chi: Tổng quan tháng và lọc Giao dịch (tab Tổng quan, thanh tháng, lọc Danh mục và Ví, chi theo Danh mục) |
+
+### Story 3.4 — Ngân sách tháng
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0030](epic-3-thu-chi-va-hoa-don/story-3.4-ngan-sach-thang/feat-0030-thu-chi-ngan-sach-thang-tab-ngan-sach-han-muc-tong.md) | feat | done | 14/14 | FR-20 | Thu chi: Ngân sách tháng (tab Ngân sách, hạn mức Tổng và theo Danh mục, đã chi / hạn mức, vượt, sao chép tháng trước) |

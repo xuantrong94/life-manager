@@ -1,4 +1,5 @@
-import { formatVnd, parseVnd } from "@/lib/money";
+import { t } from "@/lib/i18n/vi";
+import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
 
 export const CATEGORY_ICONS = [
   "utensils",
@@ -329,13 +330,14 @@ export function percentOfTotal(
 }
 
 /**
- * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3, FR-21, AD-6):
- * - Chỉ giữ `month`, `category`, `wallet` trên hai tab `"overview"` và `"transactions"`.
+ * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3 + 3.4, FR-20, FR-21, AD-6):
+ * - Giữ `month` trên 3 tab theo tháng (`"overview"`, `"transactions"`, `"budgets"`).
+ * - Chỉ giữ `category`, `wallet` trên hai tab `"overview"` và `"transactions"` (tab `"budgets"` tính trên mọi Ví, không dùng lọc).
  * - Khi `tab === "overview"`, bỏ tham số `tab` để URL gọn (`/finance` hoặc `/finance?month=...`).
  * - Khi `currentMonth` được truyền và `month === currentMonth`, bỏ tham số `month` để URL gọn.
  */
 export function buildFinanceHref(
-  tab: "overview" | "transactions" | "wallets" | "categories",
+  tab: "overview" | "transactions" | "budgets" | "wallets" | "categories",
   view?: {
     month?: string | null;
     currentMonth?: string | null;
@@ -347,12 +349,14 @@ export function buildFinanceHref(
   if (tab !== "overview") {
     params.set("tab", tab);
   }
-  if (tab === "overview" || tab === "transactions") {
+  if (tab === "overview" || tab === "transactions" || tab === "budgets") {
     const month = view?.month?.trim();
     const currentMonth = view?.currentMonth?.trim();
     if (month && (!currentMonth || month !== currentMonth)) {
       params.set("month", month);
     }
+  }
+  if (tab === "overview" || tab === "transactions") {
     const categoryId = view?.categoryId?.trim();
     if (categoryId) {
       params.set("category", categoryId);
@@ -364,4 +368,129 @@ export function buildFinanceHref(
   }
   const qs = params.toString();
   return qs ? `/finance?${qs}` : "/finance";
+}
+
+export type BudgetRow = {
+  id: string;
+  categoryId: string | null;
+  name: string;
+  icon: CategoryIcon;
+  color: CategoryColor;
+  archived: boolean;
+  limitVnd: number;
+  spentVnd: number;
+};
+
+/**
+ * Tính trạng thái ngân sách bằng số học nguyên `BigInt` (Story 3.4, FR-20, AD-3, AD-6):
+ * - `percent`: `0..100` (kẹp tối đa `100` để vẽ thanh tiến độ)
+ * - `over`: `spent > limit` (khi `spent === limit` thì `over = false`, `remaining = 0`)
+ * - `overBy`: số tiền vượt (`spent - limit` khi `spent > limit`, ngược lại `0`)
+ * - `remaining`: số tiền còn lại (`limit - spent` khi `spent <= limit`, ngược lại `0`)
+ */
+export function budgetStatus(
+  spentInput: number | bigint,
+  limitInput: number | bigint,
+): {
+  percent: number;
+  over: boolean;
+  overBy: number;
+  remaining: number;
+} {
+  const spentBig =
+    typeof spentInput === "bigint"
+      ? spentInput
+      : Number.isFinite(spentInput)
+        ? BigInt(Math.max(0, Math.trunc(spentInput)))
+        : BigInt(0);
+  const limitBig =
+    typeof limitInput === "bigint"
+      ? limitInput
+      : Number.isFinite(limitInput)
+        ? BigInt(Math.max(0, Math.trunc(limitInput)))
+        : BigInt(0);
+
+  const safeSpent = spentBig < BigInt(0) ? BigInt(0) : spentBig;
+  const safeLimit = limitBig < BigInt(0) ? BigInt(0) : limitBig;
+
+  if (safeLimit === BigInt(0)) {
+    return {
+      percent: 0,
+      over: false,
+      overBy: 0,
+      remaining: 0,
+    };
+  }
+
+  const over = safeSpent > safeLimit;
+  const overByBig = over ? safeSpent - safeLimit : BigInt(0);
+  const remainingBig = over ? BigInt(0) : safeLimit - safeSpent;
+  const percent = over ? 100 : percentOfTotal(safeSpent, safeLimit);
+
+  return {
+    percent,
+    over,
+    overBy: Number(overByBig),
+    remaining: Number(remainingBig),
+  };
+}
+
+/**
+ * Ghép các chuỗi nhãn hiển thị và trợ năng cho một dòng Ngân sách tháng (Story 3.4, FR-20, UX-DR7, AD-6, AD-8):
+ * - `spentShortText` / `spentFullText`: `"Đã chi 6,2tr / 5tr"` / `"Đã chi 6.200.000đ / 5.000.000đ"`
+ * - `statusShortText` / `statusFullText`: `"Vượt 1,2tr"` khi `over = true`, hoặc `"Còn lại 3,3tr"` khi `over = false`
+ * - `progressLabel`: nhãn ngắn hiển thị dưới thanh `ProgressBar` (`"Đã chi 6,2tr / 5tr · Vượt 1,2tr"`)
+ * - `ariaLabel`: nhãn đầy đủ số tiền cho trình đọc màn hình (`"Ăn uống: Đã chi 6.200.000đ / 5.000.000đ · Vượt 1.200.000đ"`).
+ */
+export function describeBudget(
+  row: Pick<BudgetRow, "name" | "spentVnd" | "limitVnd">,
+): {
+  percent: number;
+  over: boolean;
+  overBy: number;
+  remaining: number;
+  spentShortText: string;
+  spentFullText: string;
+  statusShortText: string;
+  statusFullText: string;
+  progressLabel: string;
+  ariaLabel: string;
+} {
+  const status = budgetStatus(row.spentVnd, row.limitVnd);
+
+  const spentShortText = t("finance.budgets.spentOfLimit")
+    .replace("{spent}", formatVndShort(row.spentVnd))
+    .replace("{limit}", formatVndShort(row.limitVnd));
+  const spentFullText = t("finance.budgets.spentOfLimit")
+    .replace("{spent}", formatVnd(row.spentVnd))
+    .replace("{limit}", formatVnd(row.limitVnd));
+
+  const statusShortText = status.over
+    ? t("finance.budgets.overBy").replace(
+        "{amount}",
+        formatVndShort(status.overBy),
+      )
+    : t("finance.budgets.remaining").replace(
+        "{amount}",
+        formatVndShort(status.remaining),
+      );
+  const statusFullText = status.over
+    ? t("finance.budgets.overBy").replace("{amount}", formatVnd(status.overBy))
+    : t("finance.budgets.remaining").replace(
+        "{amount}",
+        formatVnd(status.remaining),
+      );
+
+  const progressLabel = `${spentShortText} · ${statusShortText}`;
+  const ariaLabel = `${row.name}: ${spentFullText} · ${statusFullText}`;
+
+  return {
+    ...status,
+    spentShortText,
+    spentFullText,
+    statusShortText,
+    statusFullText,
+    progressLabel,
+    ariaLabel,
+  };
 }

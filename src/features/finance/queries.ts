@@ -1,8 +1,15 @@
 import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
-import { finAccounts, finCategories, finTransactions } from "@/db/schema";
+import {
+  finAccounts,
+  finBudgets,
+  finCategories,
+  finTransactions,
+} from "@/db/schema";
 import { db } from "@/lib/db";
+import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
 import {
+  type BudgetRow,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
   type CategoryBreakdown,
@@ -14,6 +21,7 @@ import {
   type MonthSummary,
   monthRange,
   percentOfTotal,
+  shiftFinanceMonth,
   type TransactionKind,
   type TransactionRecord,
   type WalletKind,
@@ -572,5 +580,176 @@ export async function listTransactionsInMonth(
     items,
     total,
     truncated: total > items.length,
+  };
+}
+
+/**
+ * Lấy toàn bộ hạn mức Ngân sách của tháng `month` (`YYYY-MM`) kèm số tiền đã chi thực tế (`spentVnd`)
+ * tính trên mọi Ví từ các Giao dịch chi chưa xóa mềm trong tháng (Story 3.4, FR-20, AD-1):
+ * - `total`: hạn mức Tổng ngân sách (`category_id IS NULL`) hoặc `null` nếu tháng chưa đặt hạn mức Tổng.
+ * - `categories`: danh sách hạn mức theo từng Danh mục chi (kể cả Danh mục đã ẩn nếu đã có hạn mức),
+ *   sắp theo `spentVnd` giảm dần rồi `name` tăng dần.
+ * - `previousHasBudgets`: `true` khi tháng liền trước có ít nhất 1 hạn mức còn thiếu ở tháng hiện tại (hỗ trợ nút `"Sao chép từ tháng trước"`).
+ */
+export async function getBudgetsForMonth(
+  userId: string,
+  month: string,
+): Promise<{
+  total: BudgetRow | null;
+  categories: BudgetRow[];
+  previousHasBudgets: boolean;
+}> {
+  const { from, to } = monthRange(month);
+  const prevMonth = shiftFinanceMonth(month, -1);
+  const prevFrom = prevMonth ? `${prevMonth}-01` : null;
+
+  const [budgetRows, expenseRows, prevBudgetRows] = await Promise.all([
+    db
+      .select({
+        id: finBudgets.id,
+        categoryId: finBudgets.categoryId,
+        limitVnd: finBudgets.limitVnd,
+        categoryName: finCategories.name,
+        categoryIcon: finCategories.icon,
+        categoryColor: finCategories.color,
+        categoryArchivedAt: finCategories.archivedAt,
+      })
+      .from(finBudgets)
+      .leftJoin(
+        finCategories,
+        and(
+          eq(finBudgets.categoryId, finCategories.id),
+          ownedBy(finCategories, userId),
+        ),
+      )
+      .where(and(ownedBy(finBudgets, userId), eq(finBudgets.month, from))),
+    db
+      .select({
+        categoryId: finTransactions.categoryId,
+        spentVnd: sql<string>`coalesce(sum(${finTransactions.amountVnd}), 0)`,
+      })
+      .from(finTransactions)
+      .innerJoin(
+        finAccounts,
+        and(
+          eq(finTransactions.accountId, finAccounts.id),
+          ownedBy(finAccounts, userId),
+        ),
+      )
+      .innerJoin(
+        finCategories,
+        and(
+          eq(finTransactions.categoryId, finCategories.id),
+          ownedBy(finCategories, userId),
+        ),
+      )
+      .where(
+        and(
+          ownedBy(finTransactions, userId),
+          isNull(finTransactions.deletedAt),
+          eq(finTransactions.kind, "expense"),
+          gte(finTransactions.date, from),
+          lte(finTransactions.date, to),
+        ),
+      )
+      .groupBy(finTransactions.categoryId),
+    prevFrom
+      ? db
+          .select({
+            categoryId: finBudgets.categoryId,
+            categoryArchivedAt: finCategories.archivedAt,
+            categoryKind: finCategories.kind,
+          })
+          .from(finBudgets)
+          .leftJoin(
+            finCategories,
+            and(
+              eq(finBudgets.categoryId, finCategories.id),
+              ownedBy(finCategories, userId),
+            ),
+          )
+          .where(
+            and(ownedBy(finBudgets, userId), eq(finBudgets.month, prevFrom)),
+          )
+      : Promise.resolve([]),
+  ]);
+
+  const spentByCategory = new Map<string, bigint>();
+  let totalSpentBig = BigInt(0);
+  for (const row of expenseRows) {
+    const val = BigInt(row.spentVnd ?? "0");
+    spentByCategory.set(row.categoryId, val);
+    totalSpentBig += val;
+  }
+
+  let total: BudgetRow | null = null;
+  const categories: BudgetRow[] = [];
+  const currentKeys = new Set<string>();
+
+  for (const row of budgetRows) {
+    if (row.categoryId === null) {
+      currentKeys.add("__total__");
+      total = {
+        id: row.id,
+        categoryId: null,
+        name: t("finance.budgets.totalName"),
+        icon: "wallet",
+        color: "blue",
+        archived: false,
+        limitVnd: Number(row.limitVnd),
+        spentVnd: Number(totalSpentBig),
+      };
+      continue;
+    }
+
+    if (!row.categoryName) {
+      continue;
+    }
+
+    currentKeys.add(row.categoryId);
+    const icon: CategoryIcon = (
+      CATEGORY_ICONS as readonly string[]
+    ).includes(row.categoryIcon ?? "")
+      ? (row.categoryIcon as CategoryIcon)
+      : "sparkles";
+    const color: CategoryColor = (
+      CATEGORY_COLORS as readonly string[]
+    ).includes(row.categoryColor ?? "")
+      ? (row.categoryColor as CategoryColor)
+      : "green";
+    const spentBig = spentByCategory.get(row.categoryId) ?? BigInt(0);
+
+    categories.push({
+      id: row.id,
+      categoryId: row.categoryId,
+      name: row.categoryName,
+      icon,
+      color,
+      archived: row.categoryArchivedAt !== null,
+      limitVnd: Number(row.limitVnd),
+      spentVnd: Number(spentBig),
+    });
+  }
+
+  categories.sort((a, b) => {
+    if (b.spentVnd !== a.spentVnd) return b.spentVnd - a.spentVnd;
+    return a.name.localeCompare(b.name, "vi-VN");
+  });
+
+  // Kiểm tra tháng liền trước có ít nhất 1 hạn mức hợp lệ (Tổng hoặc Danh mục chi đang hoạt động) chưa có ở tháng này
+  const previousHasBudgets = prevBudgetRows.some((p) => {
+    if (p.categoryId === null) {
+      return !currentKeys.has("__total__");
+    }
+    if (p.categoryKind !== "expense" || p.categoryArchivedAt !== null) {
+      return false;
+    }
+    return !currentKeys.has(p.categoryId);
+  });
+
+  return {
+    total,
+    categories,
+    previousHasBudgets,
   };
 }

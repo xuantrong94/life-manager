@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  budgetStatus,
   buildFinanceHref,
   canArchiveWallet,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
   categoryMatchesKind,
   DEFAULT_CATEGORIES,
+  describeBudget,
   formatAmountInput,
   groupTransactionsByDate,
   isDuplicateName,
@@ -18,9 +20,12 @@ import {
 } from "@/features/finance/logic";
 import {
   archiveSchema,
+  budgetSchema,
   categorySchema,
+  copyBudgetsSchema,
   parseFinanceMonthView,
   parseFinanceTab,
+  removeBudgetSchema,
   transactionSchema,
   updateCategorySchema,
   updateTransactionSchema,
@@ -515,5 +520,175 @@ describe("Story 3.3 (FR-21): monthRange, shiftFinanceMonth, percentOfTotal, buil
         categoryId: catId,
       }),
     ).toBe("/finance?tab=categories");
+
+    // Tab budgets giữ month nhưng bỏ lọc category/wallet
+    expect(
+      buildFinanceHref("budgets", {
+        month: "2026-10",
+        currentMonth: "2026-11",
+        categoryId: catId,
+        walletId: walId,
+      }),
+    ).toBe("/finance?tab=budgets&month=2026-10");
+  });
+});
+
+describe("Story 3.4 (FR-20): budgetStatus, describeBudget, parseFinanceTab(budgets), budgetSchema, removeBudgetSchema, copyBudgetsSchema", () => {
+  it("budgetStatus xử lý đúng các ca biên: 0%, trong hạn mức, đúng bằng hạn mức (không vượt) và vượt 1 đồng", () => {
+    // 0% (chưa chi)
+    expect(budgetStatus(0, 2_000_000)).toEqual({
+      percent: 0,
+      over: false,
+      overBy: 0,
+      remaining: 2_000_000,
+    });
+
+    // Trong hạn mức (50%)
+    expect(budgetStatus(1_500_000, 3_000_000)).toEqual({
+      percent: 50,
+      over: false,
+      overBy: 0,
+      remaining: 1_500_000,
+    });
+
+    // Đúng bằng hạn mức -> percent = 100, over = false, remaining = 0
+    expect(budgetStatus(12_000_000, 12_000_000)).toEqual({
+      percent: 100,
+      over: false,
+      overBy: 0,
+      remaining: 0,
+    });
+
+    // Vượt đúng 1 đồng -> over = true, overBy = 1, remaining = 0, percent = 100
+    expect(budgetStatus(5_000_001, 5_000_000)).toEqual({
+      percent: 100,
+      over: true,
+      overBy: 1,
+      remaining: 0,
+    });
+
+    // Vượt ở biên bigint lớn
+    expect(budgetStatus(6_200_000, 5_000_000)).toEqual({
+      percent: 100,
+      over: true,
+      overBy: 1_200_000,
+      remaining: 0,
+    });
+  });
+
+  it("describeBudget ghép đúng chuỗi rút gọn và chuỗi đầy đủ cho trình đọc màn hình ở cả trạng thái Còn lại và Vượt", () => {
+    const within = describeBudget({
+      name: "Tổng ngân sách",
+      spentVnd: 21_700_000,
+      limitVnd: 25_000_000,
+    });
+    expect(within.over).toBe(false);
+    expect(within.spentShortText).toBe("Đã chi 21,7tr / 25tr");
+    expect(within.spentFullText).toBe("Đã chi 21.700.000đ / 25.000.000đ");
+    expect(within.statusShortText).toBe("Còn lại 3,3tr");
+    expect(within.statusFullText).toBe("Còn lại 3.300.000đ");
+    expect(within.ariaLabel).toBe(
+      "Tổng ngân sách: Đã chi 21.700.000đ / 25.000.000đ · Còn lại 3.300.000đ",
+    );
+
+    const over = describeBudget({
+      name: "Ăn uống",
+      spentVnd: 6_200_000,
+      limitVnd: 5_000_000,
+    });
+    expect(over.over).toBe(true);
+    expect(over.spentShortText).toBe("Đã chi 6,2tr / 5tr");
+    expect(over.statusShortText).toBe("Vượt 1,2tr");
+    expect(over.statusFullText).toBe("Vượt 1.200.000đ");
+    expect(over.ariaLabel).toBe(
+      "Ăn uống: Đã chi 6.200.000đ / 5.000.000đ · Vượt 1.200.000đ",
+    );
+  });
+
+  it("parseFinanceTab nhận tab=budgets và budgetSchema / removeBudgetSchema / copyBudgetsSchema kiểm tháng 2000-01..2100-12, categoryId null|uuid, hạn mức 1..10^13", () => {
+    expect(parseFinanceTab({ tab: "budgets" })).toBe("budgets");
+    expect(parseFinanceTab(new URLSearchParams("tab=budgets"))).toBe("budgets");
+
+    const catId = "11111111-1111-4111-8111-111111111111";
+
+    expect(
+      budgetSchema.safeParse({
+        month: "2026-11",
+        categoryId: null,
+        limitVnd: "25.000.000",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        month: "2026-11",
+        categoryId: null,
+        limitVnd: 25_000_000,
+      },
+    });
+
+    expect(
+      budgetSchema.safeParse({
+        month: "2026-11",
+        categoryId: catId,
+        limitVnd: "5tr",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        month: "2026-11",
+        categoryId: catId,
+        limitVnd: 5_000_000,
+      },
+    });
+
+    // Hạn mức 0, âm, rỗng hoặc > 10^13 bị từ chối
+    for (const badLimit of ["", "0", -100, "10.000.000.000.001"]) {
+      const res = budgetSchema.safeParse({
+        month: "2026-11",
+        categoryId: null,
+        limitVnd: badLimit,
+      });
+      expect(res.success).toBe(false);
+    }
+
+    // Tháng ngoài khoảng hoặc sai định dạng bị từ chối
+    expect(
+      budgetSchema.safeParse({
+        month: "1999-12",
+        categoryId: null,
+        limitVnd: 1_000_000,
+      }).success,
+    ).toBe(false);
+    expect(
+      budgetSchema.safeParse({
+        month: "2026-13",
+        categoryId: null,
+        limitVnd: 1_000_000,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      removeBudgetSchema.safeParse({
+        month: "2026-11",
+        categoryId: "",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        month: "2026-11",
+        categoryId: null,
+      },
+    });
+
+    expect(
+      copyBudgetsSchema.safeParse({
+        month: "2026-11",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        month: "2026-11",
+      },
+    });
   });
 });

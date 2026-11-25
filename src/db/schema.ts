@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -9,6 +10,7 @@ import {
   time,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -213,5 +215,31 @@ export const finTransactions = pgTable(
     ),
   ],
 );
+
+export const finBudgets = pgTable(
+  "fin_budgets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    month: date("month").notNull(),
+    categoryId: uuid("category_id").references(() => finCategories.id, {
+      onDelete: "restrict",
+    }),
+    limitVnd: bigint("limit_vnd", { mode: "number" }).notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    index("fin_budgets_user_id_month_idx").on(table.userId, table.month),
+    uniqueIndex("fin_budgets_user_id_month_total_unique")
+      .on(table.userId, table.month)
+      .where(sql`${table.categoryId} IS NULL`),
+    uniqueIndex("fin_budgets_user_id_month_category_unique")
+      .on(table.userId, table.month, table.categoryId)
+      .where(sql`${table.categoryId} IS NOT NULL`),
+  ],
+);
+
 
 

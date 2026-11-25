@@ -23,7 +23,12 @@ const MAX_AMOUNT_VND = 10_000_000_000_000;
 const WALLET_KIND_VALUES: readonly WalletKind[] = ["cash", "bank", "other"];
 const CATEGORY_KIND_VALUES: readonly CategoryKind[] = ["expense", "income"];
 
-export type FinanceTab = "overview" | "transactions" | "wallets" | "categories";
+export type FinanceTab =
+  | "overview"
+  | "transactions"
+  | "budgets"
+  | "wallets"
+  | "categories";
 
 export type FinanceMonthView = {
   month: string;
@@ -56,8 +61,8 @@ function readParam(
 }
 
 /**
- * Đọc tham số URL `?tab=overview|transactions|wallets|categories` trên trang `/finance`:
- * mặc định là `"overview"`, giá trị lạ rơi về `"overview"` (Story 3.3, FR-21).
+ * Đọc tham số URL `?tab=overview|transactions|budgets|wallets|categories` trên trang `/finance`:
+ * mặc định là `"overview"`, giá trị lạ rơi về `"overview"` (Story 3.3 + 3.4, FR-20, FR-21).
  */
 export function parseFinanceTab(
   searchParams:
@@ -67,7 +72,12 @@ export function parseFinanceTab(
     | undefined,
 ): FinanceTab {
   const raw = readParam(searchParams, "tab");
-  if (raw === "transactions" || raw === "wallets" || raw === "categories") {
+  if (
+    raw === "transactions" ||
+    raw === "budgets" ||
+    raw === "wallets" ||
+    raw === "categories"
+  ) {
     return raw;
   }
   return "overview";
@@ -277,6 +287,65 @@ export const updateTransactionSchema = transactionSchema.extend({
   id: idSchema,
 });
 
+function isValidFinanceMonth(value: string): boolean {
+  if (!MONTH_RE.test(value)) return false;
+  const [, monthPart] = value.split("-");
+  const m = Number(monthPart);
+  if (!Number.isInteger(m) || m < 1 || m > 12) return false;
+  return value >= MIN_FINANCE_MONTH && value <= MAX_FINANCE_MONTH;
+}
+
+const budgetMonthSchema = z
+  .string({ error: "finance.budgets.errors.monthInvalid" })
+  .trim()
+  .refine(isValidFinanceMonth, {
+    message: "finance.budgets.errors.monthInvalid",
+  });
+
+const budgetCategoryIdSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    if (v === null || v === undefined) return null;
+    const trimmed = v.trim();
+    return trimmed ? trimmed : null;
+  })
+  .refine((v) => v === null || idSchema.safeParse(v).success, {
+    message: "common.errors.invalidId",
+  });
+
+const budgetLimitVndSchema = z
+  .union([z.number(), z.string()], {
+    error: "finance.budgets.errors.limitRange",
+  })
+  .transform((v) => {
+    if (typeof v === "number") {
+      if (!Number.isInteger(v)) return Number.NaN;
+      return v;
+    }
+    const parsed = parseVnd(v);
+    return parsed === null ? Number.NaN : parsed;
+  })
+  .refine(
+    (v) => Number.isInteger(v) && v >= 1 && v <= MAX_AMOUNT_VND,
+    { message: "finance.budgets.errors.limitRange" },
+  );
+
+export const budgetSchema = z.object({
+  month: budgetMonthSchema,
+  categoryId: budgetCategoryIdSchema,
+  limitVnd: budgetLimitVndSchema,
+});
+
+export const removeBudgetSchema = z.object({
+  month: budgetMonthSchema,
+  categoryId: budgetCategoryIdSchema,
+});
+
+export const copyBudgetsSchema = z.object({
+  month: budgetMonthSchema,
+});
+
 export type WalletInput = z.infer<typeof walletSchema>;
 export type UpdateWalletInput = z.infer<typeof updateWalletSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -284,3 +353,6 @@ export type UpdateCategoryInput = z.infer<typeof updateCategorySchema>;
 export type ArchiveInput = z.infer<typeof archiveSchema>;
 export type TransactionInput = z.infer<typeof transactionSchema>;
 export type UpdateTransactionInput = z.infer<typeof updateTransactionSchema>;
+export type BudgetInput = z.infer<typeof budgetSchema>;
+export type RemoveBudgetInput = z.infer<typeof removeBudgetSchema>;
+export type CopyBudgetsInput = z.infer<typeof copyBudgetsSchema>;

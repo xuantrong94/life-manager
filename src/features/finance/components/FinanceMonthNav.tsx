@@ -11,11 +11,11 @@ import { formatMonthYear } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 type Props = {
-  activeTab: Extract<FinanceTab, "overview" | "transactions">;
+  activeTab: Extract<FinanceTab, "overview" | "transactions" | "budgets">;
   month: string;
   currentMonth: string;
-  categoryId: string | null;
-  walletId: string | null;
+  categoryId?: string | null;
+  walletId?: string | null;
 };
 
 /**

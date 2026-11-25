@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { BudgetList } from "@/features/finance/components/BudgetList";
 import { CategoryList } from "@/features/finance/components/CategoryList";
 import { FinanceFilters } from "@/features/finance/components/FinanceFilters";
 import { FinanceMonthNav } from "@/features/finance/components/FinanceMonthNav";
@@ -9,6 +10,7 @@ import { TransactionList } from "@/features/finance/components/TransactionList";
 import { WalletList } from "@/features/finance/components/WalletList";
 import {
   ensureFinanceDefaults,
+  getBudgetsForMonth,
   getExpenseByCategory,
   getMonthSummary,
   listCategories,
@@ -29,11 +31,12 @@ function FinancePageSkeleton() {
   return (
     <div className="mx-auto w-full max-w-[640px]">
       <Skeleton className="mb-2 h-9 w-36 rounded-lg" />
-      <div className="mt-2 mb-4 flex gap-2">
-        <Skeleton className="h-11 w-24 rounded-pill" />
-        <Skeleton className="h-11 w-24 rounded-pill" />
-        <Skeleton className="h-11 w-20 rounded-pill" />
-        <Skeleton className="h-11 w-28 rounded-pill" />
+      <div className="mt-1 mb-3 flex gap-2 overflow-hidden py-1.5">
+        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
+        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
+        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
+        <Skeleton className="h-11 w-20 shrink-0 rounded-pill" />
+        <Skeleton className="h-11 w-28 shrink-0 rounded-pill" />
       </div>
       <div className="my-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -178,6 +181,37 @@ async function FinancePageContent({
           today={today}
           month={monthView.month}
           truncated={txResult.truncated}
+        />
+      </div>
+    );
+  }
+
+  if (activeTab === "budgets") {
+    const [budgetsData, categories] = await Promise.all([
+      getBudgetsForMonth(user.id, monthView.month),
+      listCategories(user.id),
+    ]);
+    return (
+      <div className="mx-auto w-full max-w-[640px]">
+        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("finance.title")}
+        </h1>
+        <FinanceTabs
+          activeTab="budgets"
+          monthView={monthView}
+          currentMonth={currentMonth}
+        />
+        <FinanceMonthNav
+          activeTab="budgets"
+          month={monthView.month}
+          currentMonth={currentMonth}
+        />
+        <BudgetList
+          month={monthView.month}
+          totalBudget={budgetsData.total}
+          categoryBudgets={budgetsData.categories}
+          previousHasBudgets={budgetsData.previousHasBudgets}
+          categories={categories}
         />
       </div>
     );

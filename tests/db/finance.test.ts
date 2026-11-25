@@ -16,16 +16,20 @@ vi.mock("@/lib/auth", async () => {
 
 import {
   finAccounts,
+  finBudgets,
   finCategories,
   finTransactions,
   users,
 } from "@/db/schema";
 import {
+  copyBudgetsFromPreviousMonthAction,
   createCategoryAction,
   createTransactionAction,
   createWalletAction,
   deleteTransactionAction,
+  removeBudgetAction,
   restoreTransactionAction,
+  setBudgetAction,
   setCategoryArchivedAction,
   setWalletArchivedAction,
   updateCategoryAction,
@@ -34,6 +38,7 @@ import {
 } from "@/features/finance/actions";
 import {
   ensureFinanceDefaults,
+  getBudgetsForMonth,
   getExpenseByCategory,
   getMonthSummary,
   listActiveCategories,
@@ -51,6 +56,7 @@ let B: TestUser;
 
 beforeEach(async () => {
   await db.delete(finTransactions);
+  await db.delete(finBudgets);
   await db.delete(finCategories);
   await db.delete(finAccounts);
   A = await createUser("fin-a");
@@ -939,5 +945,389 @@ describe("Giao dịch (fin_transactions — Story 3.2, FR-18): tạo, sửa, xó
     expect(listRes.total).toBe(505);
     expect(listRes.truncated).toBe(true);
     expect(listRes.items[0]?.note).toBe("TX-505");
+  });
+});
+
+describe("Ngân sách tháng (fin_budgets — Story 3.4, FR-20): đặt/upsert Tổng và Danh mục, đã chi trên mọi Ví, bỏ, Sao chép từ tháng trước và cách ly A/B", () => {
+  it("đặt và upsert không tạo trùng (kể cả Tổng category_id = null), tính đã chi từ mọi Ví (bỏ giao dịch thu, xóa mềm và tháng khác), bỏ hạn mức trả previousLimitVnd", async () => {
+    await ensureFinanceDefaults(A.id);
+    const [cash] = await listActiveWallets(A.id);
+    const bankRes = await createWalletAction({
+      name: "Techcombank",
+      kind: "bank",
+    });
+    const expCats = await listActiveCategories(A.id, "expense");
+    const incCats = await listActiveCategories(A.id, "income");
+    const foodCat = expCats.find((c) => c.name === "Ăn uống");
+    const houseCat = expCats.find((c) => c.name === "Nhà ở");
+    const travelCat = expCats.find((c) => c.name === "Đi lại");
+    const salaryCat = incCats.find((c) => c.name === "Lương");
+    expect(
+      cash &&
+        bankRes.ok &&
+        foodCat &&
+        houseCat &&
+        travelCat &&
+        salaryCat,
+    ).toBeTruthy();
+    if (
+      !cash ||
+      !bankRes.ok ||
+      !foodCat ||
+      !houseCat ||
+      !travelCat ||
+      !salaryCat
+    ) {
+      return;
+    }
+    const bank = bankRes.data;
+
+    // 1. Đặt hạn mức Tổng 2 lần (upsert idempotent, không tạo trùng dòng category_id = null)
+    const total1 = await setBudgetAction({
+      month: "2026-11",
+      categoryId: null,
+      limitVnd: 20_000_000,
+    });
+    const total2 = await setBudgetAction({
+      month: "2026-11",
+      categoryId: null,
+      limitVnd: 25_000_000,
+    });
+    expect(total1.ok && total2.ok).toBe(true);
+    if (total1.ok && total2.ok) {
+      expect(total2.data.id).toBe(total1.data.id);
+      expect(total2.data.limitVnd).toBe(25_000_000);
+    }
+
+    // 2. Đặt hạn mức cho Nhà ở (12tr), Ăn uống (4tr -> rồi cập nhật lên 5tr), Đi lại (2tr, chưa chi)
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: houseCat.id,
+      limitVnd: 12_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+      limitVnd: 4_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+      limitVnd: 5_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: travelCat.id,
+      limitVnd: 2_000_000,
+    });
+
+    // 3. Tạo giao dịch trên cả 2 Ví (Tiền mặt + Techcombank), giao dịch thu, giao dịch tháng khác và giao dịch xóa mềm
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 12_000_000,
+      categoryId: houseCat.id,
+      accountId: bank.id,
+      date: "2026-11-01",
+      note: "Tiền thuê nhà",
+    });
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 4_000_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-10",
+      note: "Đi chợ",
+    });
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 2_200_000,
+      categoryId: foodCat.id,
+      accountId: bank.id,
+      date: "2026-11-20",
+      note: "Liên hoan",
+    });
+    // Giao dịch thu -> không được tính vào spentVnd
+    await createTransactionAction({
+      kind: "income",
+      amountVnd: 30_000_000,
+      categoryId: salaryCat.id,
+      accountId: bank.id,
+      date: "2026-11-05",
+    });
+    // Giao dịch tháng 10 -> không tính vào tháng 11
+    await createTransactionAction({
+      kind: "expense",
+      amountVnd: 900_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-10-31",
+    });
+    // Giao dịch xóa mềm -> không tính vào spentVnd
+    const delTx = await createTransactionAction({
+      kind: "expense",
+      amountVnd: 800_000,
+      categoryId: foodCat.id,
+      accountId: cash.id,
+      date: "2026-11-15",
+    });
+    if (delTx.ok) {
+      await deleteTransactionAction(delTx.data.id);
+    }
+
+    const res = await getBudgetsForMonth(A.id, "2026-11");
+    expect(res.total).toMatchObject({
+      categoryId: null,
+      name: "Tổng ngân sách",
+      limitVnd: 25_000_000,
+      spentVnd: 18_200_000, // 12tr + 4tr + 2,2tr trên cả 2 Ví
+    });
+    expect(
+      res.categories.map((c) => ({
+        name: c.name,
+        limitVnd: c.limitVnd,
+        spentVnd: c.spentVnd,
+      })),
+    ).toEqual([
+      { name: "Nhà ở", limitVnd: 12_000_000, spentVnd: 12_000_000 },
+      { name: "Ăn uống", limitVnd: 5_000_000, spentVnd: 6_200_000 },
+      { name: "Đi lại", limitVnd: 2_000_000, spentVnd: 0 },
+    ]);
+
+    // 4. Bỏ hạn mức Đi lại -> trả về previousLimitVnd = 2.000.000 để Hoàn tác
+    const removed = await removeBudgetAction({
+      month: "2026-11",
+      categoryId: travelCat.id,
+    });
+    expect(removed).toEqual({
+      ok: true,
+      data: {
+        month: "2026-11",
+        categoryId: travelCat.id,
+        previousLimitVnd: 2_000_000,
+      },
+    });
+    const afterRemove = await getBudgetsForMonth(A.id, "2026-11");
+    expect(afterRemove.categories.map((c) => c.name)).toEqual([
+      "Nhà ở",
+      "Ăn uống",
+    ]);
+  });
+
+  it("từ chối Danh mục thu và Danh mục đã ẩn khi đặt mới, nhưng hạn mức đã có của Danh mục sau đó bị ẩn vẫn hiện, sửa và bỏ được", async () => {
+    await ensureFinanceDefaults(A.id);
+    const expCats = await listActiveCategories(A.id, "expense");
+    const incCats = await listActiveCategories(A.id, "income");
+    const foodCat = expCats[0];
+    const travelCat = expCats[1];
+    const salaryCat = incCats[0];
+    expect(foodCat && travelCat && salaryCat).toBeTruthy();
+    if (!foodCat || !travelCat || !salaryCat) return;
+
+    // 1. Đặt hạn mức cho Danh mục thu -> lỗi
+    expect(
+      await setBudgetAction({
+        month: "2026-11",
+        categoryId: salaryCat.id,
+        limitVnd: 10_000_000,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Chỉ đặt ngân sách cho danh mục chi" },
+    });
+
+    // 2. Ẩn Danh mục Đi lại trước khi đặt hạn mức -> đặt mới bị từ chối
+    await setCategoryArchivedAction({ id: travelCat.id, archived: true });
+    expect(
+      await setBudgetAction({
+        month: "2026-11",
+        categoryId: travelCat.id,
+        limitVnd: 1_500_000,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không thể chọn mới mục đã ẩn" },
+    });
+
+    // 3. Đặt hạn mức cho Ăn uống khi đang hoạt động, sau đó ẩn Ăn uống -> vẫn hiện (archived = true), vẫn sửa và bỏ được!
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+      limitVnd: 3_000_000,
+    });
+    await setCategoryArchivedAction({ id: foodCat.id, archived: true });
+
+    const view1 = await getBudgetsForMonth(A.id, "2026-11");
+    expect(view1.categories).toHaveLength(1);
+    expect(view1.categories[0]).toMatchObject({
+      categoryId: foodCat.id,
+      archived: true,
+      limitVnd: 3_000_000,
+    });
+
+    const updatedArchived = await setBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+      limitVnd: 4_500_000,
+    });
+    expect(updatedArchived.ok).toBe(true);
+
+    const removedArchived = await removeBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+    });
+    expect(removedArchived).toEqual({
+      ok: true,
+      data: {
+        month: "2026-11",
+        categoryId: foodCat.id,
+        previousLimitVnd: 4_500_000,
+      },
+    });
+  });
+
+  it("copyBudgetsFromPreviousMonthAction chỉ chèn các dòng còn thiếu, không ghi đè hạn mức đã đặt, idempotent khi gọi nhiều lần và báo lỗi khi tháng trước trống", async () => {
+    await ensureFinanceDefaults(A.id);
+    const expCats = await listActiveCategories(A.id, "expense");
+    const foodCat = expCats[0];
+    const houseCat = expCats[1];
+    expect(foodCat && houseCat).toBeTruthy();
+    if (!foodCat || !houseCat) return;
+
+    // 1. Khi tháng 2026-10 trống -> sao chép sang 2026-11 báo lỗi
+    expect(
+      await copyBudgetsFromPreviousMonthAction({ month: "2026-11" }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Tháng trước chưa đặt ngân sách" },
+    });
+
+    // 2. Đặt hạn mức ở tháng 2026-10: Tổng (20tr), Ăn uống (4tr), Nhà ở (10tr)
+    await setBudgetAction({
+      month: "2026-10",
+      categoryId: null,
+      limitVnd: 20_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-10",
+      categoryId: foodCat.id,
+      limitVnd: 4_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-10",
+      categoryId: houseCat.id,
+      limitVnd: 10_000_000,
+    });
+
+    // Ở tháng 2026-11 đã đặt trước Ăn uống = 5.500.000đ
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: foodCat.id,
+      limitVnd: 5_500_000,
+    });
+
+    const beforeCopy = await getBudgetsForMonth(A.id, "2026-11");
+    expect(beforeCopy.previousHasBudgets).toBe(true);
+
+    // 3. Sao chép từ 2026-10 sang 2026-11 -> chỉ thêm Tổng (20tr) và Nhà ở (10tr), KHÔNG ghi đè Ăn uống (5,5tr)!
+    const copy1 = await copyBudgetsFromPreviousMonthAction({
+      month: "2026-11",
+    });
+    expect(copy1).toEqual({ ok: true, data: { copiedCount: 2 } });
+
+    const afterCopy1 = await getBudgetsForMonth(A.id, "2026-11");
+    expect(afterCopy1.previousHasBudgets).toBe(false);
+    expect(afterCopy1.total?.limitVnd).toBe(20_000_000);
+    expect(
+      afterCopy1.categories.map((c) => ({
+        id: c.categoryId,
+        limitVnd: c.limitVnd,
+      })),
+    ).toEqual(
+      expect.arrayContaining([
+        { id: foodCat.id, limitVnd: 5_500_000 },
+        { id: houseCat.id, limitVnd: 10_000_000 },
+      ]),
+    );
+
+    // 4. Gọi sao chép lần 2 -> idempotent, copiedCount = 0
+    const copy2 = await copyBudgetsFromPreviousMonthAction({
+      month: "2026-11",
+    });
+    expect(copy2).toEqual({ ok: true, data: { copiedCount: 0 } });
+  });
+
+  it("cách ly giữa người dùng A và B cho Ngân sách tháng (AD-1): A không thấy, không sửa, không bỏ, không sao chép hạn mức của B và không dùng được Danh mục của B", async () => {
+    asUser(B);
+    await ensureFinanceDefaults(B.id);
+    const [bCat] = await listActiveCategories(B.id, "expense");
+    expect(bCat).toBeTruthy();
+    if (!bCat) return;
+
+    await setBudgetAction({
+      month: "2026-10",
+      categoryId: null,
+      limitVnd: 30_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: null,
+      limitVnd: 30_000_000,
+    });
+    await setBudgetAction({
+      month: "2026-11",
+      categoryId: bCat.id,
+      limitVnd: 8_000_000,
+    });
+
+    asUser(A);
+    await ensureFinanceDefaults(A.id);
+
+    // 1. A không thấy hạn mức của B
+    const aBudgets = await getBudgetsForMonth(A.id, "2026-11");
+    expect(aBudgets).toEqual({
+      total: null,
+      categories: [],
+      previousHasBudgets: false,
+    });
+
+    // 2. A không đặt được hạn mức gắn Danh mục của B
+    expect(
+      await setBudgetAction({
+        month: "2026-11",
+        categoryId: bCat.id,
+        limitVnd: 2_000_000,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // 3. A không bỏ được hạn mức Tổng hoặc Danh mục của B
+    expect(
+      await removeBudgetAction({
+        month: "2026-11",
+        categoryId: null,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+    expect(
+      await removeBudgetAction({
+        month: "2026-11",
+        categoryId: bCat.id,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    // 4. A sao chép từ tháng 2026-10 không lấy hạn mức của B
+    expect(
+      await copyBudgetsFromPreviousMonthAction({ month: "2026-11" }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Tháng trước chưa đặt ngân sách" },
+    });
   });
 });

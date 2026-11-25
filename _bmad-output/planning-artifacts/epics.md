@@ -229,10 +229,10 @@ Là người dùng, tôi xem tổng thu, chi và còn lại theo tháng để n�
 - **Cho** danh sách Giao dịch, **khi** lọc theo tháng, Danh mục, Ví, **thì** đúng tập; ‹ Hôm nay › đổi tháng *(đã làm ở `feat-0029` qua `FinanceMonthNav`, `FinanceFilters`, `getMonthSummary`, `getExpenseByCategory`, `listTransactionsInMonth` và giữ bộ lọc URL `?month=YYYY-MM&category=<id>&wallet=<id>` khi chuyển qua lại giữa Tổng quan và Giao dịch)*.
 
 ### Story 3.4 — Ngân sách tháng *(FR-20)*
-Là người dùng, tôi đặt ngân sách để biết khi nào chi quá tay. *Phủ: UX-DR7, UX-DR10. Bảng/migration: `fin_budgets`.*
-- **Cho** một tháng, **khi** đặt ngân sách tổng và/hoặc theo Danh mục, **thì** lưu (mỗi tháng và Danh mục một hạn mức).
-- **Cho** chi tiêu trong tháng, **khi** xem, **thì** hiện "đã chi / hạn mức" kèm thanh tiến độ có nhãn chữ.
-- **Cho** chi vượt hạn mức, **khi** hiển thị, **thì** thanh và nhãn đổi `danger` kèm chữ ("Vượt 1,2tr").
+Là người dùng, tôi đặt ngân sách để biết khi nào chi quá tay. *Phủ: UX-DR7, UX-DR10. Bảng/migration: `fin_budgets` (`0010`).* *(Đã làm ở `feat-0030`.)*
+- **Cho** một tháng, **khi** đặt ngân sách tổng và/hoặc theo Danh mục, **thì** lưu (mỗi tháng và Danh mục một hạn mức) *(đã làm ở `feat-0030` trên `/finance?tab=budgets` với 2 chỉ mục duy nhất từng phần trên `fin_budgets`, `setBudgetAction` upsert tuyệt đối, `removeBudgetAction` kèm Hoàn tác 6 giây và `copyBudgetsFromPreviousMonthAction` chỉ thêm dòng thiếu)*.
+- **Cho** chi tiêu trong tháng, **khi** xem, **thì** hiện "đã chi / hạn mức" kèm thanh tiến độ có nhãn chữ *(đã làm ở `feat-0030` qua `getBudgetsForMonth`, `describeBudget`, `BudgetList` và `ProgressBar` hiển thị `"Đã chi X / Y"` + `"Còn lại Z"` kèm nhãn `.sr-only` số đầy đủ)*.
+- **Cho** chi vượt hạn mức, **khi** hiển thị, **thì** thanh và nhãn đổi `danger` kèm chữ ("Vượt 1,2tr") *(đã làm ở `feat-0030` qua `budgetStatus(spent, limit)` khi `spent > limit`, thanh `ProgressBar` đổi `bg-danger` và chữ trạng thái đổi `text-danger font-semibold` `"Vượt …"`)*.
 
 ### Story 3.5 — Hóa đơn định kỳ *(FR-22)*
 Là người dùng, tôi theo dõi hóa đơn định kỳ để không trễ hạn. *Phủ: AR8. Bảng/migration: `fin_bills`.*

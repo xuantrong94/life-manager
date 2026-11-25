@@ -1,0 +1,14 @@
+- [ ] schema.ts: fin_budgets (hai chỉ mục duy nhất từng phần, chỉ mục tháng) + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: BudgetRow, budgetStatus, describeBudget, buildFinanceHref tab budgets + unit test biên (0%, đúng hạn mức, vượt 1 đồng)
+- [ ] finance/schema.ts: tab budgets, budgetSchema, removeBudgetSchema, copyBudgetsSchema + unit test
+- [ ] finance/queries.ts: getBudgetsForMonth (đã chi trong SQL, mọi Ví, ownedBy, bỏ xóa mềm và giao dịch thu)
+- [ ] finance/actions.ts: setBudgetAction (upsert tuyệt đối), removeBudgetAction, copyBudgetsFromPreviousMonthAction (giao dịch, không ghi đè)
+- [ ] BudgetList (thẻ Tổng, hàng Danh mục, ProgressBar danger khi vượt, menu ⋯, Sao chép, EmptyState) và BudgetSheet (hạn mức có phân cách nghìn, chọn Tổng hoặc Danh mục chi)
+- [ ] FinanceTabs 5 tab trong ChipRow; /finance tab Ngân sách, skeleton khớp kích thước
+- [ ] Offline (requiresOnline), lỗi dưới trường, toast Hoàn tác 6 giây khi Bỏ hạn mức
+- [ ] Chuỗi vi.ts cho finance.budgets; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: upsert không trùng (kể cả Tổng), bỏ, Sao chép idempotent, đã chi đúng, cách ly A/B, Danh mục không hợp lệ bị từ chối, Danh mục ẩn đã có hạn mức
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối (kể cả danger), ảnh chụp 375/768/1280 sáng/tối, chữ 200%
+- [ ] epics.md Story 3.4 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate
