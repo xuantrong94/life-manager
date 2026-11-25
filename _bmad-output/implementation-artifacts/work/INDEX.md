@@ -149,3 +149,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0030](epic-3-thu-chi-va-hoa-don/story-3.4-ngan-sach-thang/feat-0030-thu-chi-ngan-sach-thang-tab-ngan-sach-han-muc-tong.md) | feat | done | 14/14 | FR-20 | Thu chi: Ngân sách tháng (tab Ngân sách, hạn mức Tổng và theo Danh mục, đã chi / hạn mức, vượt, sao chép tháng trước) |
+
+### Story 3.5 — Hóa đơn định kỳ
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0031](epic-3-thu-chi-va-hoa-don/story-3.5-hoa-don-dinh-ky/feat-0031-thu-chi-hoa-don-dinh-ky-tab-hoa-don-them-sua-xoa-n.md) | feat | done | 14/14 | FR-22 | Thu chi: Hóa đơn định kỳ (tab Hóa đơn, thêm/sửa/xóa, nhóm Quá hạn / Sắp đến hạn / Đã trả, hàm kỳ kế tiếp) |

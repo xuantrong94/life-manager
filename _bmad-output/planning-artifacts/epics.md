@@ -235,10 +235,10 @@ Là người dùng, tôi đặt ngân sách để biết khi nào chi quá tay. 
 - **Cho** chi vượt hạn mức, **khi** hiển thị, **thì** thanh và nhãn đổi `danger` kèm chữ ("Vượt 1,2tr") *(đã làm ở `feat-0030` qua `budgetStatus(spent, limit)` khi `spent > limit`, thanh `ProgressBar` đổi `bg-danger` và chữ trạng thái đổi `text-danger font-semibold` `"Vượt …"`)*.
 
 ### Story 3.5 — Hóa đơn định kỳ *(FR-22)*
-Là người dùng, tôi theo dõi hóa đơn định kỳ để không trễ hạn. *Phủ: AR8. Bảng/migration: `fin_bills`.*
-- **Cho** Hóa đơn (tên, số tiền, chu kỳ tuần/tháng/năm, hạn kế tiếp), **khi** tạo, **thì** lưu vào `fin_bills`.
-- **Cho** danh sách Hóa đơn, **khi** xem, **thì** chia Sắp đến hạn / Quá hạn / Đã trả.
-- **Cho** hàm tính kỳ kế tiếp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở tháng 28–31 ngày và năm nhuận.
+Là người dùng, tôi theo dõi hóa đơn định kỳ để không trễ hạn. *Phủ: AR8. Bảng/migration: `fin_bills` (`0011`).* *(Đã làm ở `feat-0031`.)*
+- **Cho** Hóa đơn (tên, số tiền, chu kỳ tuần/tháng/năm, hạn kế tiếp), **khi** tạo, **thì** lưu vào `fin_bills` *(đã làm ở `feat-0031` trên `/finance?tab=bills` qua `BillSheet`, `createBillAction` kiểm giới hạn 100 hóa đơn có `pg_advisory_xact_lock`, `updateBillAction` và `deleteBillAction` kèm Hoàn tác 6 giây)*.
+- **Cho** danh sách Hóa đơn, **khi** xem, **thì** chia Sắp đến hạn / Quá hạn / Đã trả *(đã làm ở `feat-0031` qua `groupBills`, `describeBill` và `BillList` với nhóm Quá hạn đứng đầu màu `danger` kèm chữ `"Trễ n ngày"`, Sắp đến hạn `"Hôm nay"` / `"Còn n ngày"`, và Đã trả chờ Story 3.6)*.
+- **Cho** hàm tính kỳ kế tiếp (hàm thuần), **khi** chạy Vitest, **thì** đúng ở tháng 28–31 ngày và năm nhuận *(đã làm ở `feat-0031` qua `nextDueDate(due, recurrence, anchorDay?)` trong `src/features/finance/logic.ts`)*.
 
 ### Story 3.6 — Trả hóa đơn *(FR-23)*
 Là người dùng, tôi đánh dấu đã trả để hạn tự dời sang kỳ sau. *Bảng/migration: `fin_bill_payments`.*

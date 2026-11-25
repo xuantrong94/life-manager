@@ -29,6 +29,10 @@ const TABS: readonly {
     labelKey: "finance.tabs.budgets",
   },
   {
+    key: "bills",
+    labelKey: "finance.tabs.bills",
+  },
+  {
     key: "wallets",
     labelKey: "finance.tabs.wallets",
   },
@@ -39,7 +43,7 @@ const TABS: readonly {
 ];
 
 /**
- * Năm tab chuyển đổi Tổng quan / Giao dịch / Ngân sách / Ví / Danh mục theo URL (`?tab=overview|transactions|budgets|wallets|categories`) trên `/finance` (Story 3.1..3.4, FR-18..FR-21):
+ * Sáu tab chuyển đổi Tổng quan / Giao dịch / Ngân sách / Hóa đơn / Ví / Danh mục theo URL (`?tab=overview|transactions|budgets|bills|wallets|categories`) trên `/finance` (Story 3.1..3.5, FR-18..FR-22):
  * - Bọc trong `ChipRow` cuộn ngang để không xuống dòng trên màn hình hẹp 375px.
  * - Mỗi tab là liên kết cao 44px dùng style chip, tab đang chọn có `aria-current="page"`.
  * - Khi chuyển qua lại giữa các tab theo tháng (Tổng quan, Giao dịch, Ngân sách), giữ nguyên tham số `month` (và giữ `category`, `wallet` giữa Tổng quan và Giao dịch).

@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Story 3.5 (FR-22, AR8): Thu chi — Hóa đơn định kỳ (bảng fin_bills, tab Hóa đơn, thêm/sửa/xóa kèm Hoàn tác 6 giây, nhóm Quá hạn / Sắp đến hạn / Đã trả, hàm thuần nextDueDate) (feat-0031)
 - Story 3.4 (FR-20, UX-DR7, UX-DR10): Thu chi — Ngân sách tháng (bảng fin_budgets, tab Ngân sách, đặt/sửa/bỏ hạn mức Tổng và Danh mục chi kèm Hoàn tác, cảnh báo vượt danger, Sao chép từ tháng trước) (feat-0030)
 - Story 3.3 (FR-21, UX-DR6): Thu chi — Tổng quan tháng (3 thẻ Tổng thu/Tổng chi/Còn lại, nhãn Vượt thu, phân rã Chi theo danh mục kèm ProgressBar), điều hướng tháng ‹ Hôm nay › và bộ lọc Danh mục/Ví (feat-0029)
 - Hoàn thành Story 3.2 (FR-18): tạo bảng fin_transactions có deleted_at (migration 0009); bổ sung formatAmountInput, signedAmount, groupTransactionsByDate, categoryMatchesKind, pickDefaultWalletId, transactionSchema, listTransactions và 4 Server Action create/update/delete/restoreTransactionAction; dựng TransactionSheet (ghi nhanh <= 3 thao tác từ nút +), TransactionList, TransactionRowMenu trên tab Giao dịch của /finance. (feat-0028)

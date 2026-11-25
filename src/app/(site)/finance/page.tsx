@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { BillList } from "@/features/finance/components/BillList";
 import { BudgetList } from "@/features/finance/components/BudgetList";
 import { CategoryList } from "@/features/finance/components/CategoryList";
 import { FinanceFilters } from "@/features/finance/components/FinanceFilters";
@@ -13,6 +14,7 @@ import {
   getBudgetsForMonth,
   getExpenseByCategory,
   getMonthSummary,
+  listBills,
   listCategories,
   listTransactionsInMonth,
   listWallets,
@@ -32,6 +34,7 @@ function FinancePageSkeleton() {
     <div className="mx-auto w-full max-w-[640px]">
       <Skeleton className="mb-2 h-9 w-36 rounded-lg" />
       <div className="mt-1 mb-3 flex gap-2 overflow-hidden py-1.5">
+        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
@@ -213,6 +216,23 @@ async function FinancePageContent({
           previousHasBudgets={budgetsData.previousHasBudgets}
           categories={categories}
         />
+      </div>
+    );
+  }
+
+  if (activeTab === "bills") {
+    const bills = await listBills(user.id);
+    return (
+      <div className="mx-auto w-full max-w-[640px]">
+        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("finance.title")}
+        </h1>
+        <FinanceTabs
+          activeTab="bills"
+          monthView={monthView}
+          currentMonth={currentMonth}
+        />
+        <BillList bills={bills} today={today} />
       </div>
     );
   }

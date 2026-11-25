@@ -1,3 +1,4 @@
+import { addDays } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
 
@@ -330,14 +331,20 @@ export function percentOfTotal(
 }
 
 /**
- * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3 + 3.4, FR-20, FR-21, AD-6):
+ * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3..3.5, FR-20..FR-22, AD-6):
  * - Giữ `month` trên 3 tab theo tháng (`"overview"`, `"transactions"`, `"budgets"`).
- * - Chỉ giữ `category`, `wallet` trên hai tab `"overview"` và `"transactions"` (tab `"budgets"` tính trên mọi Ví, không dùng lọc).
+ * - Chỉ giữ `category`, `wallet` trên hai tab `"overview"` và `"transactions"` (tab `"budgets"`, `"bills"`, `"wallets"`, `"categories"` không dùng lọc).
  * - Khi `tab === "overview"`, bỏ tham số `tab` để URL gọn (`/finance` hoặc `/finance?month=...`).
  * - Khi `currentMonth` được truyền và `month === currentMonth`, bỏ tham số `month` để URL gọn.
  */
 export function buildFinanceHref(
-  tab: "overview" | "transactions" | "budgets" | "wallets" | "categories",
+  tab:
+    | "overview"
+    | "transactions"
+    | "budgets"
+    | "bills"
+    | "wallets"
+    | "categories",
   view?: {
     month?: string | null;
     currentMonth?: string | null;
@@ -491,6 +498,200 @@ export function describeBudget(
     statusShortText,
     statusFullText,
     progressLabel,
+    ariaLabel,
+  };
+}
+
+export type BillRecurrence = "weekly" | "monthly" | "yearly";
+
+export type BillRow = {
+  id: string;
+  name: string;
+  amountVnd: number;
+  recurrence: BillRecurrence;
+  nextDue: string;
+  note: string | null;
+  createdAt: Date;
+};
+
+const MAX_BILL_DATE = "2100-12-31";
+const MIN_BILL_DATE = "2000-01-01";
+const MS_PER_DAY = 86_400_000;
+
+function daysInUtcMonth(year: number, month1To12: number): number {
+  return new Date(Date.UTC(year, month1To12, 0)).getUTCDate();
+}
+
+function clampCalendarDate(value: string): string {
+  if (value < MIN_BILL_DATE) return MIN_BILL_DATE;
+  if (value > MAX_BILL_DATE) return MAX_BILL_DATE;
+  return value;
+}
+
+/**
+ * Tính hạn kỳ kế tiếp từ hạn `due` (`YYYY-MM-DD`) theo chu kỳ `recurrence` (`"weekly" | "monthly" | "yearly"`)
+ * và tham số tùy chọn `anchorDay` (`1..31`, ngày gốc của chuỗi hằng tháng khi người dùng muốn giữ ngày 29–31 không bị trôi sau tháng ngắn) (Story 3.5, FR-22, AR8, AD-6):
+ * - `"weekly"`: cộng 7 ngày dương lịch.
+ * - `"monthly"`: sang tháng kế tiếp, dùng `anchorDay ?? day` kẹp vào số ngày cuối tháng đích (31/01 → 28/02 hoặc 29/02 năm nhuận; 31/03 → 30/04; 31/12 → 31/01 năm sau).
+ * - `"yearly"`: sang năm kế tiếp cùng tháng, dùng `anchorDay ?? day` kẹp vào số ngày cuối tháng đích (29/02/2024 → 28/02/2025).
+ * - Kết quả luôn kẹp trong `"2000-01-01".."2100-12-31"`.
+ */
+export function nextDueDate(
+  due: string,
+  recurrence: BillRecurrence,
+  anchorDay?: number,
+): string {
+  if (recurrence === "weekly") {
+    return clampCalendarDate(addDays(due, 7));
+  }
+
+  const [yStr, mStr, dStr] = due.split("-");
+  const y = Number(yStr);
+  const m = Number(mStr);
+  const d = Number(dStr);
+  const targetAnchor =
+    typeof anchorDay === "number" &&
+    Number.isInteger(anchorDay) &&
+    anchorDay >= 1 &&
+    anchorDay <= 31
+      ? anchorDay
+      : d;
+
+  let nextY = y;
+  let nextM = m;
+  if (recurrence === "monthly") {
+    if (m === 12) {
+      nextY = y + 1;
+      nextM = 1;
+    } else {
+      nextM = m + 1;
+    }
+  } else {
+    nextY = y + 1;
+  }
+
+  const maxDay = daysInUtcMonth(nextY, nextM);
+  const clampedDay = Math.min(targetAnchor, maxDay);
+  const formatted = `${String(nextY).padStart(4, "0")}-${String(nextM).padStart(2, "0")}-${String(clampedDay).padStart(2, "0")}`;
+  return clampCalendarDate(formatted);
+}
+
+/**
+ * Chia danh sách Hóa đơn thành 3 nhóm `overdue` (`nextDue < today`), `upcoming` (`nextDue >= today`), `paid` (rỗng đến Story 3.6);
+ * mỗi nhóm sắp theo `nextDue` tăng dần rồi `name` tăng dần theo tiếng Việt (Story 3.5, FR-22, AD-6).
+ */
+export function groupBills<
+  T extends Pick<BillRow, "name" | "nextDue">,
+>(
+  bills: readonly T[],
+  today: string,
+): {
+  overdue: T[];
+  upcoming: T[];
+  paid: T[];
+} {
+  const sorted = [...bills].sort((a, b) => {
+    if (a.nextDue !== b.nextDue) return a.nextDue.localeCompare(b.nextDue);
+    return a.name.localeCompare(b.name, "vi-VN");
+  });
+
+  const overdue: T[] = [];
+  const upcoming: T[] = [];
+
+  for (const bill of sorted) {
+    if (bill.nextDue < today) {
+      overdue.push(bill);
+    } else {
+      upcoming.push(bill);
+    }
+  }
+
+  return {
+    overdue,
+    upcoming,
+    paid: [],
+  };
+}
+
+function diffDaysUtc(fromDate: string, toDate: string): number {
+  const [y1, m1, d1] = fromDate.split("-").map(Number);
+  const [y2, m2, d2] = toDate.split("-").map(Number);
+  const utc1 = Date.UTC(y1, m1 - 1, d1);
+  const utc2 = Date.UTC(y2, m2 - 1, d2);
+  return Math.round((utc2 - utc1) / MS_PER_DAY);
+}
+
+/**
+ * Ghép các chuỗi nhãn hiển thị và trợ năng cho một Hóa đơn định kỳ so với ngày `today` (`YYYY-MM-DD`) (Story 3.5, FR-22, AD-6, AD-8):
+ * - `overdue`: `true` khi `bill.nextDue < today`
+ * - `daysDelta`: số ngày tính từ `today` đến `bill.nextDue` (âm khi trễ, `0` khi hôm nay, dương khi sắp đến hạn)
+ * - `statusLabel`: `"Trễ n ngày"`, `"Hôm nay"` hoặc `"Còn n ngày"`
+ * - `recurrenceLabel`: `"Hằng tuần"` / `"Hằng tháng"` / `"Hằng năm"`
+ * - `dueShort`: `"DD/MM"` (hoặc `"DD/MM/YYYY"` nếu khác năm với `today`)
+ * - `subtitle`: `"Hằng tháng · hạn 27/11"`
+ * - `amountText`: `formatVnd(bill.amountVnd)`
+ * - `ariaLabel`: nhãn đầy đủ cho trình đọc màn hình.
+ */
+export function describeBill(
+  bill: Pick<BillRow, "name" | "amountVnd" | "recurrence" | "nextDue">,
+  today: string,
+): {
+  overdue: boolean;
+  daysDelta: number;
+  statusLabel: string;
+  recurrenceLabel: string;
+  dueShort: string;
+  subtitle: string;
+  amountText: string;
+  ariaLabel: string;
+} {
+  const daysDelta = diffDaysUtc(today, bill.nextDue);
+  const overdue = daysDelta < 0;
+
+  let statusLabel: string;
+  if (daysDelta < 0) {
+    statusLabel = t("finance.bills.status.overdue").replace(
+      "{days}",
+      String(Math.abs(daysDelta)),
+    );
+  } else if (daysDelta === 0) {
+    statusLabel = t("finance.bills.status.today");
+  } else {
+    statusLabel = t("finance.bills.status.upcoming").replace(
+      "{days}",
+      String(daysDelta),
+    );
+  }
+
+  const recurrenceLabel =
+    bill.recurrence === "weekly"
+      ? t("finance.bills.recurrence.weekly")
+      : bill.recurrence === "yearly"
+        ? t("finance.bills.recurrence.yearly")
+        : t("finance.bills.recurrence.monthly");
+
+  const [dueY, dueM, dueD] = bill.nextDue.split("-");
+  const [todayY] = today.split("-");
+  const dueShort =
+    dueY && todayY && dueY !== todayY
+      ? `${dueD}/${dueM}/${dueY}`
+      : `${dueD}/${dueM}`;
+
+  const subtitle = t("finance.bills.dueSubtitle")
+    .replace("{recurrence}", recurrenceLabel)
+    .replace("{due}", dueShort);
+
+  const amountText = formatVnd(bill.amountVnd);
+  const ariaLabel = `${bill.name}: ${amountText} · ${subtitle} · ${statusLabel}`;
+
+  return {
+    overdue,
+    daysDelta,
+    statusLabel,
+    recurrenceLabel,
+    dueShort,
+    subtitle,
+    amountText,
     ariaLabel,
   };
 }

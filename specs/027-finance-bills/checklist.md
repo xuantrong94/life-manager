@@ -1,0 +1,14 @@
+- [ ] schema.ts: fin_bills + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: BillRow, nextDueDate, groupBills, describeBill, buildFinanceHref tab bills + unit test biên (tháng 28–31, năm nhuận, hôm nay/hôm qua, kẹp 2100)
+- [ ] finance/schema.ts: tab bills, billSchema, updateBillSchema, deleteBillSchema + unit test
+- [ ] finance/queries.ts: listBills (ownedBy)
+- [ ] finance/actions.ts: createBillAction (giới hạn 100, khóa tư vấn), updateBillAction, deleteBillAction (trả dữ liệu cũ)
+- [ ] BillList (3 nhóm, nhãn trạng thái chữ, menu ⋯, EmptyState) và BillSheet (số tiền phân cách nghìn, chu kỳ radio, hạn, ghi chú)
+- [ ] FinanceTabs 6 tab trong ChipRow; /finance tab Hóa đơn, skeleton khớp kích thước
+- [ ] Offline (requiresOnline), lỗi dưới trường, toast Hoàn tác 6 giây khi Xóa
+- [ ] Chuỗi vi.ts cho finance.bills; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: tạo, sửa, xóa, giới hạn 100 (kể cả song song), cách ly A/B, id người khác bị từ chối
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối (kể cả danger), ảnh chụp 375/768/1280 sáng/tối, chữ 200%
+- [ ] epics.md Story 3.5 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test, pnpm test:db, registry check, validate

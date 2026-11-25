@@ -16,6 +16,7 @@ vi.mock("@/lib/auth", async () => {
 
 import {
   finAccounts,
+  finBills,
   finBudgets,
   finCategories,
   finTransactions,
@@ -23,15 +24,18 @@ import {
 } from "@/db/schema";
 import {
   copyBudgetsFromPreviousMonthAction,
+  createBillAction,
   createCategoryAction,
   createTransactionAction,
   createWalletAction,
+  deleteBillAction,
   deleteTransactionAction,
   removeBudgetAction,
   restoreTransactionAction,
   setBudgetAction,
   setCategoryArchivedAction,
   setWalletArchivedAction,
+  updateBillAction,
   updateCategoryAction,
   updateTransactionAction,
   updateWalletAction,
@@ -43,6 +47,7 @@ import {
   getMonthSummary,
   listActiveCategories,
   listActiveWallets,
+  listBills,
   listCategories,
   listTransactions,
   listTransactionsInMonth,
@@ -57,6 +62,7 @@ let B: TestUser;
 beforeEach(async () => {
   await db.delete(finTransactions);
   await db.delete(finBudgets);
+  await db.delete(finBills);
   await db.delete(finCategories);
   await db.delete(finAccounts);
   A = await createUser("fin-a");
@@ -1329,5 +1335,162 @@ describe("Ngân sách tháng (fin_budgets — Story 3.4, FR-20): đặt/upsert T
       ok: false,
       error: { message: "Tháng trước chưa đặt ngân sách" },
     });
+  });
+});
+
+describe("Hóa đơn định kỳ (fin_bills — Story 3.5, FR-22): tạo, sửa, xóa + Hoàn tác, giới hạn 100 hóa đơn và cách ly A/B", () => {
+  it("tạo, sắp theo next_due tăng dần, sửa mọi trường, xóa hẳn trả về dữ liệu cũ để Hoàn tác tạo lại", async () => {
+    const b1 = await createBillAction({
+      name: "  Tiền   điện  ",
+      amountVnd: 1_250_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-27",
+      note: "Mã KH PE01",
+    });
+    const b2 = await createBillAction({
+      name: "Tiền internet",
+      amountVnd: 350_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-20",
+    });
+    const b3 = await createBillAction({
+      name: "Gym",
+      amountVnd: 150_000,
+      recurrence: "weekly",
+      nextDue: "2026-11-29",
+    });
+
+    expect(b1.ok && b2.ok && b3.ok).toBe(true);
+    if (!b1.ok || !b2.ok || !b3.ok) return;
+
+    // listBills sắp theo nextDue tăng dần
+    const list = await listBills(A.id);
+    expect(list.map((b) => ({ name: b.name, nextDue: b.nextDue }))).toEqual([
+      { name: "Tiền internet", nextDue: "2026-11-20" },
+      { name: "Tiền điện", nextDue: "2026-11-27" },
+      { name: "Gym", nextDue: "2026-11-29" },
+    ]);
+
+    // Sửa tất cả các trường của Hóa đơn Tiền điện (kể cả biên 10^13)
+    const updated = await updateBillAction({
+      id: b1.data.id,
+      name: "Tiền điện sinh hoạt",
+      amountVnd: 10_000_000_000_000,
+      recurrence: "yearly",
+      nextDue: "2026-12-05",
+      note: "Đã cập nhật",
+    });
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.data).toMatchObject({
+        id: b1.data.id,
+        name: "Tiền điện sinh hoạt",
+        amountVnd: 10_000_000_000_000,
+        recurrence: "yearly",
+        nextDue: "2026-12-05",
+        note: "Đã cập nhật",
+      });
+    }
+
+    // Xóa hẳn Hóa đơn Gym -> trả về dữ liệu cũ để Hoàn tác
+    const deleted = await deleteBillAction({ id: b3.data.id });
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.data.name).toBe("Gym");
+    expect((await listBills(A.id)).map((b) => b.id)).not.toContain(
+      b3.data.id,
+    );
+
+    // Hoàn tác bằng cách tạo lại từ dữ liệu cũ
+    const restored = await createBillAction({
+      name: deleted.data.name,
+      amountVnd: deleted.data.amountVnd,
+      recurrence: deleted.data.recurrence,
+      nextDue: deleted.data.nextDue,
+      note: deleted.data.note,
+    });
+    expect(restored.ok).toBe(true);
+    expect((await listBills(A.id)).map((b) => b.name)).toContain("Gym");
+  });
+
+  it("chặn vượt giới hạn 100 Hóa đơn trên mỗi người dùng (kể cả khi gọi song song)", async () => {
+    await db.insert(finBills).values(
+      Array.from({ length: 99 }, (_, idx) => ({
+        userId: A.id,
+        name: `Hóa đơn ${idx + 1}`,
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-27",
+      })),
+    );
+
+    // Gọi song song 3 lệnh tạo khi đã có 99 hóa đơn -> chỉ đúng 1 lệnh thành công, tổng không vượt 100!
+    const results = await Promise.all([
+      createBillAction({
+        name: "Hóa đơn 100A",
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-28",
+      }),
+      createBillAction({
+        name: "Hóa đơn 100B",
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-28",
+      }),
+      createBillAction({
+        name: "Hóa đơn 100C",
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-28",
+      }),
+    ]);
+
+    const okCount = results.filter((r) => r.ok).length;
+    const failResults = results.filter((r) => !r.ok);
+    expect(okCount).toBe(1);
+    expect(failResults).toHaveLength(2);
+    for (const f of failResults) {
+      if (!f.ok) {
+        expect(f.error.message).toBe("Bạn đã đạt tối đa 100 hóa đơn");
+      }
+    }
+    expect(await listBills(A.id)).toHaveLength(100);
+  });
+
+  it("cách ly giữa người dùng A và B cho Hóa đơn định kỳ (AD-1): A không thấy, không sửa, không xóa được Hóa đơn của B", async () => {
+    asUser(B);
+    const bBill = await createBillAction({
+      name: "Hóa đơn riêng của B",
+      amountVnd: 500_000,
+      recurrence: "monthly",
+      nextDue: "2026-11-25",
+    });
+    expect(bBill.ok).toBe(true);
+    if (!bBill.ok) return;
+
+    asUser(A);
+    expect(await listBills(A.id)).toEqual([]);
+
+    expect(
+      await updateBillAction({
+        id: bBill.data.id,
+        name: "A cố sửa của B",
+        amountVnd: 100_000,
+        recurrence: "weekly",
+        nextDue: "2026-11-26",
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    expect(await deleteBillAction({ id: bBill.data.id })).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    asUser(B);
+    expect(await listBills(B.id)).toHaveLength(1);
   });
 });

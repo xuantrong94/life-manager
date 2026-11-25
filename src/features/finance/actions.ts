@@ -4,6 +4,7 @@ import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import {
   finAccounts,
+  finBills,
   finBudgets,
   finCategories,
   finTransactions,
@@ -13,6 +14,8 @@ import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import {
+  type BillRecurrence,
+  type BillRow,
   canArchiveWallet,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
@@ -30,11 +33,14 @@ import {
 } from "./logic";
 import {
   archiveSchema,
+  billSchema,
   budgetSchema,
   categorySchema,
   copyBudgetsSchema,
+  deleteBillSchema,
   removeBudgetSchema,
   transactionSchema,
+  updateBillSchema,
   updateCategorySchema,
   updateTransactionSchema,
   updateWalletSchema,
@@ -43,6 +49,7 @@ import {
 
 const MAX_WALLETS_PER_USER = 30;
 const MAX_CATEGORIES_PER_USER = 100;
+const MAX_BILLS_PER_USER = 100;
 
 async function revalidateFinancePage() {
   try {
@@ -57,7 +64,8 @@ function firstErrorMessage(issues: { message: string }[]): string {
   if (
     key &&
     (key.startsWith("finance.errors.") ||
-      key.startsWith("finance.budgets.errors."))
+      key.startsWith("finance.budgets.errors.") ||
+      key.startsWith("finance.bills.errors."))
   ) {
     return t(key as ViKey);
   }
@@ -1032,6 +1040,170 @@ export async function copyBudgetsFromPreviousMonthAction(
         await revalidateFinancePage();
       }
       return ok({ copiedCount: result.copiedCount });
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+const billReturning = {
+  id: finBills.id,
+  name: finBills.name,
+  amountVnd: finBills.amountVnd,
+  recurrence: finBills.recurrence,
+  nextDue: finBills.nextDue,
+  note: finBills.note,
+  createdAt: finBills.createdAt,
+};
+
+function normalizeBillRow(row: {
+  id: string;
+  name: string;
+  amountVnd: number;
+  recurrence: string;
+  nextDue: string;
+  note: string | null;
+  createdAt: Date;
+}): BillRow {
+  const recurrence: BillRecurrence =
+    row.recurrence === "weekly" || row.recurrence === "yearly"
+      ? row.recurrence
+      : "monthly";
+  return {
+    id: row.id,
+    name: row.name,
+    amountVnd: Number(row.amountVnd),
+    recurrence,
+    nextDue: row.nextDue,
+    note: row.note,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Tạo Hóa đơn định kỳ mới cho chính người dùng đang đăng nhập (Story 3.5, FR-22, AD-1, AD-2, AD-3):
+ * - Kiểm tra giới hạn tối đa 100 Hóa đơn trên mỗi người dùng trong giao dịch DB có khóa tư vấn `pg_advisory_xact_lock`.
+ */
+export async function createBillAction(
+  input: unknown,
+): Promise<ActionResult<BillRow>> {
+  return safeAction(async (user) => {
+    const parsed = billSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    try {
+      const created = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:bills`}))`,
+        );
+
+        const existing = await tx
+          .select({ id: finBills.id })
+          .from(finBills)
+          .where(ownedBy(finBills, user.id));
+
+        if (existing.length >= MAX_BILLS_PER_USER) {
+          return { error: t("finance.bills.errors.limitReached") } as const;
+        }
+
+        const [row] = await tx
+          .insert(finBills)
+          .values({
+            userId: user.id,
+            name: parsed.data.name,
+            amountVnd: parsed.data.amountVnd,
+            recurrence: parsed.data.recurrence,
+            nextDue: parsed.data.nextDue,
+            note: parsed.data.note,
+          })
+          .returning(billReturning);
+
+        return { data: row } as const;
+      });
+
+      if ("error" in created && created.error) {
+        return fail(created.error);
+      }
+      if (!created.data) {
+        return fail(t("finance.toasts.saveFailed"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeBillRow(created.data));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Cập nhật thông tin một Hóa đơn định kỳ (tên, số tiền, chu kỳ, hạn kế tiếp, ghi chú) của chính người dùng đang đăng nhập (Story 3.5, FR-22, AD-1, AD-2, AD-3).
+ */
+export async function updateBillAction(
+  input: unknown,
+): Promise<ActionResult<BillRow>> {
+  return safeAction(async (user) => {
+    const parsed = updateBillSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    try {
+      const [updated] = await db
+        .update(finBills)
+        .set({
+          name: parsed.data.name,
+          amountVnd: parsed.data.amountVnd,
+          recurrence: parsed.data.recurrence,
+          nextDue: parsed.data.nextDue,
+          note: parsed.data.note,
+          updatedAt: new Date(),
+        })
+        .where(ownedById(finBills, user.id, parsed.data.id))
+        .returning(billReturning);
+
+      if (!updated) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeBillRow(updated));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Xóa hẳn một Hóa đơn định kỳ của chính người dùng đang đăng nhập và trả lại dữ liệu cũ để nút Hoàn tác 6 giây có thể tạo lại (Story 3.5, FR-22, AD-1, UX-DR9).
+ */
+export async function deleteBillAction(
+  input: unknown,
+): Promise<ActionResult<BillRow>> {
+  return safeAction(async (user) => {
+    const rawId =
+      typeof input === "object" && input !== null && "id" in input
+        ? (input as { id?: unknown }).id
+        : input;
+    const parsed = deleteBillSchema.safeParse({ id: rawId });
+    if (!parsed.success) {
+      return fail(t("common.errors.invalidId"));
+    }
+
+    try {
+      const [deleted] = await db
+        .delete(finBills)
+        .where(ownedById(finBills, user.id, parsed.data.id))
+        .returning(billReturning);
+
+      if (!deleted) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeBillRow(deleted));
     } catch {
       return fail(t("finance.toasts.saveFailed"));
     }

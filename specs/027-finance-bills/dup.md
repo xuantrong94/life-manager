@@ -1,0 +1,9 @@
+| mục registry cũ | ý định mới | giống/khác | mức cần thiết | quyết định | lý do | nguyên văn người dùng |
+|---|---|---|---|---|---|---|
+| feat:FR-22 (planned), tbl:fin_bills (planned), mod:finance-logic (planned, kỳ hóa đơn kế tiếp) | Hóa đơn định kỳ: bảng, tạo/sửa/xóa, phân nhóm, kỳ kế tiếp | giống hoàn toàn với mục planned | cao | Tạo mới | hiện thực mục planned bằng 1 migration | Tab Hóa đơn mới |
+| cmp:FinanceTabs (active), route:/finance (active), fn:buildFinanceHref (active), fn:parseFinanceTab (active) | tab thứ sáu Hóa đơn (không có thanh tháng) | giống: cùng thanh tab và trang; khác: thêm tab | cao | Mở rộng | thêm khóa bills vào FinanceTab, FinanceTabs và buildFinanceHref | Tab Hóa đơn mới |
+| cmp:ChipRow, cmp:EmptyState, cmp:Sheet (active) | hàng 6 tab cuộn ngang, trống, sheet thêm/sửa | giống hoàn toàn | cao | Tái sử dụng | không đổi API | Tab Hóa đơn mới |
+| fn:formatVnd, fn:formatVndShort, fn:parseVnd (active) | hiển thị và nhập số tiền hóa đơn | giống hoàn toàn | cao | Tái sử dụng | không đổi API | Tuần, Tháng, Năm |
+| fn:toLocalDate, fn:addDays, fn:addMonths (lib/dates, active) | hôm nay theo múi giờ và cộng kỳ | giống một phần: addMonths không kẹp ngày cuối tháng theo ngày gốc | trung bình | Tái sử dụng | nextDueDate dùng lại addDays; tháng/năm tự cộng và kẹp trong logic.ts | 7 ngày tới |
+| act:removeBudgetAction, fn:notifyUndo (active) | Xóa hóa đơn kèm Hoàn tác 6 giây | giống: cùng mẫu xóa hẳn kèm Hoàn tác; khác: đối tượng | thấp | Tái sử dụng | Hoàn tác gọi lại createBillAction với dữ liệu cũ | Xóa hẳn + Hoàn tác 6 giây |
+| Không có: getBills, createBillAction, updateBillAction, deleteBillAction, nextDueDate, groupBills, describeBill, BillList, BillSheet | truy vấn, hành động, hàm thuần và giao diện hóa đơn | không có mục tương đương | cao | Tạo mới | đăng ký mục mới | Tối đa 100 |

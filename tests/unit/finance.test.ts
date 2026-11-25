@@ -7,11 +7,14 @@ import {
   CATEGORY_ICONS,
   categoryMatchesKind,
   DEFAULT_CATEGORIES,
+  describeBill,
   describeBudget,
   formatAmountInput,
+  groupBills,
   groupTransactionsByDate,
   isDuplicateName,
   monthRange,
+  nextDueDate,
   normalizeFinanceName,
   percentOfTotal,
   pickDefaultWalletId,
@@ -20,13 +23,16 @@ import {
 } from "@/features/finance/logic";
 import {
   archiveSchema,
+  billSchema,
   budgetSchema,
   categorySchema,
   copyBudgetsSchema,
+  deleteBillSchema,
   parseFinanceMonthView,
   parseFinanceTab,
   removeBudgetSchema,
   transactionSchema,
+  updateBillSchema,
   updateCategorySchema,
   updateTransactionSchema,
   updateWalletSchema,
@@ -690,5 +696,182 @@ describe("Story 3.4 (FR-20): budgetStatus, describeBudget, parseFinanceTab(budge
         month: "2026-11",
       },
     });
+  });
+});
+
+describe("Story 3.5 (FR-22): nextDueDate, groupBills, describeBill, parseFinanceTab(bills), billSchema, updateBillSchema, deleteBillSchema", () => {
+  it("nextDueDate tính đúng kỳ kế tiếp cho chu kỳ weekly, monthly (tháng 28–31 ngày, năm nhuận, giữ anchorDay không trôi) và yearly (29/02 -> 28/02), kẹp 2100-12-31", () => {
+    // 1. Weekly (+7 ngày)
+    expect(nextDueDate("2026-11-25", "weekly")).toBe("2026-12-02");
+    expect(nextDueDate("2100-12-28", "weekly")).toBe("2100-12-31");
+
+    // 2. Monthly (kẹp ngày cuối tháng và giữ ngày gốc khi truyền anchorDay)
+    expect(nextDueDate("2026-01-31", "monthly")).toBe("2026-02-28");
+    expect(nextDueDate("2024-01-31", "monthly")).toBe("2024-02-29");
+    expect(nextDueDate("2026-01-30", "monthly")).toBe("2026-02-28");
+    expect(nextDueDate("2024-01-30", "monthly")).toBe("2024-02-29");
+    expect(nextDueDate("2026-03-31", "monthly")).toBe("2026-04-30");
+    expect(nextDueDate("2026-12-31", "monthly")).toBe("2027-01-31");
+    // Giữ ngày gốc 31 sau khi đi qua tháng 2 ngắn (2026-02-28 với anchorDay = 31 -> 2026-03-31)
+    expect(nextDueDate("2026-02-28", "monthly", 31)).toBe("2026-03-31");
+    expect(nextDueDate("2100-01-31", "monthly")).toBe("2100-02-28");
+    expect(nextDueDate("2100-12-15", "monthly")).toBe("2100-12-31");
+
+    // 3. Yearly (29/02 năm nhuận -> 28/02 năm thường, kẹp 2100-12-31)
+    expect(nextDueDate("2024-02-29", "yearly")).toBe("2025-02-28");
+    expect(nextDueDate("2026-11-27", "yearly")).toBe("2027-11-27");
+    expect(nextDueDate("2100-06-15", "yearly")).toBe("2100-12-31");
+  });
+
+  it("groupBills và describeBill phân loại đúng Quá hạn (< today), Sắp đến hạn (>= today), sắp theo hạn tăng rồi tên và tạo nhãn Trễ n ngày / Hôm nay / Còn n ngày", () => {
+    const bills = [
+      {
+        id: "b-future",
+        name: "Tiền điện",
+        amountVnd: 1_250_000,
+        recurrence: "monthly" as const,
+        nextDue: "2026-11-27",
+      },
+      {
+        id: "b-overdue-2",
+        name: "Tiền nước",
+        amountVnd: 120_000,
+        recurrence: "monthly" as const,
+        nextDue: "2026-11-24",
+      },
+      {
+        id: "b-overdue-1",
+        name: "Tiền internet",
+        amountVnd: 350_000,
+        recurrence: "monthly" as const,
+        nextDue: "2026-11-20",
+      },
+      {
+        id: "b-today",
+        name: "Gym",
+        amountVnd: 150_000,
+        recurrence: "weekly" as const,
+        nextDue: "2026-11-25",
+      },
+    ];
+
+    const grouped = groupBills(bills, "2026-11-25");
+    expect(grouped.overdue.map((b) => b.id)).toEqual([
+      "b-overdue-1",
+      "b-overdue-2",
+    ]);
+    expect(grouped.upcoming.map((b) => b.id)).toEqual([
+      "b-today",
+      "b-future",
+    ]);
+    expect(grouped.paid).toEqual([]);
+
+    const descOverdue = describeBill(bills[2]!, "2026-11-25");
+    expect(descOverdue).toMatchObject({
+      overdue: true,
+      daysDelta: -5,
+      statusLabel: "Trễ 5 ngày",
+      subtitle: "Hằng tháng · hạn 20/11",
+      amountText: "350.000đ",
+    });
+
+    const descToday = describeBill(bills[3]!, "2026-11-25");
+    expect(descToday).toMatchObject({
+      overdue: false,
+      daysDelta: 0,
+      statusLabel: "Hôm nay",
+      subtitle: "Hằng tuần · hạn 25/11",
+      amountText: "150.000đ",
+    });
+
+    const descFuture = describeBill(bills[0]!, "2026-11-25");
+    expect(descFuture).toMatchObject({
+      overdue: false,
+      daysDelta: 2,
+      statusLabel: "Còn 2 ngày",
+      subtitle: "Hằng tháng · hạn 27/11",
+      amountText: "1.250.000đ",
+    });
+  });
+
+  it("parseFinanceTab, buildFinanceHref(bills) và billSchema / updateBillSchema / deleteBillSchema kiểm đầy đủ tên 1..60, số tiền 1..10^13, chu kỳ weekly|monthly|yearly, hạn 2000..2100 và ghi chú <= 200", () => {
+    expect(parseFinanceTab({ tab: "bills" })).toBe("bills");
+    expect(
+      buildFinanceHref("bills", {
+        month: "2026-10",
+        categoryId: "11111111-1111-4111-8111-111111111111",
+      }),
+    ).toBe("/finance?tab=bills");
+
+    const valid = billSchema.safeParse({
+      name: "  Tiền   điện  ",
+      amountVnd: "1.250.000",
+      recurrence: "monthly",
+      nextDue: "2026-11-27",
+      note: "  Mã KH: PE01  ",
+    });
+    expect(valid).toEqual({
+      success: true,
+      data: {
+        name: "Tiền điện",
+        amountVnd: 1_250_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-27",
+        note: "Mã KH: PE01",
+      },
+    });
+
+    expect(
+      billSchema.safeParse({
+        name: "",
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-27",
+      }).success,
+    ).toBe(false);
+    expect(
+      billSchema.safeParse({
+        name: "A".repeat(61),
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "2026-11-27",
+      }).success,
+    ).toBe(false);
+    expect(
+      billSchema.safeParse({
+        name: "Tiền điện",
+        amountVnd: 0,
+        recurrence: "monthly",
+        nextDue: "2026-11-27",
+      }).success,
+    ).toBe(false);
+    expect(
+      billSchema.safeParse({
+        name: "Tiền điện",
+        amountVnd: 100_000,
+        recurrence: "daily",
+        nextDue: "2026-11-27",
+      }).success,
+    ).toBe(false);
+    expect(
+      billSchema.safeParse({
+        name: "Tiền điện",
+        amountVnd: 100_000,
+        recurrence: "monthly",
+        nextDue: "1999-12-31",
+      }).success,
+    ).toBe(false);
+
+    const billId = "11111111-1111-4111-8111-111111111111";
+    expect(
+      updateBillSchema.safeParse({
+        id: billId,
+        name: "Tiền điện",
+        amountVnd: "1,5tr",
+        recurrence: "yearly",
+        nextDue: "2027-11-27",
+      }).success,
+    ).toBe(true);
+    expect(deleteBillSchema.safeParse({ id: billId }).success).toBe(true);
   });
 });

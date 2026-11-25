@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import {
   finAccounts,
+  finBills,
   finBudgets,
   finCategories,
   finTransactions,
@@ -9,6 +10,8 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
 import {
+  type BillRecurrence,
+  type BillRow,
   type BudgetRow,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
@@ -752,4 +755,50 @@ export async function getBudgetsForMonth(
     categories,
     previousHasBudgets,
   };
+}
+
+const billSelectFields = {
+  id: finBills.id,
+  name: finBills.name,
+  amountVnd: finBills.amountVnd,
+  recurrence: finBills.recurrence,
+  nextDue: finBills.nextDue,
+  note: finBills.note,
+  createdAt: finBills.createdAt,
+};
+
+function normalizeBillRow(row: {
+  id: string;
+  name: string;
+  amountVnd: number;
+  recurrence: string;
+  nextDue: string;
+  note: string | null;
+  createdAt: Date;
+}): BillRow {
+  const recurrence: BillRecurrence =
+    row.recurrence === "weekly" || row.recurrence === "yearly"
+      ? row.recurrence
+      : "monthly";
+  return {
+    id: row.id,
+    name: row.name,
+    amountVnd: Number(row.amountVnd),
+    recurrence,
+    nextDue: row.nextDue,
+    note: row.note,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Lấy danh sách Hóa đơn định kỳ của người dùng `userId`, sắp theo `next_due` tăng dần rồi `name` tăng dần (Story 3.5, FR-22, AD-1).
+ */
+export async function listBills(userId: string): Promise<BillRow[]> {
+  const rows = await db
+    .select(billSelectFields)
+    .from(finBills)
+    .where(ownedBy(finBills, userId))
+    .orderBy(asc(finBills.nextDue), asc(finBills.name));
+  return rows.map(normalizeBillRow);
 }

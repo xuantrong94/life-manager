@@ -241,5 +241,25 @@ export const finBudgets = pgTable(
   ],
 );
 
+export const finBills = pgTable(
+  "fin_bills",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
+    recurrence: text("recurrence").notNull(),
+    nextDue: date("next_due").notNull(),
+    note: text("note"),
+    ...timestamps,
+  },
+  (table) => [
+    index("fin_bills_user_id_next_due_idx").on(table.userId, table.nextDue),
+  ],
+);
+
+
 
 
