@@ -299,6 +299,23 @@ export const finBillPayments = pgTable(
   ],
 );
 
+export const finSavingsGoals = pgTable(
+  "fin_savings_goals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    targetVnd: bigint("target_vnd", { mode: "number" }).notNull(),
+    currentVnd: bigint("current_vnd", { mode: "number" }).notNull().default(0),
+    deadline: date("deadline"),
+    ...timestamps,
+  },
+  (table) => [index("fin_savings_goals_user_id_idx").on(table.userId)],
+);
+
+
 
 
 

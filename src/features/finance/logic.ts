@@ -331,9 +331,9 @@ export function percentOfTotal(
 }
 
 /**
- * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3..3.5, FR-20..FR-22, AD-6):
+ * Tạo đường dẫn `/finance` cho tab `tab` kèm bộ lọc `month`, `category`, `wallet` (Story 3.3..3.7, FR-20..FR-24, AD-6):
  * - Giữ `month` trên 3 tab theo tháng (`"overview"`, `"transactions"`, `"budgets"`).
- * - Chỉ giữ `category`, `wallet` trên hai tab `"overview"` và `"transactions"` (tab `"budgets"`, `"bills"`, `"wallets"`, `"categories"` không dùng lọc).
+ * - Chỉ giữ `category`, `wallet` trên hai tab `"overview"` và `"transactions"` (tab `"budgets"`, `"bills"`, `"savings"`, `"wallets"`, `"categories"` không dùng lọc).
  * - Khi `tab === "overview"`, bỏ tham số `tab` để URL gọn (`/finance` hoặc `/finance?month=...`).
  * - Khi `currentMonth` được truyền và `month === currentMonth`, bỏ tham số `month` để URL gọn.
  */
@@ -343,6 +343,7 @@ export function buildFinanceHref(
     | "transactions"
     | "budgets"
     | "bills"
+    | "savings"
     | "wallets"
     | "categories",
   view?: {
@@ -793,3 +794,229 @@ export function describeBillPayment(
     ariaLabel,
   };
 }
+
+export type SavingsGoalRow = {
+  id: string;
+  name: string;
+  targetVnd: number;
+  currentVnd: number;
+  deadline: string | null;
+  createdAt: Date;
+};
+
+/**
+ * Tính trạng thái Mục tiêu tiết kiệm bằng số học nguyên `BigInt` (Story 3.7, FR-24, AD-3, AD-6):
+ * - `achieved`: `current >= target` (khi `target <= 0`, `achieved = false`)
+ * - `percent`: phần trăm nguyên `0..100` làm tròn xuống (`floor(current * 100 / target)`),
+ *   chỉ bằng `100` khi đã đạt (`current >= target`); `99,9%` vẫn là `99`.
+ * - `remaining`: số tiền còn thiếu để đạt đích (`target - current` khi `current < target`, ngược lại `0`).
+ */
+export function goalStatus(
+  currentInput: number | bigint,
+  targetInput: number | bigint,
+): {
+  percent: number;
+  achieved: boolean;
+  remaining: number;
+} {
+  const currentBig =
+    typeof currentInput === "bigint"
+      ? currentInput
+      : Number.isFinite(currentInput)
+        ? BigInt(Math.max(0, Math.trunc(currentInput)))
+        : BigInt(0);
+  const targetBig =
+    typeof targetInput === "bigint"
+      ? targetInput
+      : Number.isFinite(targetInput)
+        ? BigInt(Math.max(0, Math.trunc(targetInput)))
+        : BigInt(0);
+
+  const safeCurrent = currentBig < BigInt(0) ? BigInt(0) : currentBig;
+  const safeTarget = targetBig < BigInt(0) ? BigInt(0) : targetBig;
+
+  if (safeTarget === BigInt(0)) {
+    return {
+      percent: 0,
+      achieved: false,
+      remaining: 0,
+    };
+  }
+
+  const achieved = safeCurrent >= safeTarget;
+  if (achieved) {
+    return {
+      percent: 100,
+      achieved: true,
+      remaining: 0,
+    };
+  }
+
+  const floorPct = Number((safeCurrent * BigInt(100)) / safeTarget);
+  const percent = Math.max(0, Math.min(99, floorPct));
+  const remaining = Number(safeTarget - safeCurrent);
+
+  return {
+    percent,
+    achieved: false,
+    remaining,
+  };
+}
+
+/**
+ * Chia danh sách Mục tiêu tiết kiệm thành 2 nhóm (Story 3.7, FR-24, AD-6):
+ * - `active` (Đang thực hiện: `currentVnd < targetVnd`): mục có `deadline` đứng trước sắp theo `deadline` tăng dần (hạn gần nhất trước),
+ *   mục không có `deadline` (`null`) đứng ở cuối, cùng hạn thì sắp theo `name` tiếng Việt tăng dần.
+ * - `achieved` (Đã đạt: `currentVnd >= targetVnd`): sắp theo `name` tiếng Việt tăng dần.
+ */
+export function groupGoals<
+  T extends Pick<
+    SavingsGoalRow,
+    "name" | "targetVnd" | "currentVnd" | "deadline"
+  >,
+>(
+  goals: readonly T[],
+  today?: string,
+): {
+  active: T[];
+  achieved: T[];
+} {
+  void today;
+  const active: T[] = [];
+  const achieved: T[] = [];
+
+  for (const goal of goals) {
+    const status = goalStatus(goal.currentVnd, goal.targetVnd);
+    if (status.achieved) {
+      achieved.push(goal);
+    } else {
+      active.push(goal);
+    }
+  }
+
+  active.sort((a, b) => {
+    if (a.deadline !== null && b.deadline !== null) {
+      if (a.deadline !== b.deadline) {
+        return a.deadline.localeCompare(b.deadline);
+      }
+      return a.name.localeCompare(b.name, "vi-VN");
+    }
+    if (a.deadline !== null) return -1;
+    if (b.deadline !== null) return 1;
+    return a.name.localeCompare(b.name, "vi-VN");
+  });
+
+  achieved.sort((a, b) => a.name.localeCompare(b.name, "vi-VN"));
+
+  return {
+    active,
+    achieved,
+  };
+}
+
+/**
+ * Ghép các chuỗi nhãn hiển thị và trợ năng cho một Mục tiêu tiết kiệm so với ngày `today` (`YYYY-MM-DD`) (Story 3.7, FR-24, UX-DR7, AD-6, AD-8):
+ * - `percent`, `achieved`, `remaining` từ `goalStatus(goal.currentVnd, goal.targetVnd)`
+ * - `savedShortText` / `savedFullText`: `"Đã tích 6,2tr / 20tr"` / `"Đã tích 6.200.000đ / 20.000.000đ"`
+ * - `rightBadgeText`: `"Đã đạt mục tiêu"` khi `achieved = true`, ngược lại `"{percent}%"`
+ * - `overdue`: `true` khi chưa đạt (`!achieved`), có `deadline` và `deadline < today` (mục đã đạt không bao giờ báo quá hạn)
+ * - `daysDelta`: chênh ngày từ `today` đến `deadline` (hoặc `null` nếu không có `deadline`)
+ * - `deadlineStatusText`: `"Còn n ngày"`, `"Hạn hôm nay"`, `"Quá hạn n ngày"` (hoặc `null` nếu không có `deadline` hoặc đã đạt)
+ * - `deadlineShort`: `"DD/MM"` (hoặc `"DD/MM/YYYY"` nếu khác năm với `today`, hoặc `null` nếu không có `deadline`)
+ * - `deadlineText`: `"Còn 36 ngày · hạn 31/12"` / `"Quá hạn 5 ngày · hạn 20/11"` / `"Hạn hôm nay · hạn 25/11"` (hoặc `null` khi không có hạn hoặc đã đạt)
+ * - `ariaValueText`: nhãn đọc số tiền đầy đủ cho `aria-valuetext` của thanh tiến độ
+ * - `ariaLabel`: nhãn đầy đủ cho cả mục tiêu.
+ */
+export function describeGoal(
+  goal: Pick<
+    SavingsGoalRow,
+    "name" | "targetVnd" | "currentVnd" | "deadline"
+  >,
+  today: string,
+): {
+  percent: number;
+  achieved: boolean;
+  remaining: number;
+  overdue: boolean;
+  daysDelta: number | null;
+  savedShortText: string;
+  savedFullText: string;
+  rightBadgeText: string;
+  deadlineShort: string | null;
+  deadlineStatusText: string | null;
+  deadlineText: string | null;
+  ariaValueText: string;
+  ariaLabel: string;
+} {
+  const status = goalStatus(goal.currentVnd, goal.targetVnd);
+
+  const savedShortText = t("finance.savings.savedOfTarget")
+    .replace("{saved}", formatVndShort(goal.currentVnd))
+    .replace("{target}", formatVndShort(goal.targetVnd));
+  const savedFullText = t("finance.savings.savedOfTarget")
+    .replace("{saved}", formatVnd(goal.currentVnd))
+    .replace("{target}", formatVnd(goal.targetVnd));
+
+  const rightBadgeText = status.achieved
+    ? t("finance.savings.status.achieved")
+    : `${status.percent}%`;
+
+  let daysDelta: number | null = null;
+  let overdue = false;
+  let deadlineShort: string | null = null;
+  let deadlineStatusText: string | null = null;
+  let deadlineText: string | null = null;
+
+  if (goal.deadline) {
+    daysDelta = diffDaysUtc(today, goal.deadline);
+    const [dY, dM, dD] = goal.deadline.split("-");
+    const [todayY] = today.split("-");
+    deadlineShort =
+      dY && todayY && dY !== todayY ? `${dD}/${dM}/${dY}` : `${dD}/${dM}`;
+
+    if (!status.achieved) {
+      overdue = daysDelta < 0;
+      if (daysDelta < 0) {
+        deadlineStatusText = t("finance.savings.status.overdue").replace(
+          "{n}",
+          String(Math.abs(daysDelta)),
+        );
+      } else if (daysDelta === 0) {
+        deadlineStatusText = t("finance.savings.status.today");
+      } else {
+        deadlineStatusText = t("finance.savings.status.remaining").replace(
+          "{n}",
+          String(daysDelta),
+        );
+      }
+      deadlineText = t("finance.savings.deadlineSubtitle")
+        .replace("{status}", deadlineStatusText)
+        .replace("{deadline}", deadlineShort);
+    }
+  }
+
+  const ariaValueText = status.achieved
+    ? `${savedFullText} · ${t("finance.savings.status.achieved")}`
+    : `${savedFullText} (${status.percent}%)`;
+
+  const ariaParts = [goal.name, ariaValueText];
+  if (deadlineText) {
+    ariaParts.push(deadlineText);
+  }
+  const ariaLabel = ariaParts.join(" · ");
+
+  return {
+    ...status,
+    overdue,
+    daysDelta,
+    savedShortText,
+    savedFullText,
+    rightBadgeText,
+    deadlineShort,
+    deadlineStatusText,
+    deadlineText,
+    ariaValueText,
+    ariaLabel,
+  };
+}
+

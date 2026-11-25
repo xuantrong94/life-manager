@@ -20,16 +20,20 @@ import {
   finBills,
   finBudgets,
   finCategories,
+  finSavingsGoals,
   finTransactions,
   users,
 } from "@/db/schema";
 import {
+  contributeGoalAction,
   copyBudgetsFromPreviousMonthAction,
   createBillAction,
   createCategoryAction,
+  createGoalAction,
   createTransactionAction,
   createWalletAction,
   deleteBillAction,
+  deleteGoalAction,
   deleteTransactionAction,
   payBillAction,
   removeBudgetAction,
@@ -40,6 +44,7 @@ import {
   undoBillPaymentAction,
   updateBillAction,
   updateCategoryAction,
+  updateGoalAction,
   updateTransactionAction,
   updateWalletAction,
 } from "@/features/finance/actions";
@@ -53,6 +58,7 @@ import {
   listBillPaymentsInMonth,
   listBills,
   listCategories,
+  listSavingsGoals,
   listTransactions,
   listTransactionsInMonth,
   listWallets,
@@ -64,6 +70,7 @@ let A: TestUser;
 let B: TestUser;
 
 beforeEach(async () => {
+  await db.delete(finSavingsGoals);
   await db.delete(finBillPayments);
   await db.delete(finTransactions);
   await db.delete(finBudgets);
@@ -1788,3 +1795,206 @@ describe("Trả hóa đơn (fin_bill_payments — Story 3.6, FR-23): trả có/k
     });
   });
 });
+
+describe("Mục tiêu tiết kiệm (fin_savings_goals — Story 3.7, FR-24): tạo, sửa đặt tuyệt đối, góp thêm cộng dồn và song song, chặn vượt 10^13, xóa + Hoàn tác, giới hạn 50 và cách ly A/B", () => {
+  it("tạo, sửa đặt tuyệt đối (đổi qua lại Đang thực hiện / Đã đạt), góp thêm cộng dồn và song song không mất số, chặn vượt 10^13, xóa hẳn trả dữ liệu cũ để Hoàn tác", async () => {
+    // 1. Tạo mục tiêu "Quỹ khẩn cấp" (20tr, đã có 6,2tr, hạn 2026-12-31) và "Mua laptop" (không hạn, chưa có gì)
+    const g1 = await createGoalAction({
+      name: "  Quỹ   khẩn cấp  ",
+      targetVnd: "20.000.000",
+      currentVnd: "6.200.000",
+      deadline: "2026-12-31",
+    });
+    const g2 = await createGoalAction({
+      name: "Mua laptop",
+      targetVnd: 25_000_000,
+      currentVnd: 0,
+      deadline: null,
+    });
+    expect(g1.ok && g2.ok).toBe(true);
+    if (!g1.ok || !g2.ok) return;
+
+    expect(g1.data).toMatchObject({
+      name: "Quỹ khẩn cấp",
+      targetVnd: 20_000_000,
+      currentVnd: 6_200_000,
+      deadline: "2026-12-31",
+    });
+
+    // 2. Góp thêm 2 lần song song (1.000.000đ và 2.500.000đ) vào Quỹ khẩn cấp -> cộng nguyên tử trong DB thành 9.700.000đ, không mất số!
+    const [c1, c2] = await Promise.all([
+      contributeGoalAction({
+        id: g1.data.id,
+        amountVnd: 1_000_000,
+      }),
+      contributeGoalAction({
+        id: g1.data.id,
+        amountVnd: 2_500_000,
+      }),
+    ]);
+    expect(c1.ok && c2.ok).toBe(true);
+
+    const goalsAfterContribute = await listSavingsGoals(A.id);
+    const updatedG1 = goalsAfterContribute.find((g) => g.id === g1.data.id);
+    expect(updatedG1?.currentVnd).toBe(9_700_000);
+
+    // 3. Cho phép góp vượt đích (góp thêm 12.000.000đ -> 21.700.000đ > 20.000.000đ)
+    const overTarget = await contributeGoalAction({
+      id: g1.data.id,
+      amountVnd: 12_000_000,
+    });
+    expect(overTarget.ok).toBe(true);
+    if (overTarget.ok) {
+      expect(overTarget.data.currentVnd).toBe(21_700_000);
+    }
+
+    // 4. Chặn góp vượt trần 10^13 (10.000.000.000.000đ)
+    await updateGoalAction({
+      id: g2.data.id,
+      name: "Mua laptop",
+      targetVnd: 10_000_000_000_000,
+      currentVnd: 9_999_999_500_000,
+      deadline: null,
+    });
+    const exceedMax = await contributeGoalAction({
+      id: g2.data.id,
+      amountVnd: 1_000_000,
+    });
+    expect(exceedMax).toEqual({
+      ok: false,
+      error: { message: "Tổng tích lũy vượt quá 10.000.000.000.000đ" },
+    });
+
+    // 5. Sửa đặt tuyệt đối: đặt đích nhỏ hơn số đã tích (संग Đã đạt), hoặc lớn hơn (quay lại Đang thực hiện)
+    const edited = await updateGoalAction({
+      id: g1.data.id,
+      name: "Quỹ khẩn cấp gia đình",
+      targetVnd: 30_000_000,
+      currentVnd: 15_000_000,
+      deadline: "2027-06-30",
+    });
+    expect(edited.ok).toBe(true);
+    if (edited.ok) {
+      expect(edited.data).toMatchObject({
+        name: "Quỹ khẩn cấp gia đình",
+        targetVnd: 30_000_000,
+        currentVnd: 15_000_000,
+        deadline: "2027-06-30",
+      });
+    }
+
+    // 6. Xóa hẳn mục tiêu -> trả dữ liệu cũ để Hoàn tác tạo lại
+    const deleted = await deleteGoalAction({ id: g1.data.id });
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.data.name).toBe("Quỹ khẩn cấp gia đình");
+    expect((await listSavingsGoals(A.id)).map((g) => g.id)).not.toContain(
+      g1.data.id,
+    );
+
+    const restored = await createGoalAction({
+      name: deleted.data.name,
+      targetVnd: deleted.data.targetVnd,
+      currentVnd: deleted.data.currentVnd,
+      deadline: deleted.data.deadline,
+    });
+    expect(restored.ok).toBe(true);
+    expect((await listSavingsGoals(A.id)).map((g) => g.name)).toContain(
+      "Quỹ khẩn cấp gia đình",
+    );
+  });
+
+  it("chặn vượt giới hạn 50 Mục tiêu tiết kiệm trên mỗi người dùng (kể cả khi gọi song song)", async () => {
+    await db.insert(finSavingsGoals).values(
+      Array.from({ length: 49 }, (_, idx) => ({
+        userId: A.id,
+        name: `Mục tiêu ${idx + 1}`,
+        targetVnd: 10_000_000,
+        currentVnd: 1_000_000,
+        deadline: null,
+      })),
+    );
+
+    // Gọi song song 3 lệnh tạo khi đã có 49 mục tiêu -> chỉ đúng 1 lệnh thành công, tổng không vượt 50!
+    const results = await Promise.all([
+      createGoalAction({
+        name: "Mục tiêu 50A",
+        targetVnd: 5_000_000,
+        currentVnd: 0,
+        deadline: null,
+      }),
+      createGoalAction({
+        name: "Mục tiêu 50B",
+        targetVnd: 5_000_000,
+        currentVnd: 0,
+        deadline: null,
+      }),
+      createGoalAction({
+        name: "Mục tiêu 50C",
+        targetVnd: 5_000_000,
+        currentVnd: 0,
+        deadline: null,
+      }),
+    ]);
+
+    const okCount = results.filter((r) => r.ok).length;
+    const failResults = results.filter((r) => !r.ok);
+    expect(okCount).toBe(1);
+    expect(failResults).toHaveLength(2);
+    for (const f of failResults) {
+      if (!f.ok) {
+        expect(f.error.message).toBe("Bạn đã đạt tối đa 50 mục tiêu");
+      }
+    }
+    expect(await listSavingsGoals(A.id)).toHaveLength(50);
+  });
+
+  it("cách ly giữa người dùng A và B cho Mục tiêu tiết kiệm (AD-1): A không thấy, không sửa, không góp, không xóa Mục tiêu của B", async () => {
+    asUser(B);
+    const bGoal = await createGoalAction({
+      name: "Mục tiêu riêng của B",
+      targetVnd: 50_000_000,
+      currentVnd: 10_000_000,
+      deadline: "2026-12-31",
+    });
+    expect(bGoal.ok).toBe(true);
+    if (!bGoal.ok) return;
+
+    asUser(A);
+    expect(await listSavingsGoals(A.id)).toEqual([]);
+
+    expect(
+      await updateGoalAction({
+        id: bGoal.data.id,
+        name: "A cố sửa của B",
+        targetVnd: 1_000_000,
+        currentVnd: 0,
+        deadline: null,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    expect(
+      await contributeGoalAction({
+        id: bGoal.data.id,
+        amountVnd: 500_000,
+      }),
+    ).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    expect(await deleteGoalAction({ id: bGoal.data.id })).toEqual({
+      ok: false,
+      error: { message: "Không tìm thấy mục này." },
+    });
+
+    asUser(B);
+    const bList = await listSavingsGoals(B.id);
+    expect(bList).toHaveLength(1);
+    expect(bList[0]?.currentVnd).toBe(10_000_000);
+  });
+});
+

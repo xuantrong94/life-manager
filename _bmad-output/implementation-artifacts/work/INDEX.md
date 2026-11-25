@@ -161,3 +161,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0032](epic-3-thu-chi-va-hoa-don/story-3.6-tra-hoa-don/feat-0032-thu-chi-tra-hoa-don-nut-da-tra-sheet-ghi-giao-dich.md) | feat | done | 14/14 | FR-23 | Thu chi: Trả hóa đơn (nút Đã trả, sheet ghi giao dịch chi, dời hạn 1 kỳ, nhóm Đã trả, Hoàn tác) |
+
+### Story 3.7 — Mục tiêu tiết kiệm
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0033](epic-3-thu-chi-va-hoa-don/story-3.7-muc-tieu-tiet-kiem/feat-0033-thu-chi-muc-tieu-tiet-kiem-tab-tiet-kiem-them-sua-.md) | feat | done | 14/14 | FR-24 | Thu chi: Mục tiêu tiết kiệm (tab Tiết kiệm, thêm/sửa/xóa, Góp thêm, tiến độ, nhóm Đang thực hiện / Đã đạt) |

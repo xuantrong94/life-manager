@@ -10,8 +10,11 @@ import {
   describeBill,
   describeBillPayment,
   describeBudget,
+  describeGoal,
   formatAmountInput,
+  goalStatus,
   groupBills,
+  groupGoals,
   groupTransactionsByDate,
   isDuplicateName,
   isPaidInMonth,
@@ -28,8 +31,11 @@ import {
   billSchema,
   budgetSchema,
   categorySchema,
+  contributeGoalSchema,
   copyBudgetsSchema,
   deleteBillSchema,
+  deleteGoalSchema,
+  goalSchema,
   parseFinanceMonthView,
   parseFinanceTab,
   payBillSchema,
@@ -38,6 +44,7 @@ import {
   undoBillPaymentSchema,
   updateBillSchema,
   updateCategorySchema,
+  updateGoalSchema,
   updateTransactionSchema,
   updateWalletSchema,
   walletSchema,
@@ -1030,3 +1037,307 @@ describe("Story 3.6 (FR-23): isPaidInMonth, describeBillPayment, groupBills(paym
     ).toBe(false);
   });
 });
+
+describe("Story 3.7 (FR-24): goalStatus, groupGoals, describeGoal, buildFinanceHref(savings), parseFinanceTab(savings) và goalSchema / updateGoalSchema / contributeGoalSchema / deleteGoalSchema", () => {
+  it("goalStatus tính phần trăm làm tròn xuống (99,9% vẫn là 99%, chỉ 100% khi current >= target), achieved và remaining bằng BigInt", () => {
+    expect(goalStatus(0, 20_000_000)).toEqual({
+      percent: 0,
+      achieved: false,
+      remaining: 20_000_000,
+    });
+    expect(goalStatus(6_200_000, 20_000_000)).toEqual({
+      percent: 31,
+      achieved: false,
+      remaining: 13_800_000,
+    });
+    // 99,9% -> làm tròn xuống 99% (chưa đạt mục tiêu thì không hiện 100%)
+    expect(goalStatus(9_999_999, 10_000_000)).toEqual({
+      percent: 99,
+      achieved: false,
+      remaining: 1,
+    });
+    // Đúng đích -> 100%, achieved: true, remaining: 0
+    expect(goalStatus(20_000_000, 20_000_000)).toEqual({
+      percent: 100,
+      achieved: true,
+      remaining: 0,
+    });
+    // Vượt đích -> vẫn 100%, achieved: true, remaining: 0
+    expect(goalStatus(25_000_000, 20_000_000)).toEqual({
+      percent: 100,
+      achieved: true,
+      remaining: 0,
+    });
+    // Ca biên target = 0
+    expect(goalStatus(1_000_000, 0)).toEqual({
+      percent: 0,
+      achieved: false,
+      remaining: 0,
+    });
+  });
+
+  it("groupGoals chia Đang thực hiện (hạn gần nhất trước, không hạn ở cuối, cùng hạn theo tên) và Đã đạt (theo tên)", () => {
+    const gNoDeadline = {
+      id: "g-no-dl",
+      name: "Mua laptop",
+      targetVnd: 25_000_000,
+      currentVnd: 4_000_000,
+      deadline: null,
+      createdAt: new Date("2026-11-01T00:00:00Z"),
+    };
+    const gFarDeadline = {
+      id: "g-far",
+      name: "Quỹ khẩn cấp",
+      targetVnd: 20_000_000,
+      currentVnd: 6_200_000,
+      deadline: "2026-12-31",
+      createdAt: new Date("2026-11-01T00:00:00Z"),
+    };
+    const gOverdue = {
+      id: "g-overdue",
+      name: "Du lịch Đà Lạt",
+      targetVnd: 8_000_000,
+      currentVnd: 3_500_000,
+      deadline: "2026-11-20",
+      createdAt: new Date("2026-11-01T00:00:00Z"),
+    };
+    const gAchievedExact = {
+      id: "g-done-2",
+      name: "Quà sinh nhật",
+      targetVnd: 2_000_000,
+      currentVnd: 2_000_000,
+      deadline: "2026-12-01",
+      createdAt: new Date("2026-11-01T00:00:00Z"),
+    };
+    const gAchievedOver = {
+      id: "g-done-1",
+      name: "Mua xe đạp",
+      targetVnd: 5_000_000,
+      currentVnd: 5_200_000,
+      deadline: "2026-10-01",
+      createdAt: new Date("2026-11-01T00:00:00Z"),
+    };
+
+    const grouped = groupGoals(
+      [gNoDeadline, gFarDeadline, gAchievedExact, gOverdue, gAchievedOver],
+      "2026-11-25",
+    );
+
+    expect(grouped.active.map((g) => g.name)).toEqual([
+      "Du lịch Đà Lạt",
+      "Quỹ khẩn cấp",
+      "Mua laptop",
+    ]);
+    expect(grouped.achieved.map((g) => g.name)).toEqual([
+      "Mua xe đạp",
+      "Quà sinh nhật",
+    ]);
+  });
+
+  it("describeGoal ghép đúng nhãn Đã tích X / Y, Còn n ngày, Hạn hôm nay, Quá hạn n ngày và mục Đã đạt không báo quá hạn", () => {
+    const today = "2026-11-25";
+
+    const upcoming = describeGoal(
+      {
+        name: "Quỹ khẩn cấp",
+        targetVnd: 20_000_000,
+        currentVnd: 6_200_000,
+        deadline: "2026-12-31",
+      },
+      today,
+    );
+    expect(upcoming).toMatchObject({
+      percent: 31,
+      achieved: false,
+      overdue: false,
+      daysDelta: 36,
+      savedShortText: "Đã tích 6,2tr / 20tr",
+      savedFullText: "Đã tích 6.200.000đ / 20.000.000đ",
+      rightBadgeText: "31%",
+      deadlineStatusText: "Còn 36 ngày",
+      deadlineText: "Còn 36 ngày · hạn 31/12",
+    });
+
+    const dueToday = describeGoal(
+      {
+        name: "Đóng học phí",
+        targetVnd: 10_000_000,
+        currentVnd: 5_000_000,
+        deadline: "2026-11-25",
+      },
+      today,
+    );
+    expect(dueToday).toMatchObject({
+      overdue: false,
+      daysDelta: 0,
+      deadlineStatusText: "Hạn hôm nay",
+      deadlineText: "Hạn hôm nay · hạn 25/11",
+    });
+
+    const overdue = describeGoal(
+      {
+        name: "Du lịch Đà Lạt",
+        targetVnd: 8_000_000,
+        currentVnd: 3_500_000,
+        deadline: "2026-11-20",
+      },
+      today,
+    );
+    expect(overdue).toMatchObject({
+      overdue: true,
+      daysDelta: -5,
+      deadlineStatusText: "Quá hạn 5 ngày",
+      deadlineText: "Quá hạn 5 ngày · hạn 20/11",
+    });
+
+    const noDeadline = describeGoal(
+      {
+        name: "Mua laptop",
+        targetVnd: 25_000_000,
+        currentVnd: 4_000_000,
+        deadline: null,
+      },
+      today,
+    );
+    expect(noDeadline).toMatchObject({
+      overdue: false,
+      daysDelta: null,
+      deadlineText: null,
+    });
+
+    // Mục đã đạt dù có hạn trong quá khứ vẫn không báo quá hạn, hiện "Đã đạt mục tiêu"
+    const achievedPastDeadline = describeGoal(
+      {
+        name: "Mua xe đạp",
+        targetVnd: 5_000_000,
+        currentVnd: 5_200_000,
+        deadline: "2026-10-01",
+      },
+      today,
+    );
+    expect(achievedPastDeadline).toMatchObject({
+      percent: 100,
+      achieved: true,
+      overdue: false,
+      rightBadgeText: "Đã đạt mục tiêu",
+      deadlineText: null,
+    });
+  });
+
+  it("parseFinanceTab(savings), buildFinanceHref(savings) và goalSchema / updateGoalSchema / contributeGoalSchema / deleteGoalSchema kiểm đầy đủ biên", () => {
+    expect(parseFinanceTab({ tab: "savings" })).toBe("savings");
+    expect(
+      buildFinanceHref("savings", {
+        month: "2026-10",
+        categoryId: "11111111-1111-4111-8111-111111111111",
+      }),
+    ).toBe("/finance?tab=savings");
+
+    const valid = goalSchema.safeParse({
+      name: "  Quỹ   khẩn cấp  ",
+      targetVnd: "20.000.000",
+      currentVnd: "6.200.000",
+      deadline: "2026-12-31",
+    });
+    expect(valid).toEqual({
+      success: true,
+      data: {
+        name: "Quỹ khẩn cấp",
+        targetVnd: 20_000_000,
+        currentVnd: 6_200_000,
+        deadline: "2026-12-31",
+      },
+    });
+
+    // currentVnd trống hoặc 0 và deadline trống đều hợp lệ
+    expect(
+      goalSchema.safeParse({
+        name: "Mua laptop",
+        targetVnd: "25tr",
+        currentVnd: "",
+        deadline: "",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        name: "Mua laptop",
+        targetVnd: 25_000_000,
+        currentVnd: 0,
+        deadline: null,
+      },
+    });
+
+    // Lỗi tên trống / > 60 ký tự, target <= 0, current < 0, deadline ngoài 2000..2100
+    expect(
+      goalSchema.safeParse({
+        name: "   ",
+        targetVnd: 1_000_000,
+      }).success,
+    ).toBe(false);
+    expect(
+      goalSchema.safeParse({
+        name: "A".repeat(61),
+        targetVnd: 1_000_000,
+      }).success,
+    ).toBe(false);
+    expect(
+      goalSchema.safeParse({
+        name: "Mục tiêu",
+        targetVnd: 0,
+      }).success,
+    ).toBe(false);
+    expect(
+      goalSchema.safeParse({
+        name: "Mục tiêu",
+        targetVnd: 1_000_000,
+        currentVnd: -1,
+      }).success,
+    ).toBe(false);
+    expect(
+      goalSchema.safeParse({
+        name: "Mục tiêu",
+        targetVnd: 1_000_000,
+        deadline: "1999-12-31",
+      }).success,
+    ).toBe(false);
+
+    const goalId = "11111111-1111-4111-8111-111111111111";
+    expect(
+      updateGoalSchema.safeParse({
+        id: goalId,
+        name: "Quỹ khẩn cấp",
+        targetVnd: "10tr",
+        currentVnd: "10tr",
+        deadline: null,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      contributeGoalSchema.safeParse({
+        id: goalId,
+        amountVnd: "1.000.000",
+      }),
+    ).toEqual({
+      success: true,
+      data: {
+        id: goalId,
+        amountVnd: 1_000_000,
+      },
+    });
+    expect(
+      contributeGoalSchema.safeParse({
+        id: goalId,
+        amountVnd: 0,
+      }).success,
+    ).toBe(false);
+    expect(
+      contributeGoalSchema.safeParse({
+        id: goalId,
+        amountVnd: "",
+      }).success,
+    ).toBe(false);
+
+    expect(deleteGoalSchema.safeParse({ id: goalId }).success).toBe(true);
+  });
+});
+

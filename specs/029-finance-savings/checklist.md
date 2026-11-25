@@ -1,0 +1,14 @@
+- [ ] schema.ts: fin_savings_goals + migration bằng drizzle-kit generate (AD-9)
+- [ ] finance/logic.ts: SavingsGoalRow, goalStatus, groupGoals, describeGoal, buildFinanceHref tab savings + unit test biên (0%, 99%, đúng đích, vượt đích, hạn hôm nay/hôm qua, không hạn)
+- [ ] finance/schema.ts: tab savings, goalSchema, updateGoalSchema, contributeGoalSchema, deleteGoalSchema + unit test
+- [ ] finance/queries.ts: listSavingsGoals (ownedBy)
+- [ ] finance/actions.ts: createGoalAction (giới hạn 50, khóa tư vấn), updateGoalAction, contributeGoalAction (cộng nguyên tử, chặn vượt 10^13), deleteGoalAction (trả dữ liệu cũ)
+- [ ] GoalList (2 nhóm, ProgressBar có nhãn chữ, nhãn hạn, nút Góp thêm, menu ⋯, EmptyState), GoalSheet và GoalContributeSheet (xem trước Sau khi góp)
+- [ ] FinanceTabs 7 tab trong ChipRow; /finance tab Tiết kiệm, skeleton khớp kích thước
+- [ ] Offline (requiresOnline), lỗi dưới trường, aria-live kết quả góp, toast Hoàn tác 6 giây khi Xóa
+- [ ] Chuỗi vi.ts cho finance.savings; không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; ghi pnpm test:db vào report
+- [ ] DB test: tạo, sửa, góp cộng dồn và song song, vượt 10^13 bị từ chối, xóa, giới hạn 50 (kể cả song song), cách ly A/B
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối (kể cả danger), ảnh chụp 375/768/1280 sáng/tối, chữ 200%
+- [ ] epics.md Story 3.7 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: pnpm test (hoặc vitest trực tiếp), pnpm test:db, registry check, validate

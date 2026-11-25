@@ -8,6 +8,7 @@ import {
   finBills,
   finBudgets,
   finCategories,
+  finSavingsGoals,
   finTransactions,
 } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
@@ -28,6 +29,7 @@ import {
   categoryMatchesKind,
   isDuplicateName,
   nextDueDate,
+  type SavingsGoalRow,
   shiftFinanceMonth,
   type TransactionKind,
   type TransactionRecord,
@@ -39,14 +41,18 @@ import {
   billSchema,
   budgetSchema,
   categorySchema,
+  contributeGoalSchema,
   copyBudgetsSchema,
   deleteBillSchema,
+  deleteGoalSchema,
+  goalSchema,
   payBillSchema,
   removeBudgetSchema,
   transactionSchema,
   undoBillPaymentSchema,
   updateBillSchema,
   updateCategorySchema,
+  updateGoalSchema,
   updateTransactionSchema,
   updateWalletSchema,
   walletSchema,
@@ -55,6 +61,8 @@ import {
 const MAX_WALLETS_PER_USER = 30;
 const MAX_CATEGORIES_PER_USER = 100;
 const MAX_BILLS_PER_USER = 100;
+const MAX_SAVINGS_GOALS_PER_USER = 50;
+const MAX_SAVINGS_GOAL_AMOUNT_VND = 10_000_000_000_000;
 
 async function revalidateFinancePage() {
   try {
@@ -70,7 +78,8 @@ function firstErrorMessage(issues: { message: string }[]): string {
     key &&
     (key.startsWith("finance.errors.") ||
       key.startsWith("finance.budgets.errors.") ||
-      key.startsWith("finance.bills.errors."))
+      key.startsWith("finance.bills.errors.") ||
+      key.startsWith("finance.savings.errors."))
   ) {
     return t(key as ViKey);
   }
@@ -1532,3 +1541,228 @@ export async function undoBillPaymentAction(
     }
   });
 }
+
+const savingsGoalReturning = {
+  id: finSavingsGoals.id,
+  name: finSavingsGoals.name,
+  targetVnd: finSavingsGoals.targetVnd,
+  currentVnd: finSavingsGoals.currentVnd,
+  deadline: finSavingsGoals.deadline,
+  createdAt: finSavingsGoals.createdAt,
+};
+
+function normalizeSavingsGoalRow(row: {
+  id: string;
+  name: string;
+  targetVnd: number;
+  currentVnd: number;
+  deadline: string | null;
+  createdAt: Date;
+}): SavingsGoalRow {
+  return {
+    id: row.id,
+    name: row.name,
+    targetVnd: Number(row.targetVnd),
+    currentVnd: Number(row.currentVnd),
+    deadline: row.deadline,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Tạo Mục tiêu tiết kiệm mới cho chính người dùng đang đăng nhập (Story 3.7, FR-24, AD-1, AD-2, AD-3):
+ * - Kiểm Zod `goalSchema` (`name` 1..60, `targetVnd` 1..10^13, `currentVnd` 0..10^13, `deadline` tùy chọn 2000-01-01..2100-12-31).
+ * - Kiểm giới hạn tối đa 50 Mục tiêu trên mỗi người dùng trong giao dịch DB có khóa tư vấn `pg_advisory_xact_lock`.
+ */
+export async function createGoalAction(
+  input: unknown,
+): Promise<ActionResult<SavingsGoalRow>> {
+  return safeAction(async (user) => {
+    const parsed = goalSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    try {
+      const created = await db.transaction(async (tx) => {
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`${user.id}:savings_goals`}))`,
+        );
+
+        const existing = await tx
+          .select({ id: finSavingsGoals.id })
+          .from(finSavingsGoals)
+          .where(ownedBy(finSavingsGoals, user.id));
+
+        if (existing.length >= MAX_SAVINGS_GOALS_PER_USER) {
+          return {
+            error: t("finance.savings.errors.limitReached"),
+          } as const;
+        }
+
+        const [row] = await tx
+          .insert(finSavingsGoals)
+          .values({
+            userId: user.id,
+            name: parsed.data.name,
+            targetVnd: parsed.data.targetVnd,
+            currentVnd: parsed.data.currentVnd,
+            deadline: parsed.data.deadline,
+          })
+          .returning(savingsGoalReturning);
+
+        return { data: row } as const;
+      });
+
+      if ("error" in created && created.error) {
+        return fail(created.error);
+      }
+      if (!created.data) {
+        return fail(t("finance.toasts.saveFailed"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeSavingsGoalRow(created.data));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Cập nhật tuyệt đối các trường (`name`, `targetVnd`, `currentVnd`, `deadline`) của một Mục tiêu tiết kiệm
+ * thuộc người dùng đang đăng nhập (Story 3.7, FR-24, AD-1, AD-2, AD-3).
+ */
+export async function updateGoalAction(
+  input: unknown,
+): Promise<ActionResult<SavingsGoalRow>> {
+  return safeAction(async (user) => {
+    const parsed = updateGoalSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    try {
+      const [updated] = await db
+        .update(finSavingsGoals)
+        .set({
+          name: parsed.data.name,
+          targetVnd: parsed.data.targetVnd,
+          currentVnd: parsed.data.currentVnd,
+          deadline: parsed.data.deadline,
+          updatedAt: new Date(),
+        })
+        .where(ownedById(finSavingsGoals, user.id, parsed.data.id))
+        .returning(savingsGoalReturning);
+
+      if (!updated) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeSavingsGoalRow(updated));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Góp thêm số tiền `amountVnd` (`1..10^13`) vào một Mục tiêu tiết kiệm của chính người dùng đang đăng nhập (Story 3.7, FR-24, AD-1, AD-2, AD-3):
+ * - Thực hiện nguyên tử bằng một câu `UPDATE current_vnd = current_vnd + amountVnd` có điều kiện `current_vnd + amountVnd <= 10^13`
+ *   nên hai lần góp song song trên cùng mục tiêu đều được cộng dồn chính xác, không mất số.
+ * - Nếu tổng vượt `10.000.000.000.000đ`, từ chối kèm thông báo lỗi rõ ràng.
+ */
+export async function contributeGoalAction(
+  input: unknown,
+): Promise<ActionResult<SavingsGoalRow>> {
+  return safeAction(async (user) => {
+    const parsed = contributeGoalSchema.safeParse(input);
+    if (!parsed.success) {
+      return fail(firstErrorMessage(parsed.error.issues));
+    }
+
+    const { id, amountVnd } = parsed.data;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [updated] = await tx
+          .update(finSavingsGoals)
+          .set({
+            currentVnd: sql`${finSavingsGoals.currentVnd} + ${amountVnd}`,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              ownedById(finSavingsGoals, user.id, id),
+              sql`${finSavingsGoals.currentVnd} + ${amountVnd} <= ${MAX_SAVINGS_GOAL_AMOUNT_VND}`,
+            ),
+          )
+          .returning(savingsGoalReturning);
+
+        if (updated) {
+          return { data: updated } as const;
+        }
+
+        const [existing] = await tx
+          .select({ id: finSavingsGoals.id })
+          .from(finSavingsGoals)
+          .where(ownedById(finSavingsGoals, user.id, id))
+          .limit(1);
+
+        if (!existing) {
+          return { error: t("common.errors.notFound") } as const;
+        }
+        return { error: t("finance.savings.errors.maxExceeded") } as const;
+      });
+
+      if ("error" in result && result.error) {
+        return fail(result.error);
+      }
+      if (!result.data) {
+        return fail(t("finance.toasts.saveFailed"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeSavingsGoalRow(result.data));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+
+/**
+ * Xóa hẳn một Mục tiêu tiết kiệm của chính người dùng đang đăng nhập và trả lại dữ liệu cũ
+ * để nút Hoàn tác 6 giây có thể tạo lại đúng mục tiêu cũ (Story 3.7, FR-24, AD-1, UX-DR9).
+ */
+export async function deleteGoalAction(
+  input: unknown,
+): Promise<ActionResult<SavingsGoalRow>> {
+  return safeAction(async (user) => {
+    const rawId =
+      typeof input === "object" && input !== null && "id" in input
+        ? (input as { id?: unknown }).id
+        : input;
+    const parsed = deleteGoalSchema.safeParse({ id: rawId });
+    if (!parsed.success) {
+      return fail(t("common.errors.invalidId"));
+    }
+
+    try {
+      const [deleted] = await db
+        .delete(finSavingsGoals)
+        .where(ownedById(finSavingsGoals, user.id, parsed.data.id))
+        .returning(savingsGoalReturning);
+
+      if (!deleted) {
+        return fail(t("common.errors.notFound"));
+      }
+
+      await revalidateFinancePage();
+      return ok(normalizeSavingsGoalRow(deleted));
+    } catch {
+      return fail(t("finance.toasts.saveFailed"));
+    }
+  });
+}
+

@@ -7,6 +7,7 @@ import { FinanceFilters } from "@/features/finance/components/FinanceFilters";
 import { FinanceMonthNav } from "@/features/finance/components/FinanceMonthNav";
 import { FinanceOverview } from "@/features/finance/components/FinanceOverview";
 import { FinanceTabs } from "@/features/finance/components/FinanceTabs";
+import { GoalList } from "@/features/finance/components/GoalList";
 import { TransactionList } from "@/features/finance/components/TransactionList";
 import { WalletList } from "@/features/finance/components/WalletList";
 import {
@@ -17,6 +18,7 @@ import {
   listBillPaymentsInMonth,
   listBills,
   listCategories,
+  listSavingsGoals,
   listTransactionsInMonth,
   listWallets,
 } from "@/features/finance/queries";
@@ -35,6 +37,7 @@ function FinancePageSkeleton() {
     <div className="mx-auto w-full max-w-[640px]">
       <Skeleton className="mb-2 h-9 w-36 rounded-lg" />
       <div className="mt-1 mb-3 flex gap-2 overflow-hidden py-1.5">
+        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
@@ -245,6 +248,23 @@ async function FinancePageContent({
           categories={categories}
           today={today}
         />
+      </div>
+    );
+  }
+
+  if (activeTab === "savings") {
+    const goals = await listSavingsGoals(user.id);
+    return (
+      <div className="mx-auto w-full max-w-[640px]">
+        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("finance.title")}
+        </h1>
+        <FinanceTabs
+          activeTab="savings"
+          monthView={monthView}
+          currentMonth={currentMonth}
+        />
+        <GoalList goals={goals} today={today} />
       </div>
     );
   }

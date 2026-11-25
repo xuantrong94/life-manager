@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Story 3.7 (FR-24): Thu chi — Mục tiêu tiết kiệm (bảng fin_savings_goals, tab Tiết kiệm, thêm/sửa/xóa kèm Hoàn tác 6 giây, Góp thêm cộng dồn nguyên tử, thanh tiến độ có nhãn chữ, nhóm Đang thực hiện / Đã đạt) (feat-0033)
 - Story 3.6 (FR-23): Thu chi — Trả hóa đơn (bảng fin_bill_payments, nút Đã trả, BillPaySheet tùy chọn Ghi giao dịch chi hoặc Bỏ qua, dời hạn đúng 1 kỳ nguyên tử, nhóm Đã trả trong tháng, Hoàn tác 6 giây) (feat-0032)
 - Story 3.5 (FR-22, AR8): Thu chi — Hóa đơn định kỳ (bảng fin_bills, tab Hóa đơn, thêm/sửa/xóa kèm Hoàn tác 6 giây, nhóm Quá hạn / Sắp đến hạn / Đã trả, hàm thuần nextDueDate) (feat-0031)
 - Story 3.4 (FR-20, UX-DR7, UX-DR10): Thu chi — Ngân sách tháng (bảng fin_budgets, tab Ngân sách, đặt/sửa/bỏ hạn mức Tổng và Danh mục chi kèm Hoàn tác, cảnh báo vượt danger, Sao chép từ tháng trước) (feat-0030)

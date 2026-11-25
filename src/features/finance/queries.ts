@@ -5,6 +5,7 @@ import {
   finBills,
   finBudgets,
   finCategories,
+  finSavingsGoals,
   finTransactions,
 } from "@/db/schema";
 import { DEFAULT_TIMEZONE } from "@/lib/dates";
@@ -28,6 +29,7 @@ import {
   type MonthSummary,
   monthRange,
   percentOfTotal,
+  type SavingsGoalRow,
   shiftFinanceMonth,
   type TransactionKind,
   type TransactionRecord,
@@ -873,3 +875,46 @@ export async function listBillPaymentsInMonth(
     .map(normalizeBillPaymentRow)
     .filter((item) => isPaidInMonth(item.paidAt, month, tz));
 }
+
+const savingsGoalSelectFields = {
+  id: finSavingsGoals.id,
+  name: finSavingsGoals.name,
+  targetVnd: finSavingsGoals.targetVnd,
+  currentVnd: finSavingsGoals.currentVnd,
+  deadline: finSavingsGoals.deadline,
+  createdAt: finSavingsGoals.createdAt,
+};
+
+function normalizeSavingsGoalRow(row: {
+  id: string;
+  name: string;
+  targetVnd: number;
+  currentVnd: number;
+  deadline: string | null;
+  createdAt: Date;
+}): SavingsGoalRow {
+  return {
+    id: row.id,
+    name: row.name,
+    targetVnd: Number(row.targetVnd),
+    currentVnd: Number(row.currentVnd),
+    deadline: row.deadline,
+    createdAt: row.createdAt,
+  };
+}
+
+/**
+ * Lấy toàn bộ Mục tiêu tiết kiệm (`fin_savings_goals`) của người dùng `userId` trong một truy vấn,
+ * lọc theo `ownedBy(finSavingsGoals, userId)` (Story 3.7, FR-24, AD-1).
+ */
+export async function listSavingsGoals(
+  userId: string,
+): Promise<SavingsGoalRow[]> {
+  const rows = await db
+    .select(savingsGoalSelectFields)
+    .from(finSavingsGoals)
+    .where(ownedBy(finSavingsGoals, userId))
+    .orderBy(asc(finSavingsGoals.createdAt), asc(finSavingsGoals.name));
+  return rows.map(normalizeSavingsGoalRow);
+}
+

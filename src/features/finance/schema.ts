@@ -34,6 +34,7 @@ export type FinanceTab =
   | "transactions"
   | "budgets"
   | "bills"
+  | "savings"
   | "wallets"
   | "categories";
 
@@ -68,8 +69,8 @@ function readParam(
 }
 
 /**
- * Đọc tham số URL `?tab=overview|transactions|budgets|bills|wallets|categories` trên trang `/finance`:
- * mặc định là `"overview"`, giá trị lạ rơi về `"overview"` (Story 3.3..3.5, FR-20..FR-22).
+ * Đọc tham số URL `?tab=overview|transactions|budgets|bills|savings|wallets|categories` trên trang `/finance`:
+ * mặc định là `"overview"`, giá trị lạ rơi về `"overview"` (Story 3.3..3.7, FR-20..FR-24).
  */
 export function parseFinanceTab(
   searchParams:
@@ -83,6 +84,7 @@ export function parseFinanceTab(
     raw === "transactions" ||
     raw === "budgets" ||
     raw === "bills" ||
+    raw === "savings" ||
     raw === "wallets" ||
     raw === "categories"
   ) {
@@ -437,6 +439,102 @@ export const undoBillPaymentSchema = z.object({
   paymentId: idSchema,
 });
 
+const goalNameSchema = z
+  .string({ error: "finance.savings.errors.nameLength" })
+  .transform((v) => normalizeFinanceName(v))
+  .refine((v) => v.length >= 1 && v.length <= 60, {
+    message: "finance.savings.errors.nameLength",
+  });
+
+const goalTargetVndSchema = z
+  .union([z.number(), z.string()], {
+    error: "finance.savings.errors.targetRange",
+  })
+  .transform((v) => {
+    if (typeof v === "number") {
+      if (!Number.isInteger(v)) return Number.NaN;
+      return v;
+    }
+    const parsed = parseVnd(v);
+    return parsed === null ? Number.NaN : parsed;
+  })
+  .refine(
+    (v) => Number.isInteger(v) && v >= 1 && v <= MAX_AMOUNT_VND,
+    { message: "finance.savings.errors.targetRange" },
+  );
+
+const goalCurrentVndSchema = z
+  .union([z.number(), z.string(), z.null(), z.undefined()], {
+    error: "finance.savings.errors.currentRange",
+  })
+  .optional()
+  .transform((v) => {
+    if (v === null || v === undefined) return 0;
+    if (typeof v === "number") {
+      if (!Number.isInteger(v)) return Number.NaN;
+      return v;
+    }
+    const trimmed = v.trim();
+    if (!trimmed) return 0;
+    const parsed = parseVnd(trimmed);
+    return parsed === null ? Number.NaN : parsed;
+  })
+  .refine(
+    (v) => Number.isInteger(v) && v >= 0 && v <= MAX_AMOUNT_VND,
+    { message: "finance.savings.errors.currentRange" },
+  );
+
+const goalDeadlineSchema = z
+  .union([z.string(), z.null(), z.undefined()], {
+    error: "finance.savings.errors.deadlineInvalid",
+  })
+  .optional()
+  .transform((v) => {
+    if (v === null || v === undefined) return null;
+    const s = v.trim();
+    return s || null;
+  })
+  .refine((v) => v === null || isDateInBounds(v), {
+    message: "finance.savings.errors.deadlineInvalid",
+  });
+
+const contributeAmountVndSchema = z
+  .union([z.number(), z.string()], {
+    error: "finance.savings.errors.contributeRange",
+  })
+  .transform((v) => {
+    if (typeof v === "number") {
+      if (!Number.isInteger(v)) return Number.NaN;
+      return v;
+    }
+    const parsed = parseVnd(v);
+    return parsed === null ? Number.NaN : parsed;
+  })
+  .refine(
+    (v) => Number.isInteger(v) && v >= 1 && v <= MAX_AMOUNT_VND,
+    { message: "finance.savings.errors.contributeRange" },
+  );
+
+export const goalSchema = z.object({
+  name: goalNameSchema,
+  targetVnd: goalTargetVndSchema,
+  currentVnd: goalCurrentVndSchema,
+  deadline: goalDeadlineSchema,
+});
+
+export const updateGoalSchema = goalSchema.extend({
+  id: idSchema,
+});
+
+export const contributeGoalSchema = z.object({
+  id: idSchema,
+  amountVnd: contributeAmountVndSchema,
+});
+
+export const deleteGoalSchema = z.object({
+  id: idSchema,
+});
+
 export type WalletInput = z.infer<typeof walletSchema>;
 export type UpdateWalletInput = z.infer<typeof updateWalletSchema>;
 export type CategoryInput = z.infer<typeof categorySchema>;
@@ -452,3 +550,7 @@ export type UpdateBillInput = z.infer<typeof updateBillSchema>;
 export type DeleteBillInput = z.infer<typeof deleteBillSchema>;
 export type PayBillInput = z.infer<typeof payBillSchema>;
 export type UndoBillPaymentInput = z.infer<typeof undoBillPaymentSchema>;
+export type GoalInput = z.infer<typeof goalSchema>;
+export type UpdateGoalInput = z.infer<typeof updateGoalSchema>;
+export type ContributeGoalInput = z.infer<typeof contributeGoalSchema>;
+export type DeleteGoalInput = z.infer<typeof deleteGoalSchema>;

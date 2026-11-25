@@ -247,9 +247,9 @@ Là người dùng, tôi đánh dấu đã trả để hạn tự dời sang k�
 - **Cho** lỗi giữa chừng, **khi** lưu thất bại, **thì** không có thay đổi dở dang *(đã làm ở `feat-0032` trong một giao dịch DB nguyên tử `db.transaction`, tự động rollback khi Ví/Danh mục không hợp lệ hoặc kỳ đã được trả)*.
 
 ### Story 3.7 — Mục tiêu tiết kiệm *(FR-24)*
-Là người dùng, tôi đặt mục tiêu tiết kiệm để theo dõi mức tích lũy. *Bảng/migration: `fin_savings_goals`.*
-- **Cho** mục tiêu (tên, số tiền đích, hạn tùy chọn), **khi** tạo, **thì** lưu.
-- **Cho** số đã tích lũy, **khi** cập nhật, **thì** thanh tiến độ có nhãn chữ đổi theo.
+Là người dùng, tôi đặt mục tiêu tiết kiệm để theo dõi mức tích lũy. *Bảng/migration: `fin_savings_goals` (`0013`).* *(Đã làm ở `feat-0033`.)*
+- **Cho** mục tiêu (tên, số tiền đích, hạn tùy chọn), **khi** tạo, **thì** lưu *(đã làm ở `feat-0033` trên `/finance?tab=savings` qua `GoalSheet`, `createGoalAction` kiểm giới hạn 50 mục tiêu có `pg_advisory_xact_lock`, `updateGoalAction` đặt tuyệt đối và `deleteGoalAction` kèm Hoàn tác 6 giây)*.
+- **Cho** số đã tích lũy, **khi** cập nhật, **thì** thanh tiến độ có nhãn chữ đổi theo *(đã làm ở `feat-0033` qua `GoalContributeSheet`, `contributeGoalAction` cộng dồn nguyên tử có điều kiện `<= 10^13`, `goalStatus`, `groupGoals`, `describeGoal`, `GoalList` và `ProgressBar` hiển thị `"Đã tích X / Y"` + phần trăm làm tròn xuống hoặc `"Đã đạt mục tiêu"`, nhóm Đang thực hiện / Đã đạt)*.
 
 ### Story 3.8 — Hóa đơn xuất hiện trên Lịch và To-do *(FR-11, FR-16)*
 Là người dùng, tôi thấy hóa đơn đến hạn trên Lịch và To-do để không phải mở Thu chi. *Phủ: AR7.*
