@@ -1,8 +1,10 @@
 "use client";
 
-import { CalendarDays, Plus, Repeat } from "lucide-react";
+import { CalendarDays, Plus, ReceiptText, Repeat } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   describeEventDay,
@@ -11,12 +13,15 @@ import {
   type EventRecord,
 } from "@/features/calendar/logic";
 import type { EventColor } from "@/features/calendar/schema";
+import type { CalendarItem } from "@/lib/aggregate-types";
 import { t } from "@/lib/i18n/vi";
 import { EventRowMenu } from "./EventRowMenu";
 import { EventSheet } from "./EventSheet";
 
 type Props = {
   events: (EventRecord | EventOccurrence)[];
+  /** Mục lịch chỉ đọc từ Hóa đơn trong ngày đang chọn. */
+  bills?: CalendarItem[];
   date: string;
   formattedDate: string;
   /** Khi người dùng đã tắt hết chip loại mục lịch (`?types=none`), hiện câu nhắc bật lại thay vì trạng thái rỗng thường. */
@@ -40,6 +45,7 @@ const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
  */
 export function EventList({
   events,
+  bills = [],
   date,
   formattedDate,
   allTypesOff = false,
@@ -51,7 +57,7 @@ export function EventList({
     <section
       data-calendar-day-section=""
       aria-labelledby="calendar-selected-day-heading"
-      className="mt-4"
+      className="EventList mt-4"
     >
       <div className="mb-2.5 flex items-center justify-between gap-3">
         <h2
@@ -61,7 +67,7 @@ export function EventList({
         >
           {formattedDate}
         </h2>
-        {!allTypesOff && events.length > 0 ? (
+        {!allTypesOff && (events.length > 0 || bills.length > 0) ? (
           <Button
             type="button"
             requiresOnline
@@ -83,7 +89,7 @@ export function EventList({
             {t("calendar.types.allOffHint")}
           </p>
         </div>
-      ) : events.length === 0 ? (
+      ) : events.length === 0 && bills.length === 0 ? (
         <EmptyState
           icon={CalendarDays}
           title={t("calendar.emptyTitle")}
@@ -156,6 +162,37 @@ export function EventList({
               </li>
             );
           })}
+          {bills.map((bill) => (
+            <li
+              key={`${bill.source}:${bill.sourceId}`}
+              data-calendar-bill={bill.sourceId}
+              className="border-t border-l-4 border-t-hairline border-l-ink-secondary first:border-t-0"
+            >
+              <Link
+                href={bill.href ?? "/finance?tab=bills"}
+                aria-label={bill.ariaLabel ?? bill.title}
+                className="flex min-h-14 items-center gap-3 py-1.5 pr-3 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-card-green text-ink-primary"
+                >
+                  <ReceiptText className="size-5" strokeWidth={1.75} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 text-base font-medium break-words text-ink-primary">
+                      {bill.title}
+                    </span>
+                    <Badge variant="outline">{t("todo.tags.bill")}</Badge>
+                  </span>
+                  <span className="mt-0.5 block text-[0.8125rem] text-ink-secondary tabular-nums">
+                    {bill.subtitle}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
 

@@ -6,14 +6,17 @@ import { useOptimistic, useState, useTransition } from "react";
 import { useOnline } from "@/components/shared/OnlineProvider";
 import { Button } from "@/components/ui/button";
 import { reorderTodosAction } from "@/features/todo/actions";
+import { useBillPay } from "@/features/finance/components/BillPayHost";
 import { toggleItem } from "@/features/todo/aggregate";
 import {
   taskProgress,
   type TodoRecord,
 } from "@/features/todo/logic";
 import type { TodoFilter, TodoView } from "@/features/todo/schema";
+import type { TodoItem } from "@/lib/aggregate-types";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyOffline } from "@/lib/notify";
+import { TodoAggregateRow } from "./TodoAggregateRow";
 import { TodoDateNav } from "./TodoDateNav";
 import { TodoDayHeader } from "./TodoDayHeader";
 import { TodoFilterChips } from "./TodoFilterChips";
@@ -23,6 +26,9 @@ import { TodoSortableList } from "./TodoSortableList";
 
 type Props = {
   todos: TodoRecord[];
+  /** Việc gộp từ khu vực khác, chỉ truyền khi xem "hôm nay". */
+  aggregatedItems?: TodoItem[];
+  aggregatedLoadFailed?: boolean;
   today: string;
   view?: TodoView;
   formattedDate?: string;
@@ -73,7 +79,13 @@ function resolveEmptyMessage(
  * hỗ trợ Việc lặp, sắp xếp thủ công lạc quan theo ngày (`useOptimistic` + `TodoSortableList`, hoàn lại + toast khi lỗi),
  * và khung trống nét đứt có icon ClipboardCheck kèm nút "+ Thêm việc".
  */
-export function TodoList({ todos, today, view }: Props) {
+export function TodoList({
+  todos,
+  aggregatedItems = [],
+  aggregatedLoadFailed = false,
+  today,
+  view,
+}: Props) {
   const activeView: TodoView = view ?? { date: today, filter: null };
   const hasFilter = activeView.filter !== null;
   const isToday = activeView.date === today;
@@ -84,6 +96,7 @@ export function TodoList({ todos, today, view }: Props) {
     activeView.filter === "done";
 
   const online = useOnline();
+  const billPay = useBillPay();
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TodoRecord | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
@@ -116,7 +129,10 @@ export function TodoList({ todos, today, view }: Props) {
   });
 
   const sortable = !hasFilter && optimisticTodos.length >= 2;
-  const progress = hasFilter ? null : taskProgress(optimisticTodos);
+  const progress = hasFilter
+    ? null
+    : taskProgress([...optimisticTodos, ...aggregatedItems]);
+  const isEmpty = optimisticTodos.length === 0 && aggregatedItems.length === 0;
   const emptyTitle = resolveEmptyTitle(activeView.filter, isToday);
   const emptyMessage = resolveEmptyMessage(activeView.filter, isToday);
   const showViewTodayAction =
@@ -133,6 +149,23 @@ export function TodoList({ todos, today, view }: Props) {
           sourceId: item.id,
           date: occDate,
         },
+        nextDone,
+      );
+      if (!res.ok) {
+        notifyError(res.error.message || t("todo.toasts.saveFailed"));
+      }
+    });
+  }
+
+  function handleToggleAggregated(item: TodoItem, nextDone: boolean) {
+    // Hóa đơn cần người dùng chọn ghi chi hay bỏ qua nên mở sheet; nguồn khác đi qua TODO_HANDLERS.
+    if (item.source === "finance" && billPay) {
+      billPay.open(item.sourceId);
+      return;
+    }
+    startTransition(async () => {
+      const res = await toggleItem(
+        { source: item.source, sourceId: item.sourceId, date: item.date },
         nextDone,
       );
       if (!res.ok) {
@@ -170,7 +203,7 @@ export function TodoList({ todos, today, view }: Props) {
   }
 
   return (
-    <div className="w-full">
+    <div className="TodoList w-full">
       <TodoDayHeader
         date={activeView.date}
         today={today}
@@ -200,7 +233,13 @@ export function TodoList({ todos, today, view }: Props) {
 
       <TodoProgress progress={progress} />
 
-      {optimisticTodos.length === 0 ? (
+      {aggregatedLoadFailed ? (
+        <p role="status" className="mb-3 text-sm text-danger">
+          {t("todo.bill.loadFailed")}
+        </p>
+      ) : null}
+
+      {isEmpty ? (
         <div
           data-todo-empty=""
           className="flex flex-col items-center gap-2 rounded-sheet border-2 border-dashed border-hairline px-6 py-10 text-center md:py-14"
@@ -243,11 +282,24 @@ export function TodoList({ todos, today, view }: Props) {
           sortable={sortable}
           showDateInMeta={showDateInMeta}
           liveMessage={liveMessage}
+          trailing={aggregatedItems.map((item) => (
+            <TodoAggregateRow
+              key={`${item.source}:${item.paymentId ?? item.sourceId}:${item.done}`}
+              item={item}
+              onToggle={handleToggleAggregated}
+            />
+          ))}
           onToggle={handleToggle}
           onEdit={(target) => setEditing(target)}
           onReorder={handleReorder}
         />
       )}
+
+      {aggregatedItems.some((item) => item.source === "finance") ? (
+        <p className="mt-2 text-[0.8125rem] text-ink-secondary">
+          {t("todo.bill.todayOnlyHint")}
+        </p>
+      ) : null}
 
       <TodoSheet
         open={addOpen}

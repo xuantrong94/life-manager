@@ -10,14 +10,14 @@ Bản mô tả hiện trạng của Life Manager cho **dev và agent**: có gì,
 
 ## Số liệu
 <!-- stats:start -->
-_Cập nhật 2026-11-25 10:36 · đóng feat-0033 (script sinh, không sửa tay)._
+_Cập nhật 2026-11-26 08:12 · đóng feat-0034 (script sinh, không sửa tay)._
 
 | Loại | planned | in-progress | partial | active | deprecated | removed | Đang có (không tính removed) |
 |---|---|---|---|---|---|---|---|
-| Tính năng (`feat:`) | 23 | 0 | 0 | 19 | 0 | 0 | 42 |
+| Tính năng (`feat:`) | 21 | 0 | 2 | 19 | 0 | 0 | 42 |
 | Module (`mod:`) | 10 | 0 | 0 | 3 | 0 | 0 | 13 |
-| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 63 | 0 | 1 | 63 |
-| Hàm/hook dùng chung (`fn:`) | 9 | 0 | 0 | 100 | 0 | 10 | 109 |
+| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 66 | 0 | 1 | 66 |
+| Hàm/hook dùng chung (`fn:`) | 7 | 0 | 0 | 105 | 0 | 10 | 112 |
 | Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 12 | 0 | 2 | 12 |
 | Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 17 | 0 | 0 | 17 |
 | Trang/API route (`route:`) | 1 | 0 | 0 | 14 | 0 | 0 | 15 |

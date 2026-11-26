@@ -1,0 +1,11 @@
+- [ ] finance/logic.ts: toCalendarItem, toTodoItem, sortTodoItems + unit test (hạn hôm nay/trễ/trong khoảng, thứ tự, đã trả hôm nay)
+- [ ] finance/queries.ts: listCalendarItems, listTodoItems (ownedBy, múi giờ) + DB test khoảng, hôm nay, cách ly A/B
+- [ ] todo/aggregate.ts: TODO_HANDLERS.finance (payBillAction, expense null) + unit test bảng ánh xạ
+- [ ] calendar/schema.ts: CALENDAR_TYPE_CHIPS thêm finance; calendar page/CalendarGrid/EventList/logic hợp nhất mục Hóa đơn chỉ đọc; tắt chip không đọc DB
+- [ ] todo page/TodoList/TodoSortableList/TodoRow/TodoProgress: Việc gộp Hóa đơn chỉ đọc, tick mở BillPaySheet, x/y gồm hóa đơn, kéo thả chỉ cho Việc thường, toast Hoàn tác 6 giây
+- [ ] Lỗi đọc Hóa đơn không làm hỏng trang; offline (aria-disabled + toast)
+- [ ] Chuỗi vi.ts (calendar.types.finance, todo.tags.bill, todo.bill.*); không chuỗi cứng; màu bằng token
+- [ ] Cách ly người dùng (AD-1): requireUser + ownedBy; AD-5: Lịch/To-do không import nội bộ finance; ghi pnpm test:db vào report
+- [ ] Giao diện: token màu (không hex), vùng chạm 44px, đo tương phản sáng/tối (kể cả danger), ảnh chụp 375/768/1280 sáng/tối, chữ 200%
+- [ ] epics.md Story 3.8 ghi đã làm; registry: planned → active và mục mới
+- [ ] Kiểm: vitest (không dùng pnpm test nếu pnpm lặp dlx), test:db, tsc, registry check, validate

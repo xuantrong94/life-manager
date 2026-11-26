@@ -1,0 +1,7 @@
+**Đã làm:** listCalendarItems/listTodoItems của finance và hàm thuần toCalendarItem, toTodoItem, sortTodoItems; Lịch có chip "Hóa đơn" và mục chỉ đọc (tắt chip không đọc DB); To-do hôm nay có Việc gộp, tiến độ x/y, tick mở sheet trả hóa đơn kèm Hoàn tác; TODO_HANDLERS.finance; BillPayProvider/BillPayHost, TodoAggregateRow; shadcn Badge (người dùng đồng ý tải).
+
+**Kiểm thử:** vitest 120/120, pnpm test:db 64/64 (gồm cách ly A/B), tsc, eslint, validate đạt. Trình duyệt: bật/tắt chip, mở tab Hóa đơn, tuần/tháng, ngày khác không có Hóa đơn, tick, đóng sheet, Ghi giao dịch, Bỏ qua, Hoàn tác, offline giả lập; ô tick 44x44; tương phản chữ danger 4,89/5,83 (tính từ mã màu). Ảnh chụp thật 390/768/1280 sáng/tối của Lịch và To-do trong design/feat-0034/screens/ (chụp trước khi sửa cách xuống dòng tên và nhãn hóa đơn).
+
+**Lệch kế hoạch/mockup:** theo rule mới (docs-0035), kiểu chip, TabBar, thanh bên để task Story 0.6; nhãn dùng shadcn Badge, tải riêng badge.json vì shadcn CLI lỗi, không thêm dependency; mục 10 thêm 3 component và TodoCheckbox, bỏ TodoRow; sửa nhãn ô lịch "sự kiện" thành "mục" và câu nhắc khi tắt hết chip.
+
+**Việc còn lại:** To-do và Lịch cuộn ngang ở 390px khi chữ 200% (số đo không đổi khi ẩn Hóa đơn); chưa kiểm thực tế dòng "Không tải được Hóa đơn"; chưa so ảnh skeleton với trang đã tải nên tiêu chí không nhảy bố cục chưa kiểm; phần cắt tên Hóa đơn trên Lịch ở 200% chưa chụp lại sau khi sửa; chưa có test component.

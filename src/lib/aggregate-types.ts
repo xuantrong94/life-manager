@@ -13,6 +13,12 @@ export type TodoItem = {
   tag?: string | null;
   done: boolean;
   href?: string;
+  subtitle?: string | null;
+  overdue?: boolean;
+  daysOverdue?: number;
+  amountVnd?: number | null;
+  recurrence?: string | null;
+  paymentId?: string | null;
 };
 
 /** Kiểu chuẩn của một Mục lịch hiển thị trên Lịch (AD-5). */
@@ -26,4 +32,6 @@ export type CalendarItem = {
   allDay?: boolean;
   color?: string | null;
   href?: string;
+  subtitle?: string | null;
+  ariaLabel?: string | null;
 };

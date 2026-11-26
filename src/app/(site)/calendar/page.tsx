@@ -12,6 +12,8 @@ import {
 } from "@/features/calendar/logic";
 import { listEventsInRange } from "@/features/calendar/queries";
 import { parseCalendarView } from "@/features/calendar/schema";
+import { listCalendarItems as listBillCalendarItems } from "@/features/finance/queries";
+import type { CalendarItem } from "@/lib/aggregate-types";
 import { requireUser } from "@/lib/auth";
 import {
   formatLongDate,
@@ -32,7 +34,11 @@ const SKELETON_CELL_KEYS = Array.from(
 
 function CalendarPageSkeleton() {
   return (
-    <div role="status" aria-busy="true" className="w-full">
+    <div
+      role="status"
+      aria-busy="true"
+      className="CalendarPageSkeleton w-full"
+    >
       <span className="sr-only">{t("common.loading")}</span>
       <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
         {t("calendar.title")}
@@ -48,6 +54,7 @@ function CalendarPageSkeleton() {
         </div>
       </div>
       <div className="mb-2.5 flex gap-2">
+        <Skeleton className="h-11 w-24 rounded-pill" />
         <Skeleton className="h-11 w-24 rounded-pill" />
       </div>
       <div className="grid grid-cols-7 gap-0.5 md:gap-0 md:overflow-hidden md:rounded-card md:border md:border-hairline">
@@ -91,13 +98,32 @@ async function CalendarPageContent({
     eventsByDate = groupEventsByDate(events, rangeFrom, rangeTo);
   }
 
+  // Chip "Hóa đơn" tắt thì không đọc dữ liệu finance. Lỗi đọc không làm hỏng phần còn lại của Lịch.
+  const billsByDate: Record<string, CalendarItem[]> = {};
+  let billsLoadFailed = false;
+  if (types.includes("finance") && inRangeCells.length > 0) {
+    try {
+      const billItems = await listBillCalendarItems(
+        user.id,
+        { from: rangeFrom, to: rangeTo },
+        today,
+      );
+      for (const item of billItems) {
+        (billsByDate[item.date] ??= []).push(item);
+      }
+    } catch (error) {
+      console.error(error);
+      billsLoadFailed = true;
+    }
+  }
+
   const periodSubtitle =
     view === "month" ? formatMonthYear(date) : formatWeekRange(date);
   const selectedDayTitle = formatLongDate(date);
   const selectedDayEvents = eventsByDate[date] ?? [];
 
   return (
-    <div className="w-full">
+    <div className="CalendarPageContent w-full">
       <div aria-live="polite">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("calendar.title")}
@@ -128,10 +154,18 @@ async function CalendarPageContent({
         today={today}
         types={types}
         eventsByDate={eventsByDate}
+        billsByDate={billsByDate}
       />
+
+      {billsLoadFailed ? (
+        <p role="status" className="mt-3 text-sm text-danger">
+          {t("calendar.bill.loadFailed")}
+        </p>
+      ) : null}
 
       <EventList
         events={selectedDayEvents}
+        bills={billsByDate[date] ?? []}
         date={date}
         formattedDate={selectedDayTitle}
         allTypesOff={allTypesOff}

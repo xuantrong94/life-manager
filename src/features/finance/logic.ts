@@ -1,3 +1,4 @@
+import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
 import { addDays, DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
@@ -1019,4 +1020,164 @@ export function describeGoal(
     ariaLabel,
   };
 }
+
+/**
+ * Chuyển một Hóa đơn định kỳ (`BillRow`) thành một `CalendarItem` chuẩn chỉ đọc cho Lịch (Story 3.8, FR-11, AD-5, AD-6):
+ * - Mỗi hóa đơn xuất hiện đúng 1 mục ở ngày hạn kế tiếp (`date = bill.nextDue`, `allDay = true`, `href = "/finance?tab=bills"`).
+ * - Kèm `subtitle` (`"1.250.000đ · Hằng tháng · hạn hôm nay"` hoặc `"1.250.000đ · Hằng tháng · hạn 27/11"`)
+ *   và `ariaLabel` (`"Hóa đơn Tiền điện, 1.250.000đ, hạn hôm nay"`).
+ */
+export function toCalendarItem(
+  bill: Pick<BillRow, "id" | "name" | "amountVnd" | "recurrence" | "nextDue">,
+  today?: string,
+): CalendarItem {
+  const refDate = today ?? bill.nextDue;
+  const desc = describeBill(bill, refDate);
+  const duePart =
+    today && bill.nextDue === today
+      ? t("calendar.bill.dueToday")
+      : t("calendar.bill.dueDate").replace("{due}", desc.dueShort);
+  const subtitle = `${desc.amountText} · ${desc.recurrenceLabel} · ${duePart}`;
+  const ariaLabel = t("calendar.bill.ariaLabel")
+    .replace("{name}", bill.name)
+    .replace("{amount}", desc.amountText)
+    .replace("{due}", duePart);
+
+  return {
+    source: "finance",
+    sourceId: bill.id,
+    title: bill.name,
+    date: bill.nextDue,
+    allDay: true,
+    color: null,
+    href: "/finance?tab=bills",
+    subtitle,
+    ariaLabel,
+  };
+}
+
+export type BillTodoSourceInput =
+  | {
+      kind: "unpaid";
+      bill: Pick<
+        BillRow,
+        "id" | "name" | "amountVnd" | "recurrence" | "nextDue"
+      >;
+    }
+  | {
+      kind: "paid";
+      payment: Pick<
+        BillPaymentRow,
+        | "id"
+        | "billId"
+        | "billName"
+        | "amountVnd"
+        | "dueDate"
+        | "paidAt"
+        | "transactionId"
+      >;
+    };
+
+/**
+ * Chuyển một Hóa đơn chưa trả có `nextDue <= today` hoặc một lần trả Hóa đơn trong ngày `today`
+ * thành một `TodoItem` chuẩn (`source: "finance"`, `href: "/finance?tab=bills"`) cho To-do hôm nay (Story 3.8, FR-16, AD-5, AD-6):
+ * - Chưa trả (`kind: "unpaid"`): `done = false`, `tag = "Hóa đơn"` (hoặc `"Hóa đơn · Trễ n ngày"` khi `nextDue < today`),
+ *   `overdue = nextDue < today`, `daysOverdue = max(0, today - nextDue)`, `subtitle = "1.250.000đ · hạn hôm nay"` hoặc `"350.000đ · hạn 20/11"`.
+ * - Đã trả hôm nay (`kind: "paid"`): `done = true`, `tag = "Hóa đơn · Đã trả"`,
+ *   `subtitle = "180.000đ · đã ghi chi"` hoặc `"180.000đ · bỏ qua ghi chi"`.
+ */
+export function toTodoItem(
+  input:
+    | Pick<BillRow, "id" | "name" | "amountVnd" | "recurrence" | "nextDue">
+    | BillTodoSourceInput,
+  today: string,
+): TodoItem {
+  const normalized: BillTodoSourceInput =
+    "kind" in input ? input : { kind: "unpaid", bill: input };
+
+  if (normalized.kind === "paid") {
+    const { payment } = normalized;
+    const amountText = formatVnd(payment.amountVnd);
+    const modeLabel =
+      payment.transactionId !== null
+        ? t("finance.bills.pay.recordedLabel")
+        : t("finance.bills.pay.skippedLabel");
+    return {
+      source: "finance",
+      sourceId: payment.billId ?? payment.id,
+      paymentId: payment.id,
+      title: payment.billName,
+      date: payment.dueDate,
+      tag: `${t("todo.tags.bill")} · ${t("todo.bill.paidBadge")}`,
+      done: true,
+      href: "/finance?tab=bills",
+      subtitle: `${amountText} · ${modeLabel}`,
+      overdue: false,
+      daysOverdue: 0,
+      amountVnd: payment.amountVnd,
+    };
+  }
+
+  const { bill } = normalized;
+  const desc = describeBill(bill, today);
+  const daysOverdue = desc.daysDelta < 0 ? Math.abs(desc.daysDelta) : 0;
+  const overdue = daysOverdue > 0;
+  const overdueText = overdue
+    ? t("todo.bill.overdue").replace("{n}", String(daysOverdue))
+    : null;
+  const tag = overdueText
+    ? `${t("todo.tags.bill")} · ${overdueText}`
+    : t("todo.tags.bill");
+  const dueText =
+    bill.nextDue === today
+      ? t("todo.bill.dueToday")
+      : t("todo.bill.dueDate").replace("{due}", desc.dueShort);
+
+  return {
+    source: "finance",
+    sourceId: bill.id,
+    title: bill.name,
+    date: bill.nextDue,
+    tag,
+    done: false,
+    href: "/finance?tab=bills",
+    subtitle: `${desc.amountText} · ${dueText}`,
+    overdue,
+    daysOverdue,
+    amountVnd: bill.amountVnd,
+    recurrence: bill.recurrence,
+  };
+}
+
+/**
+ * Sắp xếp danh sách Việc trên To-do hôm nay gồm Việc thường (`source === "todo"`) và Việc gộp (`source !== "todo"`) (Story 3.8, FR-16, AD-6):
+ * - Việc thường (`source === "todo"`) luôn đứng trước và giữ nguyên thứ tự truyền vào (đã sắp theo `sortTodosManual`).
+ * - Việc gộp (`source !== "todo"`, ví dụ `"finance"`) đứng sau:
+ *   1) Mục chưa xong (`done === false`) đứng trước mục đã xong (`done === true`),
+ *   2) Sắp theo `date` (hạn `next_due`) tăng dần (trễ nhất trước, rồi hạn hôm nay),
+ *   3) Cùng ngày hạn thì sắp theo `title` tiếng Việt tăng dần.
+ */
+export function sortTodoItems<
+  T extends Pick<TodoItem, "source" | "title" | "date" | "done">,
+>(items: readonly T[]): T[] {
+  const regular: T[] = [];
+  const aggregated: T[] = [];
+
+  for (const item of items) {
+    if (item.source === "todo") {
+      regular.push(item);
+    } else {
+      aggregated.push(item);
+    }
+  }
+
+  aggregated.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    if (a.date !== b.date) return a.date.localeCompare(b.date);
+    return a.title.localeCompare(b.title, "vi-VN");
+  });
+
+  return [...regular, ...aggregated];
+}
+
 

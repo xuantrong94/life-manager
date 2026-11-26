@@ -25,6 +25,9 @@ import {
   pickDefaultWalletId,
   shiftFinanceMonth,
   signedAmount,
+  sortTodoItems,
+  toCalendarItem,
+  toTodoItem,
 } from "@/features/finance/logic";
 import {
   archiveSchema,
@@ -1341,3 +1344,94 @@ describe("Story 3.7 (FR-24): goalStatus, groupGoals, describeGoal, buildFinanceH
   });
 });
 
+describe("Hóa đơn trên Lịch và To-do (Story 3.8)", () => {
+  const TODAY = "2026-11-25";
+  const bill = {
+    id: "bill-1",
+    name: "Tiền điện",
+    amountVnd: 1_250_000,
+    recurrence: "monthly" as const,
+    nextDue: TODAY,
+  };
+
+  it("toCalendarItem trả mục chỉ đọc ở ngày hạn kế tiếp", () => {
+    const item = toCalendarItem(bill, TODAY);
+    expect(item).toMatchObject({
+      source: "finance",
+      sourceId: "bill-1",
+      title: "Tiền điện",
+      date: TODAY,
+      allDay: true,
+      href: "/finance?tab=bills",
+    });
+    expect(item.subtitle).toContain("hạn hôm nay");
+    expect(item.ariaLabel).toContain("Hóa đơn Tiền điện");
+  });
+
+  it("toTodoItem phân biệt hạn hôm nay và trễ hạn", () => {
+    expect(toTodoItem(bill, TODAY)).toMatchObject({
+      done: false,
+      overdue: false,
+      daysOverdue: 0,
+      tag: "Hóa đơn",
+    });
+    expect(toTodoItem({ ...bill, nextDue: "2026-11-20" }, TODAY)).toMatchObject(
+      {
+        done: false,
+        overdue: true,
+        daysOverdue: 5,
+        tag: "Hóa đơn · Trễ 5 ngày",
+      },
+    );
+  });
+
+  it("toTodoItem cho lần trả trong ngày là mục đã xong", () => {
+    const item = toTodoItem(
+      {
+        kind: "paid",
+        payment: {
+          id: "pay-1",
+          billId: "bill-1",
+          billName: "Tiền nước",
+          amountVnd: 180_000,
+          dueDate: "2026-11-24",
+          paidAt: new Date("2026-11-25T02:00:00Z"),
+          transactionId: null,
+        },
+      },
+      TODAY,
+    );
+    expect(item).toMatchObject({
+      done: true,
+      paymentId: "pay-1",
+      sourceId: "bill-1",
+      tag: "Hóa đơn · Đã trả",
+      overdue: false,
+    });
+  });
+
+  it("sortTodoItems giữ thứ tự Việc thường, đưa Việc gộp ra sau theo trạng thái, hạn, tên", () => {
+    const make = (
+      source: "todo" | "finance",
+      title: string,
+      date: string,
+      done = false,
+    ) => ({ source, title, date, done });
+    const sorted = sortTodoItems([
+      make("finance", "Đã trả", "2026-11-01", true),
+      make("todo", "Việc B", TODAY),
+      make("finance", "Nước", TODAY),
+      make("finance", "Điện", TODAY),
+      make("finance", "Mạng", "2026-11-20"),
+      make("todo", "Việc A", TODAY),
+    ]);
+    expect(sorted.map((i) => i.title)).toEqual([
+      "Việc B",
+      "Việc A",
+      "Mạng",
+      "Điện",
+      "Nước",
+      "Đã trả",
+    ]);
+  });
+});

@@ -40,12 +40,13 @@ describe("parseCalendarDate và parseCalendarView (Story 2.5 + 2.6)", () => {
   it("parseCalendarView chuẩn hóa view (month|week), date và types (mặc định, none, khóa lạ)", () => {
     expect(CALENDAR_TYPE_CHIPS).toEqual([
       { key: "calendar", labelKey: "calendar.types.calendar" },
+      { key: "finance", labelKey: "calendar.types.finance" },
     ]);
 
     expect(parseCalendarView({}, TODAY)).toEqual({
       view: "month",
       date: TODAY,
-      types: ["calendar"],
+      types: ["calendar", "finance"],
     });
 
     expect(
@@ -78,7 +79,7 @@ describe("parseCalendarDate và parseCalendarView (Story 2.5 + 2.6)", () => {
     ).toEqual({
       view: "month",
       date: TODAY,
-      types: ["calendar"],
+      types: ["calendar", "finance"],
     });
 
     expect(

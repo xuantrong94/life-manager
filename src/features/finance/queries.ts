@@ -8,7 +8,8 @@ import {
   finSavingsGoals,
   finTransactions,
 } from "@/db/schema";
-import { DEFAULT_TIMEZONE } from "@/lib/dates";
+import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
+import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
@@ -31,6 +32,9 @@ import {
   percentOfTotal,
   type SavingsGoalRow,
   shiftFinanceMonth,
+  sortTodoItems,
+  toCalendarItem,
+  toTodoItem,
   type TransactionKind,
   type TransactionRecord,
   type WalletKind,
@@ -917,4 +921,84 @@ export async function listSavingsGoals(
     .orderBy(asc(finSavingsGoals.createdAt), asc(finSavingsGoals.name));
   return rows.map(normalizeSavingsGoalRow);
 }
+
+/**
+ * Lấy danh sách Hóa đơn định kỳ có hạn kế tiếp (`next_due`) nằm trong khoảng `[range.from, range.to]` (`YYYY-MM-DD`)
+ * dưới dạng `CalendarItem` chỉ đọc cho trang Lịch `/calendar` (Story 3.8, FR-11, AD-1, AD-5):
+ * - Mỗi hóa đơn trả đúng 1 mục ở ngày `next_due` (không chiếu các kỳ sau).
+ * - Lọc bằng `ownedBy(finBills, userId)`, sắp theo `next_due` tăng dần rồi `name` tăng dần.
+ */
+export async function listCalendarItems(
+  userId: string,
+  range: { from: string; to: string },
+  today?: string,
+): Promise<CalendarItem[]> {
+  if (!range.from || !range.to || range.from > range.to) {
+    return [];
+  }
+
+  const rows = await db
+    .select(billSelectFields)
+    .from(finBills)
+    .where(
+      and(
+        ownedBy(finBills, userId),
+        gte(finBills.nextDue, range.from),
+        lte(finBills.nextDue, range.to),
+      ),
+    )
+    .orderBy(asc(finBills.nextDue), asc(finBills.name));
+
+  return rows
+    .map(normalizeBillRow)
+    .map((bill) => toCalendarItem(bill, today));
+}
+
+/**
+ * Lấy danh sách Việc gộp Hóa đơn (`TodoItem` với `source: "finance"`) cho ngày `date` (`YYYY-MM-DD`, hôm nay theo múi giờ người dùng) (Story 3.8, FR-16, AD-1, AD-4, AD-5):
+ * - Gồm các Hóa đơn có `next_due <= date` chưa trả (`done = false`, đến hạn hôm nay hoặc trễ hạn)
+ *   cộng các lần trả (`fin_bill_payments`) có thời điểm trả (`paid_at`) rơi vào ngày `date` theo múi giờ `tz` (`done = true`, chỉ đọc).
+ * - Sắp xếp bằng `sortTodoItems`: mục chưa trả đứng trước theo hạn tăng dần rồi tên, mục đã trả hôm nay đứng sau theo kỳ hạn tăng dần rồi tên.
+ */
+export async function listTodoItems(
+  userId: string,
+  date: string,
+  tz: string = DEFAULT_TIMEZONE,
+): Promise<TodoItem[]> {
+  const lowerBound = new Date(`${date}T00:00:00Z`);
+  lowerBound.setUTCDate(lowerBound.getUTCDate() - 2);
+  const upperBound = new Date(`${date}T23:59:59.999Z`);
+  upperBound.setUTCDate(upperBound.getUTCDate() + 2);
+
+  const [dueBillRows, paymentRows] = await Promise.all([
+    db
+      .select(billSelectFields)
+      .from(finBills)
+      .where(and(ownedBy(finBills, userId), lte(finBills.nextDue, date)))
+      .orderBy(asc(finBills.nextDue), asc(finBills.name)),
+    db
+      .select(billPaymentSelectFields)
+      .from(finBillPayments)
+      .where(
+        and(
+          ownedBy(finBillPayments, userId),
+          gte(finBillPayments.paidAt, lowerBound),
+          lte(finBillPayments.paidAt, upperBound),
+        ),
+      )
+      .orderBy(asc(finBillPayments.dueDate), asc(finBillPayments.billName)),
+  ]);
+
+  const unpaidItems = dueBillRows
+    .map(normalizeBillRow)
+    .map((bill) => toTodoItem({ kind: "unpaid", bill }, date));
+
+  const paidTodayItems = paymentRows
+    .map(normalizeBillPaymentRow)
+    .filter((payment) => toLocalDate(payment.paidAt, tz) === date)
+    .map((payment) => toTodoItem({ kind: "paid", payment }, date));
+
+  return sortTodoItems([...unpaidItems, ...paidTodayItems]);
+}
+
 

@@ -57,12 +57,15 @@ import {
   listActiveWallets,
   listBillPaymentsInMonth,
   listBills,
+  listCalendarItems,
   listCategories,
   listSavingsGoals,
+  listTodoItems,
   listTransactions,
   listTransactionsInMonth,
   listWallets,
 } from "@/features/finance/queries";
+import { toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { asUser, createUser, type TestUser } from "./harness";
 
@@ -1998,3 +2001,60 @@ describe("Mục tiêu tiết kiệm (fin_savings_goals — Story 3.7, FR-24): t�
   });
 });
 
+describe("Hóa đơn trên Lịch và To-do (Story 3.8): listCalendarItems, listTodoItems và cách ly A/B", () => {
+  it("lọc đúng khoảng, gồm đến hạn, trễ hạn và đã trả hôm nay; không lộ Hóa đơn của người khác", async () => {
+    const today = toLocalDate(new Date());
+    const [year] = today.split("-").map(Number);
+    const create = (name: string, nextDue: string) =>
+      createBillAction({
+        name,
+        amountVnd: 100_000,
+        recurrence: "yearly",
+        nextDue,
+      });
+    const past = `${year - 1}-01-15`;
+    const future = `${year + 2}-01-15`;
+    const due = await create("Đến hạn", today);
+    const late = await create("Trễ hạn", past);
+    const later = await create("Tương lai", future);
+    expect(due.ok && late.ok && later.ok).toBe(true);
+    if (!due.ok) return;
+
+    const inRange = await listCalendarItems(
+      A.id,
+      { from: today, to: today },
+      today,
+    );
+    expect(inRange.map((i) => i.title)).toEqual(["Đến hạn"]);
+
+    const before = await listTodoItems(A.id, today);
+    expect(before.map((i) => [i.title, i.done])).toEqual([
+      ["Trễ hạn", false],
+      ["Đến hạn", false],
+    ]);
+
+    expect(
+      await listCalendarItems(B.id, { from: past, to: future }, today),
+    ).toEqual([]);
+    expect(await listTodoItems(B.id, today)).toEqual([]);
+
+    asUser(B);
+    const foreign = await payBillAction({
+      billId: before[1]!.sourceId,
+      expense: null,
+    });
+    expect(foreign.ok).toBe(false);
+    asUser(A);
+
+    const paid = await payBillAction({
+      billId: before[1]!.sourceId,
+      expense: null,
+    });
+    expect(paid.ok).toBe(true);
+    const after = await listTodoItems(A.id, today);
+    expect(after.map((i) => [i.title, i.done])).toEqual([
+      ["Trễ hạn", false],
+      ["Đến hạn", true],
+    ]);
+  });
+});

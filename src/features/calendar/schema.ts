@@ -27,14 +27,17 @@ export type EventRepeat = (typeof EVENT_REPEAT_VALUES)[number];
 export type CalendarView = "month" | "week";
 
 /**
- * Bảng cấu hình chip lọc theo loại Mục lịch trên `/calendar` (FR-12, Story 2.6).
- * Hiện tại chỉ có nguồn `calendar` ("Sự kiện"); các nguồn khác (`finance`, `habits`, `meals`)
- * sẽ thêm một dòng vào đây khi các Epic 3, 4, 6 hoàn thành.
+ * Bảng cấu hình chip lọc theo loại Mục lịch trên `/calendar` (FR-11, FR-12, Story 2.6 + 3.8).
+ * Hiện tại có nguồn `calendar` ("Sự kiện") và `finance` ("Hóa đơn"); các nguồn khác (`habits`, `meals`)
+ * sẽ thêm một dòng vào đây khi các Epic 4, 5 hoàn thành.
  */
 export const CALENDAR_TYPE_CHIPS: readonly {
   key: CalendarItemSource;
   labelKey: ViKey;
-}[] = [{ key: "calendar", labelKey: "calendar.types.calendar" }] as const;
+}[] = [
+  { key: "calendar", labelKey: "calendar.types.calendar" },
+  { key: "finance", labelKey: "calendar.types.finance" },
+] as const;
 
 export type CalendarViewState = {
   view: CalendarView;

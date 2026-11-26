@@ -12,7 +12,7 @@ import type {
   CalendarView,
   EventColor,
 } from "@/features/calendar/schema";
-import type { CalendarItemSource } from "@/lib/aggregate-types";
+import type { CalendarItem, CalendarItemSource } from "@/lib/aggregate-types";
 import { addDays, formatLongDate, isoWeekday } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { buildCalendarHref } from "./CalendarToolbar";
@@ -24,6 +24,7 @@ type Props = {
   today: string;
   types: readonly CalendarItemSource[];
   eventsByDate: Record<string, EventRecord[]>;
+  billsByDate?: Record<string, CalendarItem[]>;
 };
 
 const WEEKDAY_HEADER_KEYS = [
@@ -54,6 +55,9 @@ const LABEL_COLOR_CLASSES: Record<EventColor, string> = {
   yellow: "bg-card-yellow",
 };
 
+const BILL_DOT_CLASS = "bg-ink-secondary";
+const BILL_LABEL_CLASS = "border-l-4 border-l-ink-secondary bg-surface-base";
+
 function dayNumber(date: string): number {
   return Number(date.split("-")[2]);
 }
@@ -76,6 +80,7 @@ export function CalendarGrid({
   today,
   types,
   eventsByDate,
+  billsByDate = {},
 }: Props) {
   const router = useRouter();
   const gridRef = useRef<HTMLDivElement>(null);
@@ -180,6 +185,7 @@ export function CalendarGrid({
   return (
     <div
       ref={gridRef}
+      className="CalendarGrid"
       role="grid"
       aria-label={t("calendar.grid.label")}
       data-calendar-grid={view}
@@ -211,8 +217,22 @@ export function CalendarGrid({
             className="grid grid-cols-7 gap-0.5 md:gap-0"
           >
             {row.map((cell, colIdx) => {
+              // Sự kiện đứng trước, Hóa đơn (màu trung tính cố định) đứng sau.
               const items = cell.inRange
-                ? (eventsByDate[cell.date] ?? [])
+                ? [
+                    ...(eventsByDate[cell.date] ?? []).map((ev) => ({
+                      key: ev.id,
+                      title: ev.title,
+                      dotClass: DOT_COLOR_CLASSES[ev.color],
+                      labelClass: LABEL_COLOR_CLASSES[ev.color],
+                    })),
+                    ...(billsByDate[cell.date] ?? []).map((bill) => ({
+                      key: `${bill.source}:${bill.sourceId}`,
+                      title: bill.title,
+                      dotClass: BILL_DOT_CLASS,
+                      labelClass: BILL_LABEL_CLASS,
+                    })),
+                  ]
                 : [];
               const isToday = cell.date === today;
               const isSelected = cell.date === selectedDate;
@@ -273,8 +293,8 @@ export function CalendarGrid({
                   >
                     {visibleDots.map((ev, idx) => (
                       <i
-                        key={`${ev.id}:${idx}`}
-                        className={`size-2 rounded-full border border-field ${DOT_COLOR_CLASSES[ev.color]}`}
+                        key={`${ev.key}:${idx}`}
+                        className={`size-2 rounded-full border border-field ${ev.dotClass}`}
                       />
                     ))}
                     {extraDots > 0 ? (
@@ -295,8 +315,8 @@ export function CalendarGrid({
                   >
                     {visibleLabels.map((ev, idx) => (
                       <span
-                        key={`${ev.id}:${idx}`}
-                        className={`truncate rounded-[6px] border border-field px-1.5 py-0.5 text-left text-xs leading-[1.3] text-ink-primary ${LABEL_COLOR_CLASSES[ev.color]}`}
+                        key={`${ev.key}:${idx}`}
+                        className={`truncate rounded-[6px] border border-field px-1.5 py-0.5 text-left text-xs leading-[1.3] text-ink-primary ${ev.labelClass}`}
                       >
                         {ev.title}
                       </span>

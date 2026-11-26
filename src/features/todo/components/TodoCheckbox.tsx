@@ -8,6 +8,10 @@ import { notifyOffline } from "@/lib/notify";
 type Props = {
   title: string;
   checked: boolean;
+  /** Tên truy cập thay cho mặc định "Đánh dấu xong: …". */
+  label?: string;
+  /** Giữ focus được nhưng không đổi trạng thái. */
+  readOnly?: boolean;
   onToggle: (nextDone: boolean) => void;
 };
 
@@ -17,14 +21,27 @@ type Props = {
  * tên truy cập "Đánh dấu xong: {tiêu đề}", ô hiển thị 24×24px nằm trong vùng chạm 44×44px,
  * mất mạng thì aria-disabled và hiện toast lý do.
  */
-export function TodoCheckbox({ title, checked, onToggle }: Props) {
+export function TodoCheckbox({
+  title,
+  checked,
+  label: customLabel,
+  readOnly = false,
+  onToggle,
+}: Props) {
   const { blocked } = useRequireOnline(true);
-  const label = t("todo.checkbox.markDoneFor").replace("{title}", title);
+  const label =
+    customLabel ?? t("todo.checkbox.markDoneFor").replace("{title}", title);
 
   return (
     <label
-      className="-ml-2 grid size-11 shrink-0 cursor-pointer place-items-center select-none"
+      className={`TodoCheckbox -ml-2 grid size-11 shrink-0 place-items-center select-none ${
+        readOnly ? "cursor-default" : "cursor-pointer"
+      }`}
       onClick={(e) => {
+        if (readOnly) {
+          e.preventDefault();
+          return;
+        }
         if (blocked) {
           e.preventDefault();
           notifyOffline();
@@ -35,8 +52,9 @@ export function TodoCheckbox({ title, checked, onToggle }: Props) {
         type="checkbox"
         checked={checked}
         aria-label={label}
-        aria-disabled={blocked || undefined}
+        aria-disabled={blocked || readOnly || undefined}
         onChange={(e) => {
+          if (readOnly) return;
           if (blocked) {
             e.preventDefault();
             notifyOffline();

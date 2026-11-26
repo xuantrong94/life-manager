@@ -252,7 +252,7 @@ Là người dùng, tôi đặt mục tiêu tiết kiệm để theo dõi mức 
 - **Cho** số đã tích lũy, **khi** cập nhật, **thì** thanh tiến độ có nhãn chữ đổi theo *(đã làm ở `feat-0033` qua `GoalContributeSheet`, `contributeGoalAction` cộng dồn nguyên tử có điều kiện `<= 10^13`, `goalStatus`, `groupGoals`, `describeGoal`, `GoalList` và `ProgressBar` hiển thị `"Đã tích X / Y"` + phần trăm làm tròn xuống hoặc `"Đã đạt mục tiêu"`, nhóm Đang thực hiện / Đã đạt)*.
 
 ### Story 3.8 — Hóa đơn xuất hiện trên Lịch và To-do *(FR-11, FR-16)*
-Là người dùng, tôi thấy hóa đơn đến hạn trên Lịch và To-do để không phải mở Thu chi. *Phủ: AR7.*
+Là người dùng, tôi thấy hóa đơn đến hạn trên Lịch và To-do để không phải mở Thu chi. *Phủ: AR7.* *(Đã làm ở `feat-0034`.)*
 - **Cho** Hóa đơn đến hạn, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc; chạm mở Thu chi/Hóa đơn.
 - **Cho** Hóa đơn đến hạn hôm nay hoặc trễ hạn chưa trả, **khi** xem To-do hôm nay, **thì** hiện như Việc gộp có nhãn "Hóa đơn".
 - **Cho** Việc gộp Hóa đơn, **khi** tick, **thì** chạy luồng của Story 3.6 qua handler đã đăng ký (Flow 2) và To-do, Hóa đơn, Giao dịch cùng cập nhật.

@@ -4,6 +4,11 @@ vi.mock("@/features/todo/actions", () => ({
   toggleTodoDoneAction: vi.fn(),
 }));
 
+vi.mock("@/features/finance/actions", () => ({
+  payBillAction: vi.fn(),
+}));
+
+import { payBillAction } from "@/features/finance/actions";
 import { TODO_HANDLERS, toggleItem } from "@/features/todo/aggregate";
 import { toggleTodoDoneAction } from "@/features/todo/actions";
 import {
@@ -246,17 +251,40 @@ describe("aggregate.ts: bảng ánh xạ TODO_HANDLERS và toggleItem", () => {
       error: { message: "Không lưu được, thử lại" },
     });
 
-    const financeUnregistered = await toggleItem(
+    const habitsUnregistered = await toggleItem(
       {
-        source: "finance",
+        source: "habits",
         sourceId: "11111111-1111-4111-8111-111111111111",
       },
       true,
     );
-    expect(financeUnregistered).toEqual({
+    expect(habitsUnregistered).toEqual({
       ok: false,
       error: { message: "Không lưu được, thử lại" },
     });
+  });
+
+  it("nguồn finance trả Hóa đơn không ghi chi và không cho bỏ tick", async () => {
+    vi.mocked(payBillAction).mockResolvedValueOnce({
+      ok: true,
+      data: {} as never,
+    });
+    const target = {
+      source: "finance" as const,
+      sourceId: "11111111-1111-4111-8111-111111111111",
+    };
+    expect(await toggleItem(target, true)).toEqual({
+      ok: true,
+      data: { done: true },
+    });
+    expect(payBillAction).toHaveBeenCalledWith({
+      billId: target.sourceId,
+      expense: null,
+    });
+
+    const unchecked = await toggleItem(target, false);
+    expect(unchecked.ok).toBe(false);
+    expect(payBillAction).toHaveBeenCalledTimes(1);
   });
 
   it("nguồn todo gọi handler đã đăng ký trong TODO_HANDLERS", async () => {

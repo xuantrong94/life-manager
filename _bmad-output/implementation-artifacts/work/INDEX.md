@@ -37,6 +37,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0011](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/feat-0011-cong-thiet-ke-ui-phong-van-du-sau-va-xac-nhan-kiem.md) | feat | done | 12/12 | — | Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được |
 
+### Story 0.6 — Quy ước giao diện dùng chung
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [docs-0035](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/docs-0035-ghi-5-quy-uoc-giao-dien-dung-chung-vao-rule-du-an.md) | docs | done | 8/8 | — | Ghi 5 quy ước giao diện dùng chung vào rule dự án |
+
 ## Epic 1 — Nền tảng và Tài khoản
 
 ### Story 1.1 — Khởi tạo dự án
@@ -167,3 +173,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0033](epic-3-thu-chi-va-hoa-don/story-3.7-muc-tieu-tiet-kiem/feat-0033-thu-chi-muc-tieu-tiet-kiem-tab-tiet-kiem-them-sua-.md) | feat | done | 14/14 | FR-24 | Thu chi: Mục tiêu tiết kiệm (tab Tiết kiệm, thêm/sửa/xóa, Góp thêm, tiến độ, nhóm Đang thực hiện / Đã đạt) |
+
+### Story 3.8 — Hóa đơn xuất hiện trên Lịch và To-do
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0034](epic-3-thu-chi-va-hoa-don/story-3.8-hoa-don-tren-lich-va-todo/feat-0034-thu-chi-hoa-don-tren-lich-va-to-do-chip-hoa-don-mu.md) | feat | done | 11/11 | FR-11, FR-16 | Thu chi: Hóa đơn trên Lịch và To-do (chip Hóa đơn, mục Lịch chỉ đọc, Việc gộp, tick mở sheet trả hóa đơn) |

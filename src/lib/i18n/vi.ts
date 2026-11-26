@@ -207,6 +207,19 @@ export const vi = {
     chips: {
       routine: "Routine",
     },
+    tags: {
+      bill: "Hóa đơn",
+    },
+    bill: {
+      overdue: "Trễ {n} ngày",
+      dueToday: "hạn hôm nay",
+      dueDate: "hạn {due}",
+      paidBadge: "Đã trả",
+      checkLabel: "Đánh dấu đã trả {name}",
+      paidReadOnlyLabel: "Đã trả {name}",
+      loadFailed: "Không tải được Hóa đơn",
+      todayOnlyHint: "Hóa đơn chỉ hiện ở “Hôm nay”; chạm tiêu đề để mở tab Hóa đơn.",
+    },
     meta: {
       minutesSuffix: " phút",
     },
@@ -283,7 +296,14 @@ export const vi = {
     types: {
       groupLabel: "Loại mục lịch",
       calendar: "Sự kiện",
-      allOffHint: "Đang ẩn mọi loại mục. Bật chip Sự kiện để xem.",
+      finance: "Hóa đơn",
+      allOffHint: "Đang ẩn mọi loại mục. Bật ít nhất một loại để xem.",
+    },
+    bill: {
+      dueToday: "hạn hôm nay",
+      dueDate: "hạn {due}",
+      ariaLabel: "Hóa đơn {name}, {amount}, {due}",
+      loadFailed: "Không tải được Hóa đơn",
     },
     weekdays: {
       d1: "T2",
@@ -296,7 +316,7 @@ export const vi = {
     },
     grid: {
       label: "Lưới lịch",
-      cellLabel: "{date}, {n} sự kiện",
+      cellLabel: "{date}, {n} mục",
       moreDots: "+{n}",
       moreLabels: "+{n} nữa",
     },

@@ -1,3 +1,4 @@
+import { payBillAction } from "@/features/finance/actions";
 import type { ActionResult } from "@/lib/action-result";
 import type { TodoItem, TodoSource } from "@/lib/aggregate-types";
 import { t } from "@/lib/i18n/vi";
@@ -15,7 +16,7 @@ export type TodoToggleHandler = (
 ) => Promise<ActionResult<{ done: boolean }>>;
 
 /**
- * Bảng ánh xạ `source → handler` khi tick một Việc trên To-do (AD-5, AR7).
+ * Bảng ánh xạ `source → handler` khi tick một Việc trên To-do (AD-5, AR7, Story 3.8).
  * Thêm nguồn gộp mới (finance ở Story 3.8, habits ở Story 4.9) chỉ cần đăng ký thêm dòng tại đây,
  * không sửa logic hay giao diện của To-do.
  */
@@ -28,6 +29,20 @@ export const TODO_HANDLERS: Partial<Record<TodoSource, TodoToggleHandler>> = {
     });
     if (!res.ok) return res;
     return { ok: true, data: { done: res.data.done } };
+  },
+  finance: async (item, done) => {
+    if (!done) {
+      return {
+        ok: false,
+        error: { message: t("finance.bills.pay.cannotUndoError") },
+      };
+    }
+    const res = await payBillAction({
+      billId: item.sourceId,
+      expense: null,
+    });
+    if (!res.ok) return res;
+    return { ok: true, data: { done: true } };
   },
 };
 

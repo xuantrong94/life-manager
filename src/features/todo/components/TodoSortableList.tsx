@@ -15,7 +15,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import {
   describeTodoMove,
   moveTodoIds,
@@ -31,6 +31,8 @@ type Props = {
   sortable: boolean;
   showDateInMeta?: boolean;
   liveMessage: string;
+  /** Hàng chỉ đọc nối vào cuối danh sách, nằm ngoài kéo thả. */
+  trailing?: ReactNode;
   onToggle: (item: TodoRecord, nextDone: boolean) => void;
   onEdit: (todo: TodoRecord) => void;
   onReorder: (
@@ -52,6 +54,7 @@ export function TodoSortableList({
   sortable,
   showDateInMeta = false,
   liveMessage,
+  trailing,
   onToggle,
   onEdit,
   onReorder,
@@ -154,6 +157,7 @@ export function TodoSortableList({
           onMove={(dir) => handleMenuMove(item, dir)}
         />
       ))}
+      {trailing}
     </ul>
   );
 
