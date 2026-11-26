@@ -3,7 +3,7 @@ name: Life Manager
 type: experience-spine
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-26
 ---
 
 # Life Manager — Experience Spine
@@ -60,13 +60,22 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 
 | Trạng thái | Hành vi |
 |---|---|
-| Đang tải | Skeleton cùng hình dạng thẻ/hàng; không spinner toàn trang. |
+| Đang tải | Skeleton dựng theo giao diện đã tải xong (xem "Skeleton"); không spinner toàn trang. |
 | Rỗng | Biểu tượng nhỏ + câu mời + nút hành động chính (ví dụ "Thêm việc đầu tiên"). Thẻ Dashboard hiện "Chưa có dữ liệu", không hiện "0" gây hiểu lầm. |
 | Lỗi tải | Khối lỗi ngay tại vị trí + nút "Thử lại"; phần còn lại của trang vẫn dùng được. |
 | Lỗi lưu | Hoàn tác thay đổi lạc quan, toast báo lỗi, giữ nguyên dữ liệu đã nhập trong biểu mẫu. |
 | Mất mạng | Banner "Không có kết nối"; thao tác ghi bị chặn rõ ràng (v1 không ngoại tuyến). |
 | Vượt ngân sách / quá hạn | Thanh/nhãn đổi `danger` kèm chữ ("Vượt 1,2tr"). |
 | Chưa đăng nhập | Chuyển đến /login, sau khi đăng nhập quay lại trang đang muốn vào. |
+
+### Skeleton
+
+- Dựng theo giao diện đã tải xong: cùng bố cục, kích thước, khoảng cách và breakpoint, để không xê dịch khi dữ liệu tới.
+- Số hàng, nội dung chưa biết trước: dựng theo trạng thái có dữ liệu điển hình với số hàng cố định.
+- Phần tĩnh không cần chờ dữ liệu thì hiển thị thật.
+- Mỗi tab hoặc view có bố cục khác nhau có skeleton riêng.
+- Task đổi giao diện phải cập nhật skeleton trong cùng task.
+- Kiểm: so ảnh lúc đang tải với lúc tải xong ở 390, 768, 1280px; khung bố cục và phần tĩnh không nhảy vị trí. Trạng thái rỗng và lỗi được miễn so ảnh.
 
 ## Interaction Primitives
 

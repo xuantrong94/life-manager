@@ -2,7 +2,7 @@
 title: Life Manager — Epic và Story
 status: draft
 created: 2026-11-22
-updated: 2026-11-23
+updated: 2026-11-26
 inputs:
   - prds/prd-life-manager-2026-11-22/prd.md
   - architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md
@@ -45,7 +45,7 @@ inputs:
 - **UX-DR7** Thanh tiến độ luôn kèm nhãn chữ và `role="progressbar"` có giá trị; không chỉ dựa vào màu.
 - **UX-DR8** Nhập tiền: bàn phím số, phân cách nghìn ngay khi gõ, chip gợi ý số tiền thường dùng.
 - **UX-DR9** Xóa bằng hoàn tác (toast "Đã xóa · Hoàn tác" 6 giây) thay vì hỏi xác nhận; trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử) thì hỏi xác nhận.
-- **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng; rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + toast, giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
+- **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng (tiêu chí: EXPERIENCE.md, mục "Skeleton"); rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + toast, giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
 - **UX-DR11** Tương tác: tick lạc quan; menu "+" 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mặc định ngày hôm nay/ngày đang xem; lịch điện thoại chạm ngày → danh sách ngày nửa dưới; kéo thả chỉ desktop và có cách thay thế trên điện thoại; tự lưu Ghi chú sau 800ms kèm "Đã lưu".
 - **UX-DR12** Trợ năng: tương phản ≥ 4.5:1 hai chế độ; vùng chạm ≥ 44×44px, khoảng cách ≥ 8px; bàn phím (lưới lịch mũi tên + Enter, hộp kiểm Space); `aria-label` cho nút biểu tượng; tôn trọng `prefers-reduced-motion`; bố cục không vỡ ở chữ 200%.
 - **UX-DR13** Responsive: thẻ tổng quan 2/3/5 cột; Dashboard điện thoại (lời chào → To-do → Thẻ → Lịch), tablet (Thẻ → Lịch/To-do hai cột), desktop (Thẻ → Lịch trái + To-do phải); Lịch điện thoại chấm màu + danh sách ngày; Thực đơn tuần điện thoại là dải 7 ngày + danh sách 3 bữa.
@@ -428,3 +428,5 @@ Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã ch
 ### Story 0.5 — Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được
 - Task có giao diện (`--ui yes`) phải có mockup được duyệt, lưu ở `design/<task-id>/` và liên kết trong task, kèm bằng chứng đã chạy `ui-ux-pro-max`; phỏng vấn đạt số vòng và chủ đề bắt buộc theo loại task; xác nhận tạo task do hook ghi lại tin nhắn của người dùng (mã hash nội dung), agent không tự khai; task UI khi đóng có ảnh chụp 390/768/1280 sáng và tối.
 
+### Story 0.6 — Quy ước giao diện dùng chung
+- Quy ước shadcn, class gốc trùng tên component, trạng thái active của tab/chip, chữ tab/chip/nút không xuống dòng và skeleton khớp giao diện đã tải xong có một nơi ghi chính, không mâu thuẫn, được nạp cho agent lập trình và rà soát; mã hiện có được sửa cho khớp bằng các task của story này.

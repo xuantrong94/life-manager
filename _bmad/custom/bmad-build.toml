@@ -8,6 +8,10 @@ persistent_facts = [
   "file:{project-root}/.specify/memory/constitution.md",
   "file:{project-root}/docs/project-state/INDEX.md",
   "file:{project-root}/docs/project-state/locations.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/DESIGN.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md",
+  "file:{project-root}/design-system/life-manager/MASTER.md",
   "Task là spec duy nhất: đọc toàn bộ file task trước khi làm; tick checklist bằng scripts/work/set_status.py <id> --tick N; ghi nhật ký bằng scripts/work/log.py; đăng ký mục mới bằng scripts/work/registry.py add --task <id>.",
 ]
 on_complete = "Chạy `python3 scripts/work/registry.py check`; chuyển task sang review bằng `python3 scripts/work/set_status.py <id> review`; sau code-review xanh đóng bằng `python3 scripts/work/close_task.py <id> --report … --review-summary … --open-findings 0 --summary …`; cuối cùng chạy `python3 scripts/work/validate.py`."

@@ -21,7 +21,7 @@ Nói tiếng Việt có dấu. Luật cứng: [constitution](../../../.specify/m
    - **Cấp kỹ thuật** (trùng module/hàm/hằng/route): quyết định tái sử dụng hay tạo, kèm id registry và vị trí file; nếu cần vị trí ngoài bản đồ chuẩn thì hỏi người dùng.
    - Không tìm thấy gì: ghi `Không có: <các từ khóa đã tra>`.
 4. **Task có giao diện (`--ui yes`):** chạy skill `ui-ux-pro-max` (ghi truy vấn đã chạy và kết quả áp dụng vào `ui-ux-pro-max.md`), dựng mockup (`mockup.html`, ảnh hoặc `.url` tới Figma/v0), đưa cho người dùng **xem trước** và chỉnh đến khi họ ưng; gom vào thư mục thiết kế (ví dụ `specs/<dir>/design/`). Không tạo task khi mockup chưa được xem.
-5. `speckit-analyze` và gợi ý (rủi ro, lựa chọn; đối chiếu AD-1…9). Lặp bước 2–4 đến khi hết điểm mơ hồ.
+5. `speckit-analyze` và gợi ý (rủi ro, lựa chọn; đối chiếu AD-1…10). Lặp bước 2–4 đến khi hết điểm mơ hồ.
 6. `speckit-plan` nếu `feat` đủ lớn; `speckit-tasks` + `speckit-checklist` → checklist đầy đủ (`- [ ] ...`: kiểm thử, i18n, token UI, cách ly user, cập nhật registry… tùy loại).
 7. **Xin phê duyệt kiểm chứng được:** chạy `new_task.py … --prepare` (cùng đối số như Pha C). Script kiểm mọi điều kiện và in mã. Trình bày nháp cho người dùng rồi nhờ họ **tự gõ trong chat** `duyệt <mã>`. Không tự gõ, không tự điền, không suy diễn. Đổi bất kỳ chữ nào (kể cả mockup) thì chạy lại `--prepare` để có mã mới.
 

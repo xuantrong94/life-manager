@@ -6,7 +6,7 @@ created: 2026-11-23
 
 # Bản đồ vị trí chuẩn: việc gì đặt ở đâu
 
-Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việc có **một** nơi đặt. Chưa có vị trí phù hợp thì nêu trong task (mục 6), được người dùng xác nhận, rồi thêm dòng `- cho phép:` ở cuối file này.
+Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…10). Mỗi loại việc có **một** nơi đặt. Chưa có vị trí phù hợp thì nêu trong task (mục 6), được người dùng xác nhận, rồi thêm dòng `- cho phép:` ở cuối file này.
 
 | Việc | Đặt ở | Ghi chú |
 |---|---|---|
@@ -24,8 +24,8 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…9). Mỗi loại việ
 | Ghi (Server Action) | `src/features/<khu vực>/actions.ts` | AD-2: Zod kiểm đầu vào |
 | Hằng/enum riêng khu vực | `src/features/<khu vực>/constants.ts` | hằng dùng chung nhiều khu vực → nêu trong task để chọn chỗ |
 | Schema Zod | `src/features/<khu vực>/schema.ts` | |
-| UI dùng chung | `src/components/shared/` | Card, Chip, ProgressBar, QuickAddSheet, EmptyState |
-| UI nền shadcn | `src/components/ui/` | sinh bằng shadcn, không đăng ký từng cái |
+| UI dùng chung | `src/components/shared/` | Card, Chip, ProgressBar, QuickAddSheet, EmptyState; dựng trên component nền shadcn nếu có (AD-10) |
+| UI nền shadcn | `src/components/ui/` | sinh bằng shadcn, không đăng ký từng cái; tra ở đây trước khi tự viết (AD-10) |
 | Trang | `src/app/(site)/<khu vực>/page.tsx`, `src/app/(auth)/…` | |
 | API route | `src/app/api/…/route.ts` | chỉ khi cần (auth, xuất JSON) |
 | Gộp tên lớp CSS (`cn`) | `src/lib/cn.ts` | alias shadcn (`components.json`); không dùng `utils.ts` |

@@ -3,7 +3,7 @@ name: Life Manager
 description: Dashboard đời sống cá nhân tiếng Việt, pastel dịu, thẻ bo tròn kiểu Notion, thiết kế cho điện thoại trước.
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-26
 colors:
   surface-base: '#FFFFFF'
   surface-subtle: '#F7F7F5'
@@ -13,6 +13,7 @@ colors:
   border-hairline: '#EAE8E4'
   border-field: '#928D85'
   accent: '#3F7D58'
+  on-accent: '#FFFFFF'
   danger: '#C8423B'
   today: '#D6453D'
   card-blue: '#E6F1F8'
@@ -145,16 +146,39 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 ## Components
 
 - **Card (Thẻ tổng quan):** nền pastel theo khu vực, tiêu đề `title` kèm biểu tượng, tagline `meta` màu `ink-*`, một số liệu chính `number`, thanh tiến độ tùy chọn, dòng phụ `meta`. Toàn thẻ là vùng chạm.
-- **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 44px), chấm màu + nhãn; trạng thái bật có nền đặc nhẹ.
+- **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 44px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
 - **Progress bar:** cao 6px, nền `border-hairline`, phần đã đạt màu `ink-*`; chuyển `danger` khi vượt ngân sách.
 - **Checkbox Việc:** hộp 24px trong vùng chạm 44px; chip thời lượng ("30 phút") và chip giờ + thẻ ("13:30 · Routine") ở bên phải.
 - **Ô lịch:** ô vuông trong lưới 7 cột; ngày hôm nay có vòng tròn `today`; mục lịch là chấm màu trên điện thoại, là nhãn chữ ở desktop; "+N" khi quá nhiều.
-- **Tab bar dưới:** 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) + nút "+" tròn nổi nằm giữa/cạnh; mục đang chọn tô `accent`.
+- **Tab bar dưới:** 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) + nút "+" tròn nổi nằm giữa/cạnh; mục đang chọn tô `accent` và có vạch chỉ báo (xem "Trạng thái active").
 - **Bottom sheet:** biểu mẫu thêm/sửa trượt từ dưới lên, có tay nắm kéo, nút chính dính đáy.
 - **Trạng thái rỗng:** biểu tượng nhỏ + một câu thân thiện + nút hành động chính.
 
+### Trạng thái active
+
+Áp dụng toàn dự án.
+
+- **Tab và chip dạng viên thuốc** (gồm cả chip chọn giá trị trong bottom sheet): active dùng nền `accent` đặc, viền `accent`, chữ và biểu tượng `on-accent`.
+- **Không** thêm dấu ✓; **không** đổi font-weight, độ dày viền, padding hay thêm/bớt biểu tượng giữa hai trạng thái. Chỉ đổi màu, nên không xê dịch bố cục.
+- Vẫn khai trạng thái cho trình đọc màn hình bằng `aria-pressed`, `aria-selected` hoặc `aria-current`.
+- **Chấm màu** trên chip active có vòng viền `on-accent` vẽ không chiếm chỗ (ví dụ `ring`).
+- **Thanh tab dưới:** mục đang chọn đổi màu chữ và biểu tượng sang `accent`, kèm một vạch chỉ báo ngắn màu `accent` ở mép trên của mục, vẽ chồng không chiếm chỗ. Vạch là dấu hiệu ngoài sắc màu chữ (`accent` và `ink-secondary` gần cùng độ sáng).
+- **Thanh bên:** giữ nền nhạt, kèm vạch `accent` ở mép trái mục đang chọn, vẽ chồng không chiếm chỗ, để phân biệt với mục đang rê chuột. Thanh tab dưới và thanh bên đều không đổi font-weight.
+- **Focus bàn phím:** vòng focus `accent` cách mép phần tử một khoảng (ring offset màu nền), để không chìm vào nền `accent`; hàng cuộn ngang chừa chỗ cho vòng.
+- **Tương phản cao (`forced-colors`):** mục đang chọn dùng màu hệ thống `Highlight` / `HighlightText`; vạch chỉ báo dùng `Highlight`.
+- Chip active cùng màu nút chính nhưng không tính là nút chính thứ hai; phân biệt bằng kích thước và vị trí.
+- Không thuộc quy tắc này: checkbox Việc, biểu tượng trên nút hành động, ô ngày đang chọn trên lịch.
+
+### Chữ trên tab, chip, nút
+
+- Luôn một dòng (`white-space: nowrap`).
+- Thiếu chỗ: hàng tab/chip cuộn ngang, hoặc cả phần tử xuống hàng. Không cắt bằng "…", không làm cả trang cuộn ngang. Nhãn nút quá dài thì viết ngắn lại.
+- Kiểm ở 375px và khi chữ to 200%.
+- **Ngoại lệ:** nhãn thanh tab dưới và thanh bên thu gọn được xuống dòng.
+- Nội dung thẻ và danh sách vẫn được xuống dòng. Thẻ hoặc hàng danh sách bấm được không tính là nút.
+
 ## Do's and Don'ts
 
-**Nên:** dùng đúng màu khu vực; giữ một hành động chính mỗi màn hình; hiển thị tiền bằng định dạng VND thống nhất; để khoảng trắng rộng rãi; hiển thị trạng thái tải bằng skeleton cùng hình dạng với nội dung.
+**Nên:** dùng đúng màu khu vực; giữ một hành động chính mỗi màn hình; hiển thị tiền bằng định dạng VND thống nhất; để khoảng trắng rộng rãi; hiển thị trạng thái tải bằng skeleton theo EXPERIENCE.md, mục "Skeleton".
 
-**Không nên:** dùng hover làm cách duy nhất để hiện thông tin; đặt hai nút chính cùng lúc; dùng màu đỏ cho thứ không phải cảnh báo/hôm nay; cắt chữ tiếng Việt bằng dấu "…" khi còn chỗ xuống dòng; dùng cỡ chữ dưới 13px.
+**Không nên:** dùng hover làm cách duy nhất để hiện thông tin; đặt hai nút chính cùng lúc; dùng màu đỏ cho thứ không phải cảnh báo/hôm nay; cắt chữ tiếng Việt trong thẻ và danh sách bằng dấu "…" khi còn chỗ xuống dòng (tab, chip, nút: xem "Chữ trên tab, chip, nút"); dùng cỡ chữ dưới 13px.

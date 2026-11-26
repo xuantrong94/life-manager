@@ -7,7 +7,7 @@ paradigm: 'Feature-sliced modular monolith (Next.js App Router): route → serve
 scope: 'Toàn bộ website Life Manager (MVP): Tài khoản, Dashboard, Lịch, To-do, Thu chi, Thói quen, Thực đơn, Ghi chú, tìm kiếm chung, xuất dữ liệu'
 status: draft
 created: '2026-11-22'
-updated: '2026-11-22'
+updated: '2026-11-26'
 binds: ['FR-1..FR-42', 'NFR-1..NFR-9']
 sources:
   - '../../prds/prd-life-manager-2026-11-22/prd.md'
@@ -89,6 +89,17 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 - **Binds:** mọi bảng
 - **Prevents:** lệch lược đồ giữa môi trường
 - **Rule:** thay đổi lược đồ chỉ qua `drizzle-kit generate` + migration được commit; không sửa DB bằng tay. Xóa mềm bằng `archivedAt` cho Thói quen; các bảng khác xóa cứng (có hoàn tác ở tầng UI trong 6 giây bằng cách trì hoãn lệnh xóa hoặc khôi phục từ bản chụp trong bộ nhớ).
+
+### AD-10 — Quy ước viết component giao diện
+
+- **Binds:** mọi component trong `src/`
+- **Prevents:** component tự chế lệch nhau; khó nhận ra component trong cây DOM
+- **Rule (shadcn bắt buộc):** trước khi tự viết, tra theo thứ tự: `src/components/ui/` → `src/components/shared/` → thư viện shadcn (thêm bằng CLI). Component dùng chung dựng trên component nền shadcn nếu có cái phù hợp. Tab điều hướng bằng URL vẫn dùng `Link` với kiểu shadcn, không đổi sang tab đổi nội dung tại chỗ.
+- **Áp dụng shadcn:** phần giao diện viết mới. Component hoặc thẻ HTML viết tay đã có chỉ chuyển khi task yêu cầu.
+- **Ngoại lệ shadcn:** `input type="hidden"`; phần bên trong `src/components/ui/`; trường hợp shadcn không đáp ứng (ghi lý do trong task).
+- **Rule (class gốc):** `className` của phần tử cấp cao nhất bắt đầu bằng đúng tên component (PascalCase), ví dụ `cn("TodoRow flex gap-2", className)`. Gốc là component khác thì truyền tên qua `className`; trường hợp này chỉ yêu cầu `className` **có** tên component (component con đã đặt tên của nó ở đầu). Class này chỉ để nhận diện, không dùng để viết CSS.
+- **Ngoại lệ class gốc:** fragment; component không render phần tử DOM; file trong `src/components/ui/`.
+- **Áp dụng class gốc:** component mới và component được sửa trong task.
 
 ## Consistency Conventions
 

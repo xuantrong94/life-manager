@@ -9,7 +9,7 @@
 **Project:** Life Manager (Vietnamese personal "All in one" dashboard, multi-user)
 **Category:** Personal dashboard, Notion-style pastel, **mobile-first** (375px up)
 **Design Dials:** Variance 2/10 | Motion 2/10 | Density 4/10
-**Language:** Vietnamese UI; labels are long, allow wrapping to two lines.
+**Language:** Vietnamese UI; labels are long. Card and list content may wrap; tab, chip and button text never wraps (DESIGN.md, "Chữ trên tab, chip, nút"; bottom tab bar and collapsed sidebar labels are exempt).
 
 ---
 
@@ -62,7 +62,7 @@ Rules: text on pastel is always `ink-primary` (≥ 12:1). The area `ink-*` color
 | meta (`ink-secondary`) | 13px | 400 | 1.45 |
 | number | 20px | 600 | 1.2 |
 
-Do not truncate Vietnamese labels with "…" while there is room to wrap.
+Do not truncate Vietnamese card or list text with "…" while there is room to wrap. Tab, chip and button text is never truncated (DESIGN.md).
 
 ### Spacing & Layout
 
@@ -96,16 +96,16 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 | Component | Spec |
 |-----------|------|
 | **Card (area summary)** | `card-*` bg, radius-md, padding 16px; icon + `title`; tagline `meta` in `ink-*`; one `number`; optional progress bar; whole card is the tap target |
-| **Chip / filter pill** | height 32px, tap target expanded to 44px; color dot + label; active = light solid fill |
+| **Chip / filter pill** | height 32px, tap target expanded to 44px; color dot + label; active = solid `accent` fill and border, `on-accent` text; no ✓, no weight or size change; dot gets a non-layout `on-accent` ring |
 | **Progress bar** | height 6px, pill; track `border-hairline`, fill `ink-*`; turns `danger` when over budget |
-| **Primary button** | pill, min-height 44px, `accent` fill, white text; one primary action per screen |
+| **Primary button** | pill, min-height 44px, `accent` fill, `on-accent` text; one primary action per screen |
 | **Todo checkbox** | 24px box inside a 44px target; right side chips: duration ("30 phút"), time + tag ("13:30 · Routine") |
 | **Calendar cell** | square in 7-col grid; today = `today` circle; items = colored dots on phone, text labels on desktop; "+N" on overflow |
-| **Tab bar** | height 64px + safe-area; 5 items (Trang chủ, Lịch, To-do, Thu chi, Thêm) + floating round "+"; selected = `accent` |
+| **Tab bar** | height 64px + safe-area; 5 items (Trang chủ, Lịch, To-do, Thu chi, Thêm) + floating round "+"; selected = text and icon in `accent` plus a short non-layout `accent` indicator bar on the top edge, same font weight |
 | **Bottom sheet** | forms slide from bottom, drag handle, primary button sticky at bottom; money field uses numeric keypad; input font ≥ 16px |
 | **Inputs** | radius-sm, 1px `border-hairline`, height ≥ 44px, visible focus ring in `accent` |
 | **Empty state** | small icon + one friendly sentence + primary action |
-| **Loading** | skeleton matching the content shape |
+| **Loading** | skeleton built from the loaded layout (EXPERIENCE.md, "Skeleton") |
 
 ---
 
@@ -144,3 +144,9 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 - [ ] Money formatted VND consistently, `tabular-nums`
 - [ ] No horizontal scroll on mobile; nothing hidden behind tab bar / "+"
 - [ ] Empty, loading (skeleton) and error states present
+- [ ] shadcn checked first (`components/ui` → `components/shared` → shadcn CLI); exceptions as in ARCHITECTURE-SPINE AD-10
+- [ ] New or edited components: root `className` starts with the component name (AD-10)
+- [ ] Active tab/chip changes color only, solid `accent`; no ✓, no weight/size change; TabBar and SideNav indicator bars per DESIGN.md "Trạng thái active"
+- [ ] Tab, chip and button text stays on one line at 375px and 200% text, without page-level horizontal scroll (exempt: bottom tab bar, collapsed sidebar)
+- [ ] Active items: keyboard focus ring is offset and visible; `forced-colors` uses `Highlight`
+- [ ] Skeleton matches the loaded layout at 390 / 768 / 1280 (EXPERIENCE.md "Skeleton")

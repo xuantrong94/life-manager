@@ -1,0 +1,8 @@
+- [ ] ARCHITECTURE-SPINE.md có AD-10 (shadcn, class gốc)
+- [ ] DESIGN.md có quy ước active, nowrap và token on-accent chế độ sáng
+- [ ] EXPERIENCE.md có tiêu chí skeleton
+- [ ] MASTER.md đồng bộ, hết câu trái, checklist trước bàn giao có 5 mục
+- [ ] Hiến chương lên 1.3.0 và ghi nhật ký; AGENTS.md, locations.md dẫn đúng
+- [ ] bmad-build.toml và bmad-code-review.toml nạp rule, đã đối chiếu customize.toml
+- [ ] Tìm toàn bộ tài liệu nguồn: không còn câu mâu thuẫn hoặc "AD-1…9" lỗi thời
+- [ ] validate.py không phát sinh lỗi mới; không file nào trong src/ bị task này sửa

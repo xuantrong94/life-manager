@@ -39,6 +39,7 @@
 - Mục giữ chỗ registry hợp lệ: loại type:, hậu tố @feature, kiểm tra kiểu type (bug-0002)
 
 ### Tài liệu
+- Rule dự án có 5 quy ước giao diện (shadcn, class gốc, trạng thái active, nowrap, skeleton) và agent được cấu hình để nạp (docs-0035)
 - Thay epics.md bằng bản đã rà soát (7 epic, 51 story, tiêu chí Cho/Khi/Thì, kho AR/UX-DR) (docs-0006)
 - Chuyển 7 skill thừa sang skills-disabled, link bảng màu về DESIGN.md, thêm mục Thuật ngữ và Story 0.4 (docs-0004)
 - Nguồn luật duy nhất (constitution), sửa mục lục, gỡ thư mục thuyết trình, thêm Epic 0 (docs-0001)

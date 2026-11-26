@@ -1,0 +1,12 @@
+- Mâu thuẫn cần gỡ: MASTER.md cho nhãn dài xuống hai dòng (dòng "Language"). Giữ quyền xuống dòng cho nội dung thẻ, danh sách; riêng tab, chip, nút thì nowrap. Câu cấm cắt chữ bằng "…" giữ nguyên.
+- Mô tả chip "nền đặc nhẹ" (DESIGN.md) và "light solid fill" (MASTER.md) phải thay bằng nền accent đặc + on-accent.
+- DESIGN.md mới có on-accent-dark, thiếu on-accent cho chế độ sáng: thêm '#FFFFFF' như MASTER.md (mã hex đã có trong tập, validate.py không lệch).
+- Lý do chọn nền đặc: card-green so với nền trang chỉ 1.15:1 (sáng), 1.21:1 (tối); accent so với nền trang 4.9:1 và 8.07:1.
+- Chip active cùng màu nút chính: không tính là nút chính thứ hai; phân biệt bằng kích thước, vị trí.
+- Phạm vi "tab/chip" gồm cả chip chọn giá trị trong sheet; không gồm checkbox Việc, icon trên nút hành động, ô ngày đang chọn trên lịch.
+- Vòng viền chấm màu dùng cách vẽ không chiếm chỗ.
+- AD-10 mới: các chỗ ghi "AD-1…9" (constitution, AGENTS.md) phải cập nhật. Khi mâu thuẫn, ARCHITECTURE-SPINE vẫn thắng về kiến trúc; DESIGN.md thắng về giao diện.
+- customize.toml của bmad-code-review có persistent_facts (mảng, nối thêm): ghi đè tại _bmad/custom/bmad-code-review.toml là dùng được.
+- Mã hiện tại chưa khớp rule (dấu ✓ và đổi font-weight ở tab/chip; Button nền chưa nowrap; nhiều thẻ HTML thô; trang Thu chi dùng chung một skeleton). Sửa ở task sau của Story 0.6.
+- feat-0034 đang in-progress: task này tạo ở ready, chỉ bắt đầu khi không còn task in-progress.
+- speckit-analyze (2026-11-26): 9/9 FR có việc tương ứng (FR-001→T001–T003; FR-002→T002, T004; FR-003→T004, T007; FR-004→T006; FR-005→T005; FR-006→T008; FR-007→T002; FR-008, FR-009→T001); 0 vấn đề CRITICAL/HIGH.

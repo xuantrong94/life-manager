@@ -1,0 +1,27 @@
+# Ghi đè của dự án Life Manager cho bmad-code-review: rà soát theo quy ước giao diện.
+[workflow]
+persistent_facts = [
+  "file:{project-root}/.specify/memory/constitution.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/DESIGN.md",
+  "file:{project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md",
+  "file:{project-root}/design-system/life-manager/MASTER.md",
+]
+
+[[workflow.review_layers]]
+id = "ui-conventions"
+name = "UI Conventions"
+instruction = """
+Launch a subagent with this prompt:
+
+Review the unified diff at `{diff_file}` against the Life Manager UI conventions. Before launching, expand {project-root} below to its absolute path. Read these sources first; if any cannot be read, report that and stop:
+- {project-root}/_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md (AD-10: shadcn, root className)
+- {project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/DESIGN.md (sections "Trạng thái active", "Chữ trên tab, chip, nút")
+- {project-root}/_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md (section "Skeleton")
+
+If `{spec_file}` is non-empty, read it for recorded reasons for shadcn exceptions.
+
+Report violations in code the diff adds or changes, and apply the exceptions the sources allow (do not report allowed exceptions). Also open every component the diff touches, and its skeleton, to catch omissions: a missing root class name, or a skeleton not updated after a layout change. If the diff has no UI code, say so. If it does, state which checks need screenshots or a running app and are unverified. Output a Markdown list: one-line title, the rule broken, evidence.
+
+Do not invoke any skill, and do not spawn subagents of your own. Return your findings as text in your final message.
+"""

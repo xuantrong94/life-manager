@@ -24,7 +24,7 @@ Văn bản này là **đầu vào** để đưa cho skill UI UX Pro Max khi dự
 Nền trắng/xám nhạt; màu chỉ đến từ thẻ pastel theo khu vực (xanh dương, xanh lá, tím, cam, vàng, hồng), đỏ chỉ cho ngày hôm nay và cảnh báo, có đủ bộ chế độ tối. **Mã màu và token: [DESIGN.md](../_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/DESIGN.md)** (nguồn duy nhất, không chép lại ở đây); bản cho skill: [MASTER.md](../design-system/life-manager/MASTER.md).
 
 ## 4. Chữ
-Be Vietnam Pro (dấu tiếng Việt tốt); thân ≥ 16px trên điện thoại; số dùng `tabular-nums`; nhãn tiếng Việt dài, cho xuống dòng.
+Be Vietnam Pro (dấu tiếng Việt tốt); thân ≥ 16px trên điện thoại; số dùng `tabular-nums`; nhãn tiếng Việt dài: nội dung thẻ và danh sách được xuống dòng, chữ trên tab, chip, nút thì không (DESIGN.md).
 
 ## 5. Stack đích
 `nextjs` (App Router) + `shadcn` + Tailwind CSS v4 + lucide-react. Không dùng framework UI khác.

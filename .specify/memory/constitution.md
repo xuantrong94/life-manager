@@ -1,6 +1,6 @@
 # Life Manager Constitution
 
-> Viết bằng tiếng Việt. Nguồn: `_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md` (AD-1…9) và quy trình task trong `docs/quy-trinh-task.md`. Khi mâu thuẫn, ARCHITECTURE-SPINE.md thắng.
+> Viết bằng tiếng Việt. Nguồn: `_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md` (AD-1…10) và quy trình task trong `docs/quy-trinh-task.md`. Khi mâu thuẫn, ARCHITECTURE-SPINE.md thắng.
 
 ## Core Principles
 
@@ -39,6 +39,8 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 - **AD-7** không hard-code màu; dùng token từ DESIGN.md/design-system; mobile-first.
 - **AD-8** chuỗi giao diện tách khỏi code (`src/lib/i18n/vi.ts`), định dạng `vi-VN`.
 - **AD-9** lược đồ chỉ đổi qua migration `drizzle-kit generate`.
+- **AD-10** shadcn là bắt buộc cho phần giao diện viết mới; `className` gốc của component mới hoặc được sửa mang tên component. Cả hai có ngoại lệ, xem ARCHITECTURE-SPINE.md.
+- **Quy ước giao diện:** task giao diện phải theo DESIGN.md (mục "Trạng thái active", "Chữ trên tab, chip, nút") và EXPERIENCE.md (mục "Skeleton"), trong `_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/`.
 - Ngôn ngữ: mọi tài liệu và giao diện bằng tiếng Việt có dấu. Không thêm tính năng ngoài phạm vi (Social, Travel, Writing, Speaking, Wishlist) khi chưa được duyệt.
 
 ## Quy trình phát triển
@@ -51,4 +53,4 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 
 Hiến chương này ưu tiên hơn thói quen cá nhân của agent. Sửa đổi cần Kyle (người dùng) đồng ý, ghi nhật ký và tăng phiên bản. `AGENTS.md` chỉ chứa quy ước tổng quát, bảng tóm tắt agent và con trỏ; mô tả chi tiết từng agent nằm trong `agents/`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-23
+**Version**: 1.3.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-26

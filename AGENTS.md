@@ -22,7 +22,7 @@ Nguồn luật: [`.specify/memory/constitution.md`](.specify/memory/constitution
 - Giao diện: skill UI UX Pro Max và `design-system/life-manager/MASTER.md`; **mobile-first**; `DESIGN.md` thắng khi lệch.
 
 ## Quy tắc kỹ thuật
-Stack: Next.js 16 App Router, TypeScript strict, Tailwind v4 + shadcn/ui, PostgreSQL + Drizzle, Better Auth. Ràng buộc AD-1…9 (user_id, tiền nguyên VND, UTC/múi giờ, hàm tổng hợp, logic thuần, token màu, chuỗi i18n, migration): xem mục Ràng buộc kỹ thuật trong constitution (gốc: `ARCHITECTURE-SPINE.md`). Không thêm tính năng ngoài phạm vi (Social, Travel, Writing, Speaking, Wishlist) khi chưa được duyệt.
+Stack: Next.js 16 App Router, TypeScript strict, Tailwind v4 + shadcn/ui, PostgreSQL + Drizzle, Better Auth. Ràng buộc AD-1…10 (user_id, tiền nguyên VND, UTC/múi giờ, hàm tổng hợp, logic thuần, token màu, chuỗi i18n, migration, quy ước component): xem mục Ràng buộc kỹ thuật trong constitution (gốc: `ARCHITECTURE-SPINE.md`). Không thêm tính năng ngoài phạm vi (Social, Travel, Writing, Speaking, Wishlist) khi chưa được duyệt.
 
 ## Agents
 Mô tả đầy đủ từng agent: [`agents/README.md`](agents/README.md).
