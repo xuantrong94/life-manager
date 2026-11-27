@@ -432,8 +432,33 @@ def approval_code(parts: dict, design_dir=None) -> str:
     return h.hexdigest()[:8]
 
 
+# Tin mang một trong các dấu này không phải do người dùng gõ: bỏ CẢ tin, kể cả khi trong đó có thẻ đóng giả.
+NOT_USER_MARKS = re.compile(
+    r"(?i)<\s*/?\s*(?:cross-session-message|agent-message|task-notification|side-sessions-event|ci-monitor-event)\b"
+    r"|\[SYSTEM NOTIFICATION - NOT USER INPUT\]"
+)
+REMINDER_BLOCK = re.compile(r"(?is)<system-reminder\b[^>]*>.*?</system-reminder\s*>")
+REMINDER_TAG = re.compile(r"(?i)<\s*/?\s*system-reminder\b")
+APPROVAL_LINE = re.compile(r"(?i)\s*(?:duyệt|duyet)\s+([0-9a-f]{8})\s*\.?\s*")
+
+
+def approval_codes(text: str) -> list:
+    """Các mã được duyệt hợp lệ trong một tin: mỗi mã đứng riêng một dòng `duyệt <mã>`, ngoài mọi thẻ hệ thống.
+
+    Dùng chung cho hook (khi ghi) và find_approval (khi đọc bản ghi đã lưu). Đây là lọc theo nội dung:
+    nguồn gửi tin không mang dấu nào ở trên thì không phân biệt được với người dùng.
+    """
+    if not isinstance(text, str) or NOT_USER_MARKS.search(text):
+        return []
+    rest = REMINDER_BLOCK.sub("\n", text)
+    if REMINDER_TAG.search(rest):  # thẻ lẻ (không đóng, hoặc có thẻ đóng giả): không tách được an toàn
+        return []
+    found = (APPROVAL_LINE.fullmatch(line) for line in rest.splitlines())
+    return list(dict.fromkeys(m.group(1).lower() for m in found if m))
+
+
 def find_approval(code: str):
-    """Bản ghi phê duyệt (dict) mới nhất cho mã; None nếu hook chưa ghi."""
+    """Bản ghi phê duyệt (dict) hợp lệ mới nhất cho mã; None nếu không có. Bản ghi không qua approval_codes bị bỏ qua."""
     import json
 
     found = None
@@ -444,7 +469,7 @@ def find_approval(code: str):
                     rec = json.loads(ln)
                 except ValueError:
                     continue
-                if rec.get("code") == code:
+                if isinstance(rec, dict) and rec.get("code") == code and code in approval_codes(rec.get("text")):
                     found = rec
     return found
 

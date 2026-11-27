@@ -1,0 +1,5 @@
+- Tin liên phiên, agent-message, task-notification, side-sessions-event, ci-monitor-event, thông báo hệ thống (kể cả có thẻ đóng giả) không tạo được bản duyệt hợp lệ.
+- Dòng riêng "duyệt <mã>" do người dùng gõ được nhận, kể cả khi tin có dòng khác hoặc khối system-reminder đứng kèm.
+- new_task.py bỏ qua bản ghi cũ không hợp lệ và trích đúng tin hợp lệ.
+- Report liệt kê task nào có và không có bản ghi hợp lệ; không file phê duyệt hay task cũ nào bị sửa.
+- Test mới đạt; không thêm test lỗi ngoài 2 test registry có sẵn; người dùng gõ mã thử được hook thật ghi.

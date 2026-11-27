@@ -1,0 +1,1 @@
+Không có: approve_hook, hook, phê duyệt, find_approval (registry chỉ quản lý src/; kết quả trùng từ 'hook' là component giao diện, không liên quan). Task liên quan: feat-0011 (done) tạo ra cơ chế này.

@@ -1,0 +1,9 @@
+- Tái hiện thực tế: với mã 065557df, file phê duyệt có bản ghi từ tin liên phiên và thông báo tự động lúc 07:51, trước khi người dùng gõ lúc 08:29; thêm bản ghi từ thông báo lúc 08:12, 08:46 và từ lời chuyển lúc 08:30.
+- Nguyên nhân 1: approve_hook.py tìm mã ở bất kỳ đâu trong prompt và coi mọi UserPromptSubmit là người gõ. Nguyên nhân 2: find_approval lấy bản ghi mới nhất trùng mã, nên mục 7 có thể trích tin không phải của người dùng.
+- Trái hiến chương mục II-b.
+- Transcript phiên chính cho thấy tin người gõ có origin.kind = human; chưa xác nhận hook đọc được nhãn này tại thời điểm chạy (mục transcript có thể chưa được ghi).
+- Lọc theo nội dung không phải bảo đảm tuyệt đối: nguồn gửi tin không có thẻ vẫn có thể qua. Danh sách thẻ phụ thuộc ứng dụng, có thể đổi.
+- Chốt này kiểm soát chính các agent: chỉ siết, không nới. Cho tới khi vá, kiểm mục 7 của mỗi task mới.
+- Test cũ ở test_workflow.py coi câu có chữ kèm theo là hợp lệ, phải cập nhật theo quy tắc mới.
+- Không đụng src/, không thuộc AD-1…10.
+- speckit-analyze (2026-11-26, đối chiếu tay): FR-001, FR-002 → checklist 1, 2; FR-003 → 3; FR-004 → 4; FR-005 → 5; kiểm thử → 6, 7. Không có vấn đề CRITICAL/HIGH.

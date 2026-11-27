@@ -1,0 +1,5 @@
+- `scripts/work/common.py`: thêm một hàm duy nhất trích mã hợp lệ từ tin (FR-001, FR-002), dùng cho cả hook và `find_approval`.
+- `scripts/work/approve_hook.py`: chỉ ghi mã do hàm đó trả về; sửa mô tả trong file (bỏ khẳng định agent không giả được).
+- `scripts/work/test_workflow.py`: thêm mẫu tin của từng nguồn, ca thẻ đóng giả, bản ghi cũ không hợp lệ; cập nhật hai ví dụ cũ có chữ cùng dòng.
+- `docs/quy-trinh-task.md`: cách gõ lời duyệt (dòng riêng) và giới hạn đã biết. Hiến chương giữ nguyên.
+- Khảo sát nhãn nguồn: ghi lại các khóa dữ liệu hook nhận được; không thay cấu hình hook của người dùng nếu chưa được đồng ý.

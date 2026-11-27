@@ -35,6 +35,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
+| [bug-0037](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/bug-0037-hook-phe-duyet-chi-nhan-loi-duyet-do-nguoi-dung-go.md) | bug | done | 7/7 | — | Hook phê duyệt chỉ nhận lời duyệt do người dùng gõ |
 | [feat-0011](epic-0-quy-trinh-va-cong-cu/story-0.5-cong-thiet-ke-ui-phong-van-sau-xac-nhan-kiem-chung/feat-0011-cong-thiet-ke-ui-phong-van-du-sau-va-xac-nhan-kiem.md) | feat | done | 12/12 | — | Cổng thiết kế UI, phỏng vấn đủ sâu và xác nhận kiểm chứng được |
 
 ### Story 0.6 — Quy ước giao diện dùng chung

@@ -1,0 +1,17 @@
+# Việc để sau
+
+## Deferred from: code review of bug-0037 (2026-11-27)
+
+- Hiến chương II-b, `.claude/skills/bmad-task/SKILL.md` và `agents/*.md` chưa nêu: lời duyệt phải đứng riêng một dòng; agent không được đặt dòng duyệt vào prompt hẹn giờ, brief hoặc tin gửi phiên khác. Hoãn vì là file ngữ cảnh agent; sửa hiến chương cần quy trình riêng.
+- `Registry.test_scoped_rules` và `Registry.test_type_and_scoped_ids` trong `scripts/work/test_workflow.py` lỗi từ trước bug-0037.
+
+Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; hoãn vì người dùng yêu cầu đóng task (2026-11-27):
+
+- (medium) Khối `system-reminder` chứa thẻ đóng rồi thẻ mở giả tạo thành hai khối cân bằng: dòng duyệt ở giữa được nhận.
+- (medium) Dòng duyệt bọc trong `teammate-message`, `scheduled-task`, `channel` được nhận; chưa kiểm ứng dụng có gửi các thẻ này qua hook không.
+- (medium) Gỡ khối `system-reminder` chèn thêm xuống dòng (`common.approval_codes`), nên dòng có chữ khác nằm sát khối trở thành dòng duyệt riêng.
+- (medium) `new_task.py` cắt 300 ký tự đầu của tin thô cho mục 7: tin dài có thể mất dòng duyệt, khối `system-reminder` bị trích như lời người dùng.
+- (medium) U+2028/U+2029/U+0085: `find_approval` đọc bằng `splitlines()` nên bản ghi bị vỡ (mất lời duyệt thật); dòng duyệt nối chữ bằng U+2028 được nhận.
+- (medium) Test thiếu: chữ chỉ ở một phía của dòng; bản ghi cũ có mã khác hợp lệ; hai mã và mã lặp; bản ghi không phải dict; tin dài.
+- (low) Lời duyệt dạng Unicode tổ hợp (NFD) bị bỏ qua.
+- (low) Thông báo "Chưa có phê duyệt" trong `new_task.py` không nêu luật dòng riêng và thẻ hệ thống.

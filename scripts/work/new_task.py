@@ -134,7 +134,7 @@ def main():
     parts = {"type": x.type, "epic": x.epic, "story": x.story, "title": x.title, "description": desc, "ui": x.ui, "blocked_by": blocked, "related": related, "fr": frs, "phu": phus, **texts}
     code = c.approval_code(parts, design)
     if x.prepare:
-        print("Đạt mọi kiểm tra tự động. Nội dung đã sẵn sàng để người dùng duyệt.\nMã duyệt: %s\nNgười dùng phải TỰ GÕ trong chat: duyệt %s\n(Đổi bất kỳ chữ nào trong nội dung hoặc thiết kế thì mã đổi, phải duyệt lại.)" % (code, code))
+        print("Đạt mọi kiểm tra tự động. Nội dung đã sẵn sàng để người dùng duyệt.\nMã duyệt: %s\nNgười dùng phải TỰ GÕ trong chat, đứng riêng một dòng: duyệt %s\n(Đổi bất kỳ chữ nào trong nội dung hoặc thiết kế thì mã đổi, phải duyệt lại.)" % (code, code))
         return
     appr = c.find_approval(code)
     if not appr:
