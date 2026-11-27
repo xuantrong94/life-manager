@@ -2,8 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActive } from "@/lib/navigation";
 import { t } from "@/lib/i18n/vi";
+
+/* Mục đang chọn: màu accent + vạch ngắn ở mép trên, vẽ chồng không chiếm chỗ. */
+const ACTIVE_TAB =
+  "text-accent before:absolute before:top-0 before:left-1/2 before:h-[3px] before:w-8 before:-translate-x-1/2 before:rounded-full before:bg-accent before:content-[''] forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:before:bg-[Highlight]";
 
 /** Tab bar dưới (điện thoại, dưới 768px): 4 mục + Thêm, cao 64px + safe-area iPhone. */
 export function TabBar() {
@@ -12,7 +18,7 @@ export function TabBar() {
   return (
     <nav
       aria-label={t("nav.mainLabel")}
-      className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface-base pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="TabBar fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface-base pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="flex h-16 px-1">
         {items.map((item) => {
@@ -23,15 +29,13 @@ export function TabBar() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`mx-1 my-0.5 flex min-h-14 min-w-0 flex-1 break-words flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-center text-[0.8125rem] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  active ? "font-semibold text-accent" : "text-ink-secondary"
-                }`}
+                className={cn(
+                  "relative mx-1 my-1 flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1 text-center text-[0.8125rem] leading-tight break-words",
+                  FOCUS_RING_OFFSET,
+                  active ? ACTIVE_TAB : "text-ink-secondary",
+                )}
               >
-                <span
-                  className={`flex h-7 w-14 max-w-full items-center justify-center rounded-pill ${
-                    active ? "bg-card-green" : ""
-                  }`}
-                >
+                <span className="flex h-6 items-center justify-center">
                   <Icon
                     aria-hidden="true"
                     className="size-[22px]"

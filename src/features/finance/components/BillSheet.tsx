@@ -4,10 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
-import {
-  createBillAction,
-  updateBillAction,
-} from "@/features/finance/actions";
+import { createBillAction, updateBillAction } from "@/features/finance/actions";
 import {
   type BillRecurrence,
   type BillRow,
@@ -15,6 +12,8 @@ import {
   nextDueDate,
 } from "@/features/finance/logic";
 import { billSchema, updateBillSchema } from "@/features/finance/schema";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -189,6 +188,7 @@ export function BillSheet({
 
   return (
     <Sheet
+      className="BillSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -221,7 +221,8 @@ export function BillSheet({
             value={name}
             onChange={(e) => {
               setName(e.target.value);
-              if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+              if (errors.name)
+                setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             placeholder={t("finance.bills.placeholders.name")}
             aria-invalid={Boolean(errors.name)}
@@ -329,7 +330,7 @@ export function BillSheet({
           <div
             role="radiogroup"
             aria-label={t("finance.bills.fields.recurrenceGroupLabel")}
-            className="grid grid-cols-3 gap-2"
+            className="flex flex-wrap gap-2"
           >
             {BILL_RECURRENCES.map((rec) => {
               const selected = recurrence === rec;
@@ -341,11 +342,10 @@ export function BillSheet({
                   aria-checked={selected}
                   data-bill-recurrence-option={rec}
                   onClick={() => setRecurrence(rec)}
-                  className={`inline-flex h-11 cursor-pointer items-center justify-center rounded-pill border px-3 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    selected
-                      ? "border-accent bg-card-green font-semibold text-ink-primary"
-                      : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                  }`}
+                  className={cn(
+                    "inline-flex h-11 flex-[1_0_auto] cursor-pointer items-center justify-center rounded-pill px-3 text-[0.9375rem]",
+                    pillStateClass(selected),
+                  )}
                 >
                   <span>{t(RECURRENCE_LABEL_KEYS[rec])}</span>
                 </button>
@@ -379,7 +379,8 @@ export function BillSheet({
             value={note}
             onChange={(e) => {
               setNote(e.target.value);
-              if (errors.note) setErrors((prev) => ({ ...prev, note: undefined }));
+              if (errors.note)
+                setErrors((prev) => ({ ...prev, note: undefined }));
             }}
             placeholder={t("finance.bills.placeholders.note")}
             aria-invalid={Boolean(errors.note)}

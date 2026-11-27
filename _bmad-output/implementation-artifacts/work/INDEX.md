@@ -43,6 +43,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [docs-0035](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/docs-0035-ghi-5-quy-uoc-giao-dien-dung-chung-vao-rule-du-an.md) | docs | done | 8/8 | — | Ghi 5 quy ước giao diện dùng chung vào rule dự án |
+| [feat-0036](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/feat-0036-giao-dien-trang-thai-active-va-chu-tab-chip-nut-th.md) | feat | done | 12/12 | — | Giao diện: trạng thái active và chữ tab, chip, nút theo DESIGN.md |
 
 ## Epic 1 — Nền tảng và Tài khoản
 

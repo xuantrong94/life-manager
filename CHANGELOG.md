@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Giao diện: tab, chip, nút, TabBar, thanh bên theo rule trạng thái active và chữ một dòng (nền accent đặc, bỏ ✓, ring offset, forced-colors); hết tràn ngang ở chữ 200% trên các trang đã kiểm. (feat-0036)
 - Hóa đơn đến hạn hiện trên Lịch (chỉ đọc) và To-do hôm nay; tick mở luồng trả hóa đơn (feat-0034)
 - Story 3.7 (FR-24): Thu chi — Mục tiêu tiết kiệm (bảng fin_savings_goals, tab Tiết kiệm, thêm/sửa/xóa kèm Hoàn tác 6 giây, Góp thêm cộng dồn nguyên tử, thanh tiến độ có nhãn chữ, nhóm Đang thực hiện / Đã đạt) (feat-0033)
 - Story 3.6 (FR-23): Thu chi — Trả hóa đơn (bảng fin_bill_payments, nút Đã trả, BillPaySheet tùy chọn Ghi giao dịch chi hoặc Bỏ qua, dời hạn đúng 1 kỳ nguyên tử, nhóm Đã trả trong tháng, Hoàn tác 6 giây) (feat-0032)

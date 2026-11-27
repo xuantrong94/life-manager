@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
@@ -10,7 +10,12 @@ import type { Theme } from "@/features/settings/logic";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
-const OPTIONS: { value: Theme; labelKey: "settings.themes.light" | "settings.themes.dark" | "settings.themes.system"; Icon: typeof Sun }[] = [
+const OPTIONS: {
+  value: Theme;
+  labelKey:
+    "settings.themes.light" | "settings.themes.dark" | "settings.themes.system";
+  Icon: typeof Sun;
+}[] = [
   { value: "light", labelKey: "settings.themes.light", Icon: Sun },
   { value: "dark", labelKey: "settings.themes.dark", Icon: Moon },
   { value: "system", labelKey: "settings.themes.system", Icon: Monitor },
@@ -50,7 +55,7 @@ export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {
   }
 
   return (
-    <div>
+    <div className="ThemePicker">
       <div
         role="group"
         aria-label={t("settings.appearanceTitle")}
@@ -66,16 +71,9 @@ export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {
               onClick={guard(() => selectTheme(value))}
               className="h-11 gap-1.5 px-4 text-[0.9375rem] before:inset-0"
             >
-              {isSelected ? (
-                <Check
-                  aria-hidden="true"
-                  className="size-[18px] text-accent"
-                  strokeWidth={2}
-                />
-              ) : null}
               <Icon
                 aria-hidden="true"
-                className={`size-[18px] ${isSelected ? "text-accent" : "text-ink-secondary"}`}
+                className={`size-[18px] ${isSelected ? "" : "text-ink-secondary"}`}
                 strokeWidth={1.75}
               />
               <span>{t(labelKey)}</span>

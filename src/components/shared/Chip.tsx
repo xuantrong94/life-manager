@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { ACTIVE_DOT_RING, pillStateClass } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 
 type Props = Omit<ComponentProps<"button">, "onSelect"> & {
@@ -8,7 +9,7 @@ type Props = Omit<ComponentProps<"button">, "onSelect"> & {
   onSelect?: () => void;
 };
 
-/** Chip lọc: cao 32px, vùng chạm mở rộng 44px, đang chọn có nền nhạt + viền accent + aria-pressed. */
+/** Chip lọc: cao 32px, vùng chạm mở rộng 44px, đang chọn nền accent đặc + chữ on-accent + aria-pressed. */
 export function Chip({
   selected = false,
   dot,
@@ -27,10 +28,8 @@ export function Chip({
         onSelect?.();
       }}
       className={cn(
-        "relative inline-flex h-8 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-pill border px-3 text-sm whitespace-nowrap text-ink-primary outline-none before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] focus-visible:ring-2 focus-visible:ring-accent",
-        selected
-          ? "border-accent bg-card-green font-semibold"
-          : "border-field bg-surface-base",
+        "Chip relative inline-flex h-8 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-pill px-3 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] disabled:cursor-default",
+        pillStateClass(selected),
         className,
       )}
       {...props}
@@ -38,7 +37,7 @@ export function Chip({
       {dot ? (
         <span
           aria-hidden="true"
-          className="size-2 rounded-full"
+          className={cn("size-2 rounded-full", selected && ACTIVE_DOT_RING)}
           style={{ background: dot }}
         />
       ) : null}

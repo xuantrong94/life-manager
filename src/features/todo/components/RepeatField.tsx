@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { Chip } from "@/components/shared/Chip";
 import type { TodoRepeat } from "@/features/todo/schema";
 import { t, type ViKey } from "@/lib/i18n/vi";
@@ -92,7 +91,7 @@ export function RepeatField<T extends string = TodoRepeat>({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="RepeatField flex flex-col gap-3">
       <div>
         <span className="mb-1.5 block text-sm font-medium text-ink-primary">
           {t("todo.repeat.label")}
@@ -114,23 +113,13 @@ export function RepeatField<T extends string = TodoRepeat>({
                 onSelect={() => onRepeatChange(opt.value)}
                 className="h-11 px-4 text-[0.9375rem] before:inset-0"
               >
-                {selected ? (
-                  <Check
-                    aria-hidden="true"
-                    className="size-4 text-accent"
-                    strokeWidth={2.25}
-                  />
-                ) : null}
                 <span>{t(opt.labelKey)}</span>
               </Chip>
             );
           })}
         </div>
         {repeatError ? (
-          <p
-            id={repeatErrorId}
-            className="mt-1.5 text-[0.8125rem] text-danger"
-          >
+          <p id={repeatErrorId} className="mt-1.5 text-[0.8125rem] text-danger">
             {repeatError}
           </p>
         ) : null}
@@ -147,7 +136,7 @@ export function RepeatField<T extends string = TodoRepeat>({
             aria-label={t("todo.repeat.weekdaysLabel")}
             aria-describedby={repeatDaysError ? repeatDaysErrorId : undefined}
             tabIndex={-1}
-            className="flex gap-1.5"
+            className="flex flex-wrap gap-1.5"
           >
             {WEEKDAYS.map((wd) => {
               const selected = repeatDays.includes(wd.day);
@@ -156,7 +145,7 @@ export function RepeatField<T extends string = TodoRepeat>({
                   key={wd.day}
                   selected={selected}
                   onSelect={() => toggleWeekday(wd.day)}
-                  className="h-11 min-w-0 flex-1 justify-center px-0 text-[0.9375rem] before:inset-0"
+                  className="h-11 min-w-10 flex-[1_0_auto] justify-center px-1 text-[0.9375rem] before:inset-0"
                 >
                   <span>{t(wd.labelKey)}</span>
                 </Chip>
@@ -191,9 +180,7 @@ export function RepeatField<T extends string = TodoRepeat>({
             onChange={(e) => onRepeatUntilChange(e.target.value)}
             placeholder={t("todo.repeat.untilPlaceholder")}
             aria-invalid={Boolean(repeatUntilError) || undefined}
-            aria-describedby={
-              repeatUntilError ? repeatUntilErrorId : undefined
-            }
+            aria-describedby={repeatUntilError ? repeatUntilErrorId : undefined}
             className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               repeatUntilError ? "border-danger" : "border-field"
             }`}

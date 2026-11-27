@@ -1,0 +1,12 @@
+- [ ] `src/lib/active-style.ts` + Vitest; dòng mới trong locations.md; đăng ký registry
+- [ ] Chip, tab và radio viên thuốc: nền accent đặc, bỏ ✓, không đổi weight/viền/padding/biểu tượng, giữ aria-*
+- [ ] Chấm màu trên chip đang chọn có vòng on-accent
+- [ ] TabBar và SideNav: vạch chỉ báo, bỏ viên nền TabBar, không đổi font-weight
+- [ ] Ring offset không bị cắt; forced-colors dùng Highlight và focus còn thấy
+- [ ] nowrap cho mọi nút có chữ; hàng chia đều xuống hàng cả nút; nút "Hôm nay" cùng độ đậm
+- [ ] className gốc mang tên component cho component được sửa; chỉ token màu, không thêm chuỗi
+- [ ] So skeleton ở 390/768/1280 và sửa nếu lệch
+- [ ] pnpm test, tsc, lint, build xanh; không sửa 6 file đang dở của feat-0034
+- [ ] Kiểm thật: 375px, chữ 200%, bàn phím, forced-colors
+- [ ] Ảnh 390/768/1280 sáng, tối trong design/<id>/screens/
+- [ ] Cập nhật registry cho mục đã khai ở mục 10

@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
@@ -49,7 +48,7 @@ export function CalendarTypeChips({ view, date, today, types }: Props) {
     <div
       data-calendar-type-chips=""
       aria-busy={pending || undefined}
-      className="mb-2.5"
+      className="CalendarTypeChips mb-2.5"
     >
       <ChipRow label={t("calendar.types.groupLabel")}>
         {CALENDAR_TYPE_CHIPS.map((item) => {
@@ -61,13 +60,6 @@ export function CalendarTypeChips({ view, date, today, types }: Props) {
               onSelect={() => handleToggle(item.key)}
               className="h-11 px-4 text-[0.9375rem] before:inset-0"
             >
-              {selected ? (
-                <Check
-                  aria-hidden="true"
-                  className="size-4 text-accent"
-                  strokeWidth={2.25}
-                />
-              ) : null}
               <span>{t(item.labelKey)}</span>
             </Chip>
           );

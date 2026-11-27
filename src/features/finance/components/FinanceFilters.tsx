@@ -42,9 +42,7 @@ export function FinanceFilters({
   const walletSelectId = `${baseId}-wallet`;
 
   const validCategoryId =
-    categoryId && categories.some((c) => c.id === categoryId)
-      ? categoryId
-      : "";
+    categoryId && categories.some((c) => c.id === categoryId) ? categoryId : "";
   const validWalletId =
     walletId && wallets.some((w) => w.id === walletId) ? walletId : "";
   const hasFilter = Boolean(validCategoryId || validWalletId);
@@ -79,7 +77,7 @@ export function FinanceFilters({
   return (
     <div
       data-finance-filters=""
-      className="mb-4 flex flex-wrap items-end gap-2.5"
+      className="FinanceFilters mb-4 flex flex-wrap items-end gap-2.5"
     >
       <div className="flex min-w-[160px] flex-1 flex-col gap-1">
         <label
@@ -135,7 +133,7 @@ export function FinanceFilters({
         <Link
           href={clearHref}
           data-finance-filter-clear=""
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-[0.875rem] font-medium text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
         >
           {t("finance.filters.clear")}
         </Link>

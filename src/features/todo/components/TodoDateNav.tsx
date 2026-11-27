@@ -41,7 +41,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
     <div
       data-todo-date-nav=""
       aria-disabled={disabled ? "true" : undefined}
-      className={`inline-flex items-center gap-2 md:gap-0 md:overflow-hidden md:rounded-pill md:border md:border-hairline md:bg-surface-base ${
+      className={`TodoDateNav inline-flex max-w-full flex-wrap items-center gap-2 md:flex-nowrap md:gap-0 md:overflow-hidden md:rounded-pill md:border md:border-hairline md:bg-surface-base ${
         disabled ? "pointer-events-none opacity-40" : ""
       }`}
     >
@@ -52,11 +52,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
           aria-label={t("todo.dateNav.prevDay")}
           className={arrowDisabled}
         >
-          <ChevronLeft
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={2}
-          />
+          <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
         </span>
       ) : (
         <Link
@@ -64,11 +60,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
           aria-label={t("todo.dateNav.prevDay")}
           className={arrowInteractive}
         >
-          <ChevronLeft
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={2}
-          />
+          <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
         </Link>
       )}
 
@@ -76,7 +68,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
         <span
           aria-current={!disabled && isToday ? "date" : undefined}
           aria-disabled={disabled ? "true" : undefined}
-          className={`${todayBase} font-medium text-ink-secondary md:font-semibold`}
+          className={`${todayBase} font-semibold text-ink-secondary`}
         >
           {t("todo.dateNav.today")}
         </span>
@@ -96,11 +88,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
           aria-label={t("todo.dateNav.nextDay")}
           className={`${arrowDisabled} md:border-l md:border-hairline`}
         >
-          <ChevronRight
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={2}
-          />
+          <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
         </span>
       ) : (
         <Link
@@ -108,11 +96,7 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
           aria-label={t("todo.dateNav.nextDay")}
           className={`${arrowInteractive} md:border-l md:border-hairline`}
         >
-          <ChevronRight
-            aria-hidden="true"
-            className="size-5"
-            strokeWidth={2}
-          />
+          <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
         </Link>
       )}
     </div>

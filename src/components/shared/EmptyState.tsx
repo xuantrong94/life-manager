@@ -20,7 +20,7 @@ export function EmptyState({
   action,
 }: Props) {
   return (
-    <div className="flex flex-col items-center gap-1.5 rounded-card border border-dashed border-field px-5 py-8 text-center">
+    <div className="EmptyState flex flex-col items-center gap-1.5 rounded-card border border-dashed border-field px-[clamp(0.25rem,calc(36px-1rem),1.25rem)] py-8 text-center">
       <div className="mb-1 flex size-14 items-center justify-center rounded-full bg-card-blue text-ink-primary">
         <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
       </div>
@@ -28,7 +28,12 @@ export function EmptyState({
         {title}
       </Title>
       <p className="text-base leading-normal text-ink-secondary">{message}</p>
-      {action ? <div className="mt-2">{action}</div> : null}
+      {/* Chữ phóng to thì đệm ngang của nút co lại để nhãn vẫn một dòng; ở 100% giữ 24px. */}
+      {action ? (
+        <div className="mt-2 [&_[data-slot=button]]:px-[clamp(0.375rem,calc(40px-1rem),1.5rem)]">
+          {action}
+        </div>
+      ) : null}
     </div>
   );
 }

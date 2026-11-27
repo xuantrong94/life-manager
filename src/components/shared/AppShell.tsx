@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="hidden items-center gap-3 border-b border-hairline px-6 py-4 lg:flex">
           <Link
             href="/search"
-            className="flex h-11 max-w-md flex-1 items-center gap-2.5 rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-11 max-w-md flex-1 items-center gap-2.5 rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] whitespace-nowrap text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
             {t("nav.search")}

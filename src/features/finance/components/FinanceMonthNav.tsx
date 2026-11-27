@@ -2,10 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import {
-  buildFinanceHref,
-  shiftFinanceMonth,
-} from "@/features/finance/logic";
+import { buildFinanceHref, shiftFinanceMonth } from "@/features/finance/logic";
 import type { FinanceTab } from "@/features/finance/schema";
 import { formatMonthYear } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
@@ -66,7 +63,7 @@ export function FinanceMonthNav({
   return (
     <div
       data-finance-month-nav=""
-      className="my-3 flex flex-wrap items-center justify-between gap-2"
+      className="FinanceMonthNav my-3 flex flex-wrap items-center justify-between gap-2"
     >
       <div className="flex items-center gap-2">
         {prevHref ? (
@@ -76,7 +73,11 @@ export function FinanceMonthNav({
             data-finance-month-prev=""
             className={navBtnClass}
           >
-            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
+            <ChevronLeft
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={2}
+            />
           </Link>
         ) : (
           <span
@@ -86,14 +87,18 @@ export function FinanceMonthNav({
             data-finance-month-prev=""
             className={disabledBtnClass}
           >
-            <ChevronLeft aria-hidden="true" className="size-5" strokeWidth={2} />
+            <ChevronLeft
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={2}
+            />
           </span>
         )}
 
         <p
           aria-live="polite"
           data-finance-month-title=""
-          className="min-w-[140px] text-center text-[1.125rem] font-semibold text-ink-primary"
+          className="min-w-[min(140px,36vw)] text-center text-[1.125rem] font-semibold text-ink-primary"
         >
           {monthLabel}
         </p>
@@ -105,7 +110,11 @@ export function FinanceMonthNav({
             data-finance-month-next=""
             className={navBtnClass}
           >
-            <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
+            <ChevronRight
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={2}
+            />
           </Link>
         ) : (
           <span
@@ -115,7 +124,11 @@ export function FinanceMonthNav({
             data-finance-month-next=""
             className={disabledBtnClass}
           >
-            <ChevronRight aria-hidden="true" className="size-5" strokeWidth={2} />
+            <ChevronRight
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={2}
+            />
           </span>
         )}
       </div>
@@ -123,7 +136,7 @@ export function FinanceMonthNav({
       <Link
         href={todayHref}
         data-finance-month-today=""
-        className="inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-[0.9375rem] font-medium text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+        className="inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
       >
         {t("finance.monthNav.today")}
       </Link>

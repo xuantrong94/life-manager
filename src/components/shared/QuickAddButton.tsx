@@ -2,10 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import type {
-  CategoryRecord,
-  WalletRecord,
-} from "@/features/finance/logic";
+import type { CategoryRecord, WalletRecord } from "@/features/finance/logic";
 import { t } from "@/lib/i18n/vi";
 import { useRequireOnline } from "./OnlineProvider";
 import { QuickAddSheet } from "./QuickAddSheet";
@@ -38,7 +35,7 @@ export function QuickAddButton({
       {variant === "bar" ? (
         <button
           {...common}
-          className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill bg-accent px-5 text-[0.9375rem] font-semibold text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+          className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill bg-accent px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
         >
           <Plus aria-hidden="true" className="size-5" strokeWidth={2} />
           {t("nav.add")}

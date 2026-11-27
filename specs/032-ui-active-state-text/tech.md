@@ -1,0 +1,8 @@
+- Mới `src/lib/active-style.ts` (thuần): `pillStateClass(selected)` (màu nền/viền/chữ, hover khi chưa chọn, ring offset, forced-colors, nowrap), `FOCUS_RING_OFFSET`, `ACTIVE_DOT_RING`. Test `tests/unit/active-style.test.ts`. Thêm dòng vào bảng `docs/project-state/locations.md`.
+- Dùng hàm ở: Chip, FinanceTabs, CalendarToolbar (Tháng/Tuần), radio viên thuốc của TransactionSheet, BillSheet, BudgetSheet, BillPaySheet. TodoFilterChips, CalendarTypeChips, ThemePicker, RepeatField, EventSheet, CategorySheet, WalletSheet: gỡ ✓ và class ghi đè; biểu tượng và nhãn phụ trong chip ăn theo màu chữ.
+- TabBar, SideNav: vạch chỉ báo absolute, forced-colors; offset focus của SideNav theo nền surface-subtle. ChipRow giữ đủ chỗ cho vòng focus.
+- nowrap: `buttonVariants` và các nút tự viết có chữ trong src/; hàng chia đều chuyển flex-wrap. CalendarToolbar, TodoDateNav: nút "Hôm nay" cùng font-weight.
+- CategorySheet lưới biểu tượng/màu: chỉ thêm offset.
+- AD-10: className gốc mang tên component cho component được sửa; `Sheet` nhận thêm prop `className` để sheet truyền tên.
+- Skeleton: so lúc tải ở /calendar, /finance, /settings; chỉ sửa khi lệch.
+- Không đổi DB, Server Action, route, chuỗi i18n.

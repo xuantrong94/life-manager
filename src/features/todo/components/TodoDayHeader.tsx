@@ -26,10 +26,10 @@ export function TodoDayHeader({ date, today, filter = null, children }: Props) {
   return (
     <header
       data-todo-header=""
-      className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between"
+      className="TodoDayHeader flex flex-col gap-2 md:flex-row md:items-start md:justify-between"
     >
       <div className="min-w-0 flex-1">
-        <div className="flex min-h-11 items-center justify-between gap-2 md:block md:min-h-0">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 md:block md:min-h-0">
           <span className="text-xs font-bold tracking-[0.08em] uppercase text-ink-secondary md:text-ink-green">
             {t("todo.eyebrow")}
           </span>
@@ -52,7 +52,9 @@ export function TodoDayHeader({ date, today, filter = null, children }: Props) {
           </span>
         </div>
       </div>
-      {children ? <div className="hidden shrink-0 md:block">{children}</div> : null}
+      {children ? (
+        <div className="hidden shrink-0 md:block">{children}</div>
+      ) : null}
     </header>
   );
 }

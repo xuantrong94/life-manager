@@ -448,7 +448,7 @@ export const vi = {
       setButton: "Đặt ngân sách",
       editAction: "Sửa hạn mức",
       removeAction: "Bỏ hạn mức",
-      copyFromPrevButton: "Sao chép từ tháng trước",
+      copyFromPrevButton: "Chép tháng trước",
       emptyTitle: "Tháng này chưa đặt ngân sách",
       emptyMessage: "Đặt hạn mức để biết khi nào chi quá tay.",
       spentOfLimit: "Đã chi {spent} / {limit}",

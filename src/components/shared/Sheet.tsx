@@ -16,6 +16,7 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 
 function useDesktop(): boolean {
@@ -34,6 +35,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  /** Tên component dùng Sheet, gắn vào phần tử gốc để nhận diện (AD-10). */
+  className?: string;
   description?: string;
   children: ReactNode;
   /** Vùng nút dính đáy (ví dụ Hủy, Lưu); có đệm safe-area. */
@@ -57,6 +60,7 @@ export function Sheet({
   open,
   onOpenChange,
   title,
+  className,
   description,
   children,
   footer,
@@ -122,6 +126,7 @@ export function Sheet({
         handleOnly={desktop}
       >
         <DrawerContent
+          className={cn("Sheet", className)}
           aria-modal="true"
           onOpenAutoFocus={(e) => {
             // Ghi nút đang giữ tiêu điểm để trả lại khi đóng.
@@ -189,11 +194,11 @@ export function Sheet({
         >
           <DialogTitle>{t("sheet.discardTitle")}</DialogTitle>
           <DialogDescription>{t("sheet.discardBody")}</DialogDescription>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap gap-2">
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-[1_0_auto]"
               onClick={() => setConfirming(false)}
             >
               {t("sheet.keepEditing")}
@@ -201,7 +206,7 @@ export function Sheet({
             <Button
               type="button"
               variant="danger"
-              className="flex-1"
+              className="flex-[1_0_auto]"
               onClick={() => {
                 discardingRef.current = true;
                 setConfirming(false);

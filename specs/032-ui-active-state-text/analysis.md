@@ -1,0 +1,6 @@
+- Hiện trạng: Chip, FinanceTabs, cặp Tháng/Tuần và các radio trong BillSheet, BudgetSheet, BillPaySheet, TransactionSheet dùng nền nhạt + font-semibold; nhiều nơi thêm ✓ (ThemePicker, CalendarTypeChips, CalendarToolbar, RepeatField, EventSheet, CategorySheet, WalletSheet, TransactionSheet). TodoFilterChips đã nền accent nhưng đổi font-medium/bold. TabBar, SideNav đổi font-weight, chưa có vạch. Chưa nơi nào có forced-colors; chỉ Button và QuickAddButton có ring offset.
+- Vòng focus bằng box-shadow mất ở forced-colors, nên cần outline thay thế.
+- Rủi ro: thêm nowrap có thể làm nút flex-1 tràn ở 375px hoặc chữ 200%; xử lý bằng flex-wrap, kiểm thật từng sheet.
+- Rủi ro: working tree có code dở của feat-0034 (blocked) và thay đổi docs-0035 chưa commit. Task này không sửa 6 file đang dở (kể cả src/lib/i18n/vi.ts), không commit.
+- Mockup: đã dựng và gửi người dùng; người dùng trả lời "bỏ qua phần làm mockup". Không ghi là mockup đã được duyệt; ảnh thật khi đóng task là bằng chứng giao diện.
+- AD-1…6, AD-9 không liên quan; AD-7 (chỉ token; Highlight/HighlightText là màu hệ thống), AD-8 (không thêm chuỗi), AD-10 (class gốc cho component được sửa; không chuyển HTML sẵn có sang shadcn).

@@ -22,10 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  createGoalAction,
-  deleteGoalAction,
-} from "@/features/finance/actions";
+import { createGoalAction, deleteGoalAction } from "@/features/finance/actions";
 import {
   describeGoal,
   goalStatus,
@@ -154,7 +151,7 @@ function GoalGroupRows({
   const { blocked, guard } = useRequireOnline();
 
   return (
-    <ul className="overflow-hidden rounded-card border border-hairline">
+    <ul className="GoalGroupRows overflow-hidden rounded-card border border-hairline">
       {items.map((goal) => {
         const desc = describeGoal(goal, today);
         const contributeLabel = t("finance.savings.contributeFor").replace(
@@ -163,10 +160,9 @@ function GoalGroupRows({
         );
         // ProgressBar chuyển màu danger khi value > max; với mục tiêu tiết kiệm khi vượt đích (currentVnd > targetVnd)
         // thanh vẫn ở 100% sắc accent bình thường nên kẹp value truyền vào ProgressBar = min(currentVnd, targetVnd).
-        const progressValue =
-          desc.achieved
-            ? goal.targetVnd
-            : Math.floor((goal.targetVnd * desc.percent) / 100);
+        const progressValue = desc.achieved
+          ? goal.targetVnd
+          : Math.floor((goal.targetVnd * desc.percent) / 100);
 
         return (
           <li
@@ -236,7 +232,7 @@ function GoalGroupRows({
                 aria-disabled={blocked || undefined}
                 data-goal-contribute-btn={goal.id}
                 onClick={guard(() => onContribute(goal))}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary outline-none hover:bg-card-green focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-card-green focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
               >
                 <Plus
                   aria-hidden="true"
@@ -270,10 +266,7 @@ export function GoalList({ goals, today }: Props) {
   const grouped = groupGoals(goals, today);
   const hasAnyGoal = goals.length > 0;
 
-  function handleContributed(
-    updated: SavingsGoalRow,
-    addedAmountVnd: number,
-  ) {
+  function handleContributed(updated: SavingsGoalRow, addedAmountVnd: number) {
     const st = goalStatus(updated.currentVnd, updated.targetVnd);
     const msg = t("finance.savings.toasts.contributed")
       .replace("{amount}", formatVnd(addedAmountVnd))
@@ -284,7 +277,7 @@ export function GoalList({ goals, today }: Props) {
   }
 
   return (
-    <div data-goal-list="">
+    <div data-goal-list="" className="GoalList">
       <div aria-live="polite" className="sr-only">
         {liveMessage}
       </div>

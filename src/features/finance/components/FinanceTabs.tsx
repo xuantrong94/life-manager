@@ -4,6 +4,8 @@ import Link from "next/link";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { buildFinanceHref } from "@/features/finance/logic";
 import type { FinanceMonthView, FinanceTab } from "@/features/finance/schema";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 
 type Props = {
@@ -57,7 +59,7 @@ export function FinanceTabs({ activeTab, monthView, currentMonth }: Props) {
     <nav
       aria-label={t("finance.tabs.groupLabel")}
       data-finance-tabs=""
-      className="mt-1 mb-3"
+      className="FinanceTabs mt-1 mb-3"
     >
       <ChipRow label={t("finance.tabs.groupLabel")}>
         {TABS.map((tab) => {
@@ -73,11 +75,10 @@ export function FinanceTabs({ activeTab, monthView, currentMonth }: Props) {
               key={tab.key}
               href={href}
               aria-current={selected ? "page" : undefined}
-              className={`relative inline-flex h-11 shrink-0 snap-start items-center justify-center rounded-pill border px-4 text-[0.9375rem] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                selected
-                  ? "border-accent bg-card-green font-semibold text-ink-primary"
-                  : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-              }`}
+              className={cn(
+                "relative inline-flex h-11 shrink-0 snap-start items-center justify-center rounded-pill px-4 text-[0.9375rem]",
+                pillStateClass(selected),
+              )}
             >
               <span>{t(tab.labelKey)}</span>
             </Link>

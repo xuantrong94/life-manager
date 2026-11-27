@@ -45,7 +45,7 @@ function buildFilterUrl(
 /**
  * Hàng chip lọc Việc (UX-DR5, feat-0021): Hôm nay / Sắp tới / Quá hạn / Đã xong;
  * bọc trong nhóm `role="group"` với `aria-label="Bộ lọc"`, cao 44px (`h-11`),
- * chip đang chọn nổi bật với nền `bg-accent` và chữ `text-on-accent` kèm `aria-pressed`,
+ * chip đang chọn theo kiểu chung của `Chip`, kèm `aria-pressed`,
  * xuống dòng khi không đủ chỗ (`flex-wrap`, chữ phóng 200%), chạm lại để bỏ lọc.
  */
 export function TodoFilterChips({ date, today, filter }: Props) {
@@ -66,7 +66,7 @@ export function TodoFilterChips({ date, today, filter }: Props) {
       role="group"
       aria-label={t("todo.filters.groupLabel")}
       aria-busy={pending || undefined}
-      className="my-3 flex flex-wrap gap-1.5 md:my-4"
+      className="TodoFilterChips my-3 flex flex-wrap gap-1.5 md:my-4"
     >
       {FILTER_ITEMS.map((item) => {
         const selected = filter === item.key;
@@ -75,11 +75,7 @@ export function TodoFilterChips({ date, today, filter }: Props) {
             key={item.key}
             selected={selected}
             onSelect={() => handleSelect(item.key)}
-            className={
-              selected
-                ? "h-11 border-accent bg-accent px-3 font-bold text-on-accent before:inset-0"
-                : "h-11 border-field bg-surface-base px-3 font-medium text-ink-primary before:inset-0"
-            }
+            className="h-11 px-3 before:inset-0"
           >
             <span>{t(item.labelKey)}</span>
           </Chip>

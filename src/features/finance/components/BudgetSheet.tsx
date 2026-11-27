@@ -12,6 +12,8 @@ import {
   formatAmountInput,
 } from "@/features/finance/logic";
 import { budgetSchema } from "@/features/finance/schema";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
@@ -137,6 +139,7 @@ export function BudgetSheet({
 
   return (
     <Sheet
+      className="BudgetSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -171,11 +174,10 @@ export function BudgetSheet({
                 onClick={() => {
                   if (!isEditing) setTargetKey(TOTAL_TARGET_KEY);
                 }}
-                className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
-                  targetKey === TOTAL_TARGET_KEY
-                    ? "border-accent bg-card-green font-semibold text-ink-primary"
-                    : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                }`}
+                className={cn(
+                  "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default",
+                  pillStateClass(targetKey === TOTAL_TARGET_KEY),
+                )}
               >
                 <span>{t("finance.budgets.totalOption")}</span>
               </button>
@@ -185,8 +187,7 @@ export function BudgetSheet({
               .filter((cat) => !isEditing || cat.id === targetKey)
               .map((cat) => {
                 const selected = targetKey === cat.id;
-                const IconComp =
-                  CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
+                const IconComp = CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
                 return (
                   <button
                     key={cat.id}
@@ -198,20 +199,19 @@ export function BudgetSheet({
                     onClick={() => {
                       if (!isEditing) setTargetKey(cat.id);
                     }}
-                    className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default ${
-                      selected
-                        ? "border-accent bg-card-green font-semibold text-ink-primary"
-                        : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                    }`}
+                    className={cn(
+                      "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default",
+                      pillStateClass(selected),
+                      // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
+                      "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
+                    )}
                   >
                     <IconComp
                       aria-hidden="true"
-                      className={`size-4 shrink-0 ${
-                        selected ? "text-accent" : "text-ink-secondary"
-                      }`}
+                      className={`size-4 shrink-0 ${selected ? "" : "text-ink-secondary"}`}
                       strokeWidth={1.75}
                     />
-                    <span>{cat.name}</span>
+                    <span className="min-w-0 break-words">{cat.name}</span>
                   </button>
                 );
               })}
@@ -223,9 +223,14 @@ export function BudgetSheet({
                 aria-checked={true}
                 disabled={true}
                 data-budget-target-option={editingArchivedCategory.id}
-                className="inline-flex h-11 cursor-default items-center gap-1.5 rounded-pill border border-accent bg-card-green px-3.5 text-sm font-semibold text-ink-primary"
+                className={cn(
+                  "inline-flex h-11 cursor-default items-center gap-1.5 rounded-pill px-3.5 text-sm",
+                  pillStateClass(true),
+                  // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
+                  "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
+                )}
               >
-                <span>
+                <span className="min-w-0 break-words">
                   {editingArchivedCategory.name} (
                   {t("finance.budgets.archivedBadge")})
                 </span>

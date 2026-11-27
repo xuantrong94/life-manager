@@ -164,7 +164,7 @@ function BudgetItemMenu({
  *   mỗi dòng hiển thị biểu tượng màu token, tên Danh mục (kèm `" (đã ẩn)"` nếu đã ẩn),
  *   trạng thái `"Còn lại …"` hoặc `"Vượt …"` (`text-danger font-semibold`),
  *   thanh `ProgressBar` có nhãn chữ `"Đã chi X / Y"` (tự chuyển `bg-danger` và chữ đậm khi `spentVnd > limitVnd`) và menu `⋯`.
- * - Khi tháng chưa đặt hạn mức nào, hiện `EmptyState` `"Tháng này chưa đặt ngân sách"` kèm nút `"Đặt ngân sách"` và `"Sao chép từ tháng trước"`.
+ * - Khi tháng chưa đặt hạn mức nào, hiện `EmptyState` `"Tháng này chưa đặt ngân sách"` kèm nút `"Đặt ngân sách"` và `"Chép tháng trước"`.
  */
 export function BudgetList({
   month,
@@ -178,8 +178,7 @@ export function BudgetList({
   const [editing, setEditing] = useState<BudgetRow | null>(null);
   const [isCopying, startCopyTransition] = useTransition();
 
-  const hasAnyBudget =
-    totalBudget !== null || categoryBudgets.length > 0;
+  const hasAnyBudget = totalBudget !== null || categoryBudgets.length > 0;
 
   // Chọn mục mặc định chưa có hạn mức khi bấm "+ Đặt ngân sách"
   const existingCategoryIds = new Set(
@@ -226,7 +225,7 @@ export function BudgetList({
           message={t("finance.budgets.emptyMessage")}
           titleAs="h2"
           action={
-            <div className="flex flex-col items-center gap-2 sm:flex-row">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center">
               <Button
                 type="button"
                 requiresOnline
@@ -311,8 +310,7 @@ export function BudgetList({
               className="overflow-hidden rounded-card border border-hairline"
             >
               {categoryBudgets.map((row) => {
-                const IconComp =
-                  CATEGORY_ICON_COMPONENTS[row.icon] ?? Sparkles;
+                const IconComp = CATEGORY_ICON_COMPONENTS[row.icon] ?? Sparkles;
                 const bgClass =
                   CATEGORY_COLOR_BG_CLASSES[row.color] ?? "bg-card-green";
                 const desc = describeBudget(row);
@@ -377,14 +375,14 @@ export function BudgetList({
             </ul>
           ) : null}
 
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <Button
               type="button"
               variant="outline"
               requiresOnline
               data-budget-set-btn=""
               onClick={() => setSetOpen(true)}
-              className="h-12 flex-1 cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+              className="h-12 cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
             >
               <Plus aria-hidden="true" strokeWidth={2} />
               <span>{t("finance.budgets.setButton")}</span>
@@ -398,7 +396,7 @@ export function BudgetList({
                 disabled={isCopying}
                 data-budget-copy-btn=""
                 onClick={handleCopyFromPrev}
-                className="h-12 flex-1 cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+                className="h-12 cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
               >
                 <Copy aria-hidden="true" strokeWidth={1.75} />
                 <span>{t("finance.budgets.copyFromPrevButton")}</span>

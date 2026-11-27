@@ -15,6 +15,8 @@ import {
   type WalletRecord,
 } from "@/features/finance/logic";
 import { payBillSchema } from "@/features/finance/schema";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { formatVnd } from "@/lib/money";
 import { notifyError } from "@/lib/notify";
@@ -209,8 +211,7 @@ export function BillPaySheet({
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const subField = (issue.path[1] ?? issue.path[0]) as
-          | keyof FieldErrors
-          | undefined;
+          keyof FieldErrors | undefined;
         if (subField && !nextErrors[subField]) {
           nextErrors[subField] = translateIssue(issue.message);
         }
@@ -258,7 +259,12 @@ export function BillPaySheet({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={sheetTitle}>
+    <Sheet
+      className="BillPaySheet"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={sheetTitle}
+    >
       <form
         noValidate
         onSubmit={handleRecordExpense}
@@ -328,8 +334,7 @@ export function BillPaySheet({
           >
             {activeExpenseCategories.map((cat) => {
               const selected = categoryId === cat.id;
-              const IconComp =
-                CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
+              const IconComp = CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
               return (
                 <button
                   key={cat.id}
@@ -346,20 +351,19 @@ export function BillPaySheet({
                       }));
                     }
                   }}
-                  className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    selected
-                      ? "border-accent bg-card-green font-semibold text-ink-primary"
-                      : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                  }`}
+                  className={cn(
+                    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm",
+                    pillStateClass(selected),
+                    // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
+                    "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
+                  )}
                 >
                   <IconComp
                     aria-hidden="true"
-                    className={`size-4 shrink-0 ${
-                      selected ? "text-accent" : "text-ink-secondary"
-                    }`}
+                    className={`size-4 shrink-0 ${selected ? "" : "text-ink-secondary"}`}
                     strokeWidth={1.75}
                   />
-                  <span>{cat.name}</span>
+                  <span className="min-w-0 break-words">{cat.name}</span>
                 </button>
               );
             })}

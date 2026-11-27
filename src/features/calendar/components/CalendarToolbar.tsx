@@ -1,4 +1,4 @@
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { CalendarItemSource } from "@/lib/aggregate-types";
 import { shiftCalendarDate } from "@/features/calendar/logic";
@@ -6,6 +6,8 @@ import {
   CALENDAR_TYPE_CHIPS,
   type CalendarView,
 } from "@/features/calendar/schema";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 
 type Props = {
@@ -71,14 +73,14 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
     "grid size-11 shrink-0 cursor-not-allowed place-items-center rounded-pill border border-field bg-surface-base text-ink-disabled opacity-60";
 
   const viewChipBase =
-    "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill border px-4 text-[0.9375rem] whitespace-nowrap text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent";
-  const viewChipSelected = `${viewChipBase} border-accent bg-card-green font-semibold`;
-  const viewChipIdle = `${viewChipBase} border-field bg-surface-base hover:bg-surface-subtle`;
+    "inline-flex h-11 shrink-0 items-center rounded-pill px-4 text-[0.9375rem]";
+  const viewChipSelected = cn(viewChipBase, pillStateClass(true));
+  const viewChipIdle = cn(viewChipBase, pillStateClass(false));
 
   return (
     <div
       data-calendar-toolbar=""
-      className="my-2.5 flex flex-wrap items-center gap-2"
+      className="CalendarToolbar my-2.5 flex flex-wrap items-center gap-2"
     >
       {prevDate === null ? (
         <span
@@ -111,7 +113,7 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
       {isToday ? (
         <span
           aria-current="date"
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] text-ink-secondary"
+          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-secondary"
         >
           {t("calendar.toolbar.today")}
         </span>
@@ -119,7 +121,7 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
         <Link
           href={buildCalendarHref({ view, date: today, today, types })}
           scroll={false}
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
         >
           {t("calendar.toolbar.today")}
         </Link>
@@ -164,13 +166,6 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
           aria-current={view === "month" ? "page" : undefined}
           className={view === "month" ? viewChipSelected : viewChipIdle}
         >
-          {view === "month" ? (
-            <Check
-              aria-hidden="true"
-              className="size-4 text-accent"
-              strokeWidth={2.25}
-            />
-          ) : null}
           <span>{t("calendar.views.month")}</span>
         </Link>
         <Link
@@ -179,13 +174,6 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
           aria-current={view === "week" ? "page" : undefined}
           className={view === "week" ? viewChipSelected : viewChipIdle}
         >
-          {view === "week" ? (
-            <Check
-              aria-hidden="true"
-              className="size-4 text-accent"
-              strokeWidth={2.25}
-            />
-          ) : null}
           <span>{t("calendar.views.week")}</span>
         </Link>
       </div>

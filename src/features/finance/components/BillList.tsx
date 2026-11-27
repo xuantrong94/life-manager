@@ -182,7 +182,7 @@ function BillGroupRows({
   const { blocked, guard } = useRequireOnline();
 
   return (
-    <ul className="overflow-hidden rounded-card border border-hairline">
+    <ul className="BillGroupRows overflow-hidden rounded-card border border-hairline">
       {items.map((bill) => {
         const desc = describeBill(bill, today);
         const subline = bill.note
@@ -251,7 +251,7 @@ function BillGroupRows({
                 aria-disabled={blocked || undefined}
                 data-bill-pay-btn={bill.id}
                 onClick={guard(() => onPay(bill))}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary outline-none hover:bg-card-green focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-card-green focus-visible:ring-2 focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
               >
                 <Check
                   aria-hidden="true"
@@ -323,7 +323,7 @@ export function BillList({
   }
 
   return (
-    <div data-bill-list="">
+    <div data-bill-list="" className="BillList">
       <div aria-live="polite" className="sr-only">
         {liveMessage}
       </div>

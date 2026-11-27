@@ -12,7 +12,7 @@ export function ChipRow({
     <div
       role="group"
       aria-label={label}
-      className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="ChipRow -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {children}
     </div>

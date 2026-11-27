@@ -34,8 +34,8 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function FinancePageSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[640px]">
-      <Skeleton className="mb-2 h-9 w-36 rounded-lg" />
+    <div className="FinancePageSkeleton mx-auto w-full max-w-[640px]">
+      <Skeleton className="mb-1 h-9 w-36 rounded-lg" />
       <div className="mt-1 mb-3 flex gap-2 overflow-hidden py-1.5">
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
         <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />

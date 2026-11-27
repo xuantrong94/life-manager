@@ -28,6 +28,7 @@ Nguồn: `ARCHITECTURE-SPINE.md` (Structural Seed, AD-1…10). Mỗi loại vi�
 | UI nền shadcn | `src/components/ui/` | sinh bằng shadcn, không đăng ký từng cái; tra ở đây trước khi tự viết (AD-10) |
 | Trang | `src/app/(site)/<khu vực>/page.tsx`, `src/app/(auth)/…` | |
 | API route | `src/app/api/…/route.ts` | chỉ khi cần (auth, xuất JSON) |
+| Class trạng thái active dùng chung (`pillStateClass`, ring offset) | `src/lib/active-style.ts` | DESIGN.md "Trạng thái active"; hàm thuần có Vitest |
 | Gộp tên lớp CSS (`cn`) | `src/lib/cn.ts` | alias shadcn (`components.json`); không dùng `utils.ts` |
 | Tài nguyên tĩnh (ảnh, banner) | `public/<khu vực>/` | ví dụ `public/auth/banner-wide.webp`; WebP, khai báo width/height, kèm `next/image` |
 | Dữ liệu điều hướng (`NAV_ITEMS`, `isActive`) | `src/lib/navigation.ts` | một nơi cho tab bar, thanh bên và /more |

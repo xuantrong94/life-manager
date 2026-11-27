@@ -602,7 +602,7 @@ export async function listTransactionsInMonth(
  * - `total`: hạn mức Tổng ngân sách (`category_id IS NULL`) hoặc `null` nếu tháng chưa đặt hạn mức Tổng.
  * - `categories`: danh sách hạn mức theo từng Danh mục chi (kể cả Danh mục đã ẩn nếu đã có hạn mức),
  *   sắp theo `spentVnd` giảm dần rồi `name` tăng dần.
- * - `previousHasBudgets`: `true` khi tháng liền trước có ít nhất 1 hạn mức còn thiếu ở tháng hiện tại (hỗ trợ nút `"Sao chép từ tháng trước"`).
+ * - `previousHasBudgets`: `true` khi tháng liền trước có ít nhất 1 hạn mức còn thiếu ở tháng hiện tại (hỗ trợ nút `"Chép tháng trước"`).
  */
 export async function getBudgetsForMonth(
   userId: string,

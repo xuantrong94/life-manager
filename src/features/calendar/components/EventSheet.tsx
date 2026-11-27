@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -22,6 +22,7 @@ import {
 } from "@/features/calendar/schema";
 import { RepeatField } from "@/features/todo/components/RepeatField";
 import { isoWeekday } from "@/lib/dates";
+import { ACTIVE_DOT_RING } from "@/lib/active-style";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -97,7 +98,8 @@ function initialValues(event?: EventRecord | null, defaultDate?: string) {
     color: (event?.color ?? "green") as EventColor,
     note: event?.note ?? "",
     repeat: (event?.repeat ?? null) as EventRepeat | null,
-    repeatDays: event?.repeat === "weekly" ? [...(event?.repeatDays ?? [])] : [],
+    repeatDays:
+      event?.repeat === "weekly" ? [...(event?.repeatDays ?? [])] : [],
     repeatUntil: event?.repeat ? (event?.repeatUntil ?? "") : "",
   };
 }
@@ -107,7 +109,7 @@ function initialValues(event?: EventRecord | null, defaultDate?: string) {
  * Tiêu đề (bắt buộc 1–120), công tắc Cả ngày (`role="switch"`, ẩn ô giờ khi bật),
  * Bắt đầu (ngày + giờ), Kết thúc (ngày + giờ, tối đa 366 ngày sau),
  * Lặp lại (Không / Hằng ngày / Hằng tuần / Hằng tháng / Hằng năm + các thứ + Đến ngày),
- * 6 chip màu có chấm màu + tên màu + dấu tích (`role="group"`), Ghi chú (≤1000);
+ * 6 chip màu có chấm màu + tên màu (`role="group"`), Ghi chú (≤1000);
  * khi sửa Sự kiện lặp hiện dòng ghi chú áp dụng cho cả chuỗi;
  * nút Lưu dính đáy có `requiresOnline`; nhập dở thì hỏi "Bỏ thay đổi?".
  */
@@ -262,6 +264,7 @@ export function EventSheet({
 
   return (
     <Sheet
+      className="EventSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -533,8 +536,7 @@ export function EventSheet({
               setErrors((prev) => ({
                 ...prev,
                 repeat: undefined,
-                repeatDays:
-                  next !== "weekly" ? undefined : prev.repeatDays,
+                repeatDays: next !== "weekly" ? undefined : prev.repeatDays,
                 repeatUntil: next === null ? undefined : prev.repeatUntil,
               }));
             }
@@ -602,16 +604,9 @@ export function EventSheet({
                 >
                   <span
                     aria-hidden="true"
-                    className={`size-4 shrink-0 rounded-full border border-field ${COLOR_DOT_CLASSES[colorKey]}`}
+                    className={`size-4 shrink-0 rounded-full border border-field ${COLOR_DOT_CLASSES[colorKey]} ${selected ? ACTIVE_DOT_RING : ""}`}
                   />
                   <span>{t(`calendar.colors.${colorKey}` as const)}</span>
-                  {selected ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-4 text-accent"
-                      strokeWidth={2.25}
-                    />
-                  ) : null}
                 </Chip>
               );
             })}

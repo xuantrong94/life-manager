@@ -38,6 +38,7 @@ import {
   categorySchema,
   updateCategorySchema,
 } from "@/features/finance/schema";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -53,9 +54,7 @@ type Props = {
   onSaved?: (saved: CategoryRecord) => void;
 };
 
-type FieldErrors = Partial<
-  Record<"name" | "kind" | "icon" | "color", string>
->;
+type FieldErrors = Partial<Record<"name" | "kind" | "icon" | "color", string>>;
 
 export const CATEGORY_ICON_COMPONENTS: Record<CategoryIcon, LucideIcon> = {
   utensils: Utensils,
@@ -251,6 +250,7 @@ export function CategorySheet({
 
   return (
     <Sheet
+      className="CategorySheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -316,10 +316,7 @@ export function CategorySheet({
             }`}
           />
           {errors.name ? (
-            <p
-              id={nameErrId}
-              className="mt-1.5 text-[0.8125rem] text-danger"
-            >
+            <p id={nameErrId} className="mt-1.5 text-[0.8125rem] text-danger">
               {errors.name}
             </p>
           ) : null}
@@ -348,13 +345,6 @@ export function CategorySheet({
                   }}
                   className="h-11 px-4 text-[0.9375rem] before:inset-0"
                 >
-                  {selected ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-4 text-accent"
-                      strokeWidth={2.25}
-                    />
-                  ) : null}
                   <span>{t(opt.labelKey)}</span>
                 </Chip>
               );
@@ -383,7 +373,7 @@ export function CategorySheet({
                   aria-checked={selected}
                   aria-label={label}
                   onClick={() => setIcon(iconKey)}
-                  className={`grid size-11 cursor-pointer place-items-center rounded-xl text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`grid size-11 cursor-pointer place-items-center rounded-xl text-ink-primary ${FOCUS_RING_OFFSET} ${
                     selected
                       ? "border-2 border-accent bg-card-green"
                       : "border border-field bg-surface-base hover:bg-surface-subtle"
@@ -420,12 +410,10 @@ export function CategorySheet({
                   aria-checked={selected}
                   aria-label={label}
                   onClick={() => setColor(colorKey)}
-                  className={`grid size-11 cursor-pointer place-items-center rounded-full text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`grid size-11 cursor-pointer place-items-center rounded-full text-ink-primary ${FOCUS_RING_OFFSET} ${
                     CATEGORY_COLOR_BG_CLASSES[colorKey]
                   } ${
-                    selected
-                      ? "border-2 border-accent"
-                      : "border border-field"
+                    selected ? "border-2 border-accent" : "border border-field"
                   }`}
                 >
                   {selected ? (

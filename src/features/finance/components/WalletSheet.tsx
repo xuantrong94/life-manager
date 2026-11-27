@@ -1,6 +1,5 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -153,6 +152,7 @@ export function WalletSheet({
 
   return (
     <Sheet
+      className="WalletSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -218,10 +218,7 @@ export function WalletSheet({
             }`}
           />
           {errors.name ? (
-            <p
-              id={nameErrId}
-              className="mt-1.5 text-[0.8125rem] text-danger"
-            >
+            <p id={nameErrId} className="mt-1.5 text-[0.8125rem] text-danger">
               {errors.name}
             </p>
           ) : null}
@@ -245,13 +242,6 @@ export function WalletSheet({
                   onSelect={() => setKind(opt.value)}
                   className="h-11 px-4 text-[0.9375rem] before:inset-0"
                 >
-                  {selected ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-4 text-accent"
-                      strokeWidth={2.25}
-                    />
-                  ) : null}
                   <span>{t(opt.labelKey)}</span>
                 </Chip>
               );

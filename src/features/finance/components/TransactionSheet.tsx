@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Sparkles } from "lucide-react";
+import { ChevronDown, Sparkles } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -20,6 +20,8 @@ import {
 } from "@/features/finance/logic";
 import { transactionSchema } from "@/features/finance/schema";
 import { toLocalDate } from "@/lib/dates";
+import { pillStateClass } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyAction, notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
@@ -259,7 +261,8 @@ export function TransactionSheet({
     if (!parsed.success) {
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
-        const field = (issue.path[0] as keyof FieldErrors | undefined) ?? "amountVnd";
+        const field =
+          (issue.path[0] as keyof FieldErrors | undefined) ?? "amountVnd";
         if (!nextErrors[field]) {
           const msg = issue.message.startsWith("finance.errors.")
             ? t(issue.message as ViKey)
@@ -317,6 +320,7 @@ export function TransactionSheet({
 
   return (
     <Sheet
+      className="TransactionSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -334,9 +338,7 @@ export function TransactionSheet({
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending
-            ? t("finance.transactions.sheet.saving")
-            : t("common.save")}
+          {pending ? t("finance.transactions.sheet.saving") : t("common.save")}
         </Button>
       }
     >
@@ -361,7 +363,7 @@ export function TransactionSheet({
           id={fieldId("kind")}
           role="radiogroup"
           aria-label={t("finance.transactions.fields.kindGroupLabel")}
-          className="flex gap-2"
+          className="flex flex-wrap gap-2"
         >
           {KIND_OPTIONS.map((opt) => {
             const selected = kind === opt.value;
@@ -372,19 +374,11 @@ export function TransactionSheet({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => handleKindChange(opt.value)}
-                className={`inline-flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill border px-4 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  selected
-                    ? "border-accent bg-card-green font-semibold text-ink-primary"
-                    : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                }`}
+                className={cn(
+                  "inline-flex h-11 flex-[1_0_auto] cursor-pointer items-center justify-center gap-1.5 rounded-pill px-4 text-[0.9375rem]",
+                  pillStateClass(selected),
+                )}
               >
-                {selected ? (
-                  <Check
-                    aria-hidden="true"
-                    className="size-4 text-accent"
-                    strokeWidth={2.25}
-                  />
-                ) : null}
                 <span>{t(opt.labelKey)}</span>
               </button>
             );
@@ -415,9 +409,7 @@ export function TransactionSheet({
             }}
             placeholder={t("finance.transactions.placeholders.amount")}
             aria-invalid={Boolean(errors.amountVnd) || undefined}
-            aria-describedby={
-              errors.amountVnd ? errId("amountVnd") : undefined
-            }
+            aria-describedby={errors.amountVnd ? errId("amountVnd") : undefined}
             className={`h-16 w-full rounded-xl border bg-surface-subtle px-4 text-right text-[1.75rem] font-semibold tabular-nums text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               errors.amountVnd ? "border-danger" : "border-field"
             }`}
@@ -465,22 +457,23 @@ export function TransactionSheet({
                       }));
                     }
                   }}
-                  className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    selected
-                      ? "border-accent bg-card-green font-semibold text-ink-primary"
-                      : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                  }`}
+                  className={cn(
+                    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem]",
+                    pillStateClass(selected),
+                    // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
+                    "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
+                  )}
                 >
                   <IconComp
                     aria-hidden="true"
-                    className={`size-[18px] ${
-                      selected ? "text-accent" : "text-ink-secondary"
-                    }`}
+                    className={`size-[18px] ${selected ? "" : "text-ink-secondary"}`}
                     strokeWidth={1.75}
                   />
-                  <span>{cat.name}</span>
+                  <span className="min-w-0 break-words">{cat.name}</span>
                   {isArchived ? (
-                    <span className="ml-1 rounded-pill border border-field px-2 text-xs font-normal text-ink-secondary">
+                    <span
+                      className={`ml-1 rounded-pill border px-2 text-xs font-normal ${selected ? "border-current" : "border-field text-ink-secondary"}`}
+                    >
                       {t("finance.transactions.archivedBadge")}
                     </span>
                   ) : null}
@@ -515,7 +508,9 @@ export function TransactionSheet({
             <span className="truncate">
               {t("finance.transactions.fields.moreDetails")}:{" "}
               {selectedWalletName} · {date}
-              {note ? ` · ${note}` : ` · ${t("finance.transactions.fields.note")}`}
+              {note
+                ? ` · ${note}`
+                : ` · ${t("finance.transactions.fields.note")}`}
             </span>
           </button>
 
@@ -553,22 +548,18 @@ export function TransactionSheet({
                             }));
                           }
                         }}
-                        className={`inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill border px-3.5 text-[0.9375rem] outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                          selected
-                            ? "border-accent bg-card-green font-semibold text-ink-primary"
-                            : "border-field bg-surface-base font-normal text-ink-primary hover:bg-surface-subtle"
-                        }`}
+                        className={cn(
+                          "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem]",
+                          pillStateClass(selected),
+                          // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
+                          "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
+                        )}
                       >
-                        {selected ? (
-                          <Check
-                            aria-hidden="true"
-                            className="size-4 text-accent"
-                            strokeWidth={2.25}
-                          />
-                        ) : null}
-                        <span>{w.name}</span>
+                        <span className="min-w-0 break-words">{w.name}</span>
                         {isArchived ? (
-                          <span className="ml-1 rounded-pill border border-field px-2 text-xs font-normal text-ink-secondary">
+                          <span
+                            className={`ml-1 rounded-pill border px-2 text-xs font-normal ${selected ? "border-current" : "border-field text-ink-secondary"}`}
+                          >
                             {t("finance.transactions.archivedBadge")}
                           </span>
                         ) : null}
