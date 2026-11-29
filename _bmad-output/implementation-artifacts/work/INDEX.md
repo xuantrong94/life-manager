@@ -189,3 +189,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0038](epic-4-thoi-quen/story-4.1-tao-thoi-quen-tuy-chinh/feat-0038-thoi-quen-tao-sua-va-xem-danh-sach-thoi-quen-tuy-c.md) | feat | done | 9/9 | FR-26 | Thói quen: tạo, sửa và xem danh sách Thói quen tùy chỉnh |
+
+### Story 4.2 — Ghi nhận nhanh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0039](epic-4-thoi-quen/story-4.2-ghi-nhan-nhanh/feat-0039-thoi-quen-ghi-nhan-nhanh-o-tab-hom-nay.md) | feat | done | 9/9 | FR-27 | Thói quen: ghi nhận nhanh ở tab Hôm nay |

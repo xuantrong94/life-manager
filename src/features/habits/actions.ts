@@ -1,14 +1,18 @@
 "use server";
 
-import { sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { habits } from "@/db/schema";
+import { habitLogs, habits } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
+import { toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
-import type { HabitRow } from "./logic";
+import { type HabitKind, type HabitRow, validateHabitLogValue } from "./logic";
 import {
+  habitCheckSchema,
+  habitLogIdSchema,
+  habitLogSchema,
   habitSchema,
   MAX_HABITS_PER_USER,
   normalizeHabitText,
@@ -135,6 +139,157 @@ export async function updateHabitAction(
       return result;
     } catch {
       return fail(t("habits.toasts.saveFailed"));
+    }
+  });
+}
+
+/** Mỗi Thói quen chỉ nhận một lượt ghi tại một thời điểm: giữ tối đa một Bản ghi đánh dấu mỗi ngày. */
+async function lockHabitLogs(tx: Tx, userId: string, habitId: string) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`${userId}:habit-log:${habitId}`}))`,
+  );
+}
+
+/** Kiểu theo dõi của Thói quen chưa lưu trữ thuộc người dùng; `null` nếu không có. */
+async function findActiveHabitKind(
+  tx: Tx,
+  userId: string,
+  habitId: string,
+): Promise<HabitKind | null> {
+  const [row] = await tx
+    .select({ kind: habits.kind })
+    .from(habits)
+    .where(and(ownedById(habits, userId, habitId), isNull(habits.archivedAt)));
+  return (row?.kind as HabitKind | undefined) ?? null;
+}
+
+/** Ghi một lần thực hiện cho hôm nay với Kiểu duration, count, progress (Story 4.2, FR-27). */
+export async function logHabitAction(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  return safeAction(async (user) => {
+    const parsed = habitLogSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const { habitId, value, note } = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const kind = await findActiveHabitKind(tx, user.id, habitId);
+        if (!kind) return fail(t("common.errors.notFound"));
+        if (kind === "check") return fail(t("common.errors.generic"));
+        const invalid = validateHabitLogValue(kind, value);
+        if (invalid) return fail(invalid);
+        const [created] = await tx
+          .insert(habitLogs)
+          .values({
+            userId: user.id,
+            habitId,
+            // Ngày do máy chủ tính theo múi giờ người dùng (AD-4), không nhận từ client.
+            date: toLocalDate(new Date()),
+            value,
+            note: note ?? null,
+          })
+          .returning({ id: habitLogs.id });
+        return ok(created);
+      });
+      if (result.ok) revalidateHabitsPage();
+      return result;
+    } catch {
+      return fail(t("habits.log.toasts.saveFailed"));
+    }
+  });
+}
+
+/** Hoàn tác chỉ xóa được Bản ghi vừa tạo; toast 6 giây có thể bị giữ lâu hơn khi rê chuột. */
+const UNDO_WINDOW = sql`now() - interval '10 minutes'`;
+
+/** Hoàn tác một lần ghi: xóa đúng Bản ghi vừa tạo của chính người dùng. */
+export async function undoHabitLogAction(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  return safeAction(async (user) => {
+    const parsed = habitLogIdSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    try {
+      const [removed] = await db
+        .delete(habitLogs)
+        .where(
+          and(
+            ownedById(habitLogs, user.id, parsed.data.id),
+            gt(habitLogs.createdAt, UNDO_WINDOW),
+          ),
+        )
+        .returning({ id: habitLogs.id });
+      if (!removed) return fail(t("common.errors.notFound"));
+      revalidateHabitsPage();
+      return ok(removed);
+    } catch {
+      return fail(t("habits.log.toasts.undoFailed"));
+    }
+  });
+}
+
+/**
+ * Đặt trạng thái đánh dấu của hôm nay (gọi lặp vẫn cho cùng kết quả).
+ * `changed` cho biết trạng thái có đổi; khi bỏ đánh dấu, `note` là ghi chú vừa xóa để Hoàn tác.
+ */
+export async function setHabitCheckAction(
+  input: unknown,
+): Promise<ActionResult<{ changed: boolean; note: string | null }>> {
+  return safeAction(async (user) => {
+    const parsed = habitCheckSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const { habitId, done, note } = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lockHabitLogs(tx, user.id, habitId);
+        const kind = await findActiveHabitKind(tx, user.id, habitId);
+        if (!kind) return fail(t("common.errors.notFound"));
+        if (kind !== "check") return fail(t("common.errors.generic"));
+        const today = toLocalDate(new Date());
+        const todayLog = and(
+          ownedBy(habitLogs, user.id),
+          eq(habitLogs.habitId, habitId),
+          eq(habitLogs.date, today),
+        );
+        if (!done) {
+          const removed = await tx
+            .delete(habitLogs)
+            .where(todayLog)
+            .returning({ note: habitLogs.note });
+          return ok({
+            changed: removed.length > 0,
+            note: removed[0]?.note ?? null,
+          });
+        }
+        const [existing] = await tx
+          .select({ note: habitLogs.note })
+          .from(habitLogs)
+          .where(todayLog);
+        if (existing) {
+          if (note !== undefined) {
+            await tx
+              .update(habitLogs)
+              .set({ note, updatedAt: new Date() })
+              .where(todayLog);
+          }
+          return ok({
+            changed: false,
+            note: note === undefined ? existing.note : note,
+          });
+        }
+        await tx.insert(habitLogs).values({
+          userId: user.id,
+          habitId,
+          date: today,
+          value: 1,
+          note: note ?? null,
+        });
+        return ok({ changed: true, note: note ?? null });
+      });
+      if (result.ok) revalidateHabitsPage();
+      return result;
+    } catch {
+      return fail(t("habits.log.toasts.saveFailed"));
     }
   });
 }

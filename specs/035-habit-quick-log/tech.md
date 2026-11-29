@@ -1,0 +1,6 @@
+- Dữ liệu: bảng `habit_logs` trong `src/db/schema.ts` và migration chỉ thêm bảng (chi tiết cột, CHECK, chỉ mục ở `specs/035-habit-quick-log/plan.md`).
+- `features/habits`: `logic.ts` (`periodProgress`, `describePeriodProgress`, `validateHabitLogValue`, `HabitTodayRow`), `schema.ts` (Zod, `parseHabitTab`), `queries.ts` (`listHabitsToday`), `actions.ts` (`logHabitAction`, `undoHabitLogAction`, `setHabitCheckAction`), `components/HabitTabs.tsx`, `HabitToday.tsx`, `HabitLogSheet.tsx`; sửa `HabitList.tsx`.
+- `src/lib/dates.ts`: `formatWeekdayDayMonth`.
+- `src/app/(site)/habits/page.tsx`: đọc `?tab`, skeleton riêng từng tab.
+- Tái sử dụng: ProgressBar, notifyUndo, notifyError, Sheet, FormErrorSummary, EmptyState, Skeleton, Badge, Button (requiresOnline), pillStateClass, toLocalDate, startOfWeek, startOfMonth, safeAction, ownedBy, ownedById, HABIT_ICON_COMPONENTS, CARD_COLORS.
+- Chuỗi trong `src/lib/i18n/vi.ts`; màu bằng token; class gốc trùng tên component; shadcn cho UI mới.

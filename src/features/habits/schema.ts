@@ -101,3 +101,44 @@ export const updateHabitSchema = z
   .object({ id: idSchema, ...habitFields }, objectError)
   .superRefine(checkByKind)
   .transform(withFixedUnit);
+
+export const HABIT_NOTE_MAX = 200;
+
+export const HABIT_TABS = ["today", "list"] as const;
+export type HabitTab = (typeof HABIT_TABS)[number];
+
+/** Tab của /habits theo `?tab=`; thiếu hoặc lạ thì là Hôm nay. */
+export function parseHabitTab(value: string | string[] | undefined): HabitTab {
+  return value === "list" ? "list" : "today";
+}
+
+/** Ghi chú: dạng NFC, bỏ khoảng trắng hai đầu; trống thì là `null`. */
+const noteSchema = z
+  .string({ error: () => t("habits.log.errors.noteLength") })
+  .transform((v) => v.normalize("NFC").trim())
+  .refine((v) => v.length <= HABIT_NOTE_MAX, {
+    error: () => t("habits.log.errors.noteLength"),
+  })
+  .transform((v) => v || null);
+
+/** Giới hạn số lượng phụ thuộc Kiểu theo dõi nên kiểm ở action bằng validateHabitLogValue. */
+export const habitLogSchema = z.object(
+  {
+    habitId: idSchema,
+    value: z.number({ error: () => t("common.errors.generic") }),
+    note: noteSchema.optional(),
+  },
+  objectError,
+);
+
+export const habitCheckSchema = z.object(
+  {
+    habitId: idSchema,
+    done: z.boolean({ error: () => t("common.errors.generic") }),
+    /** Không truyền thì giữ nguyên ghi chú đang có. */
+    note: noteSchema.optional(),
+  },
+  objectError,
+);
+
+export const habitLogIdSchema = z.object({ id: idSchema }, objectError);

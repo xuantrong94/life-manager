@@ -1,3 +1,4 @@
+import { startOfMonth, startOfWeek } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 // Logic thuần của Thói quen (AD-6). Danh sách Kiểu theo dõi và Kỳ nằm ở schema.ts.
@@ -148,4 +149,89 @@ export function readHabitTarget(input: {
     if (message) errors.targetValue = message;
   }
   return { targetValue, errors };
+}
+
+/** Giới hạn của một Bản ghi. */
+const HABIT_LOG_MAX_MINUTES = 24 * 60;
+const HABIT_LOG_MAX_COUNT = 10_000;
+/** Số lượng điền sẵn trong sheet Ghi chú. */
+export const HABIT_LOG_DEFAULT_MINUTES = 30;
+
+/** Thói quen ở tab Hôm nay: tổng Kỳ hiện tại và Bản ghi đánh dấu của hôm nay. */
+export type HabitTodayRow = HabitRow & {
+  total: number;
+  doneToday: boolean;
+  /** Ghi chú của Bản ghi hôm nay; chỉ có với Kiểu `check`. */
+  todayNote: string | null;
+};
+
+/** Ngày đầu của Kỳ chứa `today` (tuần bắt đầu thứ Hai). */
+export function habitPeriodStart(period: HabitPeriod, today: string): string {
+  if (period === "week") return startOfWeek(today);
+  if (period === "month") return startOfMonth(today);
+  if (period === "year") return `${today.slice(0, 4)}-01-01`;
+  return today;
+}
+
+/** Tổng Bản ghi trong Kỳ hiện tại, tính đến hết `today`. */
+export function periodProgress(
+  habit: Pick<HabitRow, "period" | "targetValue">,
+  logs: readonly { date: string; value: number }[],
+  today: string,
+): { total: number; target: number; reached: boolean } {
+  const start = habitPeriodStart(habit.period, today);
+  const total = logs.reduce(
+    (sum, log) =>
+      log.date >= start && log.date <= today ? sum + log.value : sum,
+    0,
+  );
+  return {
+    total,
+    target: habit.targetValue,
+    reached: total >= habit.targetValue,
+  };
+}
+
+const formatHours = (minutes: number) =>
+  (minutes / 60).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+
+/** Nhãn tiến độ, ví dụ "0,5/10 giờ tuần này", "3/8 ly hôm nay". */
+export function describePeriodProgress(
+  habit: Pick<HabitRow, "kind" | "period" | "targetValue" | "unit">,
+  total: number,
+): string {
+  const when = t(`habits.today.when.${habit.period}` as const);
+  if (habit.kind === "check" && habit.period === "day") {
+    return t(
+      total > 0 ? "habits.today.checkedToday" : "habits.today.notCheckedToday",
+    );
+  }
+  let amount: string;
+  if (habit.kind === "duration") {
+    // Mục tiêu tròn giờ thì đọc theo giờ; còn lại theo phút để không làm tròn mất nghĩa.
+    amount =
+      habit.targetValue % 60 === 0
+        ? `${formatHours(total)}/${formatCount(habit.targetValue / 60)} ${t("habits.today.hoursUnit")}`
+        : `${formatCount(total)}/${formatCount(habit.targetValue)} ${t("habits.units.minutes")}`;
+  } else {
+    amount = `${formatCount(total)}/${formatCount(habit.targetValue)} ${habit.unit}`;
+  }
+  return `${amount} ${when}`;
+}
+
+/** `null` khi số lượng của một Bản ghi hợp lệ theo Kiểu theo dõi; ngược lại là câu báo lỗi. */
+export function validateHabitLogValue(
+  kind: HabitKind,
+  value: number,
+): string | null {
+  const max =
+    kind === "check"
+      ? 1
+      : kind === "duration"
+        ? HABIT_LOG_MAX_MINUTES
+        : HABIT_LOG_MAX_COUNT;
+  if (Number.isInteger(value) && value >= 1 && value <= max) return null;
+  return kind === "duration"
+    ? t("habits.log.errors.minutes").replace("{max}", String(max))
+    : t("habits.log.errors.count").replace("{max}", formatCount(max));
 }

@@ -1,0 +1,9 @@
+- Phụ thuộc: bảng `habits` và `features/habits` của Story 4.1 (đã done). Story 4.3, 4.4, 4.8, 4.9 dùng lại `habit_logs`; 4.3 dùng tiếp `periodProgress`.
+- AD-1: mọi truy vấn qua `ownedBy`/`ownedById`; ghi Bản ghi phải kiểm Thói quen thuộc người dùng. AD-4: ngày do máy chủ tính bằng `toLocalDate`, client không gửi ngày. AD-6: tổng kỳ là hàm thuần. AD-8: chỉ thêm bảng. AD-5: không thêm hàm tổng hợp cho To-do/Lịch (Story 4.9).
+- Ca kỹ thuật: DB không ép được "1 Bản ghi đánh dấu mỗi ngày" theo kiểu, nên ép bằng khóa tư vấn trong action và có test chạy đồng thời.
+- Rủi ro: `ProgressBar` chuyển đỏ khi value > max, nên phải truyền giá trị đã kẹp. Nhãn "+1 <đơn vị>" có đơn vị tới 20 ký tự: nút một dòng, chỉ xuống dòng khi rộng hơn cả hàng (như chip tên dài).
+- Rủi ro: đổi trang mặc định của /habits sang tab Hôm nay; sửa Thói quen chuyển sang tab Danh sách.
+- Giới hạn chấp nhận: bỏ đánh dấu ngay trước nửa đêm rồi Hoàn tác sau nửa đêm sẽ ghi cho ngày mới.
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: quy tắc hiện giờ/phút (FR-007); toast lỗi "Không ghi được. Thử lại"; lưu sửa ghi chú không có Hoàn tác, chỉ toast "Đã lưu ghi chú"; ghi chú chỉ gồm khoảng trắng lưu là trống; không giới hạn tổng trong ngày; cột `value` integer thay vì numeric.
+- Ghi chú đã lưu của kiểu thời lượng/đếm chưa có nơi xem lại trong Story 4.2.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks): FR-001 đến FR-010 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.

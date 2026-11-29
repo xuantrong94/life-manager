@@ -1,0 +1,8 @@
+- `/habits` mở tab "Hôm nay"; tab "Danh sách" giữ nguyên tạo/sửa của Story 4.1.
+- Một chạm tạo đúng một Bản ghi cho hôm nay với cả 4 Kiểu theo dõi; tiến độ đổi ngay; Hoàn tác gỡ đúng lần vừa ghi.
+- Kiểu đánh dấu không có 2 Bản ghi cùng ngày, kể cả gửi đồng thời; bỏ đánh dấu rồi Hoàn tác khôi phục ghi chú.
+- Ghi chú và số lượng lưu cùng Bản ghi; dữ liệu sai bị chặn ở client và server theo FR-005.
+- Tổng kỳ đúng ở biên đổi tuần, tháng, năm.
+- Đang lưu khóa nút của hàng; lưu lỗi trả số cũ; mất mạng chặn ghi.
+- Người dùng khác không đọc, ghi hay hoàn tác được Bản ghi, kể cả khi đoán id.
+- Giao diện khớp mockup đã chốt ở 390/768/1280, sáng và tối; dùng được bằng bàn phím; vùng chạm 44px; không cuộn ngang ở chữ 200%; skeleton khớp bố cục.

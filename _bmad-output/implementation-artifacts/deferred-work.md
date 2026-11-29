@@ -26,3 +26,14 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - `IconPicker`/`ColorPicker` chưa có test bấm và phím mũi tên (cần môi trường DOM).
 - `components/ui/badge.tsx` dùng chữ 12px, dưới mức 13px của DESIGN.
 - Console báo lỗi hydration ở `QuickAddButton` khi mở sheet trước lúc phần này tải xong (thấy ở `/habits`, chưa kiểm trang khác).
+
+## Deferred from: code review of feat-0039 (2026-11-29)
+
+- Chưa có test tự động cho logic phía client của tab Hôm nay (số lạc quan, Hoàn tác, khóa hàng, khôi phục ghi chú); cần tách hàm thuần hoặc e2e đã đăng nhập.
+- Hai hàng lưu cùng lúc: React gộp các transition nên số lạc quan và trạng thái khóa của hàng xong trước còn tới khi hàng sau xong.
+- Hoàn tác đánh dấu qua nửa đêm: bỏ đánh dấu thì báo không hoàn tác được; khôi phục đánh dấu thì ghi cho ngày mới. Trang để qua đêm còn hiện số của ngày cũ.
+- Lưu ghi chú từ sheet không đổi số trước khi máy chủ trả lời.
+- Chuyển tab bằng bàn phím có thể mất tiêu điểm vì tab nằm trong Suspense có key (chưa kiểm).
+- `habit_logs` chưa có khóa ngoại ghép (habit_id, user_id); chủ sở hữu và "một đánh dấu mỗi ngày" chỉ được ép ở action. Chỉ mục chưa tối ưu cho truy vấn theo khoảng ngày.
+- Bộ đếm và `maxLength` của ghi chú tính trước khi chuẩn hóa NFC.
+- Ghi chú của Kiểu thời lượng, đếm, tiến độ chưa có nơi xem lại; sửa ghi chú đánh dấu không Hoàn tác được.

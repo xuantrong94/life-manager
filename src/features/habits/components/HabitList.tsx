@@ -11,10 +11,11 @@ import { CARD_COLORS } from "@/lib/card-colors";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
+import { HabitTabs } from "./HabitTabs";
 
 type Props = { habits: HabitRow[] };
 
-/** Trang Thói quen: tiêu đề, danh sách thẻ (chạm để sửa), trạng thái rỗng (Story 4.1, FR-26). */
+/** Tab Danh sách của trang Thói quen: tiêu đề, danh sách thẻ (chạm để sửa), trạng thái rỗng (Story 4.1, FR-26). */
 export function HabitList({ habits }: Props) {
   const [adding, setAdding] = useState(false);
   // Giữ Thói quen đang sửa cả khi đã đóng, để nội dung sheet không đổi trong lúc trượt xuống.
@@ -36,12 +37,13 @@ export function HabitList({ habits }: Props) {
 
   return (
     <div className="HabitList mx-auto w-full max-w-[640px]">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-2">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("habits.title")}
         </h1>
         {habits.length > 0 ? addButton : null}
       </div>
+      <HabitTabs activeTab="list" />
 
       {habits.length === 0 ? (
         <EmptyState

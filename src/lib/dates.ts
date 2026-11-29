@@ -66,6 +66,11 @@ export function formatWeekdayShort(date: string): string {
   return `${weekday}, ${d}/${m}/${y}`;
 }
 
+/** "Thứ Hai, 30/11": thứ kèm ngày/tháng, không năm. */
+export function formatWeekdayDayMonth(date: string): string {
+  return formatWeekdayShort(date).slice(0, -"/yyyy".length);
+}
+
 /** Thứ ISO trong tuần của `date` (YYYY-MM-DD) tính theo lịch dương: 1 = Thứ Hai .. 7 = Chủ nhật (độc lập múi giờ máy). */
 export function isoWeekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);

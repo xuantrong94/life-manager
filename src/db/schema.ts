@@ -3,6 +3,7 @@ import {
   type AnyPgColumn,
   bigint,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -337,4 +338,35 @@ export const habits = pgTable(
     ...timestamps,
   },
   (table) => [index("habits_user_id_idx").on(table.userId)],
+);
+
+/** Bản ghi: một lần thực hiện Thói quen trong một ngày (Story 4.2, FR-27). */
+export const habitLogs = pgTable(
+  "habit_logs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    habitId: uuid("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    date: date("date", { mode: "string" }).notNull(),
+    /** Số nguyên dương: phút với Kiểu `duration`, 1 với `check`. */
+    value: integer("value").notNull(),
+    note: text("note"),
+    ...timestamps,
+  },
+  (table) => [
+    index("habit_logs_user_habit_date_idx").on(
+      table.userId,
+      table.habitId,
+      table.date,
+    ),
+    check("habit_logs_value_positive", sql`${table.value} > 0`),
+    check(
+      "habit_logs_note_length",
+      sql`${table.note} is null or char_length(${table.note}) <= 200`,
+    ),
+  ],
 );
