@@ -897,6 +897,25 @@ export const vi = {
         noteLength: "Ghi chú tối đa 200 ký tự.",
       },
     },
+    detail: {
+      edit: "Sửa",
+      periodTitle: {
+        day: "Hôm nay",
+        week: "Tuần này",
+        month: "Tháng này",
+        year: "Năm nay",
+      },
+      currentStreak: "Chuỗi hiện tại",
+      longestStreak: "Chuỗi dài nhất",
+      streakValue: "{n} {period}",
+      streakHint: "Số {period} liên tiếp đạt mục tiêu.",
+      notFoundTitle: "Không tìm thấy thói quen",
+      notFoundMessage: "Thói quen này không có trong danh sách của bạn.",
+      backToList: "Về danh sách",
+      errorTitle: "Không tải được thói quen",
+      errorMessage: "Kiểm tra kết nối rồi thử lại.",
+      retry: "Thử lại",
+    },
   },
 } as const;
 

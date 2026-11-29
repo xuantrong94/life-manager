@@ -195,3 +195,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0039](epic-4-thoi-quen/story-4.2-ghi-nhan-nhanh/feat-0039-thoi-quen-ghi-nhan-nhanh-o-tab-hom-nay.md) | feat | done | 9/9 | FR-27 | Thói quen: ghi nhận nhanh ở tab Hôm nay |
+
+### Story 4.3 — Tiến độ kỳ và Chuỗi ngày
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0040](epic-4-thoi-quen/story-4.3-tien-do-ky-va-chuoi-ngay/feat-0040-thoi-quen-trang-chi-tiet-voi-tien-do-ky-va-chuoi.md) | feat | done | 8/8 | FR-28, AR8, AR6 | Thói quen: trang chi tiết với tiến độ kỳ và chuỗi |

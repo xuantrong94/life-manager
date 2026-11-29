@@ -1,0 +1,8 @@
+- Không đổi schema, không migration.
+- `features/habits/logic.ts`: `currentStreak(habit, logs, today)`, `longestStreak(habit, logs, today)`.
+- `features/habits/queries.ts`: `getHabitDetail(userId, id, today)` trả `null` khi không thuộc người dùng, không tồn tại hoặc đã lưu trữ; Bản ghi gộp theo ngày đến hết `today`.
+- `features/habits/actions.ts`: sửa Thói quen làm mới cả trang chi tiết.
+- `components/HabitDetail.tsx` (mới); sửa `HabitList.tsx`, `HabitToday.tsx`.
+- Route `src/app/(site)/habits/[id]/` gồm `page.tsx` (skeleton), `not-found.tsx`, `error.tsx`.
+- Tái sử dụng: periodProgress, describePeriodProgress, describeHabitTarget, habitPeriodStart, addDays, toLocalDate, ProgressBar, Badge, Button (requiresOnline), Skeleton, EmptyState, HabitSheet, HABIT_ICON_COMPONENTS, CARD_COLORS, FOCUS_RING_OFFSET, requireUser, ownedBy, ownedById, idSchema.
+- Chuỗi trong `src/lib/i18n/vi.ts`; màu bằng token; class gốc trùng tên component; shadcn cho UI mới.

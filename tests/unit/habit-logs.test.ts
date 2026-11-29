@@ -8,6 +8,8 @@ import {
 import {
   habitCheckSchema,
   habitLogSchema,
+  habitDetailHref,
+  habitTabHref,
   parseHabitTab,
 } from "@/features/habits/schema";
 import { formatWeekdayDayMonth } from "@/lib/dates";
@@ -158,5 +160,18 @@ describe("kiểm đầu vào", () => {
   it("formatWeekdayDayMonth bỏ năm", () => {
     expect(formatWeekdayDayMonth("2026-11-30")).toBe("Thứ Hai, 30/11");
     expect(formatWeekdayDayMonth("2026-11-29")).toBe("Chủ nhật, 29/11");
+  });
+});
+
+describe("đường dẫn tab và chi tiết", () => {
+  it("tạo đúng đường dẫn; from đọc lại được bằng parseHabitTab", () => {
+    expect(habitTabHref("today")).toBe("/habits");
+    expect(habitTabHref("list")).toBe("/habits?tab=list");
+    expect(habitDetailHref("abc", "today")).toBe("/habits/abc");
+    expect(habitDetailHref("abc", "list")).toBe("/habits/abc?from=list");
+    const from = new URL(habitDetailHref("abc", "list"), "http://x");
+    expect(parseHabitTab(from.searchParams.get("from") ?? undefined)).toBe(
+      "list",
+    );
   });
 });

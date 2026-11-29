@@ -1,0 +1,113 @@
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/shared/Skeleton";
+import { HabitBackLink } from "@/features/habits/components/HabitBackLink";
+import { HabitDetail } from "@/features/habits/components/HabitDetail";
+import { getHabitDetail, listHabits } from "@/features/habits/queries";
+import { type HabitTab, parseHabitTab } from "@/features/habits/schema";
+import { requireUser } from "@/lib/auth";
+import { toLocalDate } from "@/lib/dates";
+import { t } from "@/lib/i18n/vi";
+
+type Params = Promise<{ id: string }>;
+type SearchParams = Promise<{ from?: string | string[] }>;
+
+const SURFACE = "rounded-card border border-hairline bg-surface-base p-3.5";
+
+/** `from` rỗng: chưa đọc được `?from` nên liên kết quay lại cũng là khung chờ. */
+function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className="HabitDetailSkeleton mx-auto flex w-full max-w-[640px] flex-col gap-2.5"
+    >
+      <span className="sr-only">{t("common.loading")}</span>
+      {from ? (
+        <HabitBackLink tab={from} />
+      ) : (
+        <div className="flex h-11 items-center">
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </div>
+      )}
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-11 shrink-0 rounded-full" />
+        <div className="flex-1">
+          <div className="flex h-[2.275rem] items-center">
+            <Skeleton className="h-6 w-3/5 rounded-md" />
+          </div>
+          <div className="flex h-[1.26rem] items-center">
+            <Skeleton className="h-3 w-2/5 rounded-md" />
+          </div>
+        </div>
+      </div>
+      <Skeleton className="h-11 w-[4.5rem] rounded-pill" />
+      <div className={`${SURFACE} flex flex-col gap-2.5`}>
+        <div className="flex h-7 items-center">
+          <Skeleton className="h-4 w-1/4 rounded-md" />
+        </div>
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-1.5 rounded-pill" />
+          <Skeleton className="my-0.5 h-[0.9375rem] w-2/5 rounded-md" />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        {[0, 1].map((i) => (
+          <div key={i} className={`${SURFACE} min-w-[9rem] flex-1`}>
+            <div className="flex h-[1.26rem] items-center">
+              <Skeleton className="h-3 w-3/4 rounded-md" />
+            </div>
+            <div className="flex h-[2.275rem] items-center">
+              <Skeleton className="h-6 w-1/2 rounded-md" />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex h-[1.26rem] items-center">
+        <Skeleton className="h-3 w-3/5 rounded-md" />
+      </div>
+    </div>
+  );
+}
+
+async function HabitDetailContent({
+  params,
+  from,
+}: {
+  params: Params;
+  from: HabitTab;
+}) {
+  const [{ id }, user] = await Promise.all([params, requireUser()]);
+  const [detail, habits] = await Promise.all([
+    getHabitDetail(user.id, id, toLocalDate(new Date())),
+    listHabits(user.id),
+  ]);
+  if (!detail) notFound();
+  return <HabitDetail detail={detail} habits={habits} from={from} />;
+}
+
+async function HabitDetailRoute({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
+  const from = parseHabitTab((await searchParams).from);
+  return (
+    <Suspense fallback={<HabitDetailSkeleton from={from} />}>
+      <HabitDetailContent params={params} from={from} />
+    </Suspense>
+  );
+}
+
+export default function HabitDetailPage(props: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
+  return (
+    <Suspense fallback={<HabitDetailSkeleton />}>
+      <HabitDetailRoute {...props} />
+    </Suspense>
+  );
+}

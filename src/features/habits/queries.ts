@@ -1,12 +1,15 @@
-import { and, asc, between, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, between, eq, isNull, lte, sql } from "drizzle-orm";
 import { habitLogs, habits } from "@/db/schema";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
-import { ownedBy } from "@/lib/ownership";
+import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import {
+  currentStreak,
+  type HabitDetailData,
   habitPeriodStart,
   type HabitRow,
   type HabitTodayRow,
+  longestStreak,
   periodProgress,
 } from "./logic";
 
@@ -77,4 +80,42 @@ export async function listHabitsToday(
         habit.kind === "check" ? (todayNotes.get(habit.id) ?? null) : null,
     };
   });
+}
+
+/** Chi tiết một Thói quen; `null` khi mã sai, không thuộc người dùng hoặc đã lưu trữ (AD-1). */
+export async function getHabitDetail(
+  userId: string,
+  id: string,
+  today: string,
+): Promise<HabitDetailData | null> {
+  if (!idSchema.safeParse(id).success) return null;
+  const [rows, days] = await Promise.all([
+    db
+      .select(habitColumns)
+      .from(habits)
+      .where(and(ownedById(habits, userId, id), isNull(habits.archivedAt))),
+    // Chuỗi dài nhất cần toàn bộ lịch sử; gộp theo ngày để giới hạn số dòng.
+    db
+      .select({
+        date: habitLogs.date,
+        value: sql<number>`sum(${habitLogs.value})`.mapWith(Number),
+      })
+      .from(habitLogs)
+      .where(
+        and(
+          ownedBy(habitLogs, userId),
+          eq(habitLogs.habitId, id),
+          lte(habitLogs.date, today),
+        ),
+      )
+      .groupBy(habitLogs.date),
+  ]);
+  const habit = rows[0] as HabitRow | undefined;
+  if (!habit) return null;
+  return {
+    habit,
+    total: periodProgress(habit, days, today).total,
+    currentStreak: currentStreak(habit, days, today),
+    longestStreak: longestStreak(habit, days, today),
+  };
 }

@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import { ProgressBar } from "@/components/shared/ProgressBar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  describeHabitTarget,
+  describePeriodProgress,
+  type HabitDetailData,
+  type HabitRow,
+} from "@/features/habits/logic";
+import type { HabitTab } from "@/features/habits/schema";
+import { CARD_COLORS } from "@/lib/card-colors";
+import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n/vi";
+import { HabitBackLink } from "./HabitBackLink";
+import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
+
+type Props = {
+  detail: HabitDetailData;
+  /** Thói quen hiện có để sheet Sửa báo trùng tên. */
+  habits: HabitRow[];
+  from: HabitTab;
+};
+
+const SURFACE = "rounded-card border border-hairline bg-surface-base p-3.5";
+
+/** Trang chi tiết một Thói quen: tiến độ Kỳ hiện tại, chuỗi hiện tại và dài nhất. */
+export function HabitDetail({ detail, habits, from }: Props) {
+  const { habit, total } = detail;
+  const [editOpen, setEditOpen] = useState(false);
+  const Icon = HABIT_ICON_COMPONENTS[habit.icon];
+  const periodName = t(`habits.periodNames.${habit.period}` as const);
+
+  return (
+    <div className="HabitDetail mx-auto flex w-full max-w-[640px] flex-col gap-2.5">
+      <HabitBackLink tab={from} />
+      {/* Chữ phóng to thì khối tên xuống dưới biểu tượng thay vì bị ép hẹp. */}
+      <div className="flex flex-wrap items-center gap-3">
+        <span
+          className={cn(
+            "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
+            CARD_COLORS[habit.color],
+          )}
+        >
+          <Icon aria-hidden="true" className="size-[22px]" strokeWidth={1.75} />
+        </span>
+        <div className="min-w-[8rem] flex-1">
+          <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
+            {habit.name}
+          </h1>
+          <p className="text-[0.8125rem] break-words text-ink-secondary">
+            {describeHabitTarget(habit)}
+          </p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        requiresOnline
+        aria-label={t("habits.editAction")}
+        onClick={() => setEditOpen(true)}
+        className="min-h-11 cursor-pointer self-start px-4 text-[0.9375rem] font-normal"
+      >
+        {t("habits.detail.edit")}
+      </Button>
+
+      <section className={cn(SURFACE, "flex flex-col gap-2.5")}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold text-ink-primary">
+            {t(`habits.detail.periodTitle.${habit.period}` as const)}
+          </h2>
+          {total >= habit.targetValue ? (
+            <Badge>{t("habits.today.reached")}</Badge>
+          ) : null}
+        </div>
+        {/* Vượt mục tiêu vẫn giữ màu thẻ: vạch dừng ở 100%, nhãn ghi số thật. */}
+        <ProgressBar
+          value={Math.min(total, habit.targetValue)}
+          max={habit.targetValue}
+          label={describePeriodProgress(habit, total)}
+          tone={habit.color}
+        />
+      </section>
+
+      <dl className="flex flex-wrap gap-2.5">
+        {(["currentStreak", "longestStreak"] as const).map((key) => (
+          <div key={key} className={cn(SURFACE, "min-w-[9rem] flex-1")}>
+            <dt className="text-[0.8125rem] text-ink-secondary">
+              {t(`habits.detail.${key}` as const)}
+            </dt>
+            <dd className="text-[1.625rem] leading-[1.4] font-semibold break-words text-ink-primary tabular-nums">
+              {t("habits.detail.streakValue")
+                .replace("{n}", detail[key].toLocaleString("vi-VN"))
+                .replace("{period}", periodName)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-[0.8125rem] text-ink-secondary">
+        {t("habits.detail.streakHint").replace("{period}", periodName)}
+      </p>
+
+      <HabitSheet
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        habit={habit}
+        existing={habits}
+      />
+    </div>
+  );
+}

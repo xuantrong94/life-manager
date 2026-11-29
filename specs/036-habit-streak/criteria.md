@@ -1,0 +1,7 @@
+- Chạm thẻ ở tab Danh sách hoặc dòng tên ở tab Hôm nay mở `/habits/[id]`; liên kết quay lại về đúng tab.
+- Tiến độ Kỳ ở chi tiết trùng số với tab Hôm nay.
+- `currentStreak`, `longestStreak` đúng theo FR-003 đến FR-006 ở biên đổi tuần, tháng, năm và múi giờ.
+- Sửa mục tiêu hoặc Kỳ thì ba con số tính lại ngay.
+- Người dùng khác, mã sai, mã không tồn tại, Thói quen đã lưu trữ đều ra cùng trang không tìm thấy.
+- Có skeleton, trang lỗi có Thử lại, mất mạng khóa nút Sửa.
+- Giao diện khớp mockup ở 390/768/1280, sáng và tối; dùng được bằng bàn phím; vùng chạm 44px; không cuộn ngang ở chữ 200%.

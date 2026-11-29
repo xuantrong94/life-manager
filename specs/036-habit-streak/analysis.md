@@ -1,0 +1,11 @@
+- Phụ thuộc: Story 4.1 và 4.2 (đã done). Story 4.4 đặt biểu đồ nhiệt vào trang chi tiết này; 4.5, 4.6, 4.8 mở rộng tiếp.
+- AD-1: Thói quen và Bản ghi đọc qua `ownedBy`/`ownedById`; mã từ URL kiểm bằng `idSchema` trước khi chạm DB. AD-6: chuỗi là hàm thuần trong `logic.ts`, nhận `today`. AD-8: không đổi schema, không có migration.
+- Lệch tài liệu: bảng thuật ngữ PRD định nghĩa "Chuỗi ngày" chỉ cho kỳ ngày; người dùng đã chốt đếm theo Kỳ cho mọi Thói quen. Sửa PRD làm bằng task docs riêng, ngoài task này.
+- Múi giờ: chưa có cài đặt múi giờ theo người dùng trong mã; "hôm nay" lấy từ `toLocalDate` với múi giờ mặc định, hàm thuần nhận `today` nên đổi được sau. Không thêm cài đặt trong task này.
+- Rủi ro: `addDays` kẹp ở 2000-01-01, nên vòng lùi Kỳ phải dừng khi mốc không lùi được nữa (tránh lặp vô hạn).
+- Rủi ro: `revalidatePath("/habits")` hiện không làm mới trang `/habits/[id]`; action sửa phải làm mới cả trang chi tiết.
+- Rủi ro: tab Danh sách đổi hành vi chạm (từ mở sheet Sửa sang mở chi tiết).
+- Next.js 16: đọc tài liệu trong `node_modules/next/dist/docs/` về `params`, `notFound`, `error.tsx` trước khi viết.
+- Trang chi tiết nạp thêm `listHabits` để HabitSheet báo trùng tên.
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: nguồn mở ghi trên URL (`?from=list`), thiếu hoặc lạ thì quay về tab Hôm nay; tiêu đề thẻ tiến độ là "Hôm nay / Tuần này / Tháng này / Năm nay"; chữ trang lỗi và trang không tìm thấy theo mockup.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks): FR-001 đến FR-012 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.

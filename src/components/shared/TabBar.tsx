@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActive } from "@/lib/navigation";
@@ -13,16 +14,28 @@ const ACTIVE_TAB =
 
 /** Tab bar dưới (điện thoại, dưới 768px): 4 mục + Thêm, cao 64px + safe-area iPhone. */
 export function TabBar() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<TabBarView pathname={null} />}>
+      <ActiveTabBar />
+    </Suspense>
+  );
+}
+
+/* Ở route động, đường dẫn chỉ biết lúc có request nên phần đọc nó nằm trong Suspense. */
+function ActiveTabBar() {
+  return <TabBarView pathname={usePathname()} />;
+}
+
+function TabBarView({ pathname }: { pathname: string | null }) {
   const items = [...NAV_ITEMS.primary, NAV_ITEMS.more];
   return (
     <nav
       aria-label={t("nav.mainLabel")}
-      className="TabBar fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface-base pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="TabBarView TabBar fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface-base pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="flex h-16 px-1">
         {items.map((item) => {
-          const active = isActive(pathname, item);
+          const active = pathname !== null && isActive(pathname, item);
           const Icon = item.icon;
           return (
             <li key={item.key} className="flex min-w-0 flex-1">

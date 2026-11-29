@@ -142,3 +142,13 @@ export const habitCheckSchema = z.object(
 );
 
 export const habitLogIdSchema = z.object({ id: idSchema }, objectError);
+
+/** Đường dẫn tới một tab của /habits. */
+export function habitTabHref(tab: HabitTab): string {
+  return tab === "list" ? "/habits?tab=list" : "/habits";
+}
+
+/** Đường dẫn trang chi tiết; `from` để liên kết quay lại về đúng tab. */
+export function habitDetailHref(id: string, from: HabitTab): string {
+  return from === "list" ? `/habits/${id}?from=list` : `/habits/${id}`;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Sparkles } from "lucide-react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
@@ -122,7 +122,6 @@ export function TransactionSheet({
   onSaved,
 }: Props) {
   const baseId = useId();
-  const pathname = usePathname();
   const router = useRouter();
   const isEdit = Boolean(transaction?.id);
 
@@ -279,6 +278,8 @@ export function TransactionSheet({
     }
 
     setErrors({});
+    // Lấy trang lúc bấm Lưu. Không dùng usePathname: sheet nằm trong layout nên làm hỏng prerender của route động.
+    const submitPath = window.location.pathname;
     startTransition(async () => {
       const res =
         isEdit && transaction
@@ -297,7 +298,7 @@ export function TransactionSheet({
       onSaved?.(res.data);
       onOpenChange(false);
 
-      if (pathname === "/finance") {
+      if (submitPath === "/finance") {
         notifyInfo(t("finance.toasts.transactionSaved"));
         router.refresh();
       } else {

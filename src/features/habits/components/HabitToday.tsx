@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Sprout } from "lucide-react";
+import { ChevronRight, Plus, Sprout } from "lucide-react";
+import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ProgressBar } from "@/components/shared/ProgressBar";
@@ -15,7 +16,8 @@ import {
   describePeriodProgress,
   type HabitTodayRow,
 } from "@/features/habits/logic";
-import { pillStateClass } from "@/lib/active-style";
+import { habitDetailHref } from "@/features/habits/schema";
+import { FOCUS_RING_OFFSET, pillStateClass } from "@/lib/active-style";
 import { CARD_COLORS } from "@/lib/card-colors";
 import { cn } from "@/lib/cn";
 import { formatWeekdayDayMonth } from "@/lib/dates";
@@ -329,21 +331,37 @@ export function HabitToday({ habits, today }: Props) {
                   className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-3.5"
                 >
                   <div className="flex flex-wrap items-center gap-3">
-                    <span
+                    {/* Hàng hẹp thì nhãn "Đã đạt" xuống dòng; mũi tên luôn đứng cạnh tên. */}
+                    <Link
+                      href={habitDetailHref(habit.id, "today")}
                       className={cn(
-                        "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
-                        CARD_COLORS[habit.color],
+                        "flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-3 rounded-md hover:underline",
+                        FOCUS_RING_OFFSET,
                       )}
                     >
-                      <Icon
+                      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                        <span
+                          className={cn(
+                            "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
+                            CARD_COLORS[habit.color],
+                          )}
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className="size-[22px]"
+                            strokeWidth={1.75}
+                          />
+                        </span>
+                        <h2 className="min-w-[min(100%,6rem)] flex-1 font-semibold wrap-anywhere text-ink-primary">
+                          {habit.name}
+                        </h2>
+                      </span>
+                      <ChevronRight
                         aria-hidden="true"
-                        className="size-[22px]"
+                        className="size-5 shrink-0 text-ink-secondary"
                         strokeWidth={1.75}
                       />
-                    </span>
-                    <h2 className="min-w-[8rem] flex-1 font-semibold break-words text-ink-primary">
-                      {habit.name}
-                    </h2>
+                    </Link>
                     {habit.total >= habit.targetValue ? (
                       <Badge>{t("habits.today.reached")}</Badge>
                     ) : null}

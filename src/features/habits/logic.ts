@@ -1,4 +1,4 @@
-import { startOfMonth, startOfWeek } from "@/lib/dates";
+import { addDays, startOfMonth, startOfWeek } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 // Logic thuần của Thói quen (AD-6). Danh sách Kiểu theo dõi và Kỳ nằm ở schema.ts.
@@ -191,6 +191,83 @@ export function periodProgress(
     reached: total >= habit.targetValue,
   };
 }
+
+type StreakHabit = Pick<HabitRow, "period" | "targetValue">;
+type DatedValue = { date: string; value: number };
+
+/** Mốc đầu các Kỳ đã đạt mục tiêu, chỉ tính Bản ghi đến hết `today`. */
+function reachedPeriods(
+  habit: StreakHabit,
+  logs: readonly DatedValue[],
+  today: string,
+): Set<string> {
+  const totals = new Map<string, number>();
+  for (const log of logs) {
+    if (log.date > today) continue;
+    const start = habitPeriodStart(habit.period, log.date);
+    totals.set(start, (totals.get(start) ?? 0) + log.value);
+  }
+  const reached = new Set<string>();
+  for (const [start, total] of totals) {
+    if (total >= habit.targetValue) reached.add(start);
+  }
+  return reached;
+}
+
+/** Mốc đầu Kỳ liền trước; `null` khi không lùi được nữa (`addDays` kẹp ở ngày nhỏ nhất). */
+function previousPeriodStart(
+  period: HabitPeriod,
+  start: string,
+): string | null {
+  const previous = habitPeriodStart(period, addDays(start, -1));
+  return previous < start ? previous : null;
+}
+
+/** Số Kỳ liên tiếp đạt mục tiêu tính đến nay. Kỳ đang dở chưa đạt thì chưa làm đứt chuỗi. */
+export function currentStreak(
+  habit: StreakHabit,
+  logs: readonly DatedValue[],
+  today: string,
+): number {
+  const reached = reachedPeriods(habit, logs, today);
+  let start: string | null = habitPeriodStart(habit.period, today);
+  if (!reached.has(start)) start = previousPeriodStart(habit.period, start);
+  let count = 0;
+  while (start !== null && reached.has(start)) {
+    count += 1;
+    start = previousPeriodStart(habit.period, start);
+  }
+  return count;
+}
+
+/** Đoạn Kỳ liên tiếp đạt mục tiêu dài nhất, tính đến hết `today`. */
+export function longestStreak(
+  habit: StreakHabit,
+  logs: readonly DatedValue[],
+  today: string,
+): number {
+  let longest = 0;
+  let run = 0;
+  let last: string | null = null;
+  for (const start of [...reachedPeriods(habit, logs, today)].sort()) {
+    run =
+      last !== null && previousPeriodStart(habit.period, start) === last
+        ? run + 1
+        : 1;
+    longest = Math.max(longest, run);
+    last = start;
+  }
+  return longest;
+}
+
+/** Số liệu trang chi tiết một Thói quen. */
+export type HabitDetailData = {
+  habit: HabitRow;
+  /** Tổng Kỳ hiện tại. */
+  total: number;
+  currentStreak: number;
+  longestStreak: number;
+};
 
 const formatHours = (minutes: number) =>
   (minutes / 60).toLocaleString("vi-VN", { maximumFractionDigits: 2 });

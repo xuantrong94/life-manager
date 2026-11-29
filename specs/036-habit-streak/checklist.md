@@ -1,0 +1,8 @@
+- [ ] currentStreak, longestStreak có Vitest (4 loại Kỳ; biên tuần, tháng, năm, múi giờ; Kỳ đang dở; chưa có Bản ghi; ngày tương lai; mốc 2000-01-01)
+- [ ] getHabitDetail cách ly theo user_id; test:db hai người dùng, mã không tồn tại, đã lưu trữ
+- [ ] Trang /habits/[id] và HabitDetail đúng mockup; Sửa xong số liệu cập nhật
+- [ ] Lối vào từ tab Danh sách và tab Hôm nay; liên kết quay lại đúng tab; skeleton hai tab còn khớp
+- [ ] Skeleton, không tìm thấy, lỗi tải có Thử lại, mất mạng khóa nút Sửa
+- [ ] Chuỗi trong vi.ts, màu bằng token, class gốc, nowrap
+- [ ] Kiểm trình duyệt: bàn phím, 44px, chữ 200%; ảnh 390/768/1280 sáng và tối; so ảnh skeleton
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

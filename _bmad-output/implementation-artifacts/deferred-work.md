@@ -37,3 +37,10 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - `habit_logs` chưa có khóa ngoại ghép (habit_id, user_id); chủ sở hữu và "một đánh dấu mỗi ngày" chỉ được ép ở action. Chỉ mục chưa tối ưu cho truy vấn theo khoảng ngày.
 - Bộ đếm và `maxLength` của ghi chú tính trước khi chuẩn hóa NFC.
 - Ghi chú của Kiểu thời lượng, đếm, tiến độ chưa có nơi xem lại; sửa ghi chú đánh dấu không Hoàn tác được.
+
+## Deferred from: code review of feat-0040 (2026-11-29)
+
+- Bảng thuật ngữ PRD còn định nghĩa "Chuỗi ngày" chỉ cho kỳ ngày; sản phẩm đã chốt đếm theo Kỳ cho mọi Thói quen. Cần task docs.
+- Khung chờ trang chi tiết vẽ khối xám cho nhãn cố định và nút Sửa (đúng mockup đã duyệt), lệch mục "Skeleton" của EXPERIENCE (phần tĩnh hiện thật).
+- Ở route động, thanh tab dưới và thanh bên chưa tô mục đang chọn cho đến khi đọc được đường dẫn; mục đang focus lúc đó có thể mất tiêu điểm (chưa kiểm).
+- Chạy dev, trang không tìm thấy in lỗi console "Performance measure … negative time stamp" của `HabitDetailContent` (chưa kiểm bản production).

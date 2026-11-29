@@ -23,6 +23,7 @@ function TodaySkeletonRows() {
             <div className="flex items-center gap-3">
               <Skeleton className="size-11 shrink-0 rounded-full" />
               <Skeleton className="h-4 w-1/2 rounded-md" />
+              <Skeleton className="ml-auto size-5 shrink-0 rounded-md" />
             </div>
             <div className="flex flex-col gap-1">
               <Skeleton className="h-1.5 rounded-pill" />
@@ -50,6 +51,7 @@ function ListSkeletonRows() {
             <Skeleton className="mt-2 h-3 w-2/5 rounded-md" />
           </div>
           <Skeleton className="h-5 w-20 rounded-pill" />
+          <Skeleton className="size-5 shrink-0 rounded-md" />
         </div>
       ))}
     </div>

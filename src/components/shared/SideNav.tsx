@@ -3,7 +3,7 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { logoutAction } from "@/features/auth/actions";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
@@ -23,14 +23,25 @@ const itemClass = (active: boolean) =>
   );
 
 function NavLink({ item }: { item: NavItem }) {
-  const pathname = usePathname();
-  const active = isActive(pathname, item);
+  return (
+    <Suspense fallback={<NavLinkView item={item} active={false} />}>
+      <ActiveNavLink item={item} />
+    </Suspense>
+  );
+}
+
+/* Ở route động, đường dẫn chỉ biết lúc có request nên phần đọc nó nằm trong Suspense. */
+function ActiveNavLink({ item }: { item: NavItem }) {
+  return <NavLinkView item={item} active={isActive(usePathname(), item)} />;
+}
+
+function NavLinkView({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
   return (
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn("NavLink", itemClass(active))}
+      className={cn("NavLinkView NavLink", itemClass(active))}
     >
       <Icon
         aria-hidden="true"

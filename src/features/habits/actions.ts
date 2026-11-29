@@ -52,9 +52,11 @@ function inputError(issues: { message: string }[]) {
   );
 }
 
-function revalidateHabitsPage() {
+function revalidateHabitPages() {
   try {
     revalidatePath("/habits");
+    // Trang động phải ghi đúng đường dẫn file, gồm cả nhóm route, thì tag mới khớp.
+    revalidatePath("/(site)/habits/[id]", "page");
   } catch {
     // Bỏ qua khi chạy ngoài phạm vi request của Next.js (test:db).
   }
@@ -87,7 +89,7 @@ export async function createHabitAction(
           .returning(returning);
         return ok(created as HabitRow);
       });
-      if (result.ok) revalidateHabitsPage();
+      if (result.ok) revalidateHabitPages();
       return result;
     } catch {
       return fail(t("habits.toasts.saveFailed"));
@@ -135,7 +137,7 @@ export async function updateHabitAction(
           ? ok(updated as HabitRow)
           : fail(t("common.errors.notFound"));
       });
-      if (result.ok) revalidateHabitsPage();
+      if (result.ok) revalidateHabitPages();
       return result;
     } catch {
       return fail(t("habits.toasts.saveFailed"));
@@ -191,7 +193,7 @@ export async function logHabitAction(
           .returning({ id: habitLogs.id });
         return ok(created);
       });
-      if (result.ok) revalidateHabitsPage();
+      if (result.ok) revalidateHabitPages();
       return result;
     } catch {
       return fail(t("habits.log.toasts.saveFailed"));
@@ -220,7 +222,7 @@ export async function undoHabitLogAction(
         )
         .returning({ id: habitLogs.id });
       if (!removed) return fail(t("common.errors.notFound"));
-      revalidateHabitsPage();
+      revalidateHabitPages();
       return ok(removed);
     } catch {
       return fail(t("habits.log.toasts.undoFailed"));
@@ -286,7 +288,7 @@ export async function setHabitCheckAction(
         });
         return ok({ changed: true, note: note ?? null });
       });
-      if (result.ok) revalidateHabitsPage();
+      if (result.ok) revalidateHabitPages();
       return result;
     } catch {
       return fail(t("habits.log.toasts.saveFailed"));

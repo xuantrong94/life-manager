@@ -1,11 +1,13 @@
 "use client";
 
-import { Plus, Sprout } from "lucide-react";
+import { ChevronRight, Plus, Sprout } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { describeHabitTarget, type HabitRow } from "@/features/habits/logic";
+import { habitDetailHref } from "@/features/habits/schema";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { CARD_COLORS } from "@/lib/card-colors";
 import { cn } from "@/lib/cn";
@@ -15,12 +17,9 @@ import { HabitTabs } from "./HabitTabs";
 
 type Props = { habits: HabitRow[] };
 
-/** Tab Danh sách của trang Thói quen: tiêu đề, danh sách thẻ (chạm để sửa), trạng thái rỗng (Story 4.1, FR-26). */
+/** Tab Danh sách của trang Thói quen: tiêu đề, danh sách thẻ (chạm để mở chi tiết), trạng thái rỗng (Story 4.1, FR-26). */
 export function HabitList({ habits }: Props) {
   const [adding, setAdding] = useState(false);
-  // Giữ Thói quen đang sửa cả khi đã đóng, để nội dung sheet không đổi trong lúc trượt xuống.
-  const [editing, setEditing] = useState<HabitRow | null>(null);
-  const [editOpen, setEditOpen] = useState(false);
 
   const addButton = (
     <Button
@@ -59,12 +58,8 @@ export function HabitList({ habits }: Props) {
             const Icon = HABIT_ICON_COMPONENTS[habit.icon];
             return (
               <li key={habit.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditing(habit);
-                    setEditOpen(true);
-                  }}
+                <Link
+                  href={habitDetailHref(habit.id, "list")}
                   className={cn(
                     "flex w-full cursor-pointer flex-wrap items-center gap-3 rounded-card border border-hairline bg-surface-base p-3.5 text-left hover:bg-surface-subtle",
                     FOCUS_RING_OFFSET,
@@ -92,8 +87,12 @@ export function HabitList({ habits }: Props) {
                     </span>
                   </span>
                   <Badge>{t(`habits.kinds.${habit.kind}` as const)}</Badge>
-                  <span className="sr-only">{t("habits.editAction")}</span>
-                </button>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-ink-secondary"
+                    strokeWidth={1.75}
+                  />
+                </Link>
               </li>
             );
           })}
@@ -101,12 +100,6 @@ export function HabitList({ habits }: Props) {
       )}
 
       <HabitSheet open={adding} onOpenChange={setAdding} existing={habits} />
-      <HabitSheet
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        habit={editing}
-        existing={habits}
-      />
     </div>
   );
 }

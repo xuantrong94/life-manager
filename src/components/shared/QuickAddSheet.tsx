@@ -1,15 +1,11 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { EventSheet } from "@/features/calendar/components/EventSheet";
 import { parseCalendarDate } from "@/features/calendar/schema";
 import { TransactionSheet } from "@/features/finance/components/TransactionSheet";
-import type {
-  CategoryRecord,
-  WalletRecord,
-} from "@/features/finance/logic";
+import type { CategoryRecord, WalletRecord } from "@/features/finance/logic";
 import { TodoSheet } from "@/features/todo/components/TodoSheet";
 import { parseTodoView } from "@/features/todo/schema";
 import { toLocalDate } from "@/lib/dates";
@@ -80,7 +76,7 @@ export function QuickAddSheet({
   categories?: readonly CategoryRecord[];
 }) {
   const { blocked, guard } = useRequireOnline();
-  const pathname = usePathname();
+  // Đọc đường dẫn lúc bấm: sheet nằm trong layout, usePathname làm hỏng prerender của route động.
   const [todoOpen, setTodoOpen] = useState(false);
   const [eventOpen, setEventOpen] = useState(false);
   const [transactionOpen, setTransactionOpen] = useState(false);
@@ -103,17 +99,23 @@ export function QuickAddSheet({
                   onClick={guard(() => {
                     onOpenChange(false);
                     if (item.key === "todo") {
-                      setDefaultDate(resolveTodoDefaultDate(pathname));
+                      setDefaultDate(
+                        resolveTodoDefaultDate(window.location.pathname),
+                      );
                       setTodoOpen(true);
                       return;
                     }
                     if (item.key === "event") {
-                      setDefaultDate(resolveEventDefaultDate(pathname));
+                      setDefaultDate(
+                        resolveEventDefaultDate(window.location.pathname),
+                      );
                       setEventOpen(true);
                       return;
                     }
                     if (item.key === "transaction") {
-                      setDefaultDate(resolveTodoDefaultDate(pathname));
+                      setDefaultDate(
+                        resolveTodoDefaultDate(window.location.pathname),
+                      );
                       setTransactionOpen(true);
                       return;
                     }
