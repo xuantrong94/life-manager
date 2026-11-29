@@ -1,4 +1,5 @@
 import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
+import { CARD_COLORS, type CardColor } from "@/lib/card-colors";
 import { addDays, DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
@@ -20,16 +21,11 @@ export const CATEGORY_ICONS = [
 
 export type CategoryIcon = (typeof CATEGORY_ICONS)[number];
 
-export const CATEGORY_COLORS = [
-  "blue",
-  "green",
-  "purple",
-  "pink",
-  "orange",
-  "yellow",
-] as const;
+export type CategoryColor = CardColor;
 
-export type CategoryColor = (typeof CATEGORY_COLORS)[number];
+export const CATEGORY_COLORS = Object.keys(
+  CARD_COLORS,
+) as readonly CategoryColor[];
 
 export type WalletKind = "cash" | "bank" | "other";
 export type CategoryKind = "expense" | "income";
@@ -284,10 +280,7 @@ export function monthRange(month: string): { from: string; to: string } {
  * Dịch chuyển tháng `YYYY-MM` tiến (`dir = 1`) hoặc lùi (`dir = -1`) 1 tháng;
  * trả `null` nếu vượt ra ngoài khoảng hợp lệ `"2000-01".."2100-12"` (Story 3.3, AD-6).
  */
-export function shiftFinanceMonth(
-  month: string,
-  dir: -1 | 1,
-): string | null {
+export function shiftFinanceMonth(month: string, dir: -1 | 1): string | null {
   const [yStr, mStr] = month.split("-");
   const y = Number(yStr);
   const m = Number(mStr);
@@ -929,10 +922,7 @@ export function groupGoals<
  * - `ariaLabel`: nhãn đầy đủ cho cả mục tiêu.
  */
 export function describeGoal(
-  goal: Pick<
-    SavingsGoalRow,
-    "name" | "targetVnd" | "currentVnd" | "deadline"
-  >,
+  goal: Pick<SavingsGoalRow, "name" | "targetVnd" | "currentVnd" | "deadline">,
   today: string,
 ): {
   percent: number;
@@ -1179,5 +1169,3 @@ export function sortTodoItems<
 
   return [...regular, ...aggregated];
 }
-
-

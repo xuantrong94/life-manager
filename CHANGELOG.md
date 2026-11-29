@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thói quen: tạo, sửa và xem danh sách Thói quen tùy chỉnh; bộ chọn biểu tượng, màu dùng chung; link tóm tắt lỗi không còn đóng sheet (feat-0038)
 - Giao diện: tab, chip, nút, TabBar, thanh bên theo rule trạng thái active và chữ một dòng (nền accent đặc, bỏ ✓, ring offset, forced-colors); hết tràn ngang ở chữ 200% trên các trang đã kiểm. (feat-0036)
 - Hóa đơn đến hạn hiện trên Lịch (chỉ đọc) và To-do hôm nay; tick mở luồng trả hóa đơn (feat-0034)
 - Story 3.7 (FR-24): Thu chi — Mục tiêu tiết kiệm (bảng fin_savings_goals, tab Tiết kiệm, thêm/sửa/xóa kèm Hoàn tác 6 giây, Góp thêm cộng dồn nguyên tử, thanh tiến độ có nhãn chữ, nhóm Đang thực hiện / Đã đạt) (feat-0033)

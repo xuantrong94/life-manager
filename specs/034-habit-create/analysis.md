@@ -1,0 +1,8 @@
+- Story 4.1 là story đầu của Epic 4; Epic 1 đã xong. Story 4.2–4.9 dựa trên bảng `habits` của task này.
+- Ranh giới: không ghi Bản ghi, tiến độ, Mẫu Học tập/Đọc sách, Ghi chép, lưu trữ, To-do/Lịch.
+- AD-5: habits không import `features/finance`; phần dùng chung (khóa màu, bộ chọn) phải chuyển ra ngoài feature. Bộ biểu tượng của Thu chi thiên về chi tiêu nên Thói quen có bộ riêng; chỉ bộ chọn và 6 màu dùng chung.
+- AD-10: UI mới dùng shadcn. `components/ui` chưa có radio-group; thêm radio-group của shadcn (gói `radix-ui` đã cài). CLI shadcn từng lỗi trên máy này; nếu phải tải tay file từ ui.shadcn.com thì hỏi người dùng trước khi tải.
+- Rủi ro: tách bộ chọn làm đổi `CategorySheet` (kiểm lại trên trình duyệt: chọn, bàn phím, sáng/tối); migration chỉ thêm bảng mới.
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: đơn vị 1–20 ký tự; `count`/`progress` tối đa 1.000.000; giới hạn phút/ngày theo Kỳ như spec FR-008; `preset=custom`, `show_in_todo=true`, `archived_at=null`.
+- `progress` lưu được nhưng danh sách Mục theo dõi tới Story 4.5–4.6 mới có.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks, AD-1…10): FR-001 đến FR-009 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.

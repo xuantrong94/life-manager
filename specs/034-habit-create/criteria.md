@@ -1,0 +1,6 @@
+- Tạo được Thói quen với đủ 4 Kiểu theo dõi và 4 Kỳ; danh sách hiện đúng tên, kiểu, dòng mục tiêu có đơn vị, biểu tượng, màu.
+- Sửa được mọi trường trừ Kiểu theo dõi; server cũng từ chối đổi kiểu.
+- Dữ liệu sai bị chặn ở cả client và server theo FR-005, FR-007, FR-008, có lỗi dưới ô và khối tóm tắt.
+- Người dùng khác không đọc hay sửa được Thói quen, kể cả khi đoán id.
+- Giao diện khớp mockup đã duyệt ở 390/768/1280, sáng và tối; dùng được bằng bàn phím; vùng chạm 44px; không cuộn ngang ở chữ 200%.
+- Sheet Danh mục của Thu chi hoạt động như trước sau khi tách bộ chọn.

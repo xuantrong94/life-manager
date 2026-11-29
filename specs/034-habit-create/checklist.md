@@ -1,0 +1,9 @@
+- [ ] Logic thuần và Zod (giới hạn theo kiểu, Kỳ; tên; đơn vị) có Vitest
+- [ ] Bảng habits và migration chỉ thêm bảng mới
+- [ ] queries/actions cách ly theo user_id, khóa kind, chặn trùng tên và quá 100; test:db hai người dùng đạt
+- [ ] Tách IconPicker, ColorPicker và khóa màu dùng chung (shadcn radio-group); sheet Danh mục kiểm lại đạt
+- [ ] Trang /habits: danh sách, rỗng, skeleton khớp bố cục
+- [ ] HabitSheet thêm/sửa đúng mockup, lỗi dưới ô và khối tóm tắt, khóa Lưu khi mất mạng
+- [ ] Chuỗi trong vi.ts, màu bằng token, class gốc, trạng thái active, nowrap
+- [ ] Kiểm trình duyệt: bàn phím, 44px, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, tsc, eslint đạt; registry và validate.py khớp

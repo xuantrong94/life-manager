@@ -15,3 +15,14 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - (medium) Test thiếu: chữ chỉ ở một phía của dòng; bản ghi cũ có mã khác hợp lệ; hai mã và mã lặp; bản ghi không phải dict; tin dài.
 - (low) Lời duyệt dạng Unicode tổ hợp (NFD) bị bỏ qua.
 - (low) Thông báo "Chưa có phê duyệt" trong `new_task.py` không nêu luật dòng riêng và thẻ hệ thống.
+
+## Deferred from: code review of feat-0038 (2026-11-27)
+
+- Bảng `habits` chưa có CHECK và unique index; `listHabits` tin dữ liệu DB, một `icon` lạ làm sập danh sách. Cần thiết kế và migration riêng.
+- Story 4.8: quyết định mục lưu trữ có tính vào trùng tên và mốc 100 không, và có sửa được không.
+- Chuyển hàm chuẩn hóa và so trùng tên (finance, habits) sang `src/lib`.
+- Focus rơi về `body` sau khi thêm mục đầu tiên từ trạng thái rỗng (cùng mẫu ở Thu chi).
+- Dự án chưa có `error.tsx` cho lỗi tải danh sách.
+- `IconPicker`/`ColorPicker` chưa có test bấm và phím mũi tên (cần môi trường DOM).
+- `components/ui/badge.tsx` dùng chữ 12px, dưới mức 13px của DESIGN.
+- Console báo lỗi hydration ở `QuickAddButton` khi mở sheet trước lúc phần này tải xong (thấy ở `/habits`, chưa kiểm trang khác).

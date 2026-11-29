@@ -181,3 +181,11 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0034](epic-3-thu-chi-va-hoa-don/story-3.8-hoa-don-tren-lich-va-todo/feat-0034-thu-chi-hoa-don-tren-lich-va-to-do-chip-hoa-don-mu.md) | feat | done | 11/11 | FR-11, FR-16 | Thu chi: Hóa đơn trên Lịch và To-do (chip Hóa đơn, mục Lịch chỉ đọc, Việc gộp, tick mở sheet trả hóa đơn) |
+
+## Epic 4 — Thói quen (Học tập + Đọc sách)
+
+### Story 4.1 — Tạo Thói quen tùy chỉnh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0038](epic-4-thoi-quen/story-4.1-tao-thoi-quen-tuy-chinh/feat-0038-thoi-quen-tao-sua-va-xem-danh-sach-thoi-quen-tuy-c.md) | feat | done | 9/9 | FR-26 | Thói quen: tạo, sửa và xem danh sách Thói quen tùy chỉnh |

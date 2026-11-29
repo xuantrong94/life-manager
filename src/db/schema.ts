@@ -6,6 +6,7 @@ import {
   date,
   index,
   integer,
+  numeric,
   pgTable,
   text,
   time,
@@ -104,7 +105,9 @@ export const todos = pgTable(
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
   },
-  (table) => [index("todos_user_id_due_date_idx").on(table.userId, table.dueDate)],
+  (table) => [
+    index("todos_user_id_due_date_idx").on(table.userId, table.dueDate),
+  ],
 );
 
 export const todoCompletions = pgTable(
@@ -277,9 +280,7 @@ export const finBillPayments = pgTable(
     billName: text("bill_name").notNull(),
     amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
     dueDate: date("due_date").notNull(),
-    paidAt: timestamp("paid_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
     transactionId: uuid("transaction_id").references(
       (): AnyPgColumn => finTransactions.id,
       { onDelete: "set null" },
@@ -315,7 +316,25 @@ export const finSavingsGoals = pgTable(
   (table) => [index("fin_savings_goals_user_id_idx").on(table.userId)],
 );
 
-
-
-
-
+/** Thói quen (Story 4.1, data-model mục 5). `target_value` của Kiểu `duration` tính bằng phút. */
+export const habits = pgTable(
+  "habits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    preset: text("preset").notNull().default("custom"),
+    period: text("period").notNull(),
+    targetValue: numeric("target_value", { mode: "number" }).notNull(),
+    unit: text("unit").notNull(),
+    color: text("color").notNull(),
+    icon: text("icon").notNull(),
+    showInTodo: boolean("show_in_todo").notNull().default(true),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [index("habits_user_id_idx").on(table.userId)],
+);

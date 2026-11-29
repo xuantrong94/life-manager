@@ -2,7 +2,6 @@
 
 import {
   Car,
-  Check,
   Gamepad2,
   Gift,
   GraduationCap,
@@ -18,7 +17,9 @@ import {
 } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
+import { ColorPicker } from "@/components/shared/ColorPicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
+import { IconPicker } from "@/components/shared/IconPicker";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,7 +27,6 @@ import {
   updateCategoryAction,
 } from "@/features/finance/actions";
 import {
-  CATEGORY_COLORS,
   CATEGORY_ICONS,
   type CategoryColor,
   type CategoryIcon,
@@ -38,7 +38,7 @@ import {
   categorySchema,
   updateCategorySchema,
 } from "@/features/finance/schema";
-import { FOCUS_RING_OFFSET } from "@/lib/active-style";
+import { CARD_COLORS } from "@/lib/card-colors";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -71,14 +71,8 @@ export const CATEGORY_ICON_COMPONENTS: Record<CategoryIcon, LucideIcon> = {
   sparkles: Sparkles,
 };
 
-export const CATEGORY_COLOR_BG_CLASSES: Record<CategoryColor, string> = {
-  blue: "bg-card-blue",
-  green: "bg-card-green",
-  purple: "bg-card-purple",
-  pink: "bg-card-pink",
-  orange: "bg-card-orange",
-  yellow: "bg-card-yellow",
-};
+export const CATEGORY_COLOR_BG_CLASSES: Record<CategoryColor, string> =
+  CARD_COLORS;
 
 const CATEGORY_KIND_OPTIONS: readonly {
   value: CategoryKind;
@@ -352,82 +346,24 @@ export function CategorySheet({
           </div>
         </div>
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-            {t("finance.categories.fields.icon")}
-          </span>
-          <div
-            role="radiogroup"
-            aria-label={t("finance.categories.fields.iconGroupLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {CATEGORY_ICONS.map((iconKey) => {
-              const selected = icon === iconKey;
-              const IconComp = CATEGORY_ICON_COMPONENTS[iconKey];
-              const label = t(`finance.categories.icons.${iconKey}` as const);
-              return (
-                <button
-                  key={iconKey}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={label}
-                  onClick={() => setIcon(iconKey)}
-                  className={`grid size-11 cursor-pointer place-items-center rounded-xl text-ink-primary ${FOCUS_RING_OFFSET} ${
-                    selected
-                      ? "border-2 border-accent bg-card-green"
-                      : "border border-field bg-surface-base hover:bg-surface-subtle"
-                  }`}
-                >
-                  <IconComp
-                    aria-hidden="true"
-                    className="size-[22px]"
-                    strokeWidth={1.75}
-                  />
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <IconPicker
+          label={t("finance.categories.fields.icon")}
+          groupLabel={t("finance.categories.fields.iconGroupLabel")}
+          options={CATEGORY_ICONS.map((iconKey) => ({
+            value: iconKey,
+            label: t(`finance.categories.icons.${iconKey}` as const),
+            icon: CATEGORY_ICON_COMPONENTS[iconKey],
+          }))}
+          value={icon}
+          onChange={setIcon}
+        />
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-            {t("finance.categories.fields.color")}
-          </span>
-          <div
-            role="radiogroup"
-            aria-label={t("finance.categories.fields.colorGroupLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {CATEGORY_COLORS.map((colorKey) => {
-              const selected = color === colorKey;
-              const label = t(`finance.categories.colors.${colorKey}` as const);
-              return (
-                <button
-                  key={colorKey}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  aria-label={label}
-                  onClick={() => setColor(colorKey)}
-                  className={`grid size-11 cursor-pointer place-items-center rounded-full text-ink-primary ${FOCUS_RING_OFFSET} ${
-                    CATEGORY_COLOR_BG_CLASSES[colorKey]
-                  } ${
-                    selected ? "border-2 border-accent" : "border border-field"
-                  }`}
-                >
-                  {selected ? (
-                    <Check
-                      aria-hidden="true"
-                      className="size-5 text-ink-primary"
-                      strokeWidth={2.25}
-                    />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <ColorPicker
+          label={t("finance.categories.fields.color")}
+          groupLabel={t("finance.categories.fields.colorGroupLabel")}
+          value={color}
+          onChange={setColor}
+        />
       </form>
     </Sheet>
   );
