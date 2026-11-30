@@ -7,8 +7,8 @@ paradigm: 'Feature-sliced modular monolith (Next.js App Router): route → serve
 scope: 'Toàn bộ website Life Manager (MVP): Tài khoản, Dashboard, Lịch, To-do, Thu chi, Thói quen, Thực đơn, Ghi chú, tìm kiếm chung, xuất dữ liệu'
 status: draft
 created: '2026-11-22'
-updated: '2026-11-26'
-binds: ['FR-1..FR-42', 'NFR-1..NFR-9']
+updated: '2026-11-30'
+binds: ['FR-1..FR-48', 'NFR-1..NFR-9']
 sources:
   - '../../prds/prd-life-manager-2026-11-22/prd.md'
   - '../../ux-designs/ux-life-manager-2026-11-22/EXPERIENCE.md'
@@ -40,7 +40,11 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 
 - **Binds:** FR-2, NFR-3, mọi feature
 - **Prevents:** rò rỉ dữ liệu giữa hai tài khoản
-- **Rule:** mọi hàm trong `queries.ts`/`actions.ts` bắt đầu bằng `const user = await requireUser()` và **mọi** truy vấn lọc `eq(table.userId, user.id)`. Hàm query nhận `userId` làm tham số tường minh khi gọi chéo feature. Cấm `db.select()` ngoài `queries.ts`/`actions.ts`. Có test cách ly (hai người dùng) cho mọi feature.
+- **Rule:** mọi hàm trong `queries.ts`/`actions.ts` bắt đầu bằng `const user = await requireUser()` và **mọi** truy vấn kiểm quyền theo một trong ba loại dữ liệu dưới đây. Hàm query nhận `userId` làm tham số tường minh khi gọi chéo feature. Cấm `db.select()` ngoài `queries.ts`/`actions.ts`. Có test cách ly (hai người dùng) cho mọi feature.
+  - **Riêng tư (mặc định):** lọc `eq(table.userId, user.id)`. Mọi bảng không được liệt kê ở hai loại dưới thuộc loại này, gồm `meal_health_profiles`.
+  - **Dùng chung:** chỉ `meal_recipes`. Người đã đăng nhập đọc được bản chưa ẩn (người tạo đọc được cả bản đã ẩn; người có Thực đơn đang dùng công thức vẫn đọc được qua Thực đơn đó); tạo, sửa, ẩn, xóa chỉ khi `user_id` (người tạo) khớp, trừ quyền ẩn nội dung rác (chờ quyết). Kết quả không lộ email hay dữ liệu riêng của người tạo. Xóa tài khoản không được làm mất công thức người khác đang dùng.
+  - **Theo Phòng:** `meal_rooms`, `meal_room_members`, và `meal_plans`, `meal_plan_items`, `meal_shopping_items` của Phòng. Quyền kiểm bằng tư cách thành viên hiện tại, qua một hàm kiểm quyền duy nhất trong `features/meals`; Thực đơn không thuộc Phòng vẫn là riêng tư. Thao tác quản lý Phòng chỉ cho chủ phòng. Thành viên chỉ đọc được mức calo khuyến nghị của nhau, qua truy vấn trả riêng con số đó. Test thêm: người ngoài Phòng và người đã rời Phòng (quyền sau khi rời theo quyết định của FR-48).
+  - Thêm bảng dùng chung hoặc chia sẻ khác phải sửa AD này trước.
 
 ### AD-2 — Server Components + Server Actions là mặc định
 
@@ -100,6 +104,12 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 - **Rule (class gốc):** `className` của phần tử cấp cao nhất bắt đầu bằng đúng tên component (PascalCase), ví dụ `cn("TodoRow flex gap-2", className)`. Gốc là component khác thì truyền tên qua `className`; trường hợp này chỉ yêu cầu `className` **có** tên component (component con đã đặt tên của nó ở đầu). Class này chỉ để nhận diện, không dùng để viết CSS.
 - **Ngoại lệ class gốc:** fragment; component không render phần tử DOM; file trong `src/components/ui/`.
 - **Áp dụng class gốc:** component mới và component được sửa trong task.
+
+### AD-11 — Gọi AI và nội dung bên ngoài
+
+- **Binds:** FR-43, FR-46, FR-47
+- **Prevents:** công thức bịa, lộ dữ liệu cá nhân, phụ thuộc một nhà cung cấp, nội dung ngoài chạy được trong app
+- **Rule:** chỉ gọi AI từ máy chủ, qua một lớp riêng trong `features/meals` để đổi được nhà cung cấp; mặc định Anthropic, Claude Haiku 5.5, phải thử mẫu thật trước Story 5.7 (không đạt thì thử Claude Sonnet 5.5 hoặc Gemini trả phí). Khóa API ở biến môi trường. Chỉ gửi dữ liệu cần cho việc đang làm, không gửi tên, email. Kết quả AI được kiểm bằng Zod; tham chiếu công thức ngoài danh sách đã gửi bị loại; không ghi vào DB khi người dùng chưa xác nhận. Trang web và tệp người dùng gửi là dữ liệu không tin cậy: không làm theo chỉ dẫn trong đó, không chạy hay hiển thị HTML nguyên trạng; máy chủ tải link phải chặn địa chỉ nội bộ (SSRF) và giới hạn kích thước, thời gian. Giới hạn lượt gọi mỗi người (mức chờ quyết).
 
 ## Consistency Conventions
 
@@ -202,7 +212,7 @@ Triển khai: local = Next dev + Postgres Docker Compose; production = Vercel + 
 | To-do FR-13..17 | `features/todo` | AD-4, AD-5 |
 | Thu chi FR-18..25 | `features/finance` | AD-3, AD-6 |
 | Thói quen FR-26..33 | `features/habits` | AD-4, AD-6 |
-| Thực đơn FR-34..36 | `features/meals` | AD-6 |
+| Thực đơn FR-34..36, FR-43..48 | `features/meals` | AD-1, AD-6, AD-11 |
 | Ghi chú FR-37..39 | `features/notes` | AD-2 |
 | Toàn cục FR-40..42 | `components/shared/QuickAddSheet`, `features/search`, `app/api/export` | AD-1, AD-7 |
 | NFR-1, NFR-4, NFR-7 | toàn bộ UI | AD-7 |

@@ -1,0 +1,6 @@
+- Đổi phạm vi lớn: PRD đang cấm chia sẻ giữa người dùng (Non-Goals, 6.2) và AD-1/FR-2 buộc lọc `user_id` mọi truy vấn. Phải sửa trước khi có task code, nếu không Công thức chung và Nấu cùng nhau vi phạm hiến chương.
+- Rủi ro lớn nhất: rò dữ liệu khi nới AD-1. Quy tắc mới phải liệt kê rõ bảng nào dùng chung hoặc chia sẻ; mặc định mọi bảng khác vẫn riêng tư và có test hai người dùng.
+- Lấy công thức từ link chưa kiểm được: Điện máy XANH trả 403, Cooky lỗi chứng chỉ, hai trang còn lại cấm bot Anthropic.
+- Bữa nhiều món làm đổi thiết kế `meal_plans` (đang duy nhất theo user, ngày, bữa).
+- FR-6, FR-41, FR-42 chịu ảnh hưởng: tìm kiếm và xuất dữ liệu phải nói rõ Công thức chung; xuất chỉ gồm Công thức người dùng tạo là mặc định đề xuất.
+- Chưa có mã Thực đơn nên không phải di chuyển dữ liệu. Bản nháp Story 4.6 và 040 không bị task này sửa.

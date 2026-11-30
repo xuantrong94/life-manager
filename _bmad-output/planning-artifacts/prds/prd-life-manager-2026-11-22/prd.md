@@ -2,7 +2,7 @@
 title: Life Manager
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-30
 ---
 
 # PRD: Life Manager
@@ -22,11 +22,13 @@ Giá trị với người dùng: mở một nơi, biết ngay hôm nay phải l�
 - Khi bắt đầu ngày, tôi muốn thấy mọi việc, hóa đơn, thói quen của hôm nay ở một chỗ để không bỏ sót.
 - Khi vừa chi tiền, tôi muốn ghi lại trong vài giây để cuối tháng biết mình chi bao nhiêu so với ngân sách.
 - Khi muốn duy trì thói quen học/đọc, tôi muốn thấy tiến độ tuần/năm và chuỗi ngày để có động lực.
-- Khi lên kế hoạch ăn, tôi muốn lập thực đơn tuần và nhận ngay danh sách đi chợ.
+- Khi lên kế hoạch ăn, tôi muốn lập thực đơn tuần hợp quỹ thời gian và nhận ngay danh sách đi chợ.
+- Khi chưa biết nấu gì, tôi muốn được gợi ý tên món theo mục tiêu và nguyên liệu, rồi lưu công thức từ nguồn tôi chọn.
+- Khi nấu ăn chung, tôi muốn cùng xem thực đơn và chia nhau đi chợ mà không mua trùng.
 - Khi nảy ra ý tưởng, tôi muốn ghi nhanh mà không rời trang đang xem.
 
 ### 2.2 Không phải người dùng (v1)
-Nhóm/gia đình dùng chung dữ liệu; doanh nghiệp; người cần ứng dụng ngoại tuyến hoàn toàn.
+Nhóm/gia đình dùng chung dữ liệu ngoài Thực đơn (Thực đơn chia sẻ qua phòng Nấu cùng nhau, FR-48); doanh nghiệp; người cần ứng dụng ngoại tuyến hoàn toàn.
 
 ### 2.3 Hành trình người dùng chính
 Persona: **Mai**, 26 tuổi, nhân viên văn phòng, dùng điện thoại là chính, muốn quản lý tiền và thói quen đọc/học.
@@ -50,10 +52,10 @@ Persona: **Mai**, 26 tuổi, nhân viên văn phòng, dùng điện thoại là 
   - **Cao trào:** thanh "x/10 giờ tuần này" và chuỗi ngày cập nhật; thẻ trên dashboard đổi theo.
   - **Kết quả:** việc "Học tập" của hôm nay được đánh dấu xong trong To-do.
 
-- **UJ-4. Mai lập thực đơn tuần và đi chợ.**
-  - **Đường đi:** chọn công thức vào các ô bữa của tuần; mở tab Đi chợ.
-  - **Cao trào:** danh sách nguyên liệu đã gộp trùng; tick dần khi mua.
-  - **Trường hợp biên:** bữa nhập tay (không có công thức) không sinh nguyên liệu.
+- **UJ-4. Mai và bạn cùng phòng nấu ăn chung.**
+  - **Đường đi:** mỗi người nhập mức calo khuyến nghị hoặc để app tính → xin gợi ý tên món → tìm công thức, dán link, kiểm tra rồi lưu → vào phòng Nấu cùng nhau, lập thực đơn tuần (Đơn giản hoặc Phức tạp) từ Công thức đã lưu → chỉnh và duyệt → mở tab Đi chợ.
+  - **Cao trào:** danh sách nguyên liệu chính đã gộp; một người bấm "Để mình mua", người kia thấy ngay khi tải lại nên không mua trùng.
+  - **Trường hợp biên:** link không đọc được → gửi ảnh, HTML, Markdown hoặc văn bản; không còn công thức phù hợp sau khi lọc dị ứng, kiêng ăn → quay lại bước tạo Công thức.
 
 - **UJ-5. Mai đọc xong một cuốn sách.**
   - **Đường đi:** vào Thói quen → Đọc sách → kệ sách → cuốn đang đọc → cập nhật trang; thêm ghi chép; đánh dấu đã đọc.
@@ -66,7 +68,7 @@ Persona: **Mai**, 26 tuổi, nhân viên văn phòng, dùng điện thoại là 
 ## 3. Từ điển thuật ngữ
 *Mọi tài liệu và code dùng đúng các thuật ngữ này, không dùng từ đồng nghĩa.*
 
-- **Người dùng** — chủ một tài khoản; sở hữu toàn bộ dữ liệu của mình, không thấy dữ liệu của người khác.
+- **Người dùng** — chủ một tài khoản; sở hữu dữ liệu của mình. Dữ liệu mặc định riêng tư; ngoại lệ duy nhất là Công thức (dùng chung) và dữ liệu của phòng Nấu cùng nhau (FR-2).
 - **Khu vực** — một trang chính của website: Dashboard, Lịch, To-do, Thu chi, Thói quen, Thực đơn, Ghi chú.
 - **Thẻ tổng quan** — ô pastel trên Dashboard tóm tắt một khu vực; chạm để mở khu vực đó.
 - **Sự kiện** — mục trên Lịch do người dùng tạo (có giờ bắt đầu/kết thúc hoặc cả ngày, có thể lặp).
@@ -87,16 +89,19 @@ Persona: **Mai**, 26 tuổi, nhân viên văn phòng, dùng điện thoại là 
 - **Mẫu thói quen** — Thói quen dựng sẵn: *Học tập* (mặc định 10 giờ/tuần) và *Đọc sách* (mặc định 24 cuốn/năm).
 - **Mục theo dõi** — phần tử con của Thói quen: Bài tập (Học tập) hoặc Cuốn sách (Đọc sách).
 - **Ghi chép** — nội dung người dùng viết khi học/đọc, gắn với Thói quen hoặc Mục theo dõi.
-- **Công thức** — món ăn với nguyên liệu và cách làm.
-- **Thực đơn** — kế hoạch bữa ăn theo ngày và bữa (sáng/trưa/tối/phụ).
-- **Danh sách đi chợ** — nguyên liệu cần mua của một tuần, sinh từ Thực đơn, có thể sửa tay.
+- **Món ăn** — tên của món; **Công thức** — phần chi tiết của Món ăn (số suất, nguyên liệu, cách làm, thời gian). Công thức dùng chung cho mọi Người dùng.
+- **Nguyên liệu chính / Gia vị** — mỗi nguyên liệu trong Công thức thuộc một trong hai loại; Danh sách đi chợ chỉ tự sinh nguyên liệu chính. Lượng có thể là "vừa đủ" (không kèm số).
+- **Thực đơn** — kế hoạch bữa ăn theo tuần, theo ngày và bữa (trưa/tối/phụ; không có bữa sáng); một bữa chứa nhiều Công thức. Thuộc cá nhân hoặc một Phòng.
+- **Danh sách đi chợ** — nguyên liệu cần mua của một tuần, sinh từ Thực đơn đã duyệt, có thể sửa tay.
+- **Phòng (Nấu cùng nhau)** — nhóm Người dùng cùng dùng Thực đơn và Danh sách đi chợ; có một chủ phòng.
+- **Mức calo khuyến nghị** — năng lượng một ngày của một người lớn, tự nhập hoặc do app tính; chỉ để tham khảo.
 - **Ghi chú** — văn bản markdown của người dùng, có thể ghim và gắn thẻ.
 - **Câu nói hay** — một câu trích dẫn được lưu, có thể đánh dấu yêu thích.
 
 ## 4. Tính năng
 
 ### 4.1 Tài khoản
-**Mô tả:** Website nhiều người dùng, đăng nhập bằng email và mật khẩu. Mọi dữ liệu thuộc về đúng một Người dùng.
+**Mô tả:** Website nhiều người dùng, đăng nhập bằng email và mật khẩu. Dữ liệu mặc định thuộc về đúng một Người dùng; ngoại lệ khai ở FR-2.
 
 #### FR-1: Đăng ký và đăng nhập
 Người dùng có thể đăng ký, đăng nhập và đăng xuất bằng email + mật khẩu.
@@ -107,10 +112,13 @@ Người dùng có thể đăng ký, đăng nhập và đăng xuất bằng emai
 - Đăng nhập sai báo lỗi rõ ràng, không tiết lộ email có tồn tại hay không.
 
 #### FR-2: Cách ly dữ liệu
-Người dùng chỉ đọc/ghi được dữ liệu của chính mình.
+Người dùng chỉ đọc/ghi được dữ liệu của chính mình, trừ hai loại được khai rõ: **dùng chung** (Công thức: mọi người đã đăng nhập đọc được, chỉ người tạo sửa) và **chia sẻ trong Phòng** (Thực đơn và Danh sách đi chợ của Phòng, mức calo khuyến nghị của thành viên). Mọi loại khác là **riêng tư**.
 
 **Hệ quả:**
-- Với hai tài khoản A và B, không truy vấn hay đường dẫn nào của A trả về bản ghi của B (kể cả khi đoán id).
+- Với hai tài khoản A và B không cùng phòng, không truy vấn hay đường dẫn nào của A trả về bản ghi riêng tư hoặc của phòng của B (kể cả khi đoán id).
+- B không sửa, xóa được Công thức do A tạo.
+- Người đã rời phòng hoặc ngoài phòng không đọc, ghi được dữ liệu của phòng (việc thành viên rời phòng còn giữ Thực đơn hay không là điểm chờ quyết ở FR-48).
+- Dữ liệu sức khỏe (chiều cao, cân nặng, tuổi, giới tính, mức vận động, dị ứng, kiêng ăn) không chia sẻ với ai trong app.
 
 #### FR-3: Hồ sơ và cài đặt
 Người dùng có thể đổi tên hiển thị, múi giờ (mặc định Asia/Ho_Chi_Minh) và giao diện sáng/tối.
@@ -125,7 +133,7 @@ Hiển thị lời chào theo giờ trong ngày và ngày đầy đủ bằng ti
 Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:
 - Thu chi: tổng chi / Ngân sách tháng + thanh tiến độ; thu nhập tháng.
 - Thói quen: giờ Học tập tuần này / mục tiêu; số sách đã đọc / mục tiêu năm.
-- Thực đơn: bữa tối hôm nay; số món đi chợ đã mua / tổng.
+- Thực đơn: các món bữa tối hôm nay; số món đi chợ đã mua / tổng.
 - Ghi chú: số ghi chú; số Câu nói hay yêu thích.
 
 **Hệ quả:**
@@ -232,16 +240,87 @@ Thêm Ghi chép cho Thói quen hoặc cho một Mục theo dõi (Bài tập/Cu�
 Lưu trữ (ẩn) Thói quen không còn dùng mà vẫn giữ lịch sử.
 
 ### 4.7 Thực đơn
-**Mô tả:** Lên kế hoạch ăn tuần và danh sách đi chợ. Thực hiện UJ-4.
+**Mô tả:** Công thức dùng chung, thực đơn tuần, danh sách đi chợ và nấu cùng nhau. Tạo Công thức và lập Thực đơn tuần là hai việc tách biệt. Thực hiện UJ-4. FR-43…48 được thêm ngày 2026-11-30; thứ tự làm và điểm chờ quyết ở `epics.md`.
 
 #### FR-34: Công thức
-Tạo, sửa, xóa Công thức (tên, nguyên liệu kèm số lượng/đơn vị, cách làm, thời gian nấu, thẻ).
+Tạo, xem, sửa, xóa Công thức: tên Món ăn, số suất, nguyên liệu (tên, số lượng, đơn vị; loại chính hoặc gia vị), cách làm, thời gian nấu, thời gian đứng bếp, mức Nhanh/Vừa/Cầu kỳ, loại món, nhãn "Để dành được" hoặc "Nên ăn ngay", thẻ. Có trang chi tiết riêng và lọc theo thẻ.
+
+**Hệ quả:**
+- Lượng "vừa đủ" (không số) được chấp nhận, kể cả khi người dùng nhập tay.
+- Mọi người đã đăng nhập xem được; chỉ người tạo sửa; người khác tạo bản sao.
+- Công thức đang nằm trong một Thực đơn thì chỉ ẩn khỏi thư viện, không xóa hẳn.
+- Công thức trùng link nguồn bị phát hiện trước khi lưu; có cách ẩn nội dung sai hoặc rác.
+- Công thức không đổi theo số người; app nhân lượng khi lập Thực đơn. Số suất lấy theo nguồn; nguồn không ghi thì người dùng nhập khi lưu.
 
 #### FR-35: Thực đơn tuần
-Gán Công thức hoặc văn bản tự do vào ô (ngày × bữa); đánh dấu đã ăn; xem hôm nay/tuần.
+Lập Thực đơn tuần từ Công thức đã lưu, theo hai phương án:
+- **Phức tạp:** nấu bữa nào ăn xong bữa đó.
+- **Đơn giản:** bữa trưa và tối dùng chung món, nấu một lần. Chọn **nấu tối** (ăn tối hôm đó và trưa hôm sau) hoặc **nấu sáng** (ăn trưa và tối cùng ngày). Cuối tuần mặc định như Phức tạp, đổi được. Món "Nên ăn ngay" (canh rau lá, rau xào, món cần giòn) chỉ xếp vào bữa ăn ngay sau khi nấu; app gợi ý rau "Để dành được" cho hộp trưa.
+
+**Hệ quả:**
+- Nhãn "Để dành được" hoặc "Nên ăn ngay" chỉ để xếp món, không bảo đảm an toàn; lời khuyên bảo quản phải kiểm nguồn trước khi đưa vào app.
+- Một bữa chứa nhiều Công thức, theo khuôn bữa (ví dụ mặn + canh + cơm, hoặc một món). Không có văn bản tự do, không có bữa sáng.
+- Người dùng nhập số người; số suất mỗi lần nấu chỉnh được (phương án Đơn giản: số người × số bữa dùng chung).
+- Thứ Hai–Sáu ưu tiên món Nhanh, cuối tuần cho phép Cầu kỳ; người dùng đổi được ngày bận hoặc rảnh.
+- Tránh trùng món trong tuần; món kèm cơ bản (cơm) được lặp, cặp bữa dùng chung không tính là trùng. Không đủ món thì báo chỗ phải lặp và mời thêm Công thức.
+- Chỉ sau khi lọc dị ứng, kiêng ăn mà không còn món nào mới yêu cầu quay lại bước tạo Công thức.
+- Thực đơn có trạng thái nháp và đã duyệt; xem được hôm nay và cả tuần.
 
 #### FR-36: Danh sách đi chợ
-Tự sinh nguyên liệu từ Thực đơn của tuần, gộp trùng, cho sửa tay/thêm/xóa và tick đã mua; Buổi đi chợ hiện trên Lịch.
+Sinh từ Thực đơn đã duyệt: nhân lượng theo (số suất cần nấu ÷ số suất của Công thức), gộp theo tên và đơn vị; cho sửa tay, thêm, xóa, tick đã mua; Buổi đi chợ hiện trên Lịch.
+
+**Hệ quả:**
+- Chỉ tự sinh nguyên liệu chính; gia vị không vào danh sách (vẫn thêm tay được).
+- Nguyên liệu chính "vừa đủ" hiện tên, không có số. Đơn vị đếm làm tròn lên. Khác đơn vị mà không đổi được thì để riêng.
+- Sửa Thực đơn sau khi duyệt thì duyệt lại; mục đã mua và thêm tay được giữ, phần còn thiếu được hiện.
+
+#### FR-43: Lấy Công thức từ link hoặc tệp
+Người dùng dán link; app lấy thông tin thành bản nháp Công thức. Link lỗi thì nhận ảnh, HTML, Markdown hoặc văn bản.
+
+**Hệ quả:**
+- Người dùng kiểm tra bản nháp rồi mới lưu; link nguồn được giữ.
+- HTML tải lên không được chạy hay hiển thị nguyên trạng.
+- App và AI không tự sáng tác Công thức.
+- Bản quyền: người dùng quyết định tạm bỏ qua vì app phi thương mại; phải xem lại trước khi mở cho người ngoài.
+
+#### FR-44: Ước tính calo
+Code tính calo từ nguyên liệu và bảng dinh dưỡng; nguồn có ghi calo thì ưu tiên và ghi rõ là từ nguồn.
+
+**Hệ quả:**
+- App chỉ hiện tổng (món, bữa, ngày, tuần), ghi là ước tính; không chia phần theo người.
+- Gia vị có số vẫn được tính. Nguyên liệu "vừa đủ" hoặc chưa khớp bảng được nêu là chưa tính; cảnh báo khi "vừa đủ" là dầu, mỡ hoặc đường.
+- Calo là thông số tham khảo. Mục tiêu các bữa trong Thực đơn của một ngày là 80% mức khuyến nghị (20% dành cho bữa sáng không lên thực đơn); lệch trong khoảng 90–110% mục tiêu là đạt. Ngoài khoảng chỉ ghi chú, không chặn duyệt. Tổng còn thiếu thì ghi chưa đủ dữ liệu để so.
+- Trong Phòng, mục tiêu là tổng mức khuyến nghị của các thành viên × 80%, so với tổng calo của ngày theo số suất.
+
+#### FR-45: Hồ sơ sức khỏe và mức calo khuyến nghị
+Người lớn tự nhập mức calo, hoặc để app tính theo Mifflin–St Jeor từ chiều cao, cân nặng, tuổi, giới tính và mức vận động.
+
+**Hệ quả:**
+- Không gợi ý mức calo cho trẻ em, phụ nữ mang thai, người có bệnh nền.
+- Dữ liệu sức khỏe riêng tư; trong Phòng chỉ mức calo khuyến nghị được chia sẻ.
+
+#### FR-46: AI gợi ý tên món
+Người dùng mô tả mục tiêu và nguyên liệu; AI tư vấn **tên món** để người dùng tự tìm Công thức (FR-43).
+
+**Hệ quả:**
+- Gọi là "gợi ý món theo mục tiêu", không phải tư vấn sức khỏe; không chẩn đoán, điều trị.
+- AI chỉ nhận dữ liệu cần cho gợi ý, không nhận tên hay email; màn hình báo dữ liệu nào được gửi.
+
+#### FR-47: AI lập bản nháp thực đơn
+AI đề xuất bản nháp Thực đơn tuần chỉ từ Công thức đã lưu, theo ràng buộc của FR-35 và mục tiêu calo của FR-44.
+
+**Hệ quả:**
+- Code loại mọi món không có trong danh sách Công thức được gửi; người dùng chỉnh rồi mới duyệt.
+- Cùng quy tắc dữ liệu gửi đi như FR-46.
+
+#### FR-48: Nấu cùng nhau
+Người dùng chia sẻ Thực đơn qua Phòng. Chủ phòng quản lý Phòng; Thực đơn thuộc về các thành viên, gắn với hồ sơ người dùng của từng người.
+
+**Hệ quả:**
+- Mọi thành viên xem, sửa Thực đơn và đi chợ như nhau.
+- "Để mình mua" hiện tên người nhận trước bước "Đã mua".
+- Mất mạng vẫn chặn ghi.
+- Chờ quyết: quyền cụ thể của chủ phòng; thành viên rời phòng còn giữ Thực đơn không.
 
 ### 4.8 Ghi chú
 **Mô tả:** Ghi chú markdown và Câu nói hay. Thực hiện UJ-6.
@@ -261,33 +340,34 @@ Lưu Câu nói hay (nội dung, nguồn), đánh dấu yêu thích, hiển thị
 Nút "+" hiển thị ở mọi Khu vực; mở lựa chọn thêm Việc, Sự kiện, Giao dịch, Bản ghi thói quen, Ghi chú mà không rời trang hiện tại.
 
 #### FR-41: Tìm kiếm chung
-Một ô tìm kiếm trả kết quả từ Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách.
+Một ô tìm kiếm trả kết quả từ Ghi chú, Việc, Sự kiện, Giao dịch, Công thức (thư viện chung, trừ công thức đã ẩn), Cuốn sách.
 
 #### FR-42: Xuất dữ liệu
-Người dùng tải về toàn bộ dữ liệu của mình dưới dạng JSON.
+Người dùng tải về toàn bộ dữ liệu của mình dưới dạng JSON. Với Thực đơn: gồm Công thức do chính họ tạo, hồ sơ sức khỏe của họ, Thực đơn cá nhân và Thực đơn của Phòng họ đang tham gia; không gồm dữ liệu sức khỏe của người khác.
 
 ## 5. Phi mục tiêu (Non-Goals)
 - Không phải nền tảng plugin hay mini-app độc lập; chỉ là một website nhiều khu vực.
 - Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến.
 - Không kết nối ngân hàng, không tự đồng bộ giao dịch từ bên ngoài.
-- Không chia sẻ/cộng tác dữ liệu giữa người dùng.
+- Không chia sẻ/cộng tác dữ liệu giữa người dùng, trừ Công thức dùng chung và Nấu cùng nhau (FR-2, FR-48).
+- Không tư vấn y tế; AI không tự sáng tác Công thức.
 - Không gợi ý đầu tư hay tư vấn tài chính.
 
 ## 6. Phạm vi MVP
 
 ### 6.1 Trong phạm vi
-Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13–17); Thu chi & hóa đơn (FR-18–25); Thói quen (FR-26–33); Thực đơn (FR-34–36); Ghi chú (FR-37–39); chức năng toàn cục (FR-40–42). Giao hàng theo các epic trong `epics.md`.
+Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13–17); Thu chi & hóa đơn (FR-18–25); Thói quen (FR-26–33); Thực đơn (FR-34–36, FR-43–48); Ghi chú (FR-37–39); chức năng toàn cục (FR-40–42). Giao hàng theo các epic trong `epics.md`.
 
 ### 6.2 Ngoài phạm vi MVP
 - Social, Travel, Writing, Speaking, Wishlist — để v2 nếu cần.
-- Đăng nhập Google, thông báo nhắc việc, nhập dữ liệu từ Notion, chia sẻ — v2.
+- Đăng nhập Google, thông báo nhắc việc, nhập dữ liệu từ Notion, chia sẻ ngoài phạm vi FR-48 — v2.
 - Sửa một lần lặp riêng lẻ của Sự kiện lặp — v2.
 
 ## 7. Cross-Cutting NFR
 
 - **NFR-1 Mobile-first:** mọi chức năng dùng được trọn vẹn ở 375px; vùng chạm ≥ 44px; không phụ thuộc hover.
 - **NFR-2 Hiệu năng:** Dashboard hiển thị nội dung có nghĩa ≤ 2,5 giây (LCP) trên 4G; tick/ghi nhanh phản hồi thấy được ≤ 100ms (cập nhật lạc quan).
-- **NFR-3 Bảo mật:** mọi truy vấn lọc theo `userId` từ phiên đăng nhập; mật khẩu băm; đầu vào kiểm tra bằng Zod; cookie phiên `HttpOnly`, `Secure`, `SameSite`.
+- **NFR-3 Bảo mật:** mọi truy vấn kiểm quyền theo `userId` từ phiên đăng nhập (lọc theo chủ sở hữu; ngoại lệ dùng chung và theo Phòng ở FR-2); dữ liệu gửi dịch vụ AI chỉ gồm phần cần thiết; mật khẩu băm; đầu vào kiểm tra bằng Zod; cookie phiên `HttpOnly`, `Secure`, `SameSite`.
 - **NFR-4 Trợ năng:** tương phản WCAG 2.1 AA; thao tác bàn phím cho lịch và hộp kiểm; nhãn cho trình đọc màn hình.
 - **NFR-5 Tiếng Việt:** toàn bộ giao diện tiếng Việt có dấu; font hỗ trợ đầy đủ dấu; chuỗi văn bản tách khỏi code để mở rộng ngôn ngữ sau.
 - **NFR-6 Thời gian và tiền:** thời gian lưu UTC, hiển thị theo múi giờ người dùng; tiền là số nguyên VND.
@@ -314,6 +394,7 @@ Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13�
 3. Ví có cần chuyển tiền giữa các ví (loại `transfer`) trong MVP không?
 4. Có cần nhập dữ liệu từ Notion hiện có (CSV) không?
 5. Nơi deploy và tên miền chính thức.
+6. Các điểm chờ quyết của Thực đơn: xem mục "Chờ quyết" của Epic 5 trong `epics.md`.
 
 ## 10. Chỉ mục giả định
 - `[ASSUMPTION]` Tuần bắt đầu thứ Hai, múi giờ mặc định Asia/Ho_Chi_Minh — mục 3 (Kỳ) và FR-28.

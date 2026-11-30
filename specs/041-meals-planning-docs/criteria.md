@@ -1,0 +1,6 @@
+- Mọi quyết định ở mục 6 có trong PRD hoặc epics; điểm chờ quyết có danh sách, gắn story.
+- Không còn câu trong PRD, kiến trúc, data-model, UX, hiến chương cấm điều đã chốt.
+- Quy tắc dữ liệu nêu rõ bảng dùng chung, bảng chia sẻ và mặc định riêng tư.
+- FR-1…42 và story cũ giữ số; FR-43…48 có story và nằm trong bảng phủ; `features.md` khớp.
+- Hiến chương lên 1.4.0, ngày sửa và nhật ký được ghi.
+- `validate.py` và `registry.py check` đạt; không đổi mã nguồn.

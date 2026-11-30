@@ -1,6 +1,6 @@
 # Life Manager Constitution
 
-> Viết bằng tiếng Việt. Nguồn: `_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md` (AD-1…10) và quy trình task trong `docs/quy-trinh-task.md`. Khi mâu thuẫn, ARCHITECTURE-SPINE.md thắng.
+> Viết bằng tiếng Việt. Nguồn: `_bmad-output/planning-artifacts/architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md` (AD-1…11) và quy trình task trong `docs/quy-trinh-task.md`. Khi mâu thuẫn, ARCHITECTURE-SPINE.md thắng.
 
 ## Core Principles
 
@@ -30,7 +30,8 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 
 ## Ràng buộc kỹ thuật (từ ARCHITECTURE-SPINE.md)
 
-- **AD-1** mọi truy cập dữ liệu qua `requireUser()` và lọc `user_id`; cấm `db.select()` ngoài `queries.ts`/`actions.ts`; có test cách ly hai người dùng.
+- **AD-1** mọi truy cập dữ liệu qua `requireUser()` và kiểm quyền; mặc định riêng tư (lọc `user_id`); chỉ Công thức được dùng chung (người tạo mới được sửa) và dữ liệu Phòng Nấu cùng nhau được chia sẻ cho thành viên, đúng danh sách bảng ở ARCHITECTURE-SPINE.md; cấm `db.select()` ngoài `queries.ts`/`actions.ts`; có test cách ly hai người dùng.
+- **AD-11** gọi AI chỉ từ máy chủ, gửi dữ liệu tối thiểu, kiểm kết quả trước khi dùng; nội dung web và tệp tải lên là dữ liệu không tin cậy.
 - **AD-2** Server Components + Server Actions là mặc định; Zod kiểm đầu vào; Client Component chỉ cho tương tác.
 - **AD-3** tiền là số nguyên VND (`bigint`), không số thực, hiển thị qua `lib/money.ts`.
 - **AD-4** thời điểm lưu UTC; "ngày" theo múi giờ người dùng (mặc định Asia/Ho_Chi_Minh); tuần bắt đầu thứ Hai; logic nhận `now` làm tham số.
@@ -53,4 +54,4 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 
 Hiến chương này ưu tiên hơn thói quen cá nhân của agent. Sửa đổi cần Kyle (người dùng) đồng ý, ghi nhật ký và tăng phiên bản. `AGENTS.md` chỉ chứa quy ước tổng quát, bảng tóm tắt agent và con trỏ; mô tả chi tiết từng agent nằm trong `agents/`.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-26
+**Version**: 1.4.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-30

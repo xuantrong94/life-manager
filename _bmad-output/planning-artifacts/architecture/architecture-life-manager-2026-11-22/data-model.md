@@ -2,7 +2,7 @@
 title: Life Manager — Mô hình dữ liệu
 status: draft
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-30
 companion_of: ARCHITECTURE-SPINE.md
 ---
 
@@ -10,7 +10,7 @@ companion_of: ARCHITECTURE-SPINE.md
 
 Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). Quy ước chung (AD-1, AD-3, AD-4, AD-9):
 
-- Mọi bảng nghiệp vụ có: `id uuid pk`, `user_id` (fk → `users.id`, `on delete cascade`, **not null**), `created_at timestamptz`, `updated_at timestamptz`. Mọi chỉ mục bắt đầu bằng `user_id`.
+- Mọi bảng nghiệp vụ có: `id uuid pk`, `user_id` (fk → `users.id`, `on delete cascade`, **not null**), `created_at timestamptz`, `updated_at timestamptz`. Mọi chỉ mục bắt đầu bằng `user_id`. Ngoại lệ cho bảng dùng chung và theo Phòng (AD-1) ghi ở mục 6.
 - Tiền: `bigint` (đồng). Ngày: `date`. Thời điểm: `timestamptz` (UTC).
 - Tên cột dưới đây là `snake_case` trong DB.
 
@@ -61,12 +61,18 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 - **`habit_notes`**: habit_id fk, item_id fk null, content text.
 - Chuỗi ngày và tiến độ kỳ tính từ `habit_logs` bằng hàm thuần (AD-6), không lưu sẵn.
 
-## 6. Thực đơn (FR-34..36)
+## 6. Thực đơn (FR-34..36, FR-43..48)
 
-- **`meal_recipes`**: name, ingredients jsonb (`[{name, qty, unit}]`), steps text, minutes int null, tags text[].
-- **`meal_plans`**: date date, slot (`breakfast\|lunch\|dinner\|snack`), recipe_id fk null, free_text text null, done bool. Unique `(user_id, date, slot)`. Check: `recipe_id` hoặc `free_text` phải có.
-- **`meal_shopping_items`**: week_start date, name, qty numeric null, unit text null, bought bool, source (`generated\|manual`).
-- Danh sách đi chợ sinh từ `meal_plans.recipe.ingredients` của tuần, gộp theo `(name chuẩn hóa, unit)`; mục `manual` không bị ghi đè khi sinh lại.
+Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể chốt trong task của từng story. Loại truy cập theo AD-1.
+
+- **`meal_recipes`** *(dùng chung; `user_id` là người tạo)*: name, servings int, ingredients jsonb (`[{name, qty null, unit, to_taste bool, kind: main|seasoning}]`), steps text, total_minutes int null, active_minutes int null, effort (`quick|medium|elaborate`), dish_type (`starch|savory|soup|vegetable|one_bowl|snack`), keeps (`keeps|eat_fresh`), tags text[], source_url text null (chống trùng theo link đã chuẩn hóa), source_kcal int null, copied_from_id fk null, hidden_at null. Cách cascade khi xóa người tạo phải giữ được công thức đang có người dùng (chốt ở Story 5.1).
+- **`meal_plans`** *(riêng tư, hoặc theo Phòng khi có `room_id`)*: week_start date, room_id fk null, mode (`simple|complex`), cook_time (`evening|morning` null, chỉ khi simple), people int, status (`draft|approved`), approved_at null. Một tuần một thực đơn cho mỗi người (không phòng) hoặc mỗi Phòng. Cách gắn Thực đơn của Phòng với hồ sơ từng thành viên là qua `meal_room_members`.
+- **`meal_plan_items`**: plan_id fk, date date, slot (`lunch|dinner|snack`), recipe_id fk **not null**, servings, cook_group null (các bữa nấu chung một lần). Nhiều món mỗi (ngày, bữa). Phương án Đơn giản nấu tối cần nối bữa trưa thứ Hai với tối Chủ nhật tuần trước.
+- **`meal_shopping_items`**: plan_id fk, name, qty numeric null, unit text null, to_taste bool, source (`generated|manual`), claimed_by fk users null, bought bool.
+- **`meal_rooms`** *(theo Phòng)*: name, `user_id` là chủ phòng. **`meal_room_members`**: room_id fk, user_id, unique `(room_id, user_id)`.
+- **`meal_health_profiles`** *(riêng tư)*: height_cm, weight_kg, age, sex, activity_level, allergies, diet_restrictions, target_kcal, target_source (`manual|computed`). Truy vấn trong Phòng chỉ trả `target_kcal`.
+- Bảng dinh dưỡng và bảng đổi đơn vị: chờ quyết (Story 5.8).
+- Danh sách đi chợ sinh từ Thực đơn đã duyệt: chỉ nguyên liệu `main`, nhân theo `servings` bữa ÷ `servings` công thức, gộp theo `(name chuẩn hóa, unit)`; mục `manual` và mục đã mua không bị ghi đè khi sinh lại.
 
 ## 7. Ghi chú (FR-37..39)
 
@@ -77,7 +83,7 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 
 ## 8. Tìm kiếm & xuất dữ liệu (FR-41, FR-42)
 
-Không có bảng riêng. Tìm kiếm chung gọi `search` của từng feature (Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách) và gộp kết quả. Xuất JSON gom mọi bảng ở các mục 2–7 theo `user_id` thành một tệp.
+Không có bảng riêng. Tìm kiếm chung gọi `search` của từng feature (Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách) và gộp kết quả. Công thức được tìm trong thư viện chung, trừ bản đã ẩn. Xuất JSON gom các bảng ở các mục 2–7 theo `user_id` thành một tệp; phần Thực đơn theo phạm vi của FR-42.
 
 ## 9. Quan hệ tóm tắt
 
@@ -96,6 +102,13 @@ erDiagram
   habits ||--o{ habit_items : tracks
   habits ||--o{ habit_notes : annotates
   habit_items ||--o{ habit_notes : annotates
-  meal_recipes ||--o{ meal_plans : used_in
+  users ||--o{ meal_recipes : creates
+  users ||--o| meal_health_profiles : has
+  meal_rooms ||--o{ meal_room_members : has
+  users ||--o{ meal_room_members : joins
+  meal_rooms ||--o{ meal_plans : shares
+  meal_plans ||--o{ meal_plan_items : contains
+  meal_recipes ||--o{ meal_plan_items : used_in
+  meal_plans ||--o{ meal_shopping_items : generates
   notes ||--o{ note_tags : tagged
 ```

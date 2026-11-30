@@ -1,0 +1,6 @@
+- [ ] PRD: từ điển, UJ-4, FR-2, FR-34…36, FR-43…48, Non-Goals, phạm vi, NFR-3, FR-5, FR-41, FR-42
+- [ ] epics.md: Epic 5, thứ tự làm, hai bảng phủ, danh sách chờ quyết
+- [ ] ARCHITECTURE-SPINE AD-1 và hiến chương 1.4.0
+- [ ] data-model: mục 6, 8, ERD
+- [ ] EXPERIENCE: /meals, tương tác và flow Thực đơn
+- [ ] Rà mâu thuẫn còn sót; validate.py, registry.py check, sync-features đạt

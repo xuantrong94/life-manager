@@ -3,7 +3,7 @@ name: Life Manager
 type: experience-spine
 status: draft
 created: 2026-11-22
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 
 # Life Manager — Experience Spine
@@ -27,7 +27,7 @@ Các **Khu vực** (mỗi khu vực là một trang):
 /todo             To-do
 /finance          Thu chi & hóa đơn   (tab: Tổng quan · Giao dịch · Ngân sách · Hóa đơn · Tiết kiệm)
 /habits           Thói quen           (Hôm nay · Danh sách · Chi tiết · Kệ sách · Bài tập)
-/meals            Thực đơn            (Tuần · Công thức · Đi chợ)
+/meals            Thực đơn            (Tuần · Công thức · Đi chợ · Chi tiết công thức · Nấu cùng nhau)
 /notes            Ghi chú             (Ghi chú · Câu nói hay)
 /search           Tìm kiếm chung
 /settings         Hồ sơ, giao diện, xuất dữ liệu
@@ -104,7 +104,7 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 | Dashboard | Lời chào → To-do hôm nay → Thẻ → Lịch (xếp dọc) | Thẻ → hai cột Lịch/To-do | Thẻ → Lịch (trái, rộng) + To-do (phải) |
 | Lịch | Lưới tháng chấm màu + danh sách ngày bên dưới | Lưới tháng nhãn ngắn | Lưới tháng nhãn đầy đủ |
 | Biểu mẫu | Bottom sheet | Bottom sheet/hộp thoại | Hộp thoại |
-| Thực đơn tuần | Chọn ngày (dải 7 ngày), danh sách 3 bữa | Lưới 7×3 cuộn ngang | Lưới 7×3 |
+| Thực đơn tuần | Chọn ngày (dải 7 ngày), danh sách bữa trưa, tối, phụ; mỗi bữa nhiều món | Lưới 7 ngày cuộn ngang | Lưới 7 ngày |
 
 ## Inspiration & Anti-patterns
 
@@ -127,5 +127,6 @@ Từ bất kỳ trang, chạm "+" → "Giao dịch". Bàn phím số mở sẵn,
 ### Flow 4 — Học 30 phút (UJ-3)
 Thói quen → "Hôm nay" → hàng "Học tập · 0,5/10 giờ" → chạm "+30 phút". Thanh tiến độ tuần và chuỗi ngày cập nhật; Việc "Học tập" trong To-do tự đánh dấu xong.
 
-### Flow 5 — Đi chợ (UJ-4)
-Thực đơn → Tuần → chạm ô "Tối thứ Ba" → "Chọn công thức" → chọn "Thịt ba chỉ kho trứng cút". Sau khi xếp đủ tuần, tab Đi chợ hiện nguyên liệu đã gộp trùng; Mai tick dần khi mua. Thẻ Dashboard "đi chợ 6/22 món".
+### Flow 5 — Thực đơn và đi chợ (UJ-4)
+Thực đơn → Công thức → "Chưa biết nấu gì?" → mô tả mục tiêu và nguyên liệu (màn hình ghi rõ dữ liệu sẽ gửi cho AI) → chọn một tên món → tự tìm công thức, dán link → kiểm tra bản nháp → Lưu. Sang Tuần → chọn phương án Đơn giản hoặc Phức tạp, số người, khuôn bữa, ngày bận → chạm ô "Tối thứ Ba" → "Chọn công thức" (thêm được nhiều món) hoặc nhờ AI lập bản nháp → chỉnh → "Duyệt thực đơn". Tab Đi chợ hiện nguyên liệu chính đã gộp. Trong phòng Nấu cùng nhau, Mai bấm "Để mình mua" rồi "Đã mua"; người cùng phòng thấy tên Mai khi tải lại. Thẻ Dashboard "đi chợ 6/22 món".
+**Cao trào:** hai người đi chợ mà không mua trùng. **Biên:** link lỗi → gửi ảnh, HTML, Markdown hoặc văn bản; AI lỗi hoặc hết lượt → giữ dữ liệu đã nhập, cho thử lại hoặc làm tay; calo lệch khoảng tham khảo → chỉ ghi chú; không còn món sau khi lọc dị ứng, kiêng ăn → mời tạo Công thức; mất mạng → chặn ghi.

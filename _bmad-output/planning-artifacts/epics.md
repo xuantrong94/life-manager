@@ -24,7 +24,7 @@ inputs:
 ### Yêu cầu từ kiến trúc (AR)
 - **AR1** Next.js 16 App Router, TypeScript strict, Tailwind v4 + shadcn/ui, pnpm, Vitest, Playwright, lint; cấu trúc thư mục theo Structural Seed; font Be Vietnam Pro qua `next/font`; ghi phiên bản thật vào mục Stack.
 - **AR2** PostgreSQL 17 local bằng Docker Compose; Drizzle + drizzle-kit; `.env.example` không chứa bí mật; production Vercel + Neon.
-- **AR3** (AD-1) Mọi truy cập dữ liệu qua `requireUser()` và lọc `user_id`; cấm `db.select()` ngoài `queries.ts`/`actions.ts`; test cách ly hai người dùng cho mọi feature.
+- **AR3** (AD-1) Mọi truy cập dữ liệu qua `requireUser()` và kiểm quyền: mặc định lọc `user_id`; ngoại lệ chỉ cho dữ liệu dùng chung và dữ liệu theo Phòng khai ở AD-1; cấm `db.select()` ngoài `queries.ts`/`actions.ts`; test cách ly hai người dùng cho mọi feature.
 - **AR4** (AD-2) Đọc ở Server Component, ghi bằng Server Action kiểm Zod, trả `{ ok: true, data } | { ok: false, error: { code, message } }` với `message` tiếng Việt.
 - **AR5** (AD-3) Tiền là số nguyên VND (`bigint`), hiển thị qua `lib/money.ts`.
 - **AR6** (AD-4) Thời điểm lưu UTC, "ngày" theo múi giờ người dùng (mặc định Asia/Ho_Chi_Minh) qua `lib/dates.ts`, tuần bắt đầu thứ Hai, logic nhận `now` làm tham số.
@@ -48,7 +48,7 @@ inputs:
 - **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng (tiêu chí: EXPERIENCE.md, mục "Skeleton"); rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + toast, giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
 - **UX-DR11** Tương tác: tick lạc quan; menu "+" 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mặc định ngày hôm nay/ngày đang xem; lịch điện thoại chạm ngày → danh sách ngày nửa dưới; kéo thả chỉ desktop và có cách thay thế trên điện thoại; tự lưu Ghi chú sau 800ms kèm "Đã lưu".
 - **UX-DR12** Trợ năng: tương phản ≥ 4.5:1 hai chế độ; vùng chạm ≥ 44×44px, khoảng cách ≥ 8px; bàn phím (lưới lịch mũi tên + Enter, hộp kiểm Space); `aria-label` cho nút biểu tượng; tôn trọng `prefers-reduced-motion`; bố cục không vỡ ở chữ 200%.
-- **UX-DR13** Responsive: thẻ tổng quan 2/3/5 cột; Dashboard điện thoại (lời chào → To-do → Thẻ → Lịch), tablet (Thẻ → Lịch/To-do hai cột), desktop (Thẻ → Lịch trái + To-do phải); Lịch điện thoại chấm màu + danh sách ngày; Thực đơn tuần điện thoại là dải 7 ngày + danh sách 3 bữa.
+- **UX-DR13** Responsive: thẻ tổng quan 2/3/5 cột; Dashboard điện thoại (lời chào → To-do → Thẻ → Lịch), tablet (Thẻ → Lịch/To-do hai cột), desktop (Thẻ → Lịch trái + To-do phải); Lịch điện thoại chấm màu + danh sách ngày; Thực đơn tuần điện thoại là dải 7 ngày + danh sách bữa trưa, tối, phụ.
 - **UX-DR14** Giọng điệu tiếng Việt thân thiện ("bạn"), lỗi nói rõ việc cần làm tiếp, không đổ lỗi, không ngôn ngữ ép buộc; không popup chào mừng, không bảng cuộn ngang, không streak gây áp lực.
 
 ## Bản đồ phủ yêu cầu
@@ -76,6 +76,9 @@ inputs:
 | FR-19 | 3.1 | FR-40 | 6.5 |
 | FR-20 | 3.4 | FR-41 | 6.6 |
 | FR-21 | 3.3 | FR-42 | 6.7 |
+| FR-43 | 5.7 | FR-44 | 5.8 |
+| FR-45 | 5.9 | FR-46 | 5.10 |
+| FR-47 | 5.11 | FR-48 | 5.12 |
 
 ## Bản đồ phủ NFR, AR và UX-DR
 
@@ -311,23 +314,37 @@ Là người dùng, tôi thấy thói quen hôm nay và hạn bài tập ở To-
 ---
 
 ## Epic 5 — Thực đơn và Ghi chú
-**Mục tiêu:** lên kế hoạch ăn trong tuần và lưu ghi chú. **Phụ thuộc:** Epic 1; Story 5.3 cần Epic 2.
+**Mục tiêu:** có thư viện Công thức dùng chung, lên Thực đơn tuần, đi chợ (kể cả nấu chung) và lưu ghi chú. **Phụ thuộc:** Epic 1; Story 5.3 cần Epic 2.
+
+**Thứ tự làm phần Thực đơn (đề xuất, đổi ngày 2026-11-30):** 5.1 → 5.7 → 5.8 → 5.9 → 5.10 → 5.2 → 5.11 → 5.3 → 5.12. Số story không phải thứ tự làm. Story 5.4–5.6 (Ghi chú) không nằm trong chuỗi này. Trước Epic 6 vẫn phải xong cả Epic 5.
+
+**Chờ quyết (chốt trong phỏng vấn trước khi làm story):**
+- 5.1: ai được ẩn Công thức sai hoặc rác.
+- 5.7: lấy dữ liệu từ link có khả thi không (thử 2026-11-30 chưa tới được trang công thức nào: Điện máy XANH trả 403, `www.cooky.vn` lỗi chứng chỉ, Bếp Gia Đình và Cookpad cấm bot của Anthropic); điều khoản từng trang khi app đọc hoặc gửi nội dung cho AI; kết quả thử Claude Haiku 5.5 với mẫu thật (tiếng Việt, ảnh).
+- 5.7, 5.10, 5.11: giới hạn lượt gọi AI mỗi người và chi phí.
+- 5.8: bảng dinh dưỡng và bảng đổi đơn vị.
+- 5.9, 5.10: dữ liệu sức khỏe nào gửi AI; quy định bảo vệ dữ liệu cá nhân.
+- 5.12: quyền cụ thể của chủ phòng (mời, xóa thành viên, xóa phòng, chuyển quyền); thành viên rời phòng còn giữ Thực đơn không.
 
 ### Story 5.1 — Công thức *(FR-34)*
-Là người dùng, tôi lưu công thức nấu ăn để dùng lại. *Bảng/migration: `meal_recipes`.*
-- **Cho** biểu mẫu Công thức, **khi** nhập tên, nguyên liệu (số lượng, đơn vị), cách làm, thời gian nấu, thẻ, **thì** lưu vào `meal_recipes`.
-- **Cho** một Công thức, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác.
+Là người dùng, tôi tự nhập Công thức vào thư viện chung để mình và người khác dùng lại. *Bảng/migration: `meal_recipes`.*
+- **Cho** biểu mẫu Công thức, **khi** nhập đủ các trường của FR-34 (kể cả lượng "vừa đủ", loại nguyên liệu chính hoặc gia vị), **thì** lưu vào `meal_recipes`.
+- **Cho** hai tài khoản, **khi** B xem Công thức của A, **thì** xem được nhưng không sửa, xóa được; B tạo được bản sao.
+- **Cho** người tạo, **khi** sửa hoặc xóa, **thì** cập nhật; xóa có toast Hoàn tác; Công thức đang nằm trong Thực đơn thì chỉ bị ẩn.
+- **Cho** thư viện, **khi** lọc theo thẻ, **thì** đúng tập kết quả; chạm một món mở trang chi tiết.
 
 ### Story 5.2 — Thực đơn tuần *(FR-35)*
-Là người dùng, tôi xếp bữa ăn trong tuần để khỏi phải nghĩ mỗi ngày. *Phủ: UX-DR6, UX-DR11, UX-DR13. Bảng/migration: `meal_plans`.*
-- **Cho** ô (ngày × bữa), **khi** gán Công thức hoặc văn bản tự do, **thì** lưu vào `meal_plans` (mỗi ô một mục).
+Là người dùng, tôi xếp bữa trong tuần từ Công thức đã lưu để khỏi phải nghĩ mỗi ngày. *Phủ: UX-DR6, UX-DR11, UX-DR13. Bảng/migration: `meal_plans`, `meal_plan_items`.*
+- **Cho** tuần mới, **khi** chọn phương án (Đơn giản: nấu tối hoặc nấu sáng; hoặc Phức tạp), số người, khuôn bữa và ngày bận, **thì** lập được bản nháp, mỗi bữa nhiều Công thức, không có bữa sáng.
+- **Cho** phương án Đơn giản, **khi** xếp món, **thì** bữa dùng chung có cùng món, số suất gấp theo số bữa, món "Nên ăn ngay" không vào hộp trưa mang đi.
+- **Cho** bản nháp, **khi** xếp món, **thì** ưu tiên công sức theo ngày và báo món trùng hoặc phải lặp theo FR-35; tổng calo theo FR-44.
 - **Cho** điện thoại, **khi** xếp bữa, **thì** dùng dải chọn ngày + nút "Chọn công thức"; desktop có kéo thả.
-- **Cho** một bữa, **khi** đánh dấu đã ăn, **thì** lưu; xem được hôm nay và cả tuần.
+- **Cho** bản nháp, **khi** duyệt, **thì** lưu trạng thái đã duyệt; xem được hôm nay và cả tuần.
 
 ### Story 5.3 — Danh sách đi chợ *(FR-36, FR-11)*
-Là người dùng, tôi có danh sách đi chợ tự sinh từ thực đơn tuần. *Phủ: AR8. Bảng/migration: `meal_shopping_items`.*
-- **Cho** Thực đơn của tuần, **khi** sinh danh sách, **thì** nguyên liệu được gộp trùng theo (tên chuẩn hóa, đơn vị) bằng hàm thuần có Vitest.
-- **Cho** danh sách, **khi** sửa tay, thêm, xóa hoặc tick đã mua, **thì** mục thêm tay không bị ghi đè khi sinh lại.
+Là người dùng, tôi có danh sách đi chợ tự sinh từ Thực đơn đã duyệt. *Phủ: AR8. Bảng/migration: `meal_shopping_items`.*
+- **Cho** Thực đơn đã duyệt, **khi** sinh danh sách, **thì** chỉ gồm nguyên liệu chính, nhân theo số suất, gộp theo (tên chuẩn hóa, đơn vị), làm tròn lên đơn vị đếm, "vừa đủ" không có số; bằng hàm thuần có Vitest.
+- **Cho** danh sách, **khi** sửa tay, thêm, xóa hoặc tick đã mua, **thì** mục thêm tay và đã mua không bị ghi đè khi duyệt lại; lượng tăng thì hiện phần còn thiếu.
 - **Cho** Buổi đi chợ, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc (qua `listCalendarItems`).
 
 ### Story 5.4 — Soạn Ghi chú *(FR-37)*
@@ -344,6 +361,40 @@ Là người dùng, tôi ghim, gắn thẻ và tìm ghi chú để lấy lại n
 Là người dùng, tôi lưu câu nói hay và thấy một câu ngẫu nhiên. *Bảng/migration: `quotes`.*
 - **Cho** Câu nói hay (nội dung, nguồn), **khi** lưu và đánh dấu yêu thích, **thì** lưu vào `quotes`.
 - **Cho** trang Ghi chú, **khi** mở, **thì** hiện một câu ngẫu nhiên; nếu chưa có câu nào thì hiện trạng thái rỗng.
+
+### Story 5.7 — Lấy Công thức từ link hoặc tệp *(FR-43)*
+Là người dùng, tôi dán link công thức mình chọn để khỏi phải nhập lại.
+- **Cho** một link, **khi** lấy được, **thì** hiện bản nháp để kiểm tra rồi mới lưu, giữ link nguồn; link đã có trong thư viện thì báo trùng.
+- **Cho** link lỗi, **khi** gửi ảnh, HTML, Markdown hoặc văn bản, **thì** cũng ra bản nháp; HTML không bị chạy hay hiển thị nguyên trạng.
+- **Cho** nội dung không có công thức, **khi** xử lý, **thì** báo lỗi, không tự sáng tác; luôn nhập tay được.
+
+### Story 5.8 — Ước tính calo *(FR-44)*
+Là người dùng, tôi thấy tổng calo ước tính để tham khảo.
+- **Cho** Công thức, **khi** tính (hàm thuần có Vitest), **thì** ra calo cả món và mỗi suất, nêu nguyên liệu chưa tính; ưu tiên số của nguồn và ghi rõ.
+- **Cho** tổng một ngày và mức khuyến nghị đầu vào, **khi** so, **thì** dùng mục tiêu 80% và khoảng 90–110%; thiếu dữ liệu thì không kết luận. Phần hiển thị trong Thực đơn làm ở Story 5.2.
+
+### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị *(FR-45)*
+Là người lớn, tôi nhập mức calo hoặc để app tính mà không lộ dữ liệu sức khỏe.
+- **Cho** đủ chiều cao, cân nặng, tuổi, giới tính, mức vận động, **khi** tính, **thì** ra mức theo Mifflin–St Jeor (hàm thuần có Vitest); hoặc người dùng tự nhập.
+- **Cho** trẻ em, phụ nữ mang thai, người có bệnh nền, **khi** dùng, **thì** app không gợi ý mức calo.
+- **Cho** hai tài khoản, **khi** truy cập, **thì** không đọc được hồ sơ của nhau.
+
+### Story 5.10 — AI gợi ý tên món *(FR-46)*
+Là người dùng, tôi được gợi ý tên món theo mục tiêu và nguyên liệu rồi tự tìm công thức.
+- **Cho** mô tả mục tiêu, nguyên liệu, dị ứng và kiêng ăn, **khi** hỏi AI, **thì** nhận danh sách tên món kèm lý do; chọn một tên dẫn sang bước dán link (Story 5.7).
+- **Cho** màn hỏi AI, **khi** gửi, **thì** người dùng thấy dữ liệu nào được gửi; không gửi tên, email; nhắc tự kiểm tra dị ứng.
+- **Cho** AI lỗi, quá lâu hoặc hết lượt, **khi** xảy ra, **thì** giữ dữ liệu đã nhập và cho thử lại hoặc nhập tay.
+
+### Story 5.11 — AI lập bản nháp thực đơn *(FR-47)*
+Là người dùng, tôi nhận bản nháp thực đơn tuần từ các Công thức đã lưu.
+- **Cho** các Công thức đã chọn và ràng buộc của Story 5.2, **khi** nhờ AI, **thì** nhận bản nháp để chỉnh rồi mới duyệt; tuần đã có món thì hỏi trước khi ghi đè.
+- **Cho** kết quả AI, **khi** có món ngoài danh sách hoặc sai định dạng, **thì** code loại bỏ hoặc báo lỗi, không lưu.
+
+### Story 5.12 — Nấu cùng nhau *(FR-48)*
+Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi chợ.
+- **Cho** một Phòng, **khi** thành viên xem hoặc sửa Thực đơn và Danh sách đi chợ, **thì** mọi thành viên làm được như nhau; chủ phòng quản lý Phòng.
+- **Cho** một mục đi chợ, **khi** bấm "Để mình mua" (kể cả đồng thời), **thì** chỉ một người nhận được và tên người đó hiện ra trước bước "Đã mua".
+- **Cho** người ngoài Phòng, **khi** đoán id, **thì** không đọc, ghi được; chỉ mức calo khuyến nghị của thành viên được chia sẻ.
 
 ---
 
@@ -378,13 +429,13 @@ Là người dùng, tôi thêm nhanh từ bất kỳ trang mà không rời tran
 
 ### Story 6.6 — Tìm kiếm chung *(FR-41)*
 Là người dùng, tôi tìm một nơi cho mọi loại dữ liệu.
-- **Cho** ô tìm kiếm, **khi** nhập từ khóa, **thì** gộp kết quả từ Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách (mỗi feature xuất hàm `search`).
+- **Cho** ô tìm kiếm, **khi** nhập từ khóa, **thì** gộp kết quả từ Ghi chú, Việc, Sự kiện, Giao dịch, Công thức (thư viện chung, trừ công thức đã ẩn), Cuốn sách (mỗi feature xuất hàm `search`).
 - **Cho** kết quả, **khi** chạm, **thì** mở đúng mục; chỉ gồm dữ liệu của người dùng đăng nhập.
 
 ### Story 6.7 — Xuất dữ liệu *(FR-42, NFR-9)*
 Là người dùng, tôi tải về toàn bộ dữ liệu của mình.
-- **Cho** người dùng đăng nhập, **khi** bấm xuất, **thì** tải về một tệp JSON chứa toàn bộ dữ liệu của họ.
-- **Cho** tệp xuất, **khi** kiểm thử với hai tài khoản, **thì** không chứa dữ liệu của người khác.
+- **Cho** người dùng đăng nhập, **khi** bấm xuất, **thì** tải về một tệp JSON chứa toàn bộ dữ liệu của họ (phạm vi phần Thực đơn theo FR-42).
+- **Cho** tệp xuất, **khi** kiểm thử với hai tài khoản, **thì** không chứa dữ liệu riêng tư của người khác (kể cả hồ sơ sức khỏe của thành viên cùng Phòng).
 
 ### Story 6.8 — Kiểm chứng hiệu năng *(không FR)*
 Là người dùng, tôi thấy Dashboard hiện nhanh và thao tác phản hồi tức thì. *Phủ: NFR-2.*
@@ -430,3 +481,6 @@ Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã ch
 
 ### Story 0.6 — Quy ước giao diện dùng chung
 - Quy ước shadcn, class gốc trùng tên component, trạng thái active của tab/chip, chữ tab/chip/nút không xuống dòng và skeleton khớp giao diện đã tải xong có một nơi ghi chính, không mâu thuẫn, được nạp cho agent lập trình và rà soát; mã hiện có được sửa cho khớp bằng các task của story này.
+
+### Story 0.7 — Cập nhật kế hoạch khi đổi phạm vi
+- Khi người dùng đổi phạm vi sản phẩm, PRD, epics, kiến trúc, data-model, UX và hiến chương được sửa nhất quán trước khi tạo task code; điểm chưa chốt được ghi thành mục chờ quyết, gắn với story phải chốt.

@@ -1,0 +1,6 @@
+- [ ] T001 PRD: từ điển, UJ-4, FR-2, FR-34…36, FR-43…48, Non-Goals, phạm vi, NFR-3, FR-5, FR-41, FR-42
+- [ ] T002 epics.md: Epic 5, thứ tự làm, hai bảng phủ, danh sách chờ quyết
+- [ ] T003 ARCHITECTURE-SPINE AD-1 và hiến chương 1.4.0
+- [ ] T004 data-model: mục 6, 8, ERD
+- [ ] T005 EXPERIENCE: /meals, tương tác và flow Thực đơn
+- [ ] T006 Rà mâu thuẫn còn sót; validate.py, registry.py check, sync-features đạt
