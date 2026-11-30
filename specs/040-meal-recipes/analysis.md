@@ -1,0 +1,6 @@
+- Phụ thuộc: Epic 1. Story 5.2, 5.3, 5.7, 5.8, 5.11 và 6.6, 6.7 dùng tiếp `meal_recipes`.
+- Rủi ro chính: bảng dùng chung đầu tiên; lộ user_id hoặc ghi nhầm công thức người khác. Xử lý: không trả user_id, mọi ghi qua `ownedById`, test:db hai tài khoản.
+- Kiểm duyệt: người dùng chọn chưa làm ở 5.1. Ý "có cách ẩn nội dung sai hoặc rác" của FR-34 CHƯA được đáp ứng dù FR-34 sẽ hiện active; phải làm trước khi mở app cho người ngoài. Ghi vào report và deferred-work.
+- "Đang nằm trong Thực đơn thì chỉ ẩn": chưa có Thực đơn; xóa mềm giữ dữ liệu, Story 5.2 quyết cách hiển thị công thức đã xóa trong Thực đơn.
+- AD-2 Zod cho mọi đầu vào; AD-6 logic thuần; AD-9 migration chỉ thêm bảng. user_id cho phép null là ngoại lệ của quy ước data-model, đã được data-model giao cho Story 5.1 chốt.
+- Đối chiếu nhất quán: FR-001…010 đều có việc trong tasks.md; không có mục CRITICAL.

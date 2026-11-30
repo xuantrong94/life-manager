@@ -58,3 +58,13 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Ngày hạn hiện dạng "Thứ Sáu, 04/12" (hàm ngày sẵn có), khác "T6, 4/12" trong mockup.
 - `habit_items` chưa có khóa ngoại ghép (habit_id, user_id); chủ sở hữu và mốc 200 chỉ được ép ở action (cùng giới hạn với `habit_logs`).
 - Logic phía client của thẻ Bài tập chưa có test tự động trong kho mã (mới kiểm bằng kịch bản Playwright chạy tay).
+
+## Deferred from: self review of feat-0044 (2026-11-30)
+
+- **Phải làm trước khi mở app cho người ngoài:** chưa có cách ẩn Công thức sai hoặc rác của người khác (ý này của FR-34 chưa đạt dù FR-34 hiện active; người dùng chọn "Chưa làm ở 5.1").
+- Hoàn tác xóa Công thức không kiểm lại mốc 500.
+- Trang chi tiết gọi `listRecipes` chỉ để lấy thẻ gợi ý, nên đọc thừa tối đa 30 công thức.
+- Khung chờ và khối lỗi tải của /meals và trang chi tiết chưa được ép hiện và chụp trên trình duyệt.
+- Logic phía client của sheet và thư viện chưa có test tự động trong kho mã (kiểm bằng kịch bản Playwright chạy tay, ngoài kho mã).
+- Chạy dev, trang chi tiết in lỗi console "Performance measure … negative time stamp" (`DetailContent`), cùng loại với trang Thói quen.
+- "Xem thêm" tải lại cả danh sách đã hiện; thư viện chưa có chỉ mục cho tìm theo tên và lọc thẻ.

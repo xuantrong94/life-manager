@@ -7,6 +7,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   text,
@@ -16,6 +17,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { RecipeIngredient } from "../features/meals/logic";
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -403,6 +405,72 @@ export const habitItems = pgTable(
     check(
       "habit_items_title_length",
       sql`char_length(${table.title}) between 1 and 120`,
+    ),
+  ],
+);
+
+/**
+ * Công thức dùng chung (Story 5.1, FR-34; AD-1 loại dùng chung): ai đăng nhập cũng đọc được,
+ * chỉ `userId` (người tạo) được ghi. Tài khoản bị xóa thì `userId` thành null: vẫn đọc được, không ai sửa.
+ */
+export const mealRecipes = pgTable(
+  "meal_recipes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    name: text("name").notNull(),
+    /** Tên đã bỏ dấu, chữ thường, dùng để tìm. */
+    searchName: text("search_name").notNull(),
+    servings: integer("servings").notNull(),
+    dishType: text("dish_type").notNull(),
+    ingredients: jsonb("ingredients").$type<RecipeIngredient[]>().notNull(),
+    steps: text("steps").notNull(),
+    totalMinutes: integer("total_minutes"),
+    activeMinutes: integer("active_minutes"),
+    effort: text("effort").notNull(),
+    keeps: text("keeps").notNull(),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    sourceUrl: text("source_url"),
+    /** Link đã chuẩn hóa để chống trùng. */
+    sourceKey: text("source_key"),
+    copiedFromId: uuid("copied_from_id").references(
+      (): AnyPgColumn => mealRecipes.id,
+      { onDelete: "set null" },
+    ),
+    /** Xóa mềm để Hoàn tác khôi phục đúng `id`. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("meal_recipes_user_idx").on(table.userId),
+    index("meal_recipes_created_idx").on(table.createdAt),
+    uniqueIndex("meal_recipes_source_key_uq")
+      .on(table.sourceKey)
+      .where(sql`${table.deletedAt} is null`),
+    check(
+      "meal_recipes_name_length",
+      sql`char_length(${table.name}) between 1 and 80`,
+    ),
+    check(
+      "meal_recipes_servings_range",
+      sql`${table.servings} between 1 and 100`,
+    ),
+    check(
+      "meal_recipes_dish_type_valid",
+      sql`${table.dishType} in ('starch', 'savory', 'soup', 'vegetable', 'one_bowl', 'snack')`,
+    ),
+    check(
+      "meal_recipes_effort_valid",
+      sql`${table.effort} in ('quick', 'medium', 'elaborate')`,
+    ),
+    check(
+      "meal_recipes_keeps_valid",
+      sql`${table.keeps} in ('keeps', 'eat_fresh')`,
     ),
   ],
 );

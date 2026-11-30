@@ -1,0 +1,82 @@
+import { and, desc, eq, isNull, like, type SQL, sql } from "drizzle-orm";
+import { mealRecipes } from "@/db/schema";
+import { db } from "@/lib/db";
+import { idSchema, ownedBy } from "@/lib/ownership";
+import { type RecipeRecord, toRecipeSearchKey } from "./logic";
+import { RECIPE_PAGE_SIZE, type RecipeView } from "./schema";
+
+const TAG_CHIPS_MAX = 20;
+
+type Row = typeof mealRecipes.$inferSelect;
+
+/** Bỏ id người tạo trước khi ra khỏi tầng dữ liệu. */
+function toRecord(row: Row, userId: string): RecipeRecord {
+  return {
+    id: row.id,
+    name: row.name,
+    servings: row.servings,
+    dishType: row.dishType as RecipeRecord["dishType"],
+    ingredients: row.ingredients,
+    steps: row.steps,
+    totalMinutes: row.totalMinutes,
+    activeMinutes: row.activeMinutes,
+    effort: row.effort as RecipeRecord["effort"],
+    keeps: row.keeps as RecipeRecord["keeps"],
+    tags: row.tags,
+    sourceUrl: row.sourceUrl,
+    isMine: row.userId === userId,
+  };
+}
+
+/**
+ * Thư viện dùng chung (AD-1): mọi công thức chưa xóa, mới nhất trước, lọc ở máy chủ.
+ * `userId` chỉ dùng cho bộ lọc "Của tôi" và cờ `isMine`; nơi gọi phải đã qua requireUser().
+ */
+export async function listRecipes(userId: string, view: RecipeView) {
+  const where: SQL[] = [isNull(mealRecipes.deletedAt)];
+  const key = toRecipeSearchKey(view.q);
+  if (key) {
+    const pattern = `%${key.replace(/[\\%_]/g, "\\$&")}%`;
+    where.push(like(mealRecipes.searchName, pattern));
+  }
+  if (view.tag) {
+    where.push(
+      sql`exists (select 1 from unnest(${mealRecipes.tags}) as x(tag) where lower(x.tag) = lower(${view.tag}))`,
+    );
+  }
+  if (view.mine) where.push(ownedBy(mealRecipes, userId));
+  const limit = view.page * RECIPE_PAGE_SIZE;
+  const [rows, tagRows] = await Promise.all([
+    db
+      .select()
+      .from(mealRecipes)
+      .where(and(...where))
+      .orderBy(desc(mealRecipes.createdAt), desc(mealRecipes.id))
+      .limit(limit + 1),
+    db.execute<{ tag: string }>(sql`
+      select min(x.tag) as tag
+      from ${mealRecipes}, unnest(${mealRecipes.tags}) as x(tag)
+      where ${mealRecipes.deletedAt} is null
+      group by lower(x.tag)
+      order by count(*) desc, min(x.tag)
+      limit ${TAG_CHIPS_MAX}`),
+  ]);
+  return {
+    items: rows.slice(0, limit).map((row) => toRecord(row, userId)),
+    hasMore: rows.length > limit,
+    tags: [...tagRows].map((row) => row.tag),
+  };
+}
+
+/** Một công thức chưa xóa; id hỏng, không tồn tại hay đã xóa đều là null. */
+export async function getRecipe(
+  userId: string,
+  id: string,
+): Promise<RecipeRecord | null> {
+  if (!idSchema.safeParse(id).success) return null;
+  const [row] = await db
+    .select()
+    .from(mealRecipes)
+    .where(and(eq(mealRecipes.id, id), isNull(mealRecipes.deletedAt)));
+  return row ? toRecord(row, userId) : null;
+}

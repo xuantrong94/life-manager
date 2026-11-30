@@ -45,6 +45,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | [docs-0035](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/docs-0035-ghi-5-quy-uoc-giao-dien-dung-chung-vao-rule-du-an.md) | docs | done | 8/8 | — | Ghi 5 quy ước giao diện dùng chung vào rule dự án |
 | [feat-0036](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/feat-0036-giao-dien-trang-thai-active-va-chu-tab-chip-nut-th.md) | feat | done | 12/12 | — | Giao diện: trạng thái active và chữ tab, chip, nút theo DESIGN.md |
 
+### Story 0.7 — Cập nhật kế hoạch khi đổi phạm vi
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [docs-0043](epic-0-quy-trinh-va-cong-cu/story-0.7-cap-nhat-ke-hoach-khi-doi-pham-vi/docs-0043-cap-nhat-ke-hoach-cho-thuc-don-moi.md) | docs | done | 6/6 | — | Cập nhật kế hoạch cho Thực đơn mới |
+
 ## Epic 1 — Nền tảng và Tài khoản
 
 ### Story 1.1 — Khởi tạo dự án
@@ -213,3 +219,11 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0042](epic-4-thoi-quen/story-4.5-mau-hoc-tap-va-bai-tap/feat-0042-thoi-quen-mau-hoc-tap-va-danh-sach-bai-tap.md) | feat | done | 8/8 | FR-30 | Thói quen: mẫu Học tập và danh sách Bài tập |
+
+## Epic 5 — Thực đơn và Ghi chú
+
+### Story 5.1 — Công thức
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0044](epic-5-thuc-don-va-ghi-chu/story-5.1-cong-thuc/feat-0044-thuc-don-cong-thuc-dung-chung.md) | feat | done | 9/9 | FR-34 | Thực đơn: Công thức dùng chung |

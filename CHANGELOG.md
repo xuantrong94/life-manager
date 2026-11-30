@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: Công thức dùng chung (bảng meal_recipes, migration 0017, tìm và lọc, trang chi tiết, xóa kèm Hoàn tác, tạo bản sao, chống trùng link). (feat-0044)
 - Thói quen: mẫu Học tập khi tạo và danh sách Bài tập ở trang chi tiết (thêm, đổi trạng thái, sửa, xóa kèm Hoàn tác, báo quá hạn); bảng habit_items (feat-0042)
 - Thói quen: biểu đồ nhiệt 12 tuần ở trang chi tiết, chọn ô để xem số của ngày (feat-0041)
 - Thói quen: trang chi tiết với tiến độ kỳ, chuỗi hiện tại và dài nhất; lối vào từ hai tab (feat-0040)
@@ -47,6 +48,7 @@
 - Mục giữ chỗ registry hợp lệ: loại type:, hậu tố @feature, kiểm tra kiểu type (bug-0002)
 
 ### Tài liệu
+- Cập nhật kế hoạch Thực đơn: Công thức dùng chung, thực đơn tuần hai phương án, AI gợi ý món, Nấu cùng nhau; hiến chương 1.4.0. (docs-0043)
 - Rule dự án có 5 quy ước giao diện (shadcn, class gốc, trạng thái active, nowrap, skeleton) và agent được cấu hình để nạp (docs-0035)
 - Thay epics.md bằng bản đã rà soát (7 epic, 51 story, tiêu chí Cho/Khi/Thì, kho AR/UX-DR) (docs-0006)
 - Chuyển 7 skill thừa sang skills-disabled, link bảng màu về DESIGN.md, thêm mục Thuật ngữ và Story 0.4 (docs-0004)

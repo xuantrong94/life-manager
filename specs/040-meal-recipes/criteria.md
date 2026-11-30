@@ -1,0 +1,6 @@
+- Thêm công thức đủ năm trường cốt lõi; mọi trường kể cả "vừa đủ", chính/gia vị còn đúng sau khi tải lại (FR-001, FR-002).
+- Người khác xem được, không thấy người tạo, không sửa, xóa, khôi phục được kể cả đoán id (FR-003, FR-004, SC-002).
+- Xóa, Hoàn tác, tạo bản sao, chống trùng link đúng, kể cả lưu đồng thời (FR-005…007).
+- Tìm không dấu, lọc thẻ và Của tôi kết hợp đúng (FR-008).
+- Giới hạn bị chặn ở client và server (FR-010).
+- Khớp mockup ở 390/768/1280 sáng và tối; bàn phím được; 44px; không cuộn ngang ở 375px và chữ 200%.

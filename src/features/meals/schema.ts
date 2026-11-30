@@ -1,0 +1,182 @@
+import { z } from "zod";
+import { t, type ViKey } from "@/lib/i18n/vi";
+import { idSchema } from "@/lib/ownership";
+import {
+  DISH_TYPES,
+  EFFORTS,
+  INGREDIENT_KINDS,
+  KEEPS,
+  normalizeRecipeText,
+  normalizeSourceUrl,
+} from "./logic";
+
+export const RECIPE_NAME_MAX = 80;
+export const RECIPE_INGREDIENTS_MAX = 50;
+export const RECIPE_INGREDIENT_NAME_MAX = 80;
+export const RECIPE_UNIT_MAX = 20;
+export const RECIPE_QTY_MAX = 100_000;
+export const RECIPE_SERVINGS_MAX = 100;
+export const RECIPE_STEPS_MAX = 5000;
+export const RECIPE_MINUTES_MAX = 1440;
+export const RECIPE_TAGS_MAX = 10;
+export const RECIPE_TAG_MAX = 30;
+export const RECIPE_URL_MAX = 2000;
+export const MAX_RECIPES_PER_USER = 500;
+export const RECIPE_PAGE_SIZE = 30;
+const RECIPE_PAGE_MAX = 100;
+
+const msg = (key: ViKey) => ({ error: () => t(key) });
+const chars = (v: string) => [...v].length;
+
+const text = (max: number, key: ViKey) =>
+  z
+    .string(msg(key))
+    .transform(normalizeRecipeText)
+    .refine((v) => v.length >= 1 && chars(v) <= max, msg(key));
+
+const minutes = z
+  .number(msg("meals.errors.minutes"))
+  .int(msg("meals.errors.minutes"))
+  .min(1, msg("meals.errors.minutes"))
+  .max(RECIPE_MINUTES_MAX, msg("meals.errors.minutes"))
+  .nullable();
+
+const ingredient = z
+  .object({
+    name: text(RECIPE_INGREDIENT_NAME_MAX, "meals.errors.ingredientName"),
+    qty: z.number(msg("meals.errors.quantity")).nullable(),
+    unit: z.string(msg("meals.errors.unit")).transform(normalizeRecipeText),
+    toTaste: z.boolean(),
+    kind: z.enum(INGREDIENT_KINDS),
+  })
+  .superRefine((v, ctx) => {
+    if (v.toTaste) return;
+    if (v.qty === null || !(v.qty > 0) || v.qty > RECIPE_QTY_MAX) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["qty"],
+        message: t("meals.errors.quantity"),
+      });
+    }
+    if (v.unit.length < 1 || chars(v.unit) > RECIPE_UNIT_MAX) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["unit"],
+        message: t("meals.errors.unit"),
+      });
+    }
+  })
+  // "Vừa đủ" thì không giữ số và đơn vị cũ.
+  .transform((v) => (v.toTaste ? { ...v, qty: null, unit: "" } : v));
+
+const tags = z
+  .array(text(RECIPE_TAG_MAX, "meals.errors.tag"))
+  .transform((list) => {
+    const seen = new Map<string, string>();
+    for (const tag of list) {
+      const key = tag.toLocaleLowerCase("vi-VN");
+      if (!seen.has(key)) seen.set(key, tag);
+    }
+    return [...seen.values()];
+  })
+  .refine((v) => v.length <= RECIPE_TAGS_MAX, msg("meals.errors.tagLimit"));
+
+const sourceUrl = z
+  .string(msg("meals.errors.url"))
+  .transform((v) => v.trim())
+  .refine(
+    (v) =>
+      v === "" ||
+      (v.length <= RECIPE_URL_MAX && normalizeSourceUrl(v) !== null),
+    msg("meals.errors.url"),
+  );
+
+const recipeFields = z.object({
+  name: text(RECIPE_NAME_MAX, "meals.errors.name"),
+  servings: z
+    .number(msg("meals.errors.servings"))
+    .int(msg("meals.errors.servings"))
+    .min(1, msg("meals.errors.servings"))
+    .max(RECIPE_SERVINGS_MAX, msg("meals.errors.servings")),
+  dishType: z.enum(DISH_TYPES, msg("meals.errors.dishType")),
+  ingredients: z
+    .array(ingredient, msg("meals.errors.noIngredient"))
+    .min(1, msg("meals.errors.noIngredient"))
+    .max(RECIPE_INGREDIENTS_MAX, msg("meals.errors.ingredientLimit")),
+  steps: z
+    .string(msg("meals.errors.steps"))
+    .transform((v) => v.normalize("NFC").replace(/\r\n/g, "\n").trim())
+    .refine(
+      (v) => v.length >= 1 && chars(v) <= RECIPE_STEPS_MAX,
+      msg("meals.errors.steps"),
+    ),
+  totalMinutes: minutes,
+  activeMinutes: minutes,
+  effort: z.enum(EFFORTS),
+  keeps: z.enum(KEEPS),
+  tags,
+  sourceUrl,
+});
+
+function checkMinutes(
+  v: { totalMinutes: number | null; activeMinutes: number | null },
+  ctx: z.RefinementCtx,
+) {
+  if (
+    v.totalMinutes !== null &&
+    v.activeMinutes !== null &&
+    v.activeMinutes > v.totalMinutes
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["activeMinutes"],
+      message: t("meals.errors.activeMinutes"),
+    });
+  }
+}
+
+export const recipeSchema = recipeFields
+  .extend({ copiedFromId: idSchema.nullable().default(null) })
+  .superRefine(checkMinutes);
+
+export const updateRecipeSchema = recipeFields
+  .extend({ id: idSchema })
+  .superRefine(checkMinutes);
+
+export const recipeIdSchema = z.object({ id: idSchema });
+
+export type RecipeInput = z.input<typeof recipeSchema>;
+
+export type RecipeView = {
+  q: string;
+  tag: string;
+  mine: boolean;
+  page: number;
+};
+
+type Raw = Record<string, string | string[] | undefined>;
+
+const one = (v: string | string[] | undefined) =>
+  typeof v === "string" ? v : "";
+
+/** Đọc ?q=&tag=&mine=1&page= trên /meals; giá trị hỏng rơi về mặc định. */
+export function parseRecipeView(raw: Raw): RecipeView {
+  const page = Number(one(raw.page));
+  return {
+    q: normalizeRecipeText(one(raw.q)).slice(0, RECIPE_NAME_MAX),
+    tag: normalizeRecipeText(one(raw.tag)).slice(0, RECIPE_TAG_MAX),
+    mine: one(raw.mine) === "1",
+    page:
+      Number.isInteger(page) && page > 1 ? Math.min(page, RECIPE_PAGE_MAX) : 1,
+  };
+}
+
+export function recipeListHref(view: Partial<RecipeView>): string {
+  const params = new URLSearchParams();
+  if (view.q) params.set("q", view.q);
+  if (view.tag) params.set("tag", view.tag);
+  if (view.mine) params.set("mine", "1");
+  if (view.page && view.page > 1) params.set("page", String(view.page));
+  const query = params.toString();
+  return query ? `/meals?${query}` : "/meals";
+}
