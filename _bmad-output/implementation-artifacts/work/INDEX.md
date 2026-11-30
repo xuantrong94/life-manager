@@ -228,3 +228,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0044](epic-5-thuc-don-va-ghi-chu/story-5.1-cong-thuc/feat-0044-thuc-don-cong-thuc-dung-chung.md) | feat | done | 9/9 | FR-34 | Thực đơn: Công thức dùng chung |
+
+### Story 5.7 — Lấy Công thức từ link hoặc tệp
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0046](epic-5-thuc-don-va-ghi-chu/story-5.7-lay-cong-thuc-tu-link-hoac-tep/feat-0046-thuc-don-lay-cong-thuc-tu-link-bo-tron-tabs.md) | feat | done | 8/8 | FR-43 | Thực đơn: lấy Công thức từ link, bo tròn tabs |

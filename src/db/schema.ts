@@ -474,3 +474,23 @@ export const mealRecipes = pgTable(
     ),
   ],
 );
+
+/** Một lượt lấy công thức từ link (Story 5.7): chỉ để đếm hạn mức, không lưu link hay nội dung. */
+export const mealImportAttempts = pgTable(
+  "meal_import_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("meal_import_attempts_user_created_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+  ],
+);

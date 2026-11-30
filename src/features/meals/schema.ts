@@ -23,6 +23,7 @@ export const RECIPE_TAG_MAX = 30;
 export const RECIPE_URL_MAX = 2000;
 export const MAX_RECIPES_PER_USER = 500;
 export const RECIPE_PAGE_SIZE = 30;
+export const MAX_IMPORTS_PER_DAY = 20;
 const RECIPE_PAGE_MAX = 100;
 
 const msg = (key: ViKey) => ({ error: () => t(key) });
@@ -144,6 +145,16 @@ export const updateRecipeSchema = recipeFields
   .superRefine(checkMinutes);
 
 export const recipeIdSchema = z.object({ id: idSchema });
+
+export const importRecipeSchema = z.object({
+  url: z
+    .string(msg("meals.errors.url"))
+    .transform((v) => v.trim())
+    .refine(
+      (v) => v.length <= RECIPE_URL_MAX && normalizeSourceUrl(v) !== null,
+      msg("meals.errors.url"),
+    ),
+});
 
 export type RecipeInput = z.input<typeof recipeSchema>;
 

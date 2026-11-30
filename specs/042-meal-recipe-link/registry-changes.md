@@ -1,0 +1,20 @@
+~ feat:FR-43 (planned→active)
++ tbl:meal_import_attempts
++ fn:isPublicAddress
++ fn:fetchPublicPage
++ const:RECIPE_BOT_AGENT
++ fn:robotsAllows
++ fn:findRecipeJsonLd
++ fn:parseIngredientLine
++ type:RecipeDraft
++ fn:getImportQuota
++ act:importRecipeAction
++ cmp:RecipeImportPanel
+~ cmp:RecipeSheet
+~ cmp:RecipeLibrary
+~ cmp:SegmentedNav
+~ cmp:SegmentedField
+~ const:SEGMENT_TRACK
+~ fn:segmentStateClass
+~ mod:meals
+~ mod:meals-logic

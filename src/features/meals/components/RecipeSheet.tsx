@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
   createRecipeAction,
@@ -56,9 +57,16 @@ import {
   RECIPE_TAGS_MAX,
   recipeSchema,
 } from "@/features/meals/schema";
+import { segmentStateClass } from "@/lib/active-style";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import {
+  type ImportedRecipe,
+  RecipeImportFooter,
+  RecipeImportPanel,
+  useRecipeImport,
+} from "./RecipeImportPanel";
 
 const DISH_ICONS: Record<DishType, LucideIcon> = {
   starch: Wheat,
@@ -107,6 +115,8 @@ type IngredientRow = {
   kind: IngredientKind;
   /** Người dùng đã tự chọn loại thì không gợi ý đè nữa. */
   kindTouched: boolean;
+  /** Dòng lấy từ link mà app không tách được số lượng. */
+  flagged?: boolean;
 };
 
 type Form = {
@@ -179,6 +189,32 @@ function initialForm(recipe: RecipeRecord | null, copy: boolean): Form {
   };
 }
 
+/** Biểu mẫu điền từ bản nháp lấy ở link; loại món luôn để người dùng chọn. */
+function formFromDraft({ draft, sourceUrl }: ImportedRecipe): Form {
+  return {
+    ...initialForm(null, false),
+    name: draft.name,
+    servings: draft.servings?.toString() ?? "",
+    ingredients: draft.ingredients.map((item, key) => ({
+      key,
+      name: item.name,
+      qty: item.qty === null ? "" : String(item.qty).replace(".", ","),
+      unit: item.unit,
+      toTaste: item.toTaste,
+      kind: isSeasoningName(item.name) ? "seasoning" : "main",
+      kindTouched: false,
+      flagged: item.unparsed,
+    })),
+    steps: draft.steps,
+    totalMinutes: draft.totalMinutes?.toString() ?? "",
+    sourceUrl,
+  };
+}
+
+/** Dòng được đánh dấu còn thiếu số hoặc đơn vị. */
+const needsCheck = (row: IngredientRow) =>
+  Boolean(row.flagged) && !row.toTaste && (!row.qty.trim() || !row.unit.trim());
+
 /** Ô số nguyên: trống là null, gõ sai là NaN để schema báo lỗi. */
 const minutesValue = (v: string) =>
   v.trim() === "" ? null : /^\d+$/.test(v.trim()) ? Number(v) : Number.NaN;
@@ -221,6 +257,11 @@ type Props = {
   /** Lưu xong một công thức mới. */
   onCreated?: (id: string) => void;
   fallbackFocus?: () => HTMLElement | null;
+  /** Chỉ truyền khi thêm mới: bật tab "Lấy từ link". */
+  linkImport?: {
+    remaining: number;
+    onRemaining: (remaining: number) => void;
+  };
 };
 
 /** Sheet thêm, sửa, sao chép Công thức (Story 5.1). Gắn `key` mới mỗi lần mở để nạp lại dữ liệu. */
@@ -233,6 +274,7 @@ export function RecipeSheet({
   onNavigate,
   onCreated,
   fallbackFocus,
+  linkImport,
 }: Props) {
   const baseId = useId();
   const id = (name: string) => `${baseId}-${name}`;
@@ -244,12 +286,71 @@ export function RecipeSheet({
     id: string;
     name: string;
   } | null>(null);
-  const [asking, setAsking] = useState(false);
+  /** id công thức đang giữ link, khi chờ đồng ý bỏ nội dung để mở nó. */
+  const [leaving, setLeaving] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
   const duplicateRef = useRef<HTMLDivElement>(null);
   const isEdit = Boolean(recipe) && !copy;
   const dirty = JSON.stringify(form) !== JSON.stringify(init);
+  const withTabs = !recipe && Boolean(linkImport);
+  const [tab, setTab] = useState<"manual" | "link">("manual");
+  /** Có khi biểu mẫu đang chứa dữ liệu lấy từ link. */
+  const [imported, setImported] = useState<{
+    host: string;
+    truncated: boolean;
+  } | null>(null);
+  /** Việc chờ người dùng đồng ý thay nội dung đang nhập. */
+  const [replacing, setReplacing] = useState<{ run: () => void } | null>(null);
+  const bannerRef = useRef<HTMLDivElement>(null);
+  // Chỉ có link (do nút "Nhập tay" điền) thì chưa tính là nội dung đã nhập.
+  const hasContent =
+    JSON.stringify({ ...form, sourceUrl: "" }) !==
+    JSON.stringify({ ...init, sourceUrl: "" });
+  const linkState = useRecipeImport({
+    onRemaining: (remaining) => linkImport?.onRemaining(remaining),
+    confirmStart: (proceed) => {
+      if (!hasContent) return true;
+      setReplacing({ run: proceed });
+      return false;
+    },
+    onImported: (result) => {
+      const next = formFromDraft(result);
+      nextKey.current = next.ingredients.length;
+      setForm(next);
+      setErrors({});
+      setDuplicate(null);
+      setImported({ host: result.host, truncated: result.draft.truncated });
+      setTab("manual");
+    },
+  });
+
+  useEffect(() => {
+    if (imported) setTimeout(() => bannerRef.current?.focus(), 0);
+  }, [imported]);
+
+  function enterManually() {
+    setForm((prev) =>
+      prev.sourceUrl ? prev : { ...prev, sourceUrl: linkState.url.trim() },
+    );
+    setTab("manual");
+    setTimeout(() => document.getElementById(id("name"))?.focus(), 0);
+  }
+
+  const missing = imported
+    ? [
+        form.name.trim() ? null : t("meals.import.missingName"),
+        form.servings.trim() ? null : t("meals.import.missingServings"),
+        form.dishType ? null : t("meals.import.missingDishType"),
+        form.steps.trim() ? null : t("meals.import.missingSteps"),
+        form.ingredients.some(needsCheck)
+          ? t("meals.import.missingRows").replace(
+              "{n}",
+              String(form.ingredients.filter(needsCheck).length),
+            )
+          : null,
+      ].filter(Boolean)
+    : [];
 
   // Chạy sau khi dòng báo trùng đã hiện: đưa tiêu điểm về ô link và cuộn cho thấy lời báo.
   const linkId = `${baseId}-sourceUrl`;
@@ -516,319 +617,419 @@ export function RecipeSheet({
           setForm(init);
           setErrors({});
           setDuplicate(null);
+          setImported(null);
+          setTab("manual");
+          linkState.reset();
         }}
         fallbackFocus={fallbackFocus}
         footer={
-          <Button
-            type="submit"
-            form={id("form")}
-            requiresOnline
-            disabled={pending}
-            className="w-full cursor-pointer"
-          >
-            {pending ? t("meals.sheet.saving") : t("common.save")}
-          </Button>
+          withTabs && tab === "link" ? (
+            <RecipeImportFooter
+              state={linkState}
+              formId={id("import")}
+              onManual={enterManually}
+              onOpenExisting={(existingId) => {
+                if (dirty) setLeaving(existingId);
+                else onNavigate(`/meals/recipes/${existingId}`);
+              }}
+            />
+          ) : (
+            <Button
+              type="submit"
+              form={id("form")}
+              requiresOnline
+              disabled={pending}
+              className="w-full cursor-pointer"
+            >
+              {pending ? t("meals.sheet.saving") : t("common.save")}
+            </Button>
+          )
         }
       >
-        <form
-          id={id("form")}
-          onSubmit={handleSubmit}
-          noValidate
-          className="flex flex-col gap-3 px-4 py-2"
+        <Tabs
+          value={withTabs ? tab : "manual"}
+          onValueChange={(v) => setTab(v as "manual" | "link")}
         >
-          {items.length > 0 ? (
-            <FormErrorSummary
-              ref={summaryRef}
-              title={t("auth.errors.summaryTitle").replace(
-                "{n}",
-                String(items.length),
-              )}
-              items={items}
-            />
-          ) : null}
-          <p className="text-[0.8125rem] text-ink-secondary">
-            {t("meals.sheet.shared")}
-          </p>
-          {field(
-            "name",
-            t("meals.sheet.name"),
-            form.name,
-            (v) => set("name", v),
-            { type: "text", ...{ "data-autofocus": true } },
-          )}
-          {field(
-            "servings",
-            t("meals.sheet.servings"),
-            form.servings,
-            (v) => set("servings", v),
-            { inputMode: "numeric" },
-          )}
-          {choiceGroup(
-            "dishType",
-            t("meals.sheet.dishType"),
-            DISH_TYPES,
-            form.dishType,
-            (v) => t(`meals.dishTypes.${v}` as const),
-            DISH_ICONS,
-            (v) => {
-              set("dishType", v);
-              if (!form.keepsTouched) set("keeps", defaultKeeps(v));
-            },
-            t("meals.sheet.dishTypePlaceholder"),
-          )}
-
-          <h3 className="mt-1 text-lg font-semibold text-ink-primary">
-            {t("meals.sheet.ingredients")}
-          </h3>
-          {form.ingredients.map((row, index) => (
-            <fieldset
-              key={row.key}
-              className="flex min-w-0 flex-col gap-2 rounded-card border border-hairline p-2.5"
+          {withTabs ? (
+            <TabsList
+              aria-label={t("meals.import.tabsLabel")}
+              className="mx-4 mt-2"
             >
-              <legend className="sr-only">
-                {t("meals.sheet.ingredientGroup").replace(
-                  "{n}",
-                  String(index + 1),
-                )}
-              </legend>
-              <div className="flex items-start gap-1">
-                <div className="min-w-0 flex-1">
-                  {field(
-                    `${row.key}.name`,
-                    t("meals.sheet.ingredientName"),
-                    row.name,
-                    (v) => setRow(row.key, { name: v }),
-                  )}
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("meals.sheet.removeIngredient").replace(
-                    "{n}",
-                    String(index + 1),
-                  )}
-                  onClick={() => removeRow(row.key)}
-                  className="mt-7 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+              {(["manual", "link"] as const).map((value) => (
+                <TabsTrigger
+                  key={value}
+                  value={value}
+                  disabled={linkState.pending && value !== tab}
+                  className={segmentStateClass(tab === value)}
                 >
-                  <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <div className="min-w-[6rem] flex-1">
-                  {field(
-                    `${row.key}.qty`,
-                    t("meals.sheet.quantity"),
-                    row.toTaste ? "" : row.qty,
-                    (v) => setRow(row.key, { qty: v }),
-                    { inputMode: "decimal", disabled: row.toTaste },
-                  )}
-                </div>
-                <div className="min-w-[6rem] flex-1">
-                  {field(
-                    `${row.key}.unit`,
-                    t("meals.sheet.unit"),
-                    row.toTaste ? "" : row.unit,
-                    (v) => setRow(row.key, { unit: v }),
-                    { list: id("units"), disabled: row.toTaste },
-                  )}
-                </div>
-              </div>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start text-[0.9375rem] text-ink-primary">
-                <input
-                  type="checkbox"
-                  checked={row.toTaste}
-                  onChange={(e) =>
-                    setRow(row.key, { toTaste: e.target.checked })
-                  }
-                  className="size-6 accent-accent"
-                />
-                {t("meals.sheet.toTaste")}
-              </label>
-              <SegmentedField
-                label={t("meals.sheet.kind")}
-                value={row.kind}
-                onChange={(kind) =>
-                  setRow(row.key, { kind, kindTouched: true })
-                }
-                options={INGREDIENT_KINDS.map((kind) => {
-                  const Icon = INGREDIENT_ICONS[kind];
-                  return {
-                    value: kind,
-                    label: t(`meals.kinds.${kind}` as const),
-                    icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
-                  };
-                })}
+                  {t(`meals.import.${value}Tab` as const)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          ) : null}
+          {withTabs ? (
+            <TabsContent value="link" forceMount>
+              <RecipeImportPanel
+                state={linkState}
+                remaining={linkImport!.remaining}
+                formId={id("import")}
               />
-            </fieldset>
-          ))}
-          <datalist id={id("units")}>
-            {UNIT_SUGGESTIONS.map((unit) => (
-              <option key={unit} value={unit} />
-            ))}
-          </datalist>
-          <p className="text-[0.8125rem] text-ink-secondary">
-            {t("meals.sheet.kindHint")}
-          </p>
-          <div>
-            <Button
-              id={id("ingredients")}
-              type="button"
-              variant="outline"
-              disabled={form.ingredients.length >= RECIPE_INGREDIENTS_MAX}
-              onClick={addRow}
-              className="w-full cursor-pointer px-3 text-[0.9375rem]"
+            </TabsContent>
+          ) : null}
+          <TabsContent value="manual" forceMount>
+            <form
+              id={id("form")}
+              onSubmit={handleSubmit}
+              noValidate
+              className="flex flex-col gap-3 px-4 py-2"
             >
-              <Plus aria-hidden="true" strokeWidth={2} />
-              <span>{t("meals.sheet.addIngredient")}</span>
-            </Button>
-            {errorText("ingredients")}
-          </div>
-
-          <div>
-            <Label htmlFor={id("steps")} className="mb-1.5 block">
-              {t("meals.sheet.steps")}
-            </Label>
-            <Textarea
-              id={id("steps")}
-              value={form.steps}
-              onChange={(e) => set("steps", e.target.value)}
-              {...invalid("steps")}
-            />
-            {errorText("steps")}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {(["totalMinutes", "activeMinutes"] as const).map((key) => (
-              <div key={key} className="min-w-[8rem] flex-1">
-                {field(
-                  key,
-                  t(`meals.sheet.${key}` as const),
-                  form[key],
-                  (v) => set(key, v),
-                  { inputMode: "numeric" },
-                )}
-              </div>
-            ))}
-          </div>
-          {choiceGroup(
-            "effort",
-            t("meals.sheet.effort"),
-            EFFORTS,
-            form.effort,
-            (v) => t(`meals.efforts.${v}` as const),
-            EFFORT_ICONS,
-            (v) => set("effort", v),
-          )}
-          {choiceGroup(
-            "keeps",
-            t("meals.sheet.keeps"),
-            KEEPS,
-            form.keeps,
-            (v) => t(`meals.keeps.${v}` as const),
-            KEEPS_ICONS,
-            (v) =>
-              setForm((prev) => ({ ...prev, keeps: v, keepsTouched: true })),
-          )}
-          <p className="-mt-1.5 text-[0.8125rem] text-ink-secondary">
-            {t("meals.sheet.keepsHint")}
-          </p>
-
-          <div>
-            {field(
-              "tags",
-              t("meals.sheet.tags"),
-              form.tagDraft,
-              (v) => set("tagDraft", v),
-              {
-                enterKeyHint: "done",
-                onKeyDown: (e) => {
-                  if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-                  e.preventDefault();
-                  addTag(form.tagDraft);
+              {items.length > 0 ? (
+                <FormErrorSummary
+                  ref={summaryRef}
+                  title={t("auth.errors.summaryTitle").replace(
+                    "{n}",
+                    String(items.length),
+                  )}
+                  items={items}
+                />
+              ) : null}
+              {imported ? (
+                <div
+                  ref={bannerRef}
+                  tabIndex={-1}
+                  role="status"
+                  className="rounded-lg border border-hairline bg-surface-subtle px-3 py-2 text-[0.8125rem] wrap-anywhere text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <strong>
+                    {t("meals.import.filledTitle").replace(
+                      "{host}",
+                      imported.host,
+                    )}
+                  </strong>{" "}
+                  {t("meals.import.filledText")}
+                  {missing.length > 0
+                    ? ` ${t("meals.import.missing").replace("{list}", missing.join(", "))}`
+                    : ""}
+                  {imported.truncated ? ` ${t("meals.import.truncated")}` : ""}
+                </div>
+              ) : null}
+              <p className="text-[0.8125rem] text-ink-secondary">
+                {t("meals.sheet.shared")}
+              </p>
+              {field(
+                "name",
+                t("meals.sheet.name"),
+                form.name,
+                (v) => set("name", v),
+                { type: "text", ...{ "data-autofocus": true } },
+              )}
+              {field(
+                "servings",
+                t("meals.sheet.servings"),
+                form.servings,
+                (v) => set("servings", v),
+                { inputMode: "numeric" },
+              )}
+              {choiceGroup(
+                "dishType",
+                t("meals.sheet.dishType"),
+                DISH_TYPES,
+                form.dishType,
+                (v) => t(`meals.dishTypes.${v}` as const),
+                DISH_ICONS,
+                (v) => {
+                  set("dishType", v);
+                  if (!form.keepsTouched) set("keeps", defaultKeeps(v));
                 },
-              },
-            )}
-            {form.tags.length > 0 ? (
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {form.tags.map((tag) => (
-                  <li key={tag} className="max-w-full">
+                t("meals.sheet.dishTypePlaceholder"),
+              )}
+
+              <h3 className="mt-1 text-lg font-semibold text-ink-primary">
+                {t("meals.sheet.ingredients")}
+              </h3>
+              {form.ingredients.map((row, index) => (
+                <fieldset
+                  key={row.key}
+                  className="flex min-w-0 flex-col gap-2 rounded-card border border-hairline p-2.5"
+                >
+                  <legend className="sr-only">
+                    {t("meals.sheet.ingredientGroup").replace(
+                      "{n}",
+                      String(index + 1),
+                    )}
+                  </legend>
+                  <div className="flex items-start gap-1">
+                    <div className="min-w-0 flex-1">
+                      {field(
+                        `${row.key}.name`,
+                        t("meals.sheet.ingredientName"),
+                        row.name,
+                        (v) => setRow(row.key, { name: v }),
+                      )}
+                    </div>
                     <button
                       type="button"
-                      aria-label={t("meals.sheet.removeTag").replace(
-                        "{tag}",
-                        tag,
+                      aria-label={t("meals.sheet.removeIngredient").replace(
+                        "{n}",
+                        String(index + 1),
                       )}
-                      onClick={() =>
-                        set(
-                          "tags",
-                          form.tags.filter((x) => x !== tag),
-                        )
-                      }
-                      className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1 rounded-pill border border-field px-3 text-sm wrap-anywhere text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      onClick={() => removeRow(row.key)}
+                      className="mt-7 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      {tag}
-                      <X aria-hidden="true" className="size-4 shrink-0" />
+                      <X
+                        aria-hidden="true"
+                        className="size-5"
+                        strokeWidth={1.75}
+                      />
                     </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {unusedTags.length > 0 ? (
-              <>
-                <p className="mt-2 mb-1.5 text-[0.8125rem] text-ink-secondary">
-                  {t("meals.sheet.usedTags")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {unusedTags.map((tag) => (
-                    <Chip
-                      key={tag}
-                      onSelect={() => addTag(tag)}
-                      className="h-11 px-4 text-[0.9375rem] before:inset-0"
-                    >
-                      {tag}
-                    </Chip>
-                  ))}
-                </div>
-              </>
-            ) : null}
-          </div>
-
-          <div>
-            {field(
-              "sourceUrl",
-              t("meals.sheet.sourceUrl"),
-              form.sourceUrl,
-              (v) => set("sourceUrl", v),
-              {
-                type: "url",
-                inputMode: "url",
-                ...(duplicate
-                  ? {
-                      "aria-invalid": true,
-                      "aria-describedby": id("duplicate"),
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <div className="min-w-[6rem] flex-1">
+                      {field(
+                        `${row.key}.qty`,
+                        t("meals.sheet.quantity"),
+                        row.toTaste ? "" : row.qty,
+                        (v) => setRow(row.key, { qty: v }),
+                        {
+                          inputMode: "decimal",
+                          disabled: row.toTaste,
+                          ...(needsCheck(row) && !row.qty.trim()
+                            ? { "aria-invalid": true }
+                            : {}),
+                        },
+                      )}
+                    </div>
+                    <div className="min-w-[6rem] flex-1">
+                      {field(
+                        `${row.key}.unit`,
+                        t("meals.sheet.unit"),
+                        row.toTaste ? "" : row.unit,
+                        (v) => setRow(row.key, { unit: v }),
+                        {
+                          list: id("units"),
+                          disabled: row.toTaste,
+                          ...(needsCheck(row) && !row.unit.trim()
+                            ? { "aria-invalid": true }
+                            : {}),
+                        },
+                      )}
+                    </div>
+                  </div>
+                  {needsCheck(row) ? (
+                    <p className="text-[0.8125rem] text-danger">
+                      {t("meals.import.flagged")}
+                    </p>
+                  ) : null}
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2 self-start text-[0.9375rem] text-ink-primary">
+                    <input
+                      type="checkbox"
+                      checked={row.toTaste}
+                      onChange={(e) =>
+                        setRow(row.key, { toTaste: e.target.checked })
+                      }
+                      className="size-6 accent-accent"
+                    />
+                    {t("meals.sheet.toTaste")}
+                  </label>
+                  <SegmentedField
+                    label={t("meals.sheet.kind")}
+                    value={row.kind}
+                    onChange={(kind) =>
+                      setRow(row.key, { kind, kindTouched: true })
                     }
-                  : {}),
-              },
-            )}
-            {duplicate ? (
-              <div ref={duplicateRef} role="alert" className="mt-1.5">
-                <p
-                  id={id("duplicate")}
-                  className="text-[0.8125rem] text-danger"
-                >
-                  {t("meals.sheet.duplicate").replace("{name}", duplicate.name)}
-                </p>
-                <button
+                    options={INGREDIENT_KINDS.map((kind) => {
+                      const Icon = INGREDIENT_ICONS[kind];
+                      return {
+                        value: kind,
+                        label: t(`meals.kinds.${kind}` as const),
+                        icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+                      };
+                    })}
+                  />
+                </fieldset>
+              ))}
+              <datalist id={id("units")}>
+                {UNIT_SUGGESTIONS.map((unit) => (
+                  <option key={unit} value={unit} />
+                ))}
+              </datalist>
+              <p className="text-[0.8125rem] text-ink-secondary">
+                {t("meals.sheet.kindHint")}
+              </p>
+              <div>
+                <Button
+                  id={id("ingredients")}
                   type="button"
-                  onClick={() => setAsking(true)}
-                  className="min-h-11 cursor-pointer text-[0.9375rem] text-accent underline underline-offset-2"
+                  variant="outline"
+                  disabled={form.ingredients.length >= RECIPE_INGREDIENTS_MAX}
+                  onClick={addRow}
+                  className="w-full cursor-pointer px-3 text-[0.9375rem]"
                 >
-                  {t("meals.sheet.openExisting")}
-                </button>
+                  <Plus aria-hidden="true" strokeWidth={2} />
+                  <span>{t("meals.sheet.addIngredient")}</span>
+                </Button>
+                {errorText("ingredients")}
               </div>
-            ) : null}
-          </div>
-        </form>
+
+              <div>
+                <Label htmlFor={id("steps")} className="mb-1.5 block">
+                  {t("meals.sheet.steps")}
+                </Label>
+                <Textarea
+                  id={id("steps")}
+                  value={form.steps}
+                  onChange={(e) => set("steps", e.target.value)}
+                  {...invalid("steps")}
+                />
+                {errorText("steps")}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {(["totalMinutes", "activeMinutes"] as const).map((key) => (
+                  <div key={key} className="min-w-[8rem] flex-1">
+                    {field(
+                      key,
+                      t(`meals.sheet.${key}` as const),
+                      form[key],
+                      (v) => set(key, v),
+                      { inputMode: "numeric" },
+                    )}
+                  </div>
+                ))}
+              </div>
+              {choiceGroup(
+                "effort",
+                t("meals.sheet.effort"),
+                EFFORTS,
+                form.effort,
+                (v) => t(`meals.efforts.${v}` as const),
+                EFFORT_ICONS,
+                (v) => set("effort", v),
+              )}
+              {choiceGroup(
+                "keeps",
+                t("meals.sheet.keeps"),
+                KEEPS,
+                form.keeps,
+                (v) => t(`meals.keeps.${v}` as const),
+                KEEPS_ICONS,
+                (v) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    keeps: v,
+                    keepsTouched: true,
+                  })),
+              )}
+              <p className="-mt-1.5 text-[0.8125rem] text-ink-secondary">
+                {t("meals.sheet.keepsHint")}
+              </p>
+
+              <div>
+                {field(
+                  "tags",
+                  t("meals.sheet.tags"),
+                  form.tagDraft,
+                  (v) => set("tagDraft", v),
+                  {
+                    enterKeyHint: "done",
+                    onKeyDown: (e) => {
+                      if (e.key !== "Enter" || e.nativeEvent.isComposing)
+                        return;
+                      e.preventDefault();
+                      addTag(form.tagDraft);
+                    },
+                  },
+                )}
+                {form.tags.length > 0 ? (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {form.tags.map((tag) => (
+                      <li key={tag} className="max-w-full">
+                        <button
+                          type="button"
+                          aria-label={t("meals.sheet.removeTag").replace(
+                            "{tag}",
+                            tag,
+                          )}
+                          onClick={() =>
+                            set(
+                              "tags",
+                              form.tags.filter((x) => x !== tag),
+                            )
+                          }
+                          className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1 rounded-pill border border-field px-3 text-sm wrap-anywhere text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          {tag}
+                          <X aria-hidden="true" className="size-4 shrink-0" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {unusedTags.length > 0 ? (
+                  <>
+                    <p className="mt-2 mb-1.5 text-[0.8125rem] text-ink-secondary">
+                      {t("meals.sheet.usedTags")}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {unusedTags.map((tag) => (
+                        <Chip
+                          key={tag}
+                          onSelect={() => addTag(tag)}
+                          className="h-11 px-4 text-[0.9375rem] before:inset-0"
+                        >
+                          {tag}
+                        </Chip>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+
+              <div>
+                {field(
+                  "sourceUrl",
+                  t("meals.sheet.sourceUrl"),
+                  form.sourceUrl,
+                  (v) => set("sourceUrl", v),
+                  {
+                    type: "url",
+                    inputMode: "url",
+                    ...(duplicate
+                      ? {
+                          "aria-invalid": true,
+                          "aria-describedby": id("duplicate"),
+                        }
+                      : {}),
+                  },
+                )}
+                {duplicate ? (
+                  <div ref={duplicateRef} role="alert" className="mt-1.5">
+                    <p
+                      id={id("duplicate")}
+                      className="text-[0.8125rem] text-danger"
+                    >
+                      {t("meals.sheet.duplicate").replace(
+                        "{name}",
+                        duplicate.name,
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLeaving(duplicate.id)}
+                      className="min-h-11 cursor-pointer text-[0.9375rem] text-accent underline underline-offset-2"
+                    >
+                      {t("meals.sheet.openExisting")}
+                    </button>
+                  </div>
+                ) : null}
+              </div>
+            </form>
+          </TabsContent>
+        </Tabs>
       </Sheet>
-      <Dialog open={asking} onOpenChange={setAsking}>
+      <Dialog
+        open={leaving !== null}
+        onOpenChange={(next) => !next && setLeaving(null)}
+      >
         <DialogContent role="alertdialog">
           <DialogTitle>{t("meals.sheet.leaveTitle")}</DialogTitle>
           <DialogDescription>{t("sheet.discardBody")}</DialogDescription>
@@ -837,7 +1038,7 @@ export function RecipeSheet({
               type="button"
               variant="outline"
               className="flex-[1_0_auto]"
-              onClick={() => setAsking(false)}
+              onClick={() => setLeaving(null)}
             >
               {t("sheet.keepEditing")}
             </Button>
@@ -846,11 +1047,42 @@ export function RecipeSheet({
               variant="danger"
               className="flex-[1_0_auto]"
               onClick={() => {
-                setAsking(false);
-                if (duplicate) onNavigate(`/meals/recipes/${duplicate.id}`);
+                const target = leaving;
+                setLeaving(null);
+                if (target) onNavigate(`/meals/recipes/${target}`);
               }}
             >
               {t("sheet.discard")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={replacing !== null}
+        onOpenChange={(next) => !next && setReplacing(null)}
+      >
+        <DialogContent role="alertdialog">
+          <DialogTitle>{t("meals.import.replaceTitle")}</DialogTitle>
+          <DialogDescription>{t("meals.import.replaceText")}</DialogDescription>
+          <div className="mt-1 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-[1_0_auto]"
+              onClick={() => setReplacing(null)}
+            >
+              {t("meals.import.keep")}
+            </Button>
+            <Button
+              type="button"
+              className="flex-[1_0_auto]"
+              onClick={() => {
+                const action = replacing;
+                setReplacing(null);
+                action?.run();
+              }}
+            >
+              {t("meals.import.replace")}
             </Button>
           </div>
         </DialogContent>

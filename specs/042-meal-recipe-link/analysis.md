@@ -1,0 +1,7 @@
+- Phụ thuộc: feat-0044 (Công thức), feat-0045 (Segmented). Phần AI của Story 5.7 cần task sau.
+- Rủi ro chính: SSRF. Xử lý ở FR-005 và tech; địa chỉ kiểm ở lúc kết nối; thông báo lỗi không lộ lý do chặn.
+- Rủi ro: nội dung trang là dữ liệu không tin cậy (AD-11): chỉ phân tích thành chữ, không hiển thị HTML.
+- Rủi ro giá trị: chưa biết trang thật nào có JSON-LD hoặc cho máy chủ tải; người dùng chọn thử sau.
+- FR-43 sẽ hiện active dù phần tệp và AI chưa làm: ghi vào report và deferred-work.
+- Bản quyền: theo quyết định tạm bỏ qua ngày 2026-11-30; xem lại trước khi mở cho người ngoài.
+- Đối chiếu nhất quán: FR-001…009 đều có việc trong tasks.md; không có mục CRITICAL.

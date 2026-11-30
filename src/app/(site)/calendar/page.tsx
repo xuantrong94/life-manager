@@ -45,7 +45,7 @@ function CalendarPageSkeleton() {
         <Skeleton className="h-11 w-24 rounded-pill" />
         <Skeleton className="size-11 rounded-pill" />
         <div className="flex min-w-[10rem] flex-1 justify-end">
-          <Skeleton className="h-[3.375rem] w-40 rounded-[14px]" />
+          <Skeleton className="h-[3.375rem] w-40 rounded-pill" />
         </div>
       </div>
       <div className="mb-2.5 flex gap-2 py-1.5">

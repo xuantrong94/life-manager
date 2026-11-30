@@ -19,9 +19,9 @@ export function pillStateClass(selected: boolean): string {
   return `border whitespace-nowrap ${FOCUS_RING_OFFSET} ${selected ? PILL_SELECTED : PILL_IDLE}`;
 }
 
-/** Khung xám của thanh chọn liền khối theo kiểu Tabs của shadcn (nhóm chọn một). */
+/** Khung xám của nhóm chọn một. Độ bo do nơi dùng đặt: tabs tròn hẳn như nút, lưới bo vừa. */
 export const SEGMENT_TRACK =
-  "gap-1 rounded-[14px] border border-hairline bg-surface-subtle p-1";
+  "gap-1 border border-hairline bg-surface-subtle p-1";
 
 const SEGMENT_SELECTED =
   "bg-accent text-on-accent forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
@@ -31,5 +31,5 @@ const SEGMENT_IDLE =
 
 /** Một mục trong thanh chọn hoặc lưới: chỉ đổi màu giữa hai trạng thái (DESIGN.md). */
 export function segmentStateClass(selected: boolean): string {
-  return `rounded-[10px] ${FOCUS_RING_OFFSET} ${selected ? SEGMENT_SELECTED : SEGMENT_IDLE}`;
+  return `${FOCUS_RING_OFFSET} ${selected ? SEGMENT_SELECTED : SEGMENT_IDLE}`;
 }

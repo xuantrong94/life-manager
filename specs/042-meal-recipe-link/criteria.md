@@ -1,0 +1,6 @@
+- Trang mẫu có JSON-LD điền đúng các trường; không có gì được lưu trước khi bấm Lưu (FR-002…004).
+- Địa chỉ nội bộ, chuyển hướng và DNS trỏ vào nội bộ, cổng lạ, quá 3 chặng, quá 15 giây, quá 2 MB đều bị chặn (FR-005, SC-001).
+- 20 lượt trong 24 giờ, đúng cả khi gọi đồng thời; link sai hoặc trùng không tính; không thấy lượt của người khác (FR-006, FR-007).
+- Mỗi loại lỗi hiện đúng màn và nhập tay được (FR-008).
+- Tabs bo tròn ở mọi nơi, lưới và dropdown không đổi (FR-009).
+- Khớp mockup ở 390/768/1280 sáng và tối, 375px và chữ 200%, dùng được bằng bàn phím.

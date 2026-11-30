@@ -77,3 +77,12 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Radio trong nhóm (Radix) chỉ đổi lựa chọn bằng phím mũi tên khi phím được giữ một nhịp như người gõ thật; cú nhấn tức thời của công cụ tự động chỉ chuyển tiêu điểm.
 - Khung chờ đã chỉnh theo bố cục mới nhưng chưa được ép hiện và chụp để so.
 - Logic phía client của SegmentedNav, SegmentedField mới kiểm bằng kịch bản Playwright chạy tay; chỉ `segmentLayout` có Vitest.
+
+## Deferred from: self review of feat-0046 (2026-11-30)
+
+- **FR-43 mới xong một phần** (dù hiện active): chưa nhận ảnh, HTML, Markdown, văn bản qua AI; cần task riêng sau khi cấu hình API key và thử mẫu đạt.
+- Chỉ đọc nhãn JSON-LD, chưa đọc microdata. Chưa thử với trang công thức thật nào; chưa biết trang nào cho máy chủ tải.
+- Địa chỉ nội bộ chỉ kiểm bằng test và trên máy dev; chưa kiểm trên hạ tầng production.
+- Giới hạn 20 lượt tính theo tài khoản; tạo nhiều tài khoản thì vượt được, chưa có giới hạn theo máy chủ hay theo trang đích.
+- Đơn vị ngoài danh sách (ví dụ "chiếc", "mớ") bị coi là không tách được.
+- Sheet thêm mới không có nút Hủy như mockup (dùng nút đóng như sheet 5.1); nút ở trạng thái lỗi và link trùng nằm ở chân sheet.

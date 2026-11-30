@@ -145,3 +145,393 @@ export function splitSteps(steps: string): string[] {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+// ===== Lấy công thức từ link (Story 5.7) =====
+
+/** Nguyên liệu đọc từ một dòng chữ; `unparsed` là dòng người dùng phải tự bổ sung. */
+export type DraftIngredient = {
+  name: string;
+  qty: number | null;
+  unit: string;
+  toTaste: boolean;
+  unparsed: boolean;
+};
+
+/** Bản nháp đọc từ trang: chưa lưu, người dùng kiểm tra trong biểu mẫu. */
+export type RecipeDraft = {
+  name: string;
+  servings: number | null;
+  ingredients: DraftIngredient[];
+  steps: string;
+  totalMinutes: number | null;
+  /** Có phần bị cắt bớt cho vừa giới hạn của biểu mẫu. */
+  truncated: boolean;
+};
+
+// Trùng với giới hạn ở schema.ts (logic.ts không import ngược schema).
+const DRAFT_LIMITS = {
+  name: 80,
+  ingredients: 50,
+  unit: 20,
+  qty: 100_000,
+  servings: 100,
+  steps: 5000,
+  minutes: 1440,
+};
+
+/** Đơn vị hay gặp; cụm dài đứng trước để "muỗng canh" không bị cắt thành "muỗng". */
+const UNIT_PATTERN = [
+  "muỗng canh",
+  "muỗng cà phê",
+  "thìa canh",
+  "thìa cà phê",
+  "muỗng",
+  "thìa",
+  "gram",
+  "gam",
+  "gr",
+  "kg",
+  "mg",
+  "ml",
+  "lít",
+  "lạng",
+  "quả",
+  "trái",
+  "củ",
+  "nhánh",
+  "tép",
+  "cây",
+  "chén",
+  "bát",
+  "gói",
+  "hộp",
+  "lon",
+  "miếng",
+  "con",
+  "cái",
+  "tai",
+  "khúc",
+  "lát",
+  "cốc",
+  "ly",
+  "nắm",
+  "bìa",
+  "bó",
+  "lá",
+  "g",
+  "l",
+].join("|");
+
+const DRAFT_LINE_MAX = 200;
+
+const QTY = String.raw`(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)*)`;
+const UNIT = `(${UNIT_PATTERN})(?=$|[\\s.,;)])\\.?`;
+const QTY_FIRST = new RegExp(`^${QTY}\\s*${UNIT}\\s+(.+)$`, "iu");
+const NAME_FIRST = new RegExp(
+  `^(\\D+?)(?:\\s*[:–-]\\s*|\\s+)${QTY}\\s*${UNIT}$`,
+  "iu",
+);
+const TO_TASTE = /^(.*?)[\s:,(–-]+vừa (?:đủ|ăn)\)?\.?$/iu;
+
+/** "1,5", "1.000" (phân cách nghìn), "1/2", "1 1/2". */
+function draftNumber(text: string): number {
+  const mixed = /^(?:(\d+)\s+)?(\d+)\/(\d+)$/.exec(text);
+  if (mixed) {
+    const [, whole = "0", top, bottom] = mixed;
+    const value = Number(whole) + Number(top) / Number(bottom);
+    return Math.round(value * 1000) / 1000;
+  }
+  return parseQuantity(
+    /^[1-9]\d{0,2}(\.\d{3})+$/.test(text) ? text.replace(/\./g, "") : text,
+  );
+}
+
+function cut(text: string, max: number): string {
+  return [...text].slice(0, max).join("").trim();
+}
+
+/** Tách một dòng nguyên liệu. Không chắc thì giữ cả dòng làm tên và để người dùng bổ sung. */
+export function parseIngredientLine(line: string): DraftIngredient {
+  const text = normalizeRecipeText(line)
+    .replace(/^[-–•*+]\s*/, "")
+    .replace(/[;,]$/, "");
+  const item = (patch: Partial<DraftIngredient>): DraftIngredient => ({
+    name: cut(text, DRAFT_LIMITS.name),
+    qty: null,
+    unit: "",
+    toTaste: false,
+    unparsed: false,
+    ...patch,
+  });
+  // Dòng quá dài chắc chắn không phải một nguyên liệu; bỏ qua để trang xấu không làm biểu thức chạy lâu.
+  if (text.length > DRAFT_LINE_MAX) return item({ unparsed: true });
+  const taste = TO_TASTE.exec(text);
+  if (taste && taste[1] && !/\d/.test(taste[1])) {
+    return item({
+      name: cut(taste[1].replace(/[\s:,(–-]+$/, ""), DRAFT_LIMITS.name),
+      toTaste: true,
+    });
+  }
+  const first = QTY_FIRST.exec(text);
+  const last = first ? null : NAME_FIRST.exec(text);
+  const found = first
+    ? { qty: first[1], unit: first[2], name: first[3] }
+    : last
+      ? { name: last[1], qty: last[2], unit: last[3] }
+      : null;
+  if (found) {
+    const qty = draftNumber(found.qty);
+    // Tên còn dính khoảng số ("2 - 3 kg thịt") thì coi như chưa tách được.
+    if (
+      qty > 0 &&
+      qty <= DRAFT_LIMITS.qty &&
+      !/^[-–~]/.test(found.name) &&
+      !/[-–~]\s*$/.test(found.name)
+    ) {
+      return item({
+        name: cut(found.name, DRAFT_LIMITS.name),
+        qty,
+        unit: found.unit.toLocaleLowerCase("vi-VN"),
+      });
+    }
+  }
+  return item({ unparsed: true });
+}
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  ndash: "–",
+  mdash: "—",
+  hellip: "…",
+};
+
+const ACCENTS: Record<string, string> = {
+  grave: "̀",
+  acute: "́",
+  circ: "̂",
+  tilde: "̃",
+};
+
+/** Chữ thuần từ một giá trị có thể lẫn HTML: bỏ thẻ, giải mã ký tự. Kết quả chỉ hiện trong ô nhập. */
+function plainText(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value
+    .replace(/<\s*(br|\/p|\/li|\/div)\b[^<>]*>/gi, "\n")
+    .replace(/<[^<>]*>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
+      if (name.startsWith("#")) {
+        const code = /^#x/i.test(name)
+          ? parseInt(name.slice(2), 16)
+          : Number(name.slice(1));
+        return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      }
+      const accent = /^([a-z])(grave|acute|circ|tilde)$/i.exec(name);
+      if (accent) return accent[1] + ACCENTS[accent[2].toLowerCase()];
+      return NAMED_ENTITIES[name.toLowerCase()] ?? whole;
+    })
+    .normalize("NFC")
+    .trim();
+}
+
+/** Nội dung các thẻ `<script type="application/ld+json">`; đi bằng indexOf để trang xấu không làm chậm. */
+function jsonLdBlocks(html: string): string[] {
+  const blocks: string[] = [];
+  const lower = html.toLowerCase();
+  const open = /<script\b([^<>]{0,500})>/g;
+  for (let m = open.exec(lower); m; m = open.exec(lower)) {
+    const end = lower.indexOf("</script", open.lastIndex);
+    if (end === -1) break;
+    if (/type\s*=\s*["']?application\/ld\+json/.test(m[1])) {
+      blocks.push(html.slice(open.lastIndex, end));
+    }
+    open.lastIndex = end;
+  }
+  return blocks;
+}
+
+type Node = Record<string, unknown>;
+
+const isNode = (v: unknown): v is Node =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+function isRecipeType(type: unknown): boolean {
+  return (Array.isArray(type) ? type : [type]).includes("Recipe");
+}
+
+function findRecipeNode(value: unknown, depth = 0): Node | null {
+  if (depth > 8) return null;
+  if (Array.isArray(value)) {
+    for (const child of value) {
+      const found = findRecipeNode(child, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (!isNode(value)) return null;
+  if (isRecipeType(value["@type"])) return value;
+  return (
+    findRecipeNode(value["@graph"], depth + 1) ??
+    findRecipeNode(value.mainEntity, depth + 1)
+  );
+}
+
+/** Các bước làm từ chuỗi, danh sách, HowToStep hoặc HowToSection. */
+function stepLines(value: unknown, depth = 0): string[] {
+  if (depth > 6) return [];
+  if (typeof value === "string") {
+    return plainText(value)
+      .split("\n")
+      .map(normalizeRecipeText)
+      .filter(Boolean);
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap((child) => stepLines(child, depth + 1));
+  }
+  if (!isNode(value)) return [];
+  if (value.itemListElement !== undefined) {
+    return stepLines(value.itemListElement, depth + 1);
+  }
+  const text = normalizeRecipeText(plainText(value.text ?? value.name));
+  return text ? [text] : [];
+}
+
+/** Thời lượng ISO 8601 ("PT1H30M") thành phút; ngoài 1–1440 hoặc không đọc được là null. */
+function isoMinutes(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?)?$/i.exec(
+    value.trim(),
+  );
+  if (!m) return null;
+  const total =
+    Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0);
+  return total >= 1 && total <= DRAFT_LIMITS.minutes ? total : null;
+}
+
+/** Số suất chỉ nhận khi trang ghi đúng một số ("4 người"); "4-6" để người dùng tự điền. */
+function readServings(value: unknown): number | null {
+  const found = new Set(
+    (Array.isArray(value) ? value : [value]).flatMap(
+      (v) => String(v ?? "").match(/\d+/g) ?? [],
+    ),
+  );
+  if (found.size !== 1) return null;
+  const n = Number([...found][0]);
+  return n >= 1 && n <= DRAFT_LIMITS.servings ? n : null;
+}
+
+/** Đọc công thức từ nhãn dữ liệu JSON-LD của trang; thiếu tên hoặc nguyên liệu thì null. */
+export function findRecipeJsonLd(html: string): RecipeDraft | null {
+  for (const block of jsonLdBlocks(html)) {
+    let data: unknown;
+    try {
+      data = JSON.parse(block.trim());
+    } catch {
+      continue;
+    }
+    const node = findRecipeNode(data);
+    if (!node) continue;
+    const rawName = normalizeRecipeText(plainText(node.name));
+    const list = node.recipeIngredient ?? node.ingredients;
+    const lines = (Array.isArray(list) ? list : [])
+      .map((v) => normalizeRecipeText(plainText(v)))
+      .filter(Boolean);
+    if (!rawName || lines.length === 0) continue;
+    const allSteps = stepLines(node.recipeInstructions).join("\n");
+    return {
+      name: cut(rawName, DRAFT_LIMITS.name),
+      servings: readServings(node.recipeYield),
+      ingredients: lines
+        .slice(0, DRAFT_LIMITS.ingredients)
+        .map(parseIngredientLine),
+      steps: cut(allSteps, DRAFT_LIMITS.steps),
+      totalMinutes:
+        isoMinutes(node.totalTime) ??
+        (isoMinutes(node.prepTime) !== null &&
+        isoMinutes(node.cookTime) !== null
+          ? isoMinutes(
+              `PT${isoMinutes(node.prepTime)! + isoMinutes(node.cookTime)!}M`,
+            )
+          : null),
+      truncated:
+        [...rawName].length > DRAFT_LIMITS.name ||
+        lines.length > DRAFT_LIMITS.ingredients ||
+        [...allSteps].length > DRAFT_LIMITS.steps ||
+        lines.some((line) => [...line].length > DRAFT_LIMITS.name + 25),
+    };
+  }
+  return null;
+}
+
+/** Mẫu đường dẫn của robots.txt (`*` là chuỗi bất kỳ, `$` là hết đường dẫn); so không dùng regex để khỏi bị làm chậm. */
+function robotsMatch(pattern: string, path: string): boolean {
+  const anchored = pattern.endsWith("$");
+  const parts = (anchored ? pattern.slice(0, -1) : pattern).split("*");
+  if (!path.startsWith(parts[0])) return false;
+  let at = parts[0].length;
+  for (let i = 1; i < parts.length; i += 1) {
+    const last = i === parts.length - 1;
+    if (anchored && last) {
+      return path.endsWith(parts[i]) && path.length - parts[i].length >= at;
+    }
+    const next = path.indexOf(parts[i], at);
+    if (next === -1) return false;
+    at = next + parts[i].length;
+  }
+  return !anchored || at === path.length;
+}
+
+/**
+ * robots.txt có cho bot `agent` đọc `path` không. Nhóm ghi tên bot thắng nhóm `*`;
+ * trong nhóm, luật khớp dài nhất thắng, bằng nhau thì cho phép.
+ */
+export function robotsAllows(
+  text: string,
+  path: string,
+  agent: string,
+): boolean {
+  type Group = { agents: string[]; rules: { allow: boolean; path: string }[] };
+  const groups: Group[] = [];
+  let current: Group | null = null;
+  let collectingAgents = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.split("#")[0];
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const key = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
+    if (key === "user-agent") {
+      if (!current || !collectingAgents) {
+        current = { agents: [], rules: [] };
+        groups.push(current);
+        collectingAgents = true;
+      }
+      current.agents.push(value.toLowerCase());
+    } else if (key === "allow" || key === "disallow") {
+      collectingAgents = false;
+      if (current && value) {
+        current.rules.push({ allow: key === "allow", path: value });
+      }
+    }
+  }
+  const token = agent.split("/")[0].toLowerCase();
+  const named = groups.filter((g) => g.agents.includes(token));
+  const chosen = named.length
+    ? named
+    : groups.filter((g) => g.agents.includes("*"));
+  let best = { allow: true, length: -1 };
+  for (const rule of chosen.flatMap((g) => g.rules)) {
+    const length = rule.path.length;
+    if (
+      (length > best.length || (length === best.length && rule.allow)) &&
+      robotsMatch(rule.path, path)
+    ) {
+      best = { allow: rule.allow, length };
+    }
+  }
+  return best.allow;
+}

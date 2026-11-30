@@ -78,7 +78,7 @@ function HabitsPageSkeleton({ tab }: { tab?: HabitTab }) {
       {tab ? (
         <HabitTabs activeTab={tab} />
       ) : (
-        <Skeleton className="mb-3 h-[3.375rem] w-[13.5rem] max-w-full rounded-[14px]" />
+        <Skeleton className="mb-3 h-[3.375rem] w-[13.5rem] max-w-full rounded-pill" />
       )}
       {tab === "today" ? <TodaySkeletonRows /> : <ListSkeletonRows />}
     </div>

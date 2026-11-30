@@ -20,7 +20,7 @@ function SettingsSkeleton() {
       </div>
       <div className="flex flex-col gap-2.5 rounded-card border border-hairline p-4">
         <Skeleton className="h-4 w-3/10" />
-        <Skeleton className="h-[3.375rem] w-7/10 rounded-[14px]" />
+        <Skeleton className="h-[3.375rem] w-7/10 rounded-pill" />
       </div>
     </div>
   );

@@ -1,0 +1,7 @@
+Đã làm: bảng meal_import_attempts (migration 0018, đã áp vào database dev); src/lib/safe-fetch.ts; robotsAllows, findRecipeJsonLd, parseIngredientLine; importRecipeAction và getImportQuota; ui/tabs, RecipeImportPanel, tab "Lấy từ link" trong RecipeSheet; tabs toàn app bo tròn (lưới, dropdown giữ nguyên), khung chờ, DESIGN.md. Sửa Sheet.tsx để ô data-autofocus nhận tiêu điểm trước thanh tab.
+
+Kiểm thử: tsc, eslint, next build đạt; vitest 243/243; test DB 121/121 (meal-import 7 test: lượt, đồng thời, hai tài khoản, robots). Playwright (Cốc Cốc): đợt dùng mã thật 18/18 (địa chỉ nội bộ, example.com tải thật, link trùng, lượt, mất mạng, bàn phím, 375px chữ 200%); đợt biểu mẫu đã điền 13/13 với hàm tải được tạm thay bằng trang mẫu, sau đó hoàn nguyên (mã băm khớp bản gốc), không commit. 0 lỗi console. Ảnh 390/768/1280 sáng và tối trong design/feat-0046/screens. Đã xóa 3 tài khoản e2e-link-* và 3 công thức do kịch bản tạo. Không tải trang công thức của bên thứ ba.
+
+Lệch kế hoạch: không có nút Hủy ở chân sheet như mockup (dùng nút đóng như sheet 5.1); sau đợt trình duyệt có đổi bán kính khung tabs sang 1.75rem vì khung xuống dòng bị méo ở chữ 200%, chỉ chạy lại đợt mã thật, ảnh biểu mẫu đã điền chụp trước thay đổi này. Agent tự rà soát, không dùng subagent. Khi tự rà soát đã bổ sung chặn dòng dài quá 200 ký tự để tránh biểu thức chạy lâu.
+
+Việc còn lại: FR-43 mới xong phần link có JSON-LD; phần ảnh, HTML, Markdown, văn bản và AI chưa làm. Xem deferred-work.

@@ -1,9 +1,23 @@
-import { and, desc, eq, isNull, like, type SQL, sql } from "drizzle-orm";
-import { mealRecipes } from "@/db/schema";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  isNull,
+  like,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { mealImportAttempts, mealRecipes } from "@/db/schema";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy } from "@/lib/ownership";
 import { type RecipeRecord, toRecipeSearchKey } from "./logic";
-import { RECIPE_PAGE_SIZE, type RecipeView } from "./schema";
+import {
+  MAX_IMPORTS_PER_DAY,
+  RECIPE_PAGE_SIZE,
+  type RecipeView,
+} from "./schema";
 
 const TAG_CHIPS_MAX = 20;
 
@@ -79,4 +93,18 @@ export async function getRecipe(
     .from(mealRecipes)
     .where(and(eq(mealRecipes.id, id), isNull(mealRecipes.deletedAt)));
   return row ? toRecord(row, userId) : null;
+}
+
+/** Số lượt lấy từ link còn lại trong 24 giờ gần nhất của chính người dùng. */
+export async function getImportQuota(userId: string): Promise<number> {
+  const [{ used }] = await db
+    .select({ used: count() })
+    .from(mealImportAttempts)
+    .where(
+      and(
+        ownedBy(mealImportAttempts, userId),
+        gt(mealImportAttempts.createdAt, sql`now() - interval '24 hours'`),
+      ),
+    );
+  return Math.max(0, MAX_IMPORTS_PER_DAY - used);
 }

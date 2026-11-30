@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { RecipeLibrary } from "@/features/meals/components/RecipeLibrary";
-import { listRecipes } from "@/features/meals/queries";
+import { getImportQuota, listRecipes } from "@/features/meals/queries";
 import { parseRecipeView } from "@/features/meals/schema";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/vi";
@@ -53,8 +53,13 @@ async function LibraryContent({
 }) {
   const [raw, user] = await Promise.all([searchParams, requireUser()]);
   const view = parseRecipeView(raw);
-  const data = await listRecipes(user.id, view);
-  return <RecipeLibrary {...data} view={view} />;
+  const [data, importRemaining] = await Promise.all([
+    listRecipes(user.id, view),
+    getImportQuota(user.id),
+  ]);
+  return (
+    <RecipeLibrary {...data} view={view} importRemaining={importRemaining} />
+  );
 }
 
 export default function MealsPage({

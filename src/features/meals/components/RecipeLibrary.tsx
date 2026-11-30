@@ -66,10 +66,18 @@ type Props = {
   hasMore: boolean;
   tags: string[];
   view: RecipeView;
+  /** Số lượt lấy từ link còn lại. */
+  importRemaining: number;
 };
 
 /** Thư viện Công thức dùng chung ở /meals: tìm, lọc, xem thêm (Story 5.1, FR-34). */
-export function RecipeLibrary({ items, hasMore, tags, view }: Props) {
+export function RecipeLibrary({
+  items,
+  hasMore,
+  tags,
+  view,
+  importRemaining,
+}: Props) {
   const router = useRouter();
   const [loading, startTransition] = useTransition();
   const [query, setQuery] = useState(view.q);
@@ -86,6 +94,13 @@ export function RecipeLibrary({ items, hasMore, tags, view }: Props) {
     }
   }
   const [sheet, setSheet] = useState({ open: false, key: 0 });
+  const [remaining, setRemaining] = useState(importRemaining);
+  const [seenRemaining, setSeenRemaining] = useState(importRemaining);
+  // Máy chủ gửi số mới (ví dụ sau khi lượt cũ hết hạn) thì dùng số đó.
+  if (importRemaining !== seenRemaining) {
+    setSeenRemaining(importRemaining);
+    setRemaining(importRemaining);
+  }
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const navigate = useSheetNavigate(() =>
     setSheet((s) => ({ ...s, open: false })),
@@ -280,6 +295,7 @@ export function RecipeLibrary({ items, hasMore, tags, view }: Props) {
         recipe={null}
         usedTags={tags}
         onNavigate={navigate}
+        linkImport={{ remaining, onRemaining: setRemaining }}
       />
     </div>
   );

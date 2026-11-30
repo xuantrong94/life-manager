@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: lấy công thức từ link có JSON-LD (tải trang chống SSRF, robots.txt, 20 lượt/24 giờ, migration 0018); tabs toàn app bo tròn. (feat-0046)
 - Giao diện: nhóm chọn một dạng tabs, lưới icon hoặc dropdown (SegmentedNav, SegmentedField) ở toàn app. (feat-0045)
 - Thực đơn: Công thức dùng chung (bảng meal_recipes, migration 0017, tìm và lọc, trang chi tiết, xóa kèm Hoàn tác, tạo bản sao, chống trùng link). (feat-0044)
 - Thói quen: mẫu Học tập khi tạo và danh sách Bài tập ở trang chi tiết (thêm, đổi trạng thái, sửa, xóa kèm Hoàn tác, báo quá hạn); bảng habit_items (feat-0042)

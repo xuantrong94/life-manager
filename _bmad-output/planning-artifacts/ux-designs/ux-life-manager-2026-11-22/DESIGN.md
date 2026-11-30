@@ -176,8 +176,8 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 
 - **Màn dưới 768px:** từ 5 mục là **dropdown có nhãn**; 2–4 mục vừa một hàng là **tabs**, tràn thì **lưới có icon**.
 - **Từ 768px:** vừa một hàng thì tabs với mọi số mục, không vừa thì theo quy tắc trên.
-- **Tabs (theo Tabs của shadcn):** khung `surface-subtle` viền `border-hairline`, bo 14px; mục bo 10px, cao ≥ 44px, không viền riêng. Mục chọn nền `accent` đặc, chữ `on-accent`; không ✓, không đổi độ đậm.
-- **Lưới:** cùng khung và màu; icon Lucide trên, nhãn dưới (được xuống dòng); 3 mục dùng 3 cột khi đủ chỗ, còn lại 2 cột; quá hẹp thì 1 cột.
+- **Tabs (theo Tabs của shadcn):** khung `surface-subtle` viền `border-hairline`; khung và mục **bo tròn hẳn** như nút (khung dùng bán kính `1.75rem`, nên khi xuống dòng ở chữ to thì thành khung bo lớn); mục cao ≥ 44px, không viền riêng. Tabs có nội dung riêng dùng `components/ui/tabs.tsx`. Mục chọn nền `accent` đặc, chữ `on-accent`; không ✓, không đổi độ đậm.
+- **Lưới:** cùng màu; khung bo 14px, ô bo 10px (không bo tròn hẳn); icon Lucide trên, nhãn dưới (được xuống dòng); 3 mục dùng 3 cột khi đủ chỗ, còn lại 2 cột; quá hẹp thì 1 cột.
 - **Dropdown:** nút cao ≥ 48px hiện icon và giá trị đang chọn, luôn có nhãn nhìn thấy; trong danh sách mục đang chọn có dấu ✓.
 - Mỗi mục phải khai icon Lucide hợp nghĩa. Lỗi: viền `danger` quanh khung hoặc nút, kèm câu lỗi bên dưới.
 - Vẫn dùng **chip** cho: danh sách người dùng tự thêm (Danh mục, Ví), chọn nhiều, bật/tắt, lọc thư viện, thẻ, gợi ý nhập, chọn màu.

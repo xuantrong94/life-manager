@@ -1,15 +1,35 @@
 "use server";
 
-import { and, count, eq, isNotNull, isNull, ne, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  sql,
+} from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
-import { mealRecipes } from "@/db/schema";
+import { mealImportAttempts, mealRecipes } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
-import { normalizeSourceUrl, toRecipeSearchKey } from "./logic";
+import { fetchPublicPage, RECIPE_BOT_AGENT } from "@/lib/safe-fetch";
 import {
+  findRecipeJsonLd,
+  normalizeSourceUrl,
+  type RecipeDraft,
+  robotsAllows,
+  toRecipeSearchKey,
+} from "./logic";
+import { getImportQuota } from "./queries";
+import {
+  importRecipeSchema,
+  MAX_IMPORTS_PER_DAY,
   MAX_RECIPES_PER_USER,
   recipeIdSchema,
   recipeSchema,
@@ -237,6 +257,132 @@ export async function restoreRecipeAction(
       return result;
     } catch {
       return fail(t("meals.toasts.restoreFailed"));
+    }
+  });
+}
+
+/** Kết quả lấy công thức từ link. Mọi nhánh kèm số lượt còn lại; không nhánh nào lưu công thức. */
+export type ImportRecipeData = { remaining: number } & (
+  | { status: "ok"; draft: RecipeDraft; sourceUrl: string; host: string }
+  | { status: "duplicate"; duplicate: { id: string; name: string } }
+  | { status: "no_data" | "fetch_failed" | "robots" | "quota" }
+);
+
+/** Thời gian chung cho robots.txt, các chặng chuyển hướng và trang. */
+const IMPORT_TIMEOUT_MS = 15_000;
+const ROBOTS_MAX_BYTES = 500 * 1024;
+
+/** Giữ một lượt trong 24 giờ, trả số lượt còn; hết lượt thì null. Khóa theo người dùng để gọi đồng thời không vượt mốc. */
+async function takeImportSlot(userId: string): Promise<number | null> {
+  return db.transaction(async (tx) => {
+    await lock(tx, `${userId}:recipe-import`);
+    const since = sql`now() - interval '24 hours'`;
+    await tx
+      .delete(mealImportAttempts)
+      .where(
+        and(
+          ownedBy(mealImportAttempts, userId),
+          lt(mealImportAttempts.createdAt, since),
+        ),
+      );
+    const [{ used }] = await tx
+      .select({ used: count() })
+      .from(mealImportAttempts)
+      .where(
+        and(
+          ownedBy(mealImportAttempts, userId),
+          gt(mealImportAttempts.createdAt, since),
+        ),
+      );
+    if (used >= MAX_IMPORTS_PER_DAY) return null;
+    await tx.insert(mealImportAttempts).values({ userId });
+    return MAX_IMPORTS_PER_DAY - used - 1;
+  });
+}
+
+/**
+ * robots.txt của một host cho phép `url` không. Không có file (4xx thường) là được;
+ * bị từ chối (401, 403, 429), lỗi máy chủ hay không tải được thì không lấy.
+ */
+async function robotsPermit(
+  url: URL,
+  signal: AbortSignal,
+): Promise<"allow" | "deny" | "unreachable"> {
+  const res = await fetchPublicPage(new URL("/robots.txt", url).href, {
+    signal,
+    maxBytes: ROBOTS_MAX_BYTES,
+  });
+  if (!res.ok) return "unreachable";
+  if (res.status >= 200 && res.status < 300) {
+    return robotsAllows(res.body, url.pathname + url.search, RECIPE_BOT_AGENT)
+      ? "allow"
+      : "deny";
+  }
+  if ([401, 403, 429].includes(res.status) || res.status >= 500) return "deny";
+  return res.status >= 400 ? "allow" : "unreachable";
+}
+
+/** Đọc công thức ở một link thành bản nháp để người dùng kiểm tra (Story 5.7, FR-43). */
+export async function importRecipeAction(
+  input: unknown,
+): Promise<ActionResult<ImportRecipeData>> {
+  return safeAction<ImportRecipeData>(async (user) => {
+    const parsed = importRecipeSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const link = normalizeSourceUrl(parsed.data.url)!;
+    try {
+      // Link đã có trong thư viện thì khỏi truy cập trang và không tính lượt.
+      const [duplicate] = await db
+        .select({ id: mealRecipes.id, name: mealRecipes.name })
+        .from(mealRecipes)
+        .where(
+          and(
+            eq(mealRecipes.sourceKey, link.key),
+            isNull(mealRecipes.deletedAt),
+          ),
+        );
+      if (duplicate) {
+        return ok({
+          status: "duplicate" as const,
+          duplicate,
+          remaining: await getImportQuota(user.id),
+        });
+      }
+      const remaining = await takeImportSlot(user.id);
+      if (remaining === null) {
+        return ok({ status: "quota" as const, remaining: 0 });
+      }
+      const signal = AbortSignal.timeout(IMPORT_TIMEOUT_MS);
+      let robots = "allow" as Awaited<ReturnType<typeof robotsPermit>>;
+      const page = await fetchPublicPage(link.url, {
+        signal,
+        allow: async (url) => {
+          robots = await robotsPermit(url, signal);
+          return robots === "allow";
+        },
+      });
+      if (!page.ok) {
+        const refused = page.reason === "denied" && robots === "deny";
+        return ok({
+          status: refused ? ("robots" as const) : ("fetch_failed" as const),
+          remaining,
+        });
+      }
+      if (page.status < 200 || page.status >= 300) {
+        return ok({ status: "fetch_failed" as const, remaining });
+      }
+      const draft = findRecipeJsonLd(page.body);
+      if (!draft) return ok({ status: "no_data" as const, remaining });
+      return ok({
+        status: "ok" as const,
+        draft,
+        // Giữ link người dùng dán, không phải địa chỉ sau chuyển hướng.
+        sourceUrl: link.url,
+        host: new URL(link.url).hostname.replace(/^www\./, ""),
+        remaining,
+      });
+    } catch {
+      return fail(t("meals.import.errors.failed"));
     }
   });
 }

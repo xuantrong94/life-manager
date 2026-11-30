@@ -134,9 +134,12 @@ export function Sheet({
           onOpenAutoFocus={(e) => {
             // Ghi nút đang giữ tiêu điểm để trả lại khi đóng.
             openerRef.current = document.activeElement as HTMLElement | null;
-            const first = bodyRef.current?.querySelector<HTMLElement>(
-              "[data-autofocus],input,textarea,select,button,a[href]",
-            );
+            // Ô được đánh dấu thắng thứ tự trên trang (ví dụ khi có thanh tab đứng trước).
+            const first =
+              bodyRef.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+              bodyRef.current?.querySelector<HTMLElement>(
+                "input,textarea,select,button,a[href]",
+              );
             if (first) {
               e.preventDefault();
               first.focus();

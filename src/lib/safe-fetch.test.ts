@@ -1,0 +1,189 @@
+import { describe, expect, it } from "vitest";
+import { fetchPublicPage, isPublicAddress } from "./safe-fetch";
+
+const signal = () => AbortSignal.timeout(3000);
+type Options = Parameters<typeof fetchPublicPage>[1];
+type Transport = NonNullable<Options["transport"]>;
+
+const reply = (patch: Partial<Awaited<ReturnType<Transport>>> = {}) => ({
+  status: 200,
+  contentType: "text/html; charset=utf-8",
+  contentEncoding: "",
+  body: Buffer.from("<p>ok</p>"),
+  tooLarge: false,
+  ...patch,
+});
+
+describe("isPublicAddress", () => {
+  it("từ chối mọi dải nội bộ và đặc biệt", () => {
+    for (const ip of [
+      "127.0.0.1",
+      "10.1.2.3",
+      "172.16.0.1",
+      "172.31.255.255",
+      "192.168.1.1",
+      "169.254.169.254",
+      "100.64.0.1",
+      "0.0.0.0",
+      "224.0.0.1",
+      "255.255.255.255",
+      "::1",
+      "::",
+      "fe80::1",
+      "fc00::1",
+      "fd12::1",
+      "::ffff:127.0.0.1",
+      "::ffff:8.8.8.8",
+      "64:ff9b::7f00:1",
+      "2002:7f00:1::",
+      "2001::1",
+      "2001:db8::1",
+      "abc",
+    ]) {
+      expect(isPublicAddress(ip), ip).toBe(false);
+    }
+  });
+  it("nhận địa chỉ công khai", () => {
+    for (const ip of ["8.8.8.8", "172.32.0.1", "2606:4700:4700::1111"]) {
+      expect(isPublicAddress(ip), ip).toBe(true);
+    }
+  });
+});
+
+describe("fetchPublicPage", () => {
+  const never: Transport = () => {
+    throw new Error("không được gọi mạng");
+  };
+
+  it("chặn trước khi nối: giao thức, cổng, tài khoản, IP và tên nội bộ", async () => {
+    for (const url of [
+      "ftp://example.com/",
+      "file:///etc/passwd",
+      "http://example.com:8080/",
+      "http://u:p@example.com/",
+      "http://127.0.0.1/",
+      "http://2130706433/",
+      "http://0x7f.1/",
+      "http://[::1]/",
+      "http://[::ffff:7f00:1]/",
+      "http://169.254.169.254/latest/meta-data",
+      "http://localhost/",
+      "http://db/",
+      "http://a.localhost/",
+      "http://metadata.google.internal/",
+      "không phải link",
+    ]) {
+      expect(
+        await fetchPublicPage(url, { signal: signal(), transport: never }),
+        url,
+      ).toEqual({ ok: false, reason: "blocked" });
+    }
+  });
+
+  it("tên miền phân giải ra địa chỉ nội bộ bị chặn ngay lúc kết nối", async () => {
+    for (const addresses of [
+      [{ address: "127.0.0.1", family: 4 }],
+      [
+        { address: "8.8.8.8", family: 4 },
+        { address: "10.0.0.1", family: 4 },
+      ],
+      [{ address: "::1", family: 6 }],
+    ]) {
+      const asked: string[] = [];
+      // Dùng đường tải thật: nếu địa chỉ lọt qua thì kết quả là "network", không phải "blocked".
+      expect(
+        await fetchPublicPage("http://noi-bo.example.com/", {
+          signal: signal(),
+          resolve: (name, done) => {
+            asked.push(name);
+            done(null, addresses);
+          },
+        }),
+      ).toEqual({ ok: false, reason: "blocked" });
+      expect(asked).toEqual(["noi-bo.example.com"]);
+    }
+  });
+
+  it("kiểm lại từng chặng chuyển hướng", async () => {
+    const seen: string[] = [];
+    const to =
+      (location: string): Transport =>
+      async (url) => {
+        seen.push(url.href);
+        return reply({ status: 302, location });
+      };
+    expect(
+      await fetchPublicPage("https://example.com/a", {
+        signal: signal(),
+        transport: to("http://127.0.0.1/admin"),
+      }),
+    ).toEqual({ ok: false, reason: "blocked" });
+    expect(seen).toEqual(["https://example.com/a"]);
+    seen.length = 0;
+    expect(
+      await fetchPublicPage("https://example.com/a", {
+        signal: signal(),
+        transport: to("/b"),
+      }),
+    ).toEqual({ ok: false, reason: "redirects" });
+    expect(seen).toHaveLength(4);
+  });
+
+  it("allow được hỏi trước mỗi chặng", async () => {
+    const asked: string[] = [];
+    const result = await fetchPublicPage("https://example.com/a", {
+      signal: signal(),
+      transport: async () =>
+        reply({ status: 301, location: "https://other.example.org/b" }),
+      allow: async (url) => {
+        asked.push(url.host);
+        return url.host === "example.com";
+      },
+    });
+    expect(result).toEqual({ ok: false, reason: "denied" });
+    expect(asked).toEqual(["example.com", "other.example.org"]);
+  });
+
+  it("quá lớn, sai loại, bị nén, lỗi mạng", async () => {
+    const run = (patch: Parameters<typeof reply>[0], maxBytes?: number) =>
+      fetchPublicPage("https://example.com/", {
+        signal: signal(),
+        maxBytes,
+        transport: async () => reply(patch),
+      });
+    expect(await run({ tooLarge: true })).toMatchObject({
+      reason: "too_large",
+    });
+    expect(await run({}, 3)).toMatchObject({ reason: "too_large" });
+    expect(await run({ contentType: "image/png" })).toMatchObject({
+      reason: "type",
+    });
+    expect(await run({ contentEncoding: "gzip" })).toMatchObject({
+      reason: "type",
+    });
+    expect(await run({ status: 404 })).toMatchObject({
+      ok: true,
+      status: 404,
+      body: "",
+    });
+    expect(await run({})).toMatchObject({ ok: true, body: "<p>ok</p>" });
+    expect(
+      await fetchPublicPage("https://example.com/", {
+        signal: signal(),
+        transport: async () => {
+          throw new Error("ECONNRESET");
+        },
+      }),
+    ).toEqual({ ok: false, reason: "network" });
+  });
+
+  it("hết thời gian thì dừng", async () => {
+    const result = await fetchPublicPage("http://cham.example.com/", {
+      signal: AbortSignal.timeout(100),
+      resolve: () => {
+        /* không bao giờ trả lời */
+      },
+    });
+    expect(result).toEqual({ ok: false, reason: "network" });
+  });
+});
