@@ -1,4 +1,10 @@
-import { addDays, startOfMonth, startOfWeek } from "@/lib/dates";
+import {
+  addDays,
+  formatWeekdayDayMonth,
+  isoWeekday,
+  startOfMonth,
+  startOfWeek,
+} from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 // Logic thuần của Thói quen (AD-6). Danh sách Kiểu theo dõi và Kỳ nằm ở schema.ts.
@@ -260,6 +266,87 @@ export function longestStreak(
   return longest;
 }
 
+const HEATMAP_WEEKS = 12;
+
+/** Một ô của biểu đồ nhiệt. `blank`: ngày chưa tới hoặc ngoài khoảng ngày hỗ trợ, không vẽ ô. */
+export type HabitHeatmapDay = {
+  /** Rỗng khi ô là `blank`. */
+  date: string;
+  value: number;
+  level: "none" | "partial" | "full" | "blank";
+};
+
+type HeatmapHabit = Pick<HabitRow, "kind" | "period" | "targetValue">;
+
+/** Chỉ Thói quen Kỳ ngày có mục tiêu cho từng ngày; Kiểu đánh dấu không có mức dở dang. */
+function hasDailyTarget(habit: HeatmapHabit): boolean {
+  return habit.period === "day" && habit.kind !== "check";
+}
+
+/** Tuần này và 11 tuần trước, mỗi tuần 7 ô từ thứ Hai, cũ trước mới sau. */
+export function buildHabitHeatmap(
+  habit: HeatmapHabit,
+  logs: readonly DatedValue[],
+  today: string,
+): { daily: boolean; days: HabitHeatmapDay[] } {
+  const totals = new Map<string, number>();
+  for (const log of logs) {
+    totals.set(log.date, (totals.get(log.date) ?? 0) + log.value);
+  }
+  const start = startOfWeek(
+    addDays(startOfWeek(today), -7 * (HEATMAP_WEEKS - 1)),
+  );
+  const daily = hasDailyTarget(habit);
+  const days = Array.from<unknown, HabitHeatmapDay>(
+    { length: HEATMAP_WEEKS * 7 },
+    (_, index) => {
+      const date = addDays(start, index);
+      // `addDays` kẹp ở ngày nhỏ nhất: lệch thứ nghĩa là ô nằm ngoài khoảng.
+      if (date > today || isoWeekday(date) !== (index % 7) + 1) {
+        return { date: "", value: 0, level: "blank" };
+      }
+      const value = totals.get(date) ?? 0;
+      const level =
+        value <= 0
+          ? "none"
+          : daily && value < habit.targetValue
+            ? "partial"
+            : "full";
+      return { date, value, level };
+    },
+  );
+  return { daily, days };
+}
+
+/** Dòng mô tả một ngày, ví dụ "Thứ Năm, 03/12 · 3 ly · Chưa đạt". */
+export function describeHeatmapDay(
+  habit: HeatmapHabit & Pick<HabitRow, "unit">,
+  day: HabitHeatmapDay,
+): string {
+  const parts = [formatWeekdayDayMonth(day.date)];
+  if (day.value <= 0) {
+    parts.push(t("habits.heatmap.none"));
+  } else {
+    parts.push(
+      habit.kind === "check"
+        ? t("habits.heatmap.done")
+        : habit.kind === "duration"
+          ? formatMinutes(day.value)
+          : `${formatCount(day.value)} ${habit.unit}`,
+    );
+    if (hasDailyTarget(habit)) {
+      parts.push(
+        t(
+          day.level === "full"
+            ? "habits.heatmap.reached"
+            : "habits.heatmap.notReached",
+        ),
+      );
+    }
+  }
+  return parts.join(" · ");
+}
+
 /** Số liệu trang chi tiết một Thói quen. */
 export type HabitDetailData = {
   habit: HabitRow;
@@ -267,6 +354,8 @@ export type HabitDetailData = {
   total: number;
   currentStreak: number;
   longestStreak: number;
+  /** Biểu đồ nhiệt 12 tuần; `daily`: ô có ba mức. */
+  heatmap: { daily: boolean; days: HabitHeatmapDay[] };
 };
 
 const formatHours = (minutes: number) =>

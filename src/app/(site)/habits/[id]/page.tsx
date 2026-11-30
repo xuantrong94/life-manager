@@ -14,6 +14,29 @@ type SearchParams = Promise<{ from?: string | string[] }>;
 
 const SURFACE = "rounded-card border border-hairline bg-surface-base p-3.5";
 
+/** Khung chờ của biểu đồ 12 tuần: tiêu đề, hàng thứ, 12 hàng ô, dòng chi tiết, chú giải. */
+function HeatmapSkeleton() {
+  return (
+    <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-[clamp(0.25rem,calc(30px-1rem),0.875rem)]">
+      <div className="flex h-7 items-center">
+        <Skeleton className="h-4 w-2/5 rounded-md" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <Skeleton className="my-1 h-3 rounded-md" />
+        <div className="grid grid-cols-7 gap-1">
+          {Array.from({ length: 84 }, (_, i) => (
+            <Skeleton key={i} className="h-11 rounded-control" />
+          ))}
+        </div>
+      </div>
+      <div className="flex h-[1.45rem] items-center">
+        <Skeleton className="h-3.5 w-3/5 rounded-md" />
+      </div>
+      <Skeleton className="h-6 w-4/5 rounded-md" />
+    </div>
+  );
+}
+
 /** `from` rỗng: chưa đọc được `?from` nên liên kết quay lại cũng là khung chờ. */
 function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
   return (
@@ -66,6 +89,7 @@ function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
       <div className="flex h-[1.26rem] items-center">
         <Skeleton className="h-3 w-3/5 rounded-md" />
       </div>
+      <HeatmapSkeleton />
     </div>
   );
 }

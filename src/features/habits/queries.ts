@@ -4,6 +4,7 @@ import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import {
+  buildHabitHeatmap,
   currentStreak,
   type HabitDetailData,
   habitPeriodStart,
@@ -117,5 +118,6 @@ export async function getHabitDetail(
     total: periodProgress(habit, days, today).total,
     currentStreak: currentStreak(habit, days, today),
     longestStreak: longestStreak(habit, days, today),
+    heatmap: buildHabitHeatmap(habit, days, today),
   };
 }

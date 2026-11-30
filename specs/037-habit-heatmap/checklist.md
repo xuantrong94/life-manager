@@ -1,0 +1,8 @@
+- [ ] buildHabitHeatmap và mô tả ngày có Vitest (3 và 2 mức; biên tuần, tháng, năm; ngày tương lai; chưa có Bản ghi; mốc 2000-01-01)
+- [ ] getHabitDetail trả 12 tuần đúng người; test:db có Bản ghi ngoài khoảng, của Thói quen khác và người khác
+- [ ] HabitHeatmap đúng mockup: bảy cột, ô 44px, ba hình mức, chú giải, dòng chi tiết
+- [ ] Bàn phím (một điểm dừng Tab, mũi tên, Home, End) và nhãn từng ô
+- [ ] Skeleton trang chi tiết có khung lưới; mất mạng vẫn chọn ô được
+- [ ] Chuỗi trong vi.ts, màu bằng token, class gốc, nowrap
+- [ ] Kiểm trình duyệt: 375px và chữ 200% (đo bề rộng ô), ảnh 390/768/1280 sáng và tối, so ảnh skeleton
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry (kể cả mục 10) và validate.py khớp

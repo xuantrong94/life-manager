@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thói quen: biểu đồ nhiệt 12 tuần ở trang chi tiết, chọn ô để xem số của ngày (feat-0041)
 - Thói quen: trang chi tiết với tiến độ kỳ, chuỗi hiện tại và dài nhất; lối vào từ hai tab (feat-0040)
 - Thói quen: tab Hôm nay ghi nhận nhanh một chạm, tiến độ kỳ, Hoàn tác, ghi chú; bảng habit_logs (feat-0039)
 - Thói quen: tạo, sửa và xem danh sách Thói quen tùy chỉnh; bộ chọn biểu tượng, màu dùng chung; link tóm tắt lỗi không còn đóng sheet (feat-0038)

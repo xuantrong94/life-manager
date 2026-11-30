@@ -1,0 +1,9 @@
+- Phụ thuộc: trang chi tiết của Story 4.3 (đã done). Story 4.5 và 4.6 mở rộng tiếp trang này.
+- AD-1: không thêm truy vấn; dùng Bản ghi `getHabitDetail` đã lọc theo người dùng. AD-6: dựng lưới là hàm thuần nhận `today`. AD-8: không đổi schema.
+- Rủi ro: sửa mục tiêu hoặc Kỳ làm đổi mức của ô cũ (đã được người dùng chấp nhận).
+- Rủi ro: trên màn 375px hoặc chữ 200%, bảy cột hẹp hơn 44px chiều ngang (chiều cao vẫn 44px); đo thật khi kiểm và ghi trong report.
+- Rủi ro: thẻ cao khoảng 600px làm trang chi tiết dài hơn; đặt cuối trang nên không đẩy số liệu chính.
+- Rủi ro: `addDays` kẹp ở 2000-01-01; lưới không được lặp ô khi "hôm nay" gần mốc này.
+- Màu: DESIGN.md chưa định nghĩa `ink-*` cho chế độ tối, nên màu nhấn của ô dùng màu chữ chính như thanh tiến độ hiện nay.
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: Kiểu đánh dấu luôn hai mức; số lượng của Kiểu thời lượng đọc theo giờ và phút; ô đang chọn có vòng màu accent; ô đầu lưới không ghi tháng nếu không phải ngày 1.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks): FR-001 đến FR-010 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.

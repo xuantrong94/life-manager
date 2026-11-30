@@ -1,0 +1,6 @@
+- Không đổi schema, không migration, không thêm thư viện.
+- `features/habits/logic.ts`: `buildHabitHeatmap(habit, logs, today)` và hàm mô tả một ngày; `HabitDetailData` thêm 12 tuần.
+- `features/habits/queries.ts`: `getHabitDetail` trả thêm dữ liệu biểu đồ.
+- `components/HabitHeatmap.tsx` (mới); sửa `HabitDetail.tsx` và skeleton trong `src/app/(site)/habits/[id]/page.tsx`.
+- Tái sử dụng: startOfWeek, addDays, isoWeekday, formatWeekdayDayMonth, CARD_COLORS, FOCUS_RING_OFFSET.
+- Chuỗi trong `src/lib/i18n/vi.ts`; màu bằng token; class gốc trùng tên component; shadcn cho UI mới (shadcn không có lưới nhiệt: dùng phần tử gốc, ghi lý do khi làm).

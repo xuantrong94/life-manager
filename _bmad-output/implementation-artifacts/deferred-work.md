@@ -44,3 +44,9 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Khung chờ trang chi tiết vẽ khối xám cho nhãn cố định và nút Sửa (đúng mockup đã duyệt), lệch mục "Skeleton" của EXPERIENCE (phần tĩnh hiện thật).
 - Ở route động, thanh tab dưới và thanh bên chưa tô mục đang chọn cho đến khi đọc được đường dẫn; mục đang focus lúc đó có thể mất tiêu điểm (chưa kiểm).
 - Chạy dev, trang không tìm thấy in lỗi console "Performance measure … negative time stamp" của `HabitDetailContent` (chưa kiểm bản production).
+
+## Deferred from: self review of feat-0041 (2026-11-30)
+
+- Ô biểu đồ nhiệt cách nhau 4px (đúng mockup đã duyệt), dưới mức 8px giữa các vùng chạm của EXPERIENCE; ở màn 375px ô rộng khoảng 41px.
+- Ở chữ 200%, số trong ô không phóng theo để khỏi lấn ô bên; dòng chi tiết và chú giải vẫn phóng đủ.
+- Mỗi lần vẽ lại biểu đồ tạo nhãn cho mọi ô bằng `Intl.DateTimeFormat` mới (chưa đo, chưa thấy chậm).

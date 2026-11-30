@@ -201,3 +201,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0040](epic-4-thoi-quen/story-4.3-tien-do-ky-va-chuoi-ngay/feat-0040-thoi-quen-trang-chi-tiet-voi-tien-do-ky-va-chuoi.md) | feat | done | 8/8 | FR-28, AR8, AR6 | Thói quen: trang chi tiết với tiến độ kỳ và chuỗi |
+
+### Story 4.4 — Biểu đồ nhiệt
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0041](epic-4-thoi-quen/story-4.4-bieu-do-nhiet/feat-0041-thoi-quen-bieu-do-nhiet-12-tuan-o-trang-chi-tiet.md) | feat | done | 8/8 | FR-29, UX-DR12 | Thói quen: biểu đồ nhiệt 12 tuần ở trang chi tiết |

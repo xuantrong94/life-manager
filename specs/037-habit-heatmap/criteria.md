@@ -1,0 +1,5 @@
+- Trang chi tiết có thẻ 12 tuần đúng FR-001, FR-002 ở mọi Kiểu theo dõi và Kỳ.
+- Mức của ô và dòng chi tiết khớp tổng Bản ghi từng ngày, đúng ở biên tuần, tháng, năm và múi giờ.
+- Dùng được bằng bàn phím và trình đọc màn hình theo nhãn; mức phân biệt được khi không có màu.
+- Không đổi cơ sở dữ liệu; dữ liệu của người khác không lọt vào biểu đồ.
+- Giao diện khớp mockup ở 390/768/1280, sáng và tối; không cuộn ngang ở chữ 200%; skeleton khớp bố cục.

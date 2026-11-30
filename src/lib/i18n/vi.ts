@@ -916,6 +916,15 @@ export const vi = {
       errorMessage: "Kiểm tra kết nối rồi thử lại.",
       retry: "Thử lại",
     },
+    heatmap: {
+      title: "12 tuần gần nhất",
+      none: "Chưa ghi",
+      logged: "Có ghi",
+      done: "Đã làm",
+      reached: "Đã đạt",
+      notReached: "Chưa đạt",
+      legendLabel: "Chú giải",
+    },
   },
 } as const;
 

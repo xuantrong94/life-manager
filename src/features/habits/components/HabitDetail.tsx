@@ -15,6 +15,7 @@ import { CARD_COLORS } from "@/lib/card-colors";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { HabitBackLink } from "./HabitBackLink";
+import { HabitHeatmap } from "./HabitHeatmap";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
 
 type Props = {
@@ -26,7 +27,7 @@ type Props = {
 
 const SURFACE = "rounded-card border border-hairline bg-surface-base p-3.5";
 
-/** Trang chi tiết một Thói quen: tiến độ Kỳ hiện tại, chuỗi hiện tại và dài nhất. */
+/** Trang chi tiết một Thói quen: tiến độ Kỳ hiện tại, hai chuỗi và biểu đồ 12 tuần. */
 export function HabitDetail({ detail, habits, from }: Props) {
   const { habit, total } = detail;
   const [editOpen, setEditOpen] = useState(false);
@@ -101,6 +102,8 @@ export function HabitDetail({ detail, habits, from }: Props) {
       <p className="text-[0.8125rem] text-ink-secondary">
         {t("habits.detail.streakHint").replace("{period}", periodName)}
       </p>
+
+      <HabitHeatmap habit={habit} heatmap={detail.heatmap} />
 
       <HabitSheet
         open={editOpen}

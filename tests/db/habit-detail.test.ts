@@ -159,4 +159,29 @@ describe("chi tiết Thói quen", () => {
       longestStreak: years.size,
     });
   });
+
+  it("biểu đồ 12 tuần chỉ gồm Bản ghi của đúng Thói quen và đúng người", async () => {
+    const day = today();
+    const id = await habit("Uống nước");
+    const other = await habit("Đi bộ");
+    const log = (userId: string, habitId: string, offset: number) => ({
+      userId,
+      habitId,
+      date: addDays(day, offset),
+      value: 2,
+    });
+    await db
+      .insert(habitLogs)
+      .values([
+        log(A.id, id, 0),
+        log(A.id, id, -100),
+        log(A.id, other, -1),
+        log(B.id, id, -2),
+      ]);
+    const detail = await getHabitDetail(A.id, id, day);
+    expect(detail?.heatmap.days).toHaveLength(84);
+    expect(detail?.heatmap.days.filter((c) => c.value > 0)).toEqual([
+      { date: day, value: 2, level: "full" },
+    ]);
+  });
 });
