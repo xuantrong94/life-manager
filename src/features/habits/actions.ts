@@ -1,26 +1,37 @@
 "use server";
 
-import { and, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { habitLogs, habits } from "@/db/schema";
+import { habitItems, habitLogs, habits } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
-import { type HabitKind, type HabitRow, validateHabitLogValue } from "./logic";
+import {
+  type HabitItem,
+  type HabitKind,
+  type HabitRow,
+  validateHabitLogValue,
+} from "./logic";
 import {
   habitCheckSchema,
+  habitItemIdSchema,
+  habitItemSchema,
+  habitItemStatusSchema,
   habitLogIdSchema,
   habitLogSchema,
   habitSchema,
+  MAX_HABIT_ITEMS_PER_HABIT,
   MAX_HABITS_PER_USER,
   normalizeHabitText,
+  updateHabitItemSchema,
   updateHabitSchema,
 } from "./schema";
 
 const returning = {
   id: habits.id,
+  preset: habits.preset,
   name: habits.name,
   kind: habits.kind,
   period: habits.period,
@@ -292,6 +303,187 @@ export async function setHabitCheckAction(
       return result;
     } catch {
       return fail(t("habits.log.toasts.saveFailed"));
+    }
+  });
+}
+
+const itemReturning = {
+  id: habitItems.id,
+  habitId: habitItems.habitId,
+  title: habitItems.title,
+  status: habitItems.status,
+  dueDate: habitItems.dueDate,
+};
+
+/** Điều kiện: Bài tập thuộc một Thói quen mẫu Học tập chưa lưu trữ của người dùng. */
+function inStudyHabit(userId: string) {
+  return inArray(
+    habitItems.habitId,
+    db.select({ id: habits.id }).from(habits).where(studyHabit(userId)),
+  );
+}
+
+function studyHabit(userId: string) {
+  return and(
+    ownedBy(habits, userId),
+    eq(habits.preset, "study"),
+    isNull(habits.archivedAt),
+  );
+}
+
+/** Mỗi Thói quen chỉ thêm hoặc khôi phục Bài tập lần lượt để giữ mốc tối đa. */
+async function lockHabitItems(tx: Tx, userId: string, habitId: string) {
+  await tx.execute(
+    sql`select pg_advisory_xact_lock(hashtext(${`${userId}:habit-items:${habitId}`}))`,
+  );
+}
+
+async function isHabitItemsFull(tx: Tx, userId: string, habitId: string) {
+  const rows = await tx
+    .select({ id: habitItems.id })
+    .from(habitItems)
+    .where(
+      and(
+        ownedBy(habitItems, userId),
+        eq(habitItems.habitId, habitId),
+        isNull(habitItems.deletedAt),
+      ),
+    );
+  return rows.length >= MAX_HABIT_ITEMS_PER_HABIT;
+}
+
+/** Thêm Bài tập vào một Thói quen mẫu Học tập (Story 4.5, FR-30). */
+export async function createHabitItemAction(
+  input: unknown,
+): Promise<ActionResult<HabitItem>> {
+  return safeAction(async (user) => {
+    const parsed = habitItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const { habitId } = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lockHabitItems(tx, user.id, habitId);
+        const [habit] = await tx
+          .select({ id: habits.id })
+          .from(habits)
+          .where(and(studyHabit(user.id), eq(habits.id, habitId)));
+        if (!habit) return fail(t("common.errors.notFound"));
+        if (await isHabitItemsFull(tx, user.id, habitId)) {
+          return fail(t("habits.items.errors.limitReached"));
+        }
+        const [created] = await tx
+          .insert(habitItems)
+          .values({ ...parsed.data, userId: user.id })
+          .returning(itemReturning);
+        return ok(created as HabitItem);
+      });
+      if (result.ok) revalidateHabitPages();
+      return result;
+    } catch {
+      return fail(t("habits.items.toasts.saveFailed"));
+    }
+  });
+}
+
+/** Ghi thay đổi lên một Bài tập chưa xóa của chính người dùng. */
+async function patchHabitItem(
+  userId: string,
+  id: string,
+  values: Partial<Omit<HabitItem, "id" | "habitId">> & { deletedAt?: Date },
+): Promise<ActionResult<HabitItem>> {
+  try {
+    const [row] = await db
+      .update(habitItems)
+      .set({ ...values, updatedAt: new Date() })
+      .where(
+        and(
+          ownedById(habitItems, userId, id),
+          isNull(habitItems.deletedAt),
+          inStudyHabit(userId),
+        ),
+      )
+      .returning(itemReturning);
+    if (!row) return fail(t("common.errors.notFound"));
+    revalidateHabitPages();
+    return ok(row as HabitItem);
+  } catch {
+    return fail(t("habits.items.toasts.saveFailed"));
+  }
+}
+
+/** Sửa tên, hạn và trạng thái của một Bài tập. */
+export async function updateHabitItemAction(
+  input: unknown,
+): Promise<ActionResult<HabitItem>> {
+  return safeAction(async (user) => {
+    const parsed = updateHabitItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const { id, ...values } = parsed.data;
+    return patchHabitItem(user.id, id, values);
+  });
+}
+
+/** Đổi trạng thái; không tạo Bản ghi nên không đổi tiến độ hay chuỗi. */
+export async function setHabitItemStatusAction(
+  input: unknown,
+): Promise<ActionResult<HabitItem>> {
+  return safeAction(async (user) => {
+    const parsed = habitItemStatusSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    return patchHabitItem(user.id, parsed.data.id, {
+      status: parsed.data.status,
+    });
+  });
+}
+
+/** Xóa mềm một Bài tập để Hoàn tác được. */
+export async function deleteHabitItemAction(
+  input: unknown,
+): Promise<ActionResult<HabitItem>> {
+  return safeAction(async (user) => {
+    const parsed = habitItemIdSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    return patchHabitItem(user.id, parsed.data.id, { deletedAt: new Date() });
+  });
+}
+
+/** Hoàn tác xóa: khôi phục đúng `id`, vẫn giữ mốc tối đa. */
+export async function restoreHabitItemAction(
+  input: unknown,
+): Promise<ActionResult<HabitItem>> {
+  return safeAction(async (user) => {
+    const parsed = habitItemIdSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const { id } = parsed.data;
+    const deleted = and(
+      ownedById(habitItems, user.id, id),
+      isNotNull(habitItems.deletedAt),
+      inStudyHabit(user.id),
+    );
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [item] = await tx
+          .select({ habitId: habitItems.habitId })
+          .from(habitItems)
+          .where(deleted);
+        if (!item) return fail(t("habits.items.toasts.restoreFailed"));
+        await lockHabitItems(tx, user.id, item.habitId);
+        if (await isHabitItemsFull(tx, user.id, item.habitId)) {
+          return fail(t("habits.items.errors.limitReached"));
+        }
+        const [row] = await tx
+          .update(habitItems)
+          .set({ deletedAt: null, updatedAt: new Date() })
+          .where(deleted)
+          .returning(itemReturning);
+        return row
+          ? ok(row as HabitItem)
+          : fail(t("habits.items.toasts.restoreFailed"));
+      });
+      if (result.ok) revalidateHabitPages();
+      return result;
+    } catch {
+      return fail(t("habits.items.toasts.restoreFailed"));
     }
   });
 }

@@ -370,3 +370,39 @@ export const habitLogs = pgTable(
     ),
   ],
 );
+
+/** Mục theo dõi của Thói quen: Bài tập (Story 4.5, FR-30). Cột của sách thêm ở Story 4.6. */
+export const habitItems = pgTable(
+  "habit_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    habitId: uuid("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    status: text("status").notNull().default("todo"),
+    dueDate: date("due_date", { mode: "string" }),
+    /** Xóa mềm để Hoàn tác khôi phục đúng `id`. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("habit_items_user_habit_status_idx").on(
+      table.userId,
+      table.habitId,
+      table.status,
+    ),
+    index("habit_items_user_due_idx").on(table.userId, table.dueDate),
+    check(
+      "habit_items_status_valid",
+      sql`${table.status} in ('todo', 'doing', 'done')`,
+    ),
+    check(
+      "habit_items_title_length",
+      sql`char_length(${table.title}) between 1 and 120`,
+    ),
+  ],
+);

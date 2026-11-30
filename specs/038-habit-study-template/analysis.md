@@ -1,0 +1,6 @@
+- Phụ thuộc: Story 4.1 (sheet, bảng habits, cột preset đã có) và 4.3 (trang chi tiết), đều done. Story 4.6, 4.7, 4.9 dùng tiếp bảng habit_items.
+- AD-1: mọi truy vấn và action lọc user_id; action kiểm Thói quen là của người dùng, mẫu study, chưa lưu trữ. AD-4: quá hạn so với ngày theo múi giờ người dùng, logic nhận today. AD-6: sắp xếp và quá hạn là hàm thuần. AD-9: bảng mới qua drizzle-kit generate.
+- Rủi ro: 4.6 phải thêm cột sách vào habit_items bằng migration mới.
+- Rủi ro: Thói quen tự tạo trước đây không bật được thẻ Bài tập (người dùng đã chấp nhận).
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: bỏ chọn chip thì trả biểu mẫu về giá trị trước đó; hạn là hôm nay chưa tính quá hạn; Bài tập cùng hạn xếp theo thứ tự tạo; Bài tập xong cũng xếp theo hạn; giới hạn 200 tính cả mục đã xong, không tính mục đã xóa; hạn nhận 2000-01-01 đến 2100-12-31 như Hóa đơn.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks): FR-001 đến FR-010 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.

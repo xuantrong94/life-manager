@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,12 +23,14 @@ type Props = {
   /** Thói quen hiện có để sheet Sửa báo trùng tên. */
   habits: HabitRow[];
   from: HabitTab;
+  /** Thẻ Bài tập, chỉ có ở mẫu Học tập; nằm dưới hai ô chuỗi, trên biểu đồ. */
+  itemsSlot?: ReactNode;
 };
 
 const SURFACE = "rounded-card border border-hairline bg-surface-base p-3.5";
 
 /** Trang chi tiết một Thói quen: tiến độ Kỳ hiện tại, hai chuỗi và biểu đồ 12 tuần. */
-export function HabitDetail({ detail, habits, from }: Props) {
+export function HabitDetail({ detail, habits, from, itemsSlot }: Props) {
   const { habit, total } = detail;
   const [editOpen, setEditOpen] = useState(false);
   const Icon = HABIT_ICON_COMPONENTS[habit.icon];
@@ -102,6 +104,8 @@ export function HabitDetail({ detail, habits, from }: Props) {
       <p className="text-[0.8125rem] text-ink-secondary">
         {t("habits.detail.streakHint").replace("{period}", periodName)}
       </p>
+
+      {itemsSlot}
 
       <HabitHeatmap habit={habit} heatmap={detail.heatmap} />
 

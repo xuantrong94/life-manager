@@ -3,7 +3,12 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { HabitBackLink } from "@/features/habits/components/HabitBackLink";
 import { HabitDetail } from "@/features/habits/components/HabitDetail";
-import { getHabitDetail, listHabits } from "@/features/habits/queries";
+import { HabitItems } from "@/features/habits/components/HabitItems";
+import {
+  getHabitDetail,
+  listHabitItems,
+  listHabits,
+} from "@/features/habits/queries";
 import { type HabitTab, parseHabitTab } from "@/features/habits/schema";
 import { requireUser } from "@/lib/auth";
 import { toLocalDate } from "@/lib/dates";
@@ -35,6 +40,46 @@ function HeatmapSkeleton() {
       <Skeleton className="h-6 w-4/5 rounded-md" />
     </div>
   );
+}
+
+/** Khung chờ của thẻ Bài tập: tiêu đề kèm nút, ba hàng điển hình. */
+function HabitItemsSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      className={`HabitItemsSkeleton ${SURFACE} flex flex-col gap-2.5`}
+    >
+      <span className="sr-only">{t("common.loading")}</span>
+      <div className="flex min-h-12 items-center justify-between gap-2">
+        <Skeleton className="h-4 w-1/4 rounded-md" />
+        <Skeleton className="h-12 w-40 rounded-pill" />
+      </div>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          className="flex flex-col gap-1.5 border-t border-hairline pt-2.5"
+        >
+          <Skeleton className="my-1 h-4 w-3/5 rounded-md" />
+          <Skeleton className="my-0.5 h-3 w-1/4 rounded-md" />
+          <Skeleton className="h-11 w-28 rounded-pill" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function HabitItemsSection({
+  userId,
+  habitId,
+  today,
+}: {
+  userId: string;
+  habitId: string;
+  today: string;
+}) {
+  const items = await listHabitItems(userId, habitId);
+  return <HabitItems habitId={habitId} items={items} today={today} />;
 }
 
 /** `from` rỗng: chưa đọc được `?from` nên liên kết quay lại cũng là khung chờ. */
@@ -102,12 +147,26 @@ async function HabitDetailContent({
   from: HabitTab;
 }) {
   const [{ id }, user] = await Promise.all([params, requireUser()]);
+  const today = toLocalDate(new Date());
   const [detail, habits] = await Promise.all([
-    getHabitDetail(user.id, id, toLocalDate(new Date())),
+    getHabitDetail(user.id, id, today),
     listHabits(user.id),
   ]);
   if (!detail) notFound();
-  return <HabitDetail detail={detail} habits={habits} from={from} />;
+  return (
+    <HabitDetail
+      detail={detail}
+      habits={habits}
+      from={from}
+      itemsSlot={
+        detail.habit.preset === "study" ? (
+          <Suspense fallback={<HabitItemsSkeleton />}>
+            <HabitItemsSection userId={user.id} habitId={id} today={today} />
+          </Suspense>
+        ) : null
+      }
+    />
+  );
 }
 
 async function HabitDetailRoute({

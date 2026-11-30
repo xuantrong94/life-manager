@@ -1,5 +1,5 @@
 import { and, asc, between, eq, isNull, lte, sql } from "drizzle-orm";
-import { habitLogs, habits } from "@/db/schema";
+import { habitItems, habitLogs, habits } from "@/db/schema";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
@@ -7,6 +7,7 @@ import {
   buildHabitHeatmap,
   currentStreak,
   type HabitDetailData,
+  type HabitItem,
   habitPeriodStart,
   type HabitRow,
   type HabitTodayRow,
@@ -17,6 +18,7 @@ import {
 /** Cột trả ra ngoài feature; kiểu hẹp của kind/period/icon/color đã được kiểm khi ghi. */
 const habitColumns = {
   id: habits.id,
+  preset: habits.preset,
   name: habits.name,
   kind: habits.kind,
   period: habits.period,
@@ -120,4 +122,34 @@ export async function getHabitDetail(
     longestStreak: longestStreak(habit, days, today),
     heatmap: buildHabitHeatmap(habit, days, today),
   };
+}
+
+/** Bài tập chưa xóa của một Thói quen mẫu Học tập đang dùng, theo thứ tự tạo (AD-1). */
+export async function listHabitItems(
+  userId: string,
+  habitId: string,
+): Promise<HabitItem[]> {
+  if (!idSchema.safeParse(habitId).success) return [];
+  const rows = await db
+    .select({
+      id: habitItems.id,
+      habitId: habitItems.habitId,
+      title: habitItems.title,
+      status: habitItems.status,
+      dueDate: habitItems.dueDate,
+    })
+    .from(habitItems)
+    .innerJoin(habits, eq(habits.id, habitItems.habitId))
+    .where(
+      and(
+        ownedBy(habitItems, userId),
+        ownedBy(habits, userId),
+        eq(habitItems.habitId, habitId),
+        eq(habits.preset, "study"),
+        isNull(habits.archivedAt),
+        isNull(habitItems.deletedAt),
+      ),
+    )
+    .orderBy(asc(habitItems.createdAt), asc(habitItems.id));
+  return rows as HabitItem[];
 }

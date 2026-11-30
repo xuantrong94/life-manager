@@ -26,6 +26,7 @@ import {
 } from "@/features/habits/actions";
 import {
   HABIT_ICONS,
+  HABIT_STUDY_PRESET,
   type HabitIcon,
   type HabitKind,
   type HabitPeriod,
@@ -59,6 +60,8 @@ export const HABIT_ICON_COMPONENTS: Record<HabitIcon, LucideIcon> = {
 const UNIT_SUGGESTIONS = ["times", "glasses", "pages", "steps"] as const;
 
 type Form = {
+  /** Mẫu chọn khi tạo; khi sửa không dùng tới. */
+  preset: "study" | "custom";
   name: string;
   kind: HabitKind;
   period: HabitPeriod;
@@ -83,6 +86,7 @@ function initialForm(habit?: HabitRow | null): Form {
   const duration =
     habit?.kind === "duration" ? splitDurationMinutes(habit.targetValue) : null;
   return {
+    preset: "custom",
     name: habit?.name ?? "",
     kind: habit?.kind ?? "check",
     period: habit?.period ?? "week",
@@ -114,6 +118,8 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
   const init = initialForm(habit);
   const [form, setForm] = useState<Form>(init);
   const [errors, setErrors] = useState<FieldErrors>({});
+  /** Biểu mẫu ngay trước khi chọn mẫu, để bỏ chọn thì trả về. */
+  const beforeTemplate = useRef<Form>(init);
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
 
@@ -162,6 +168,31 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
     });
   }
 
+  const fromStudy = form.preset === "study";
+
+  function toggleStudy() {
+    setErrors({});
+    if (fromStudy) {
+      setForm(beforeTemplate.current);
+      return;
+    }
+    beforeTemplate.current = form;
+    const { hours, minutes } = splitDurationMinutes(
+      HABIT_STUDY_PRESET.targetValue,
+    );
+    setForm({
+      ...form,
+      preset: HABIT_STUDY_PRESET.preset,
+      name: t("habits.study.name"),
+      kind: HABIT_STUDY_PRESET.kind,
+      period: HABIT_STUDY_PRESET.period,
+      hours,
+      minutes,
+      icon: HABIT_STUDY_PRESET.icon,
+      color: HABIT_STUDY_PRESET.color,
+    });
+  }
+
   function showErrors(next: FieldErrors) {
     setErrors(next);
     setTimeout(() => summaryRef.current?.focus(), 0);
@@ -179,6 +210,7 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
       unit: form.unit,
       icon: form.icon,
       color: form.color,
+      preset: form.preset,
     });
     for (const issue of parsed.error?.issues ?? []) {
       const field = issue.path[0] as Field;
@@ -347,6 +379,31 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
           />
         ) : null}
 
+        {isEdit ? null : (
+          <div
+            role="group"
+            aria-label={t("habits.study.groupLabel")}
+            className="flex flex-col items-start gap-1.5"
+          >
+            <span className="text-sm font-medium text-ink-primary">
+              {t("habits.study.groupLabel")}
+            </span>
+            <Chip
+              selected={fromStudy}
+              onSelect={toggleStudy}
+              className="h-11 px-4 text-[0.9375rem] before:inset-0"
+            >
+              {t("habits.study.chip")}
+            </Chip>
+            <p
+              aria-live="polite"
+              className="text-[0.8125rem] text-ink-secondary"
+            >
+              {t(fromStudy ? "habits.study.hintOn" : "habits.study.hintOff")}
+            </p>
+          </div>
+        )}
+
         {field(
           "name",
           t("habits.fields.name"),
@@ -368,11 +425,15 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
             form.kind,
             (v) => t(`habits.kinds.${v}` as const),
             (v) => set("kind", v),
-            isEdit,
+            isEdit || fromStudy,
           )}
           {isEdit ? (
             <p className="mt-1.5 text-[0.8125rem] text-ink-secondary">
               {t("habits.sheet.kindLocked")}
+            </p>
+          ) : fromStudy ? (
+            <p className="mt-1.5 text-[0.8125rem] text-ink-secondary">
+              {t("habits.study.kindLocked")}
             </p>
           ) : null}
         </div>

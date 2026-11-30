@@ -207,3 +207,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0041](epic-4-thoi-quen/story-4.4-bieu-do-nhiet/feat-0041-thoi-quen-bieu-do-nhiet-12-tuan-o-trang-chi-tiet.md) | feat | done | 8/8 | FR-29, UX-DR12 | Thói quen: biểu đồ nhiệt 12 tuần ở trang chi tiết |
+
+### Story 4.5 — Mẫu Học tập và Bài tập
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0042](epic-4-thoi-quen/story-4.5-mau-hoc-tap-va-bai-tap/feat-0042-thoi-quen-mau-hoc-tap-va-danh-sach-bai-tap.md) | feat | done | 8/8 | FR-30 | Thói quen: mẫu Học tập và danh sách Bài tập |

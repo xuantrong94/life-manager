@@ -45,6 +45,8 @@ type Props = {
   dirty?: boolean;
   /** Chạy khi người dùng chọn "Bỏ". */
   onDiscard?: () => void;
+  /** Nơi nhận tiêu điểm khi nút mở không còn trên trang (ví dụ mục menu đã đóng). */
+  fallbackFocus?: () => HTMLElement | null;
 };
 
 let activeSheetCount = 0;
@@ -66,6 +68,7 @@ export function Sheet({
   footer,
   dirty = false,
   onDiscard,
+  fallbackFocus,
 }: Props) {
   const desktop = useDesktop();
   const [confirming, setConfirming] = useState(false);
@@ -141,7 +144,10 @@ export function Sheet({
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
-            openerRef.current?.focus();
+            const opener = openerRef.current;
+            const gone = !opener?.isConnected || opener === document.body;
+            const target = gone ? (fallbackFocus?.() ?? opener) : opener;
+            target?.focus();
           }}
         >
           <div className="flex items-center justify-between gap-2 px-4 pt-1 md:pt-4">

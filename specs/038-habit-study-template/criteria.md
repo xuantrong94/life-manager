@@ -1,0 +1,5 @@
+- Chọn chip rồi Lưu tạo Thói quen kiểu thời lượng, kỳ tuần, 600 phút, đánh dấu mẫu Học tập (FR-001, FR-002).
+- Thẻ Bài tập chỉ có ở mẫu Học tập; thêm, đổi trạng thái, sửa, xóa kèm Hoàn tác đều lưu đúng vào habit_items và còn sau khi tải lại.
+- Thứ tự, nhóm "Đã xong" và chữ "Quá hạn" đúng FR-007, FR-008, kể cả biên ngày theo múi giờ.
+- Người khác không đọc, không ghi được Bài tập; tiến độ, chuỗi, biểu đồ không đổi vì Bài tập.
+- Giao diện khớp mockup ở 390/768/1280, sáng và tối; dùng được bằng bàn phím; không cuộn ngang ở chữ 200%.

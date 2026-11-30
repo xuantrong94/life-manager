@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thói quen: mẫu Học tập khi tạo và danh sách Bài tập ở trang chi tiết (thêm, đổi trạng thái, sửa, xóa kèm Hoàn tác, báo quá hạn); bảng habit_items (feat-0042)
 - Thói quen: biểu đồ nhiệt 12 tuần ở trang chi tiết, chọn ô để xem số của ngày (feat-0041)
 - Thói quen: trang chi tiết với tiến độ kỳ, chuỗi hiện tại và dài nhất; lối vào từ hai tab (feat-0040)
 - Thói quen: tab Hôm nay ghi nhận nhanh một chạm, tiến độ kỳ, Hoàn tác, ghi chú; bảng habit_logs (feat-0039)

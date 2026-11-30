@@ -50,3 +50,11 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Ô biểu đồ nhiệt cách nhau 4px (đúng mockup đã duyệt), dưới mức 8px giữa các vùng chạm của EXPERIENCE; ở màn 375px ô rộng khoảng 41px.
 - Ở chữ 200%, số trong ô không phóng theo để khỏi lấn ô bên; dòng chi tiết và chú giải vẫn phóng đủ.
 - Mỗi lần vẽ lại biểu đồ tạo nhãn cho mọi ô bằng `Intl.DateTimeFormat` mới (chưa đo, chưa thấy chậm).
+
+## Deferred from: self review of feat-0042 (2026-11-30)
+
+- Đổi trạng thái lỗi trên máy chủ: hàng trả về nhóm cũ nhưng tiêu điểm bàn phím có thể mất (chưa tái hiện).
+- Khung chờ riêng của thẻ Bài tập chưa được chụp và so với bố cục thật; skeleton chung của trang chi tiết không có chỗ cho thẻ này nên biểu đồ bị đẩy xuống khi thẻ hiện ra.
+- Ngày hạn hiện dạng "Thứ Sáu, 04/12" (hàm ngày sẵn có), khác "T6, 4/12" trong mockup.
+- `habit_items` chưa có khóa ngoại ghép (habit_id, user_id); chủ sở hữu và mốc 200 chỉ được ép ở action (cùng giới hạn với `habit_logs`).
+- Logic phía client của thẻ Bài tập chưa có test tự động trong kho mã (mới kiểm bằng kịch bản Playwright chạy tay).

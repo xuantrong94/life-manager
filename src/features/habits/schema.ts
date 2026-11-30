@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n/vi";
 import { idSchema } from "@/lib/ownership";
 import {
   HABIT_ICONS,
+  HABIT_ITEM_STATUSES,
   type HabitKind,
   type HabitPeriod,
   validateHabitTarget,
@@ -92,9 +93,29 @@ function withFixedUnit<T extends Values>(v: T): T {
   return v;
 }
 
+/** Chỉ đặt được mẫu khi tạo; Mẫu Học tập luôn là Kiểu thời lượng. */
 export const habitSchema = z
-  .object(habitFields, objectError)
-  .superRefine(checkByKind)
+  .object(
+    {
+      ...habitFields,
+      preset: z
+        .enum(["study", "custom"], {
+          error: () => t("common.errors.generic"),
+        })
+        .default("custom"),
+    },
+    objectError,
+  )
+  .superRefine((v, ctx) => {
+    checkByKind(v, ctx);
+    if (v.preset === "study" && v.kind !== "duration") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["kind"],
+        message: t("habits.errors.studyKind"),
+      });
+    }
+  })
   .transform(withFixedUnit);
 
 export const updateHabitSchema = z
@@ -152,3 +173,58 @@ export function habitTabHref(tab: HabitTab): string {
 export function habitDetailHref(id: string, from: HabitTab): string {
   return from === "list" ? `/habits/${id}?from=list` : `/habits/${id}`;
 }
+
+export const HABIT_ITEM_TITLE_MAX = 120;
+export const MAX_HABIT_ITEMS_PER_HABIT = 200;
+export const HABIT_ITEM_DUE_MIN = "2000-01-01";
+export const HABIT_ITEM_DUE_MAX = "2100-12-31";
+
+/** Ngày lịch có thật, trong khoảng cho phép. */
+function isValidDueDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().startsWith(value) &&
+    value >= HABIT_ITEM_DUE_MIN &&
+    value <= HABIT_ITEM_DUE_MAX
+  );
+}
+
+const itemFields = {
+  title: z
+    .string({ error: () => t("habits.items.errors.titleLength") })
+    .transform(normalizeHabitText)
+    .refine((v) => v.length >= 1 && v.length <= HABIT_ITEM_TITLE_MAX, {
+      error: () => t("habits.items.errors.titleLength"),
+    }),
+  /** Ô trống hoặc `null` là không có hạn. */
+  dueDate: z
+    .union([z.string(), z.null()], {
+      error: () => t("habits.items.errors.dueInvalid"),
+    })
+    .transform((v) => v?.trim() || null)
+    .refine((v) => v === null || isValidDueDate(v), {
+      error: () => t("habits.items.errors.dueInvalid"),
+    }),
+  status: z.enum(HABIT_ITEM_STATUSES, {
+    error: () => t("habits.items.errors.statusInvalid"),
+  }),
+};
+
+export const habitItemSchema = z.object(
+  { habitId: idSchema, ...itemFields },
+  objectError,
+);
+
+export const updateHabitItemSchema = z.object(
+  { id: idSchema, ...itemFields },
+  objectError,
+);
+
+export const habitItemStatusSchema = z.object(
+  { id: idSchema, status: itemFields.status },
+  objectError,
+);
+
+export const habitItemIdSchema = z.object({ id: idSchema }, objectError);

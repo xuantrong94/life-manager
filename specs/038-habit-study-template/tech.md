@@ -1,0 +1,8 @@
+- `src/db/schema.ts` + migration mới: bảng `habit_items` (user_id, habit_id, title, status, due_date null, deleted_at null, timestamps; check trạng thái và độ dài tên; chỉ mục (user_id, habit_id, status), (user_id, due_date)). Không đổi bảng `habits` (cột preset đã có).
+- `features/habits/logic.ts`: kiểu Bài tập, trạng thái, giá trị mặc định của mẫu Học tập, hàm sắp xếp/chia nhóm, hàm xét quá hạn; `HabitRow` thêm `preset`.
+- `features/habits/schema.ts`: Zod cho Bài tập; `habitSchema` nhận `preset` khi tạo và buộc kiểu duration khi là study.
+- `features/habits/queries.ts`: `listHabitItems`; trả thêm `preset`.
+- `features/habits/actions.ts`: lưu preset khi tạo; action thêm, sửa, đổi trạng thái, xóa mềm, khôi phục Bài tập (khóa tư vấn khi thêm để giữ mốc 200).
+- Component mới trong habits: thẻ Bài tập (hàng, menu trạng thái, menu ⋯) và sheet Bài tập; sửa HabitSheet, HabitDetail, trang chi tiết (thẻ có khung chờ riêng).
+- Tái sử dụng: Sheet, Chip, FormErrorSummary, EmptyState, Skeleton, dropdown-menu (shadcn), notifyUndo/notifyError, useRequireOnline, ownedBy/ownedById/idSchema, safeAction, addDays/toLocalDate.
+- Chuỗi trong `src/lib/i18n/vi.ts`; màu bằng token; class gốc trùng tên component; không thêm thư viện.

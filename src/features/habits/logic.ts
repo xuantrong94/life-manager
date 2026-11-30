@@ -24,8 +24,12 @@ export type HabitIcon = (typeof HABIT_ICONS)[number];
 export type HabitKind = "check" | "duration" | "count" | "progress";
 export type HabitPeriod = "day" | "week" | "month" | "year";
 
+export type HabitPreset = "study" | "reading" | "custom";
+
 export type HabitRow = {
   id: string;
+  /** Mẫu đã dùng khi tạo; không đổi khi sửa. */
+  preset: HabitPreset;
   name: string;
   kind: HabitKind;
   period: HabitPeriod;
@@ -400,4 +404,56 @@ export function validateHabitLogValue(
   return kind === "duration"
     ? t("habits.log.errors.minutes").replace("{max}", String(max))
     : t("habits.log.errors.count").replace("{max}", formatCount(max));
+}
+
+/** Giá trị điền sẵn của Mẫu Học tập: 10 giờ mỗi tuần (Story 4.5, FR-30). Tên lấy từ i18n. */
+export const HABIT_STUDY_PRESET = {
+  preset: "study",
+  kind: "duration",
+  period: "week",
+  targetValue: 600,
+  icon: "graduation-cap",
+  color: "purple",
+} as const satisfies Partial<HabitRow>;
+
+export const HABIT_ITEM_STATUSES = ["todo", "doing", "done"] as const;
+export type HabitItemStatus = (typeof HABIT_ITEM_STATUSES)[number];
+
+/** Bài tập của một Thói quen mẫu Học tập. */
+export type HabitItem = {
+  id: string;
+  habitId: string;
+  title: string;
+  status: HabitItemStatus;
+  dueDate: string | null;
+};
+
+/** Chưa xong và hạn trước `today`; hạn là hôm nay chưa tính quá hạn. */
+export function isHabitItemOverdue(
+  item: Pick<HabitItem, "status" | "dueDate">,
+  today: string,
+): boolean {
+  return (
+    item.status !== "done" && item.dueDate !== null && item.dueDate < today
+  );
+}
+
+/** Không hạn đứng sau; cùng hạn giữ thứ tự đầu vào (thứ tự tạo). */
+function byDueDate(a: HabitItem, b: HabitItem): number {
+  if (a.dueDate === b.dueDate) return 0;
+  if (a.dueDate === null) return 1;
+  if (b.dueDate === null) return -1;
+  return a.dueDate < b.dueDate ? -1 : 1;
+}
+
+/** Chia Bài tập thành nhóm chưa xong và đã xong, mỗi nhóm xếp theo hạn gần nhất. */
+export function groupHabitItems(items: readonly HabitItem[]): {
+  open: HabitItem[];
+  done: HabitItem[];
+} {
+  const sorted = [...items].sort(byDueDate);
+  return {
+    open: sorted.filter((item) => item.status !== "done"),
+    done: sorted.filter((item) => item.status === "done"),
+  };
 }
