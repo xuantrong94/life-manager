@@ -1,0 +1,7 @@
+- Phụ thuộc: feat-0044 (Công thức), feat-0046 (lấy từ link: bản nháp đi qua cùng biểu mẫu).
+- Rủi ro độ chính xác: gam của đơn vị đếm và khối lượng 1 ml là ước lượng; 38 tên ghép gần đúng. Giao diện ghi rõ "ước lượng", "gần đúng", người tạo sửa được.
+- Rủi ro dữ liệu: kcal là của 100 g phần ăn được, thường là thực phẩm sống; không tính hao hụt hay dầu ngấm khi nấu.
+- Rủi ro quyền sử dụng: bản PDF không thấy dòng cho phép hay cấm sao chép; chỉ lấy số liệu của 181 mục và ghi nguồn; cần xem lại trước khi mở cho người ngoài.
+- Công thức cũ: hai trường mới đều tùy chọn, không cần migration.
+- FR-44 và Story 5.8 đang ghi ưu tiên calo của nguồn và tính mọi gia vị có số: sửa trong task này theo quyết định mới; không đổi hiến chương.
+- Đối chiếu nhất quán: FR-001…010 đều có việc trong tasks.md; không có mục CRITICAL.

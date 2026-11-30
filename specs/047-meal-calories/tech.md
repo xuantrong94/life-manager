@@ -1,0 +1,7 @@
+- `features/meals/nutrition-data.ts`: dữ liệu sinh từ review-table (mã mục là STT trong bảng gốc), gồm tên, kcal/100 g, thải bỏ, tên khớp (đánh dấu gần đúng), gam theo đơn vị, g/ml, cờ dầu mỡ đường. Đầu file ghi nguồn và phần nào là ước lượng. Hằng `NUTRITION_FOODS`.
+- `features/meals/calories.ts` (thuần, AD-6): `matchFood`, `gramsForIngredient`, `estimateRecipeCalories` (tổng, mỗi suất, từng dòng, dòng chưa tính kèm lý do), `compareDayCalories`; kiểu `NutritionFood`, `CalorieEstimate`.
+- `RecipeIngredient` thêm hai trường tùy chọn `foodId` (số mục, hoặc 0 là không tính) và `grams`. Zod trong `schema.ts` kiểm mục có trong bảng và giới hạn gam; không migration, không đổi action hay quyền (AD-1: công thức dùng chung, chỉ người tạo ghi).
+- Giao diện: `CalorieCard` (thẻ ở trang chi tiết, `details` gốc), `IngredientCalorie` (dòng trong biểu mẫu, `details` và `select` gốc, xếp A–Z); lỗi gam vào khối tóm tắt lỗi và mở phần đang đóng. Chữ ở `vi.ts`, token màu sẵn có.
+- Tính lúc hiển thị, không lưu kết quả.
+- Sửa tài liệu: FR-44 trong PRD, Story 5.8 trong epics.md; ghi nợ vào deferred-work.
+- Kiểm thử: Vitest cho phần thuần và tính nguyên vẹn dữ liệu (không trùng mã, không trùng tên khớp, số hợp lệ); test:db lưu và đọc lại lựa chọn, từ chối mục lạ, người khác không sửa được; script đối chiếu dữ liệu trong app với bản PDF (chạy ở thư mục tạm, kết quả ghi vào report); trình duyệt các trạng thái mockup. Đã soi bằng mắt 20 trang ngẫu nhiên ở bước chuẩn bị.

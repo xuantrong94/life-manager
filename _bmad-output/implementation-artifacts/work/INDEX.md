@@ -234,3 +234,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0046](epic-5-thuc-don-va-ghi-chu/story-5.7-lay-cong-thuc-tu-link-hoac-tep/feat-0046-thuc-don-lay-cong-thuc-tu-link-bo-tron-tabs.md) | feat | done | 8/8 | FR-43 | Thực đơn: lấy Công thức từ link, bo tròn tabs |
+
+### Story 5.8 — Ước tính calo
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0047](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/feat-0047-thuc-don-uoc-tinh-calo-cua-cong-thuc.md) | feat | done | 8/8 | FR-44 | Thực đơn: ước tính calo của Công thức |

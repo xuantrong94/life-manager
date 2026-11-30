@@ -50,8 +50,13 @@ import {
   type Keeps,
   normalizeRecipeText,
   parseQuantity,
+  type RecipeIngredient,
   type RecipeRecord,
 } from "@/features/meals/logic";
+import {
+  findNutritionFood,
+  INGREDIENT_GRAMS_MAX,
+} from "@/features/meals/calories";
 import {
   RECIPE_INGREDIENTS_MAX,
   RECIPE_TAGS_MAX,
@@ -61,6 +66,7 @@ import { segmentStateClass } from "@/lib/active-style";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { canAdjustCalories, IngredientCalorie } from "./IngredientCalorie";
 import {
   type ImportedRecipe,
   RecipeImportFooter,
@@ -113,6 +119,10 @@ type IngredientRow = {
   unit: string;
   toTaste: boolean;
   kind: IngredientKind;
+  /** Mục dinh dưỡng người tạo chọn; 0 là không tính; bỏ trống là tự nhận. */
+  foodId?: number;
+  /** Gam người tạo nhập cho cả dòng, giữ dạng chữ đang gõ. */
+  grams: string;
   /** Người dùng đã tự chọn loại thì không gợi ý đè nữa. */
   kindTouched: boolean;
   /** Dòng lấy từ link mà app không tách được số lượng. */
@@ -142,6 +152,7 @@ const emptyRow = (key: number): IngredientRow => ({
   unit: "",
   toTaste: false,
   kind: "main",
+  grams: "",
   kindTouched: false,
 });
 
@@ -174,6 +185,13 @@ function initialForm(recipe: RecipeRecord | null, copy: boolean): Form {
       unit: item.unit,
       toTaste: item.toTaste,
       kind: item.kind,
+      // Mục không còn trong bảng thì quay về tự nhận, để vẫn lưu được.
+      foodId:
+        item.foodId === 0 || findNutritionFood(item.foodId ?? 0)
+          ? item.foodId
+          : undefined,
+      grams:
+        item.grams === undefined ? "" : String(item.grams).replace(".", ","),
       kindTouched: true,
     })),
     steps: recipe.steps,
@@ -202,6 +220,7 @@ function formFromDraft({ draft, sourceUrl }: ImportedRecipe): Form {
       unit: item.unit,
       toTaste: item.toTaste,
       kind: isSeasoningName(item.name) ? "seasoning" : "main",
+      grams: "",
       kindTouched: false,
       flagged: item.unparsed,
     })),
@@ -219,6 +238,33 @@ const needsCheck = (row: IngredientRow) =>
 const minutesValue = (v: string) =>
   v.trim() === "" ? null : /^\d+$/.test(v.trim()) ? Number(v) : Number.NaN;
 
+/** Dòng đang nhập ở dạng để tính calo; số gam chưa đọc được thì coi như chưa nhập. */
+function calorieItem(row: IngredientRow): RecipeIngredient {
+  const grams = parseQuantity(row.grams);
+  return {
+    name: row.name,
+    qty: row.toTaste ? null : parseQuantity(row.qty) || null,
+    unit: row.unit,
+    toTaste: row.toTaste,
+    kind: row.kind,
+    ...(row.foodId === undefined ? {} : { foodId: row.foodId }),
+    ...(grams > 0 && grams <= INGREDIENT_GRAMS_MAX ? { grams } : {}),
+  };
+}
+
+function ingredientPayload(row: IngredientRow) {
+  const item = calorieItem(row);
+  delete item.grams;
+  // Chỉ gửi gam khi ô nhập đang hiện; gõ sai thì gửi NaN để schema báo lỗi.
+  const typed =
+    row.foodId !== 0 && row.grams.trim() !== "" && canAdjustCalories(item);
+  return {
+    ...item,
+    qty: row.toTaste ? null : parseQuantity(row.qty) || 0,
+    ...(typed ? { grams: parseQuantity(row.grams) } : {}),
+  };
+}
+
 function payload(form: Form) {
   const draft = normalizeRecipeText(form.tagDraft);
   return {
@@ -227,13 +273,7 @@ function payload(form: Form) {
       ? Number(form.servings)
       : Number.NaN,
     dishType: form.dishType,
-    ingredients: form.ingredients.map((row) => ({
-      name: row.name,
-      qty: row.toTaste ? null : parseQuantity(row.qty) || 0,
-      unit: row.unit,
-      toTaste: row.toTaste,
-      kind: row.kind,
-    })),
+    ingredients: form.ingredients.map(ingredientPayload),
     steps: form.steps,
     totalMinutes: minutesValue(form.totalMinutes),
     activeMinutes: minutesValue(form.activeMinutes),
@@ -376,6 +416,14 @@ export function RecipeSheet({
       ingredients: prev.ingredients.map((row) => {
         if (row.key !== key) return row;
         const next = { ...row, ...patch };
+        // Đổi tên hoặc lượng thì số gam đã nhập không còn đúng.
+        if (
+          (["name", "qty", "unit", "toTaste"] as const).some(
+            (f) => patch[f] !== undefined && patch[f] !== row[f],
+          )
+        ) {
+          next.grams = "";
+        }
         if (patch.name !== undefined && !next.kindTouched) {
           next.kind = isSeasoningName(patch.name) ? "seasoning" : "main";
         }
@@ -386,6 +434,8 @@ export function RecipeSheet({
       const next = { ...prev };
       delete next.ingredients;
       for (const field of Object.keys(patch)) delete next[`${key}.${field}`];
+      // Mọi thay đổi trên dòng đều có thể xóa hoặc ẩn ô gam.
+      delete next[`${key}.grams`];
       if (patch.toTaste) {
         delete next[`${key}.qty`];
         delete next[`${key}.unit`];
@@ -428,7 +478,7 @@ export function RecipeSheet({
   /** Lỗi theo thứ tự ô trên biểu mẫu: [khóa, thông báo trong khối tóm tắt]. */
   function summaryItems(current: Record<string, string>) {
     const rowKeys = form.ingredients.flatMap((row, i) =>
-      ["name", "qty", "unit"].map((f) => ({
+      ["name", "qty", "unit", "grams"].map((f) => ({
         key: `${row.key}.${f}`,
         n: i + 1,
       })),
@@ -845,6 +895,16 @@ export function RecipeSheet({
                         icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
                       };
                     })}
+                  />
+                  <IngredientCalorie
+                    index={index + 1}
+                    item={calorieItem(row)}
+                    gramsInput={row.grams}
+                    foodSelectId={id(`${row.key}.foodId`)}
+                    gramsInputId={id(`${row.key}.grams`)}
+                    error={errors[`${row.key}.grams`]}
+                    onFood={(foodId) => setRow(row.key, { foodId })}
+                    onGrams={(grams) => setRow(row.key, { grams })}
                   />
                 </fieldset>
               ))}

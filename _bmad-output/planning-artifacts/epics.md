@@ -370,7 +370,8 @@ Là người dùng, tôi dán link công thức mình chọn để khỏi phải
 
 ### Story 5.8 — Ước tính calo *(FR-44)*
 Là người dùng, tôi thấy tổng calo ước tính để tham khảo.
-- **Cho** Công thức, **khi** tính (hàm thuần có Vitest), **thì** ra calo cả món và mỗi suất, nêu nguyên liệu chưa tính; ưu tiên số của nguồn và ghi rõ.
+- **Cho** Công thức, **khi** tính (hàm thuần có Vitest), **thì** ra calo cả món và mỗi suất từ Bảng thành phần thực phẩm Việt Nam, nêu nguyên liệu chưa tính kèm lý do; không dùng số của trang nguồn.
+- **Cho** người tạo Công thức, **khi** chọn nguyên liệu tương ứng, chọn không tính hoặc nhập số gam, **thì** lựa chọn được lưu và calo tính theo đó.
 - **Cho** tổng một ngày và mức khuyến nghị đầu vào, **khi** so, **thì** dùng mục tiêu 80% và khoảng 90–110%; thiếu dữ liệu thì không kết luận. Phần hiển thị trong Thực đơn làm ở Story 5.2.
 
 ### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị *(FR-45)*

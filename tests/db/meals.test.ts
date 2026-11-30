@@ -195,6 +195,52 @@ describe("xóa, Hoàn tác, bản sao, link", () => {
   });
 });
 
+describe("lựa chọn tính calo (Story 5.8)", () => {
+  const meat = {
+    name: "Thịt ba chỉ",
+    qty: 500,
+    unit: "g",
+    toTaste: false,
+    kind: "main",
+  };
+  const choices = [
+    { ...meat, foodId: 295, grams: 450.5 },
+    { ...meat, name: "Lá chuối", foodId: 0 },
+    meat,
+  ];
+
+  it("lưu và đọc lại đúng; sửa bỏ được lựa chọn", async () => {
+    const id = await create({ ingredients: choices });
+    expect((await getRecipe(B.id, id))!.ingredients).toStrictEqual(choices);
+    await updateRecipeAction({ ...input({ ingredients: [meat] }), id });
+    expect((await getRecipe(A.id, id))!.ingredients).toStrictEqual([meat]);
+  });
+
+  it("từ chối mục không có trong bảng và gam sai, giữ nguyên dữ liệu cũ", async () => {
+    const id = await create({ ingredients: choices });
+    for (const [patch, key] of [
+      [{ foodId: 450 }, "meals.errors.food"],
+      [{ grams: 0 }, "meals.errors.grams"],
+      [{ grams: 100_001 }, "meals.errors.grams"],
+    ] as const) {
+      const bad = input({ ingredients: [{ ...meat, ...patch }] });
+      const expected = { ok: false, error: { message: t(key) } };
+      expect(await createRecipeAction(bad)).toEqual(expected);
+      expect(await updateRecipeAction({ ...bad, id })).toEqual(expected);
+    }
+    expect((await getRecipe(A.id, id))!.ingredients).toStrictEqual(choices);
+  });
+
+  it("người khác không đổi được lựa chọn của người tạo", async () => {
+    const id = await create({ ingredients: choices });
+    asUser(B);
+    expect(
+      await updateRecipeAction({ ...input({ ingredients: [meat] }), id }),
+    ).toEqual({ ok: false, error: { message: t("common.errors.notFound") } });
+    expect((await getRecipe(B.id, id))!.ingredients).toStrictEqual(choices);
+  });
+});
+
 describe("thư viện", () => {
   it("tìm không dấu, lọc thẻ không phân biệt hoa thường, Của tôi, kết hợp", async () => {
     await create({ name: "Đậu hũ kho", tags: ["Chay"] });

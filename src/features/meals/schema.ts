@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema } from "@/lib/ownership";
+import { findNutritionFood, INGREDIENT_GRAMS_MAX } from "./calories";
 import {
   DISH_TYPES,
   EFFORTS,
@@ -49,6 +50,18 @@ const ingredient = z
     unit: z.string(msg("meals.errors.unit")).transform(normalizeRecipeText),
     toTaste: z.boolean(),
     kind: z.enum(INGREDIENT_KINDS),
+    foodId: z
+      .number(msg("meals.errors.food"))
+      .refine(
+        (v) => v === 0 || findNutritionFood(v) !== null,
+        msg("meals.errors.food"),
+      )
+      .optional(),
+    grams: z
+      .number(msg("meals.errors.grams"))
+      .positive(msg("meals.errors.grams"))
+      .max(INGREDIENT_GRAMS_MAX, msg("meals.errors.grams"))
+      .optional(),
   })
   .superRefine((v, ctx) => {
     if (v.toTaste) return;
@@ -67,8 +80,14 @@ const ingredient = z
       });
     }
   })
-  // "Vừa đủ" thì không giữ số và đơn vị cũ.
-  .transform((v) => (v.toTaste ? { ...v, qty: null, unit: "" } : v));
+  // "Vừa đủ" thì không giữ số và đơn vị cũ. Gam nhập tay vô nghĩa khi "vừa đủ" hoặc không tính.
+  .transform(({ grams, ...rest }) => {
+    const v =
+      grams === undefined || rest.toTaste || rest.foodId === 0
+        ? rest
+        : { ...rest, grams };
+    return v.toTaste ? { ...v, qty: null, unit: "" } : v;
+  });
 
 const tags = z
   .array(text(RECIPE_TAG_MAX, "meals.errors.tag"))

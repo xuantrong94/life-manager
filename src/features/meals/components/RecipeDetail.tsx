@@ -24,6 +24,7 @@ import {
   deleteRecipeAction,
   restoreRecipeAction,
 } from "@/features/meals/actions";
+import { estimateRecipeCalories } from "@/features/meals/calories";
 import {
   type RecipeIngredient,
   type RecipeRecord,
@@ -38,11 +39,17 @@ import {
   notifyOffline,
   notifyUndo,
 } from "@/lib/notify";
+import { CalorieCard } from "./CalorieCard";
 import { recipeTimeText } from "./RecipeLibrary";
 import { RecipeSheet } from "./RecipeSheet";
 import { useSheetNavigate } from "./useSheetNavigate";
 
 const amount = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
+
+const amountText = (item: RecipeIngredient) =>
+  item.toTaste
+    ? t("meals.toTaste")
+    : `${amount.format(item.qty ?? 0)} ${item.unit}`;
 
 function Ingredients({
   title,
@@ -63,9 +70,7 @@ function Ingredients({
           >
             <span className="min-w-0 wrap-anywhere">{item.name}</span>
             <span className="ml-auto tabular-nums wrap-anywhere">
-              {item.toTaste
-                ? t("meals.toTaste")
-                : `${amount.format(item.qty ?? 0)} ${item.unit}`}
+              {amountText(item)}
             </span>
           </li>
         ))}
@@ -210,6 +215,11 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
           </Badge>
         ))}
       </div>
+      <CalorieCard
+        estimate={estimateRecipeCalories(recipe.ingredients, recipe.servings)}
+        servings={recipe.servings}
+        amountText={amountText}
+      />
       <Ingredients
         title={t("meals.detail.mainIngredients")}
         items={recipe.ingredients.filter((x) => x.kind === "main")}

@@ -26,6 +26,10 @@ export type RecipeIngredient = {
   unit: string;
   toTaste: boolean;
   kind: IngredientKind;
+  /** Người tạo chọn mục trong bảng dinh dưỡng; 0 là không tính calo; bỏ trống là tự nhận theo tên. */
+  foodId?: number;
+  /** Người tạo nhập: gam lúc mua của cả dòng. */
+  grams?: number;
 };
 
 /** Công thức trả cho giao diện: không có id người tạo, chỉ có cờ `isMine`. */

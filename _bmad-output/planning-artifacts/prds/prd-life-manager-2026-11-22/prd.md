@@ -284,11 +284,12 @@ Người dùng dán link; app lấy thông tin thành bản nháp Công thức. 
 - Bản quyền: người dùng quyết định tạm bỏ qua vì app phi thương mại; phải xem lại trước khi mở cho người ngoài.
 
 #### FR-44: Ước tính calo
-Code tính calo từ nguyên liệu và bảng dinh dưỡng; nguồn có ghi calo thì ưu tiên và ghi rõ là từ nguồn.
+Code tính calo cả món và mỗi suất từ nguyên liệu và Bảng thành phần thực phẩm Việt Nam (Viện Dinh dưỡng, 2007), có trừ tỷ lệ thải bỏ; không dùng calo ghi ở trang nguồn. Người tạo Công thức chọn được nguyên liệu tương ứng trong bảng, chọn không tính hoặc nhập số gam.
 
 **Hệ quả:**
 - App chỉ hiện tổng (món, bữa, ngày, tuần), ghi là ước tính; không chia phần theo người.
-- Gia vị có số vẫn được tính. Nguyên liệu "vừa đủ" hoặc chưa khớp bảng được nêu là chưa tính; cảnh báo khi "vừa đủ" là dầu, mỡ hoặc đường.
+- Gia vị chỉ được tính khi là dầu, mỡ, bơ, đường hoặc mật ong; gia vị khác bỏ qua. Nguyên liệu "vừa đủ" (gồm cả dầu, mỡ, bơ, đường, mật ong), chưa có trong bảng, chưa biết gam của đơn vị hoặc được chọn không tính thì được nêu kèm lý do.
+- Gam của đơn vị đếm và khối lượng 1 ml là ước lượng, giao diện ghi rõ; không dòng nào tính được thì không hiện số.
 - Calo là thông số tham khảo. Mục tiêu các bữa trong Thực đơn của một ngày là 80% mức khuyến nghị (20% dành cho bữa sáng không lên thực đơn); lệch trong khoảng 90–110% mục tiêu là đạt. Ngoài khoảng chỉ ghi chú, không chặn duyệt. Tổng còn thiếu thì ghi chưa đủ dữ liệu để so.
 - Trong Phòng, mục tiêu là tổng mức khuyến nghị của các thành viên × 80%, so với tổng calo của ngày theo số suất.
 

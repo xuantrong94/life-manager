@@ -1,0 +1,8 @@
+- [ ] nutrition-data.ts 181 mục; script đối chiếu với bản PDF không lệch
+- [ ] calories.ts: matchFood, gramsForIngredient, estimateRecipeCalories, compareDayCalories, có Vitest
+- [ ] RecipeIngredient và Zod thêm foodId, grams; test:db lưu, từ chối, quyền
+- [ ] CalorieCard ở trang chi tiết
+- [ ] IngredientCalorie trong biểu mẫu, xóa gam khi đổi dòng, lỗi gam
+- [ ] Sửa FR-44 trong PRD và Story 5.8 trong epics.md; ghi deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

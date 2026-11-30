@@ -86,3 +86,15 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Giới hạn 20 lượt tính theo tài khoản; tạo nhiều tài khoản thì vượt được, chưa có giới hạn theo máy chủ hay theo trang đích.
 - Đơn vị ngoài danh sách (ví dụ "chiếc", "mớ") bị coi là không tách được.
 - Sheet thêm mới không có nút Hủy như mockup (dùng nút đóng như sheet 5.1); nút ở trạng thái lỗi và link trùng nằm ở chân sheet.
+
+## Deferred from: self review of feat-0047 (2026-11-30)
+
+- Gam của đơn vị đếm và khối lượng 1 ml là ước lượng không có nguồn; 38 tên trong bảng là ghép gần đúng. Chưa có công thức thật nào để đo sai lệch.
+- Calo tính trên nguyên liệu trước khi nấu: không tính hao hụt, dầu ngấm vào món hay nước kho bỏ lại.
+- Bảng chỉ có 181 mục; "lạng", "chiếc", "mớ" (với phần lớn mục) chưa đổi được ra gam, người tạo phải nhập số gam. Chưa thêm được mục mới từ giao diện.
+- Chưa tìm thấy dòng cho phép hay cấm sao chép trong bản PDF nguồn: xem lại quyền sử dụng trước khi mở app cho người ngoài.
+- `compareDayCalories` chưa có nơi dùng; phần hiển thị làm ở Story 5.2.
+- Chọn mục trong danh sách 181 dòng bằng `select` gốc, chưa có ô tìm.
+- Đổi tên nguyên liệu vẫn giữ mục đã chọn (chỉ xóa số gam); mục đang dùng hiện ngay dưới dòng.
+- Script đối chiếu dữ liệu với bản PDF chạy tay ở thư mục tạm, không nằm trong repo vì file gốc không vào repo.
+- Ô số gam và ô số lượng đọc "1.500" là 1,5, trong khi app hiện số nghìn bằng dấu chấm; dòng calo dưới ô hiện ngay giá trị đã hiểu.

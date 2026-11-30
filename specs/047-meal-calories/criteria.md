@@ -1,0 +1,7 @@
+- Công thức mẫu ra đúng tổng và mỗi suất theo công thức ở FR-001, FR-002; có trừ thải bỏ (SC-001 cho dữ liệu).
+- Gia vị chỉ tính dầu, mỡ, bơ, đường, mật ong; "vừa đủ" của nhóm này được nêu (FR-004).
+- Dòng chưa tính được nêu đúng lý do; không dòng nào tính được thì không hiện số (FR-005, SC-002).
+- Lựa chọn và gam lưu, đọc lại đúng; đổi tên, lượng, đơn vị thì mất gam; mục lạ và gam sai bị từ chối; người khác không sửa được (FR-007, FR-008).
+- compareDayCalories đúng ở biên 90% và 110%, trả "không kết luận" khi thiếu (FR-009).
+- Công thức cũ mở và tính được (SC-003).
+- Khớp mockup ở 390/768/1280 sáng và tối, 375px và chữ 200%, dùng được bằng bàn phím.
