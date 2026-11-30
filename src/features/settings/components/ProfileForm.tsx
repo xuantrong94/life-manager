@@ -89,7 +89,7 @@ export function ProfileForm({ initialName, email }: Props) {
           </p>
         ) : null}
       </div>
-      <p className="text-sm text-ink-secondary">
+      <p className="text-sm wrap-anywhere text-ink-secondary">
         {t("settings.emailPrefix")}
         {email}
       </p>

@@ -36,14 +36,10 @@ function FinancePageSkeleton() {
   return (
     <div className="FinancePageSkeleton mx-auto w-full max-w-[640px]">
       <Skeleton className="mb-1 h-9 w-36 rounded-lg" />
-      <div className="mt-1 mb-3 flex gap-2 overflow-hidden py-1.5">
-        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-24 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-20 shrink-0 rounded-pill" />
-        <Skeleton className="h-11 w-28 shrink-0 rounded-pill" />
+      {/* Thanh chọn mục: nhãn và dropdown */}
+      <div className="mt-1 mb-3">
+        <Skeleton className="mb-1.5 h-5 w-24 rounded-md" />
+        <Skeleton className="h-12 rounded-xl" />
       </div>
       <div className="my-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">

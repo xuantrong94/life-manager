@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronDown, Sparkles } from "lucide-react";
+import {
+  ChevronDown,
+  Sparkles,
+  ArrowDownCircle,
+  ArrowUpCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -22,9 +28,15 @@ import { transactionSchema } from "@/features/finance/schema";
 import { toLocalDate } from "@/lib/dates";
 import { pillStateClass } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyAction, notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
+
+const KIND_ICONS: Record<string, LucideIcon> = {
+  expense: ArrowDownCircle,
+  income: ArrowUpCircle,
+};
 
 const LAST_WALLET_STORAGE_KEY = "lm.finance.lastWallet";
 
@@ -360,31 +372,20 @@ export function TransactionSheet({
           />
         ) : null}
 
-        <div
+        <SegmentedField
           id={fieldId("kind")}
-          role="radiogroup"
-          aria-label={t("finance.transactions.fields.kindGroupLabel")}
-          className="flex flex-wrap gap-2"
-        >
-          {KIND_OPTIONS.map((opt) => {
-            const selected = kind === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => handleKindChange(opt.value)}
-                className={cn(
-                  "inline-flex h-11 flex-[1_0_auto] cursor-pointer items-center justify-center gap-1.5 rounded-pill px-4 text-[0.9375rem]",
-                  pillStateClass(selected),
-                )}
-              >
-                <span>{t(opt.labelKey)}</span>
-              </button>
-            );
+          label={t("finance.transactions.fields.kindGroupLabel")}
+          value={kind}
+          onChange={handleKindChange}
+          options={KIND_OPTIONS.map((opt) => {
+            const Icon = KIND_ICONS[opt.value];
+            return {
+              value: opt.value,
+              label: t(opt.labelKey),
+              icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+            };
           })}
-        </div>
+        />
 
         <div>
           <label

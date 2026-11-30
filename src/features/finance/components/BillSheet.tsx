@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  CalendarDays,
+  CalendarRange,
+  Calendar,
+  type LucideIcon,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
@@ -12,10 +18,15 @@ import {
   nextDueDate,
 } from "@/features/finance/logic";
 import { billSchema, updateBillSchema } from "@/features/finance/schema";
-import { pillStateClass } from "@/lib/active-style";
-import { cn } from "@/lib/cn";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const RECURRENCE_ICONS: Record<string, LucideIcon> = {
+  weekly: CalendarDays,
+  monthly: CalendarRange,
+  yearly: Calendar,
+};
 
 type Props = {
   open: boolean;
@@ -327,31 +338,19 @@ export function BillSheet({
           <span className="text-sm font-medium text-ink-primary">
             {t("finance.bills.fields.recurrence")}
           </span>
-          <div
-            role="radiogroup"
-            aria-label={t("finance.bills.fields.recurrenceGroupLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {BILL_RECURRENCES.map((rec) => {
-              const selected = recurrence === rec;
-              return (
-                <button
-                  key={rec}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  data-bill-recurrence-option={rec}
-                  onClick={() => setRecurrence(rec)}
-                  className={cn(
-                    "inline-flex h-11 flex-[1_0_auto] cursor-pointer items-center justify-center rounded-pill px-3 text-[0.9375rem]",
-                    pillStateClass(selected),
-                  )}
-                >
-                  <span>{t(RECURRENCE_LABEL_KEYS[rec])}</span>
-                </button>
-              );
+          <SegmentedField
+            label={t("finance.bills.fields.recurrenceGroupLabel")}
+            value={recurrence}
+            onChange={setRecurrence}
+            options={BILL_RECURRENCES.map((rec) => {
+              const Icon = RECURRENCE_ICONS[rec];
+              return {
+                value: rec,
+                label: t(RECURRENCE_LABEL_KEYS[rec]),
+                icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+              };
             })}
-          </div>
+          />
           {previewNextCycle ? (
             <p className="text-[0.8125rem] text-ink-secondary">
               {t("finance.bills.nextCycleHint").replace(

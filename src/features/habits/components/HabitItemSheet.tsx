@@ -1,7 +1,7 @@
 "use client";
 
+import { Circle, CircleDot, CircleCheck, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
-import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,15 @@ import {
   HABIT_ITEM_DUE_MIN,
   updateHabitItemSchema,
 } from "@/features/habits/schema";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const STATUS_ICONS: Record<string, LucideIcon> = {
+  todo: Circle,
+  doing: CircleDot,
+  done: CircleCheck,
+};
 
 type Form = { title: string; dueDate: string; status: HabitItemStatus };
 type Field = "title" | "dueDate";
@@ -241,22 +248,19 @@ export function HabitItemSheet({
           <span className="mb-1.5 block text-sm font-medium text-ink-primary">
             {t("habits.items.sheet.status")}
           </span>
-          <div
-            role="group"
-            aria-label={t("habits.items.sheet.status")}
-            className="flex flex-wrap gap-2"
-          >
-            {HABIT_ITEM_STATUSES.map((status) => (
-              <Chip
-                key={status}
-                selected={form.status === status}
-                onSelect={() => set("status", status)}
-                className="h-11 px-4 text-[0.9375rem] before:inset-0"
-              >
-                {t(`habits.items.statuses.${status}` as const)}
-              </Chip>
-            ))}
-          </div>
+          <SegmentedField
+            label={t("habits.items.sheet.status")}
+            value={form.status}
+            onChange={(status) => set("status", status)}
+            options={HABIT_ITEM_STATUSES.map((status) => {
+              const Icon = STATUS_ICONS[status];
+              return {
+                value: status,
+                label: t(`habits.items.statuses.${status}` as const),
+                icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+              };
+            })}
+          />
         </div>
       </form>
     </Sheet>

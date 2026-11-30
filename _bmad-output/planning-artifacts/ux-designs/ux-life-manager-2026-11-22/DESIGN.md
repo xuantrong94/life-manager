@@ -3,7 +3,7 @@ name: Life Manager
 description: Dashboard đời sống cá nhân tiếng Việt, pastel dịu, thẻ bo tròn kiểu Notion, thiết kế cho điện thoại trước.
 status: draft
 created: 2026-11-22
-updated: 2026-11-26
+updated: 2026-11-30
 colors:
   surface-base: '#FFFFFF'
   surface-subtle: '#F7F7F5'
@@ -146,6 +146,7 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 ## Components
 
 - **Card (Thẻ tổng quan):** nền pastel theo khu vực, tiêu đề `title` kèm biểu tượng, tagline `meta` màu `ink-*`, một số liệu chính `number`, thanh tiến độ tùy chọn, dòng phụ `meta`. Toàn thẻ là vùng chạm.
+- **Nhóm chọn một:** theo mục "Nhóm chọn một".
 - **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 44px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
 - **Progress bar:** cao 6px, nền `border-hairline`, phần đã đạt màu `ink-*`; chuyển `danger` khi vượt ngân sách.
 - **Checkbox Việc:** hộp 24px trong vùng chạm 44px; chip thời lượng ("30 phút") và chip giờ + thẻ ("13:30 · Routine") ở bên phải.
@@ -169,9 +170,21 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - Chip active cùng màu nút chính nhưng không tính là nút chính thứ hai; phân biệt bằng kích thước và vị trí.
 - Không thuộc quy tắc này: checkbox Việc, biểu tượng trên nút hành động, ô ngày đang chọn trên lịch.
 
+### Nhóm chọn một
+
+Áp dụng cho nhóm **chọn một có danh sách cố định**: thanh chuyển trang trong một khu vực và lựa chọn trong biểu mẫu. Dùng `SegmentedNav` (link, `aria-current`) hoặc `SegmentedField` (radio) ở `components/shared/Segmented.tsx`.
+
+- **Màn dưới 768px:** từ 5 mục là **dropdown có nhãn**; 2–4 mục vừa một hàng là **tabs**, tràn thì **lưới có icon**.
+- **Từ 768px:** vừa một hàng thì tabs với mọi số mục, không vừa thì theo quy tắc trên.
+- **Tabs (theo Tabs của shadcn):** khung `surface-subtle` viền `border-hairline`, bo 14px; mục bo 10px, cao ≥ 44px, không viền riêng. Mục chọn nền `accent` đặc, chữ `on-accent`; không ✓, không đổi độ đậm.
+- **Lưới:** cùng khung và màu; icon Lucide trên, nhãn dưới (được xuống dòng); 3 mục dùng 3 cột khi đủ chỗ, còn lại 2 cột; quá hẹp thì 1 cột.
+- **Dropdown:** nút cao ≥ 48px hiện icon và giá trị đang chọn, luôn có nhãn nhìn thấy; trong danh sách mục đang chọn có dấu ✓.
+- Mỗi mục phải khai icon Lucide hợp nghĩa. Lỗi: viền `danger` quanh khung hoặc nút, kèm câu lỗi bên dưới.
+- Vẫn dùng **chip** cho: danh sách người dùng tự thêm (Danh mục, Ví), chọn nhiều, bật/tắt, lọc thư viện, thẻ, gợi ý nhập, chọn màu.
+
 ### Chữ trên tab, chip, nút
 
-- Luôn một dòng (`white-space: nowrap`).
+- Luôn một dòng (`white-space: nowrap`), trừ nhãn trong lưới của nhóm chọn một.
 - Thiếu chỗ: hàng tab/chip cuộn ngang, hoặc cả phần tử xuống hàng. Không cắt bằng "…", không làm cả trang cuộn ngang. Nhãn nút quá dài thì viết ngắn lại.
 - Kiểm ở 375px và khi chữ to 200%.
 - **Ngoại lệ:** nhãn thanh tab dưới và thanh bên thu gọn được xuống dòng.

@@ -68,3 +68,12 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Logic phía client của sheet và thư viện chưa có test tự động trong kho mã (kiểm bằng kịch bản Playwright chạy tay, ngoài kho mã).
 - Chạy dev, trang chi tiết in lỗi console "Performance measure … negative time stamp" (`DetailContent`), cùng loại với trang Thói quen.
 - "Xem thêm" tải lại cả danh sách đã hiện; thư viện chưa có chỉ mục cho tìm theo tên và lọc thẻ.
+
+## Deferred from: self review of feat-0045 (2026-11-30)
+
+- Nhóm chọn một đo chỗ trống sau khi tải: trước khi đo, 2–4 mục là tabs, từ 5 mục là dropdown, nên có thể đổi dạng sau lần vẽ đầu (chưa đo hiện tượng nháy).
+- Bộ lọc To-do ở 390px thành lưới 2×2, cao hơn hàng chip trước đây; giảm đệm ngang của tabs thì có thể vừa một hàng.
+- Ở 390px cụm Tháng/Tuần xuống hàng riêng dưới ‹ Hôm nay ›.
+- Radio trong nhóm (Radix) chỉ đổi lựa chọn bằng phím mũi tên khi phím được giữ một nhịp như người gõ thật; cú nhấn tức thời của công cụ tự động chỉ chuyển tiêu điểm.
+- Khung chờ đã chỉnh theo bố cục mới nhưng chưa được ép hiện và chụp để so.
+- Logic phía client của SegmentedNav, SegmentedField mới kiểm bằng kịch bản Playwright chạy tay; chỉ `segmentLayout` có Vitest.

@@ -1,0 +1,7 @@
+- Phụ thuộc: quy ước giao diện của feat-0036 và biểu mẫu công thức của feat-0044. Story 5.7 chờ task này.
+- Rủi ro chính: đụng mọi khu vực. Xử lý: giữ nguyên props giá trị và onChange, đi từng nhóm trên trình duyệt.
+- Rủi ro: đo chỗ trống ở client làm nhóm đổi dạng sau lần vẽ đầu, nhất là dropdown thành tabs ở desktop. Đo trong layout effect; kiểm trên trình duyệt và ghi lại nếu còn nháy.
+- Rủi ro: nút Back trong Sheet và menu dropdown mở trong sheet (z-index, tiêu điểm) phải kiểm.
+- Lệch quy ước: khoảng cách 4px (người dùng đồng ý ngoại lệ). Thanh 7 tab cuộn ngang bị thay bằng dropdown trên màn nhỏ.
+- AD-7, AD-8, AD-10: token màu, chuỗi vi.ts, shadcn và class gốc. Không đổi DB, queries, actions.
+- Đối chiếu nhất quán: FR-001…007 đều có việc trong tasks.md; không có mục CRITICAL.

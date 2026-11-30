@@ -418,6 +418,7 @@ export const vi = {
     title: "Thu chi",
     tabs: {
       groupLabel: "Quản lý thu chi",
+      menuLabel: "Mục Thu chi",
       overview: "Tổng quan",
       transactions: "Giao dịch",
       budgets: "Ngân sách",
@@ -1029,6 +1030,7 @@ export const vi = {
       name: "Tên món *",
       servings: "Nấu cho mấy suất *",
       dishType: "Loại món *",
+      dishTypePlaceholder: "Chọn loại món",
       ingredients: "Nguyên liệu *",
       ingredientGroup: "Nguyên liệu {n}",
       ingredientName: "Tên nguyên liệu",

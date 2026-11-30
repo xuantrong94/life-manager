@@ -1,11 +1,17 @@
 "use client";
 
-import Link from "next/link";
-import { ChipRow } from "@/components/shared/ChipRow";
+import {
+  ArrowLeftRight,
+  LayoutDashboard,
+  PiggyBank,
+  ReceiptText,
+  Tags,
+  Target,
+  Wallet,
+} from "lucide-react";
+import { SegmentedNav } from "@/components/shared/Segmented";
 import { buildFinanceHref } from "@/features/finance/logic";
 import type { FinanceMonthView, FinanceTab } from "@/features/finance/schema";
-import { pillStateClass } from "@/lib/active-style";
-import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 
 type Props = {
@@ -17,74 +23,68 @@ type Props = {
 const TABS: readonly {
   key: FinanceTab;
   labelKey: ViKey;
+  Icon: typeof Wallet;
 }[] = [
   {
     key: "overview",
     labelKey: "finance.tabs.overview",
+    Icon: LayoutDashboard,
   },
   {
     key: "transactions",
     labelKey: "finance.tabs.transactions",
+    Icon: ArrowLeftRight,
   },
   {
     key: "budgets",
     labelKey: "finance.tabs.budgets",
+    Icon: Target,
   },
   {
     key: "bills",
     labelKey: "finance.tabs.bills",
+    Icon: ReceiptText,
   },
   {
     key: "savings",
     labelKey: "finance.tabs.savings",
+    Icon: PiggyBank,
   },
   {
     key: "wallets",
     labelKey: "finance.tabs.wallets",
+    Icon: Wallet,
   },
   {
     key: "categories",
     labelKey: "finance.tabs.categories",
+    Icon: Tags,
   },
 ];
 
 /**
- * Bảy tab chuyển đổi Tổng quan / Giao dịch / Ngân sách / Hóa đơn / Tiết kiệm / Ví / Danh mục theo URL (`?tab=overview|transactions|budgets|bills|savings|wallets|categories`) trên `/finance` (Story 3.1..3.7, FR-18..FR-24):
- * - Bọc trong `ChipRow` cuộn ngang để không xuống dòng trên màn hình hẹp 375px.
- * - Mỗi tab là liên kết cao 44px dùng style chip, tab đang chọn có `aria-current="page"`.
- * - Khi chuyển qua lại giữa các tab theo tháng (Tổng quan, Giao dịch, Ngân sách), giữ nguyên tham số `month` (và giữ `category`, `wallet` giữa Tổng quan và Giao dịch).
+ * Bảy mục của `/finance` theo URL `?tab=` (Story 3.1..3.7, FR-18..FR-24): dropdown ở màn nhỏ, tabs khi vừa một hàng.
+ * Chuyển giữa Tổng quan, Giao dịch, Ngân sách giữ tham số `month` (và `category`, `wallet` giữa Tổng quan và Giao dịch).
  */
 export function FinanceTabs({ activeTab, monthView, currentMonth }: Props) {
   return (
-    <nav
-      aria-label={t("finance.tabs.groupLabel")}
-      data-finance-tabs=""
-      className="FinanceTabs mt-1 mb-3"
-    >
-      <ChipRow label={t("finance.tabs.groupLabel")}>
-        {TABS.map((tab) => {
-          const selected = activeTab === tab.key;
-          const href = buildFinanceHref(tab.key, {
+    <div data-finance-tabs="" className="FinanceTabs mt-1 mb-3">
+      <SegmentedNav
+        label={t("finance.tabs.groupLabel")}
+        menuLabel={t("finance.tabs.menuLabel")}
+        activeKey={activeTab}
+        items={TABS.map(({ key, labelKey, Icon }) => ({
+          key,
+          label: t(labelKey),
+          icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+          href: buildFinanceHref(key, {
             month: monthView?.month,
             currentMonth,
             categoryId: monthView?.categoryId,
             walletId: monthView?.walletId,
-          });
-          return (
-            <Link
-              key={tab.key}
-              href={href}
-              aria-current={selected ? "page" : undefined}
-              className={cn(
-                "relative inline-flex h-11 shrink-0 snap-start items-center justify-center rounded-pill px-4 text-[0.9375rem]",
-                pillStateClass(selected),
-              )}
-            >
-              <span>{t(tab.labelKey)}</span>
-            </Link>
-          );
-        })}
-      </ChipRow>
-    </nav>
+          }),
+        }))}
+      />
+    </div>
   );
 }

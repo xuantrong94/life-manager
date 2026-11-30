@@ -1,0 +1,8 @@
+- [ ] segmentLayout, SEGMENT_TRACK, segmentStateClass và Vitest
+- [ ] SegmentedNav và SegmentedField: tabs, lưới icon, dropdown, đo chỗ trống, khóa, lỗi, mất mạng
+- [ ] Thay bốn thanh chuyển trang và khung chờ tương ứng
+- [ ] Thay các nhóm trong biểu mẫu Thói quen, Việc và Sự kiện, Cài đặt
+- [ ] Thay các nhóm trong biểu mẫu Thu chi và Công thức
+- [ ] DESIGN.md, EXPERIENCE.md, MASTER.md và test e2e liên quan
+- [ ] Kiểm trình duyệt từng nhóm: chuột, bàn phím, 375px, chữ 200%, sáng tối; ảnh 390/768/1280
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

@@ -11,11 +11,7 @@ import { t } from "@/lib/i18n/vi";
 
 function SettingsSkeleton() {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="flex flex-col gap-4"
-    >
+    <div role="status" aria-busy="true" className="flex flex-col gap-4">
       <span className="sr-only">{t("common.loading")}</span>
       <div className="flex flex-col gap-2.5 rounded-card border border-hairline p-4">
         <Skeleton className="h-4 w-3/10" />
@@ -24,7 +20,7 @@ function SettingsSkeleton() {
       </div>
       <div className="flex flex-col gap-2.5 rounded-card border border-hairline p-4">
         <Skeleton className="h-4 w-3/10" />
-        <Skeleton className="h-11 w-7/10 rounded-pill" />
+        <Skeleton className="h-[3.375rem] w-7/10 rounded-[14px]" />
       </div>
     </div>
   );
@@ -60,7 +56,11 @@ async function SettingsContent() {
         <ThemePicker initialTheme={settings.theme} />
       </section>
       <form action={logoutAction}>
-        <Button type="submit" variant="outline" className="w-full cursor-pointer">
+        <Button
+          type="submit"
+          variant="outline"
+          className="w-full cursor-pointer"
+        >
           <LogOut aria-hidden="true" strokeWidth={1.75} />
           <span>{t("auth.logout")}</span>
         </Button>

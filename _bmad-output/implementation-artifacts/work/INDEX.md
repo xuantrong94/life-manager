@@ -44,6 +44,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [docs-0035](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/docs-0035-ghi-5-quy-uoc-giao-dien-dung-chung-vao-rule-du-an.md) | docs | done | 8/8 | — | Ghi 5 quy ước giao diện dùng chung vào rule dự án |
 | [feat-0036](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/feat-0036-giao-dien-trang-thai-active-va-chu-tab-chip-nut-th.md) | feat | done | 12/12 | — | Giao diện: trạng thái active và chữ tab, chip, nút theo DESIGN.md |
+| [feat-0045](epic-0-quy-trinh-va-cong-cu/story-0.6-quy-uoc-giao-dien-dung-chung/feat-0045-giao-dien-nhom-chon-mot-dang-tabs-luoi-icon-va-dro.md) | feat | done | 8/8 | — | Giao diện: nhóm chọn một dạng tabs, lưới icon và dropdown |
 
 ### Story 0.7 — Cập nhật kế hoạch khi đổi phạm vi
 

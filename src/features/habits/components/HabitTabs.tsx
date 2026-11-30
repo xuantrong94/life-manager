@@ -1,34 +1,26 @@
-import Link from "next/link";
+import { ListChecks, Sun } from "lucide-react";
+import { SegmentedNav } from "@/components/shared/Segmented";
 import { type HabitTab, habitTabHref } from "@/features/habits/schema";
-import { pillStateClass } from "@/lib/active-style";
-import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 
-const TABS: readonly HabitTab[] = ["today", "list"];
+const TABS: readonly { key: HabitTab; Icon: typeof Sun }[] = [
+  { key: "today", Icon: Sun },
+  { key: "list", Icon: ListChecks },
+];
 
-/** Hai tab Hôm nay / Danh sách của /habits theo `?tab=` (Story 4.2). */
+/** Hai mục Hôm nay / Danh sách của /habits theo `?tab=` (Story 4.2). */
 export function HabitTabs({ activeTab }: { activeTab: HabitTab }) {
   return (
-    <nav aria-label={t("habits.tabs.groupLabel")} className="HabitTabs mb-3">
-      <ul className="flex flex-wrap gap-2">
-        {TABS.map((tab) => {
-          const selected = tab === activeTab;
-          return (
-            <li key={tab}>
-              <Link
-                href={habitTabHref(tab)}
-                aria-current={selected ? "page" : undefined}
-                className={cn(
-                  "inline-flex h-11 items-center justify-center rounded-pill px-4 text-[0.9375rem]",
-                  pillStateClass(selected),
-                )}
-              >
-                {t(`habits.tabs.${tab}` as const)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <SegmentedNav
+      className="HabitTabs mb-3"
+      label={t("habits.tabs.groupLabel")}
+      activeKey={activeTab}
+      items={TABS.map(({ key, Icon }) => ({
+        key,
+        label: t(`habits.tabs.${key}` as const),
+        icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+        href: habitTabHref(key),
+      }))}
+    />
   );
 }

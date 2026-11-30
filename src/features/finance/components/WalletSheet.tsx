@@ -1,7 +1,7 @@
 "use client";
 
+import { Banknote, Landmark, Wallet, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
-import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -15,8 +15,15 @@ import {
   type WalletRecord,
 } from "@/features/finance/logic";
 import { walletSchema } from "@/features/finance/schema";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const KIND_ICONS: Record<string, LucideIcon> = {
+  cash: Banknote,
+  bank: Landmark,
+  other: Wallet,
+};
 
 type Props = {
   open: boolean;
@@ -228,25 +235,19 @@ export function WalletSheet({
           <span className="mb-1.5 block text-sm font-medium text-ink-primary">
             {t("finance.wallets.fields.kind")}
           </span>
-          <div
-            role="group"
-            aria-label={t("finance.wallets.fields.kindGroupLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {WALLET_KIND_OPTIONS.map((opt) => {
-              const selected = kind === opt.value;
-              return (
-                <Chip
-                  key={opt.value}
-                  selected={selected}
-                  onSelect={() => setKind(opt.value)}
-                  className="h-11 px-4 text-[0.9375rem] before:inset-0"
-                >
-                  <span>{t(opt.labelKey)}</span>
-                </Chip>
-              );
+          <SegmentedField
+            label={t("finance.wallets.fields.kindGroupLabel")}
+            value={kind}
+            onChange={setKind}
+            options={WALLET_KIND_OPTIONS.map((opt) => {
+              const Icon = KIND_ICONS[opt.value];
+              return {
+                value: opt.value,
+                label: t(opt.labelKey),
+                icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+              };
             })}
-          </div>
+          />
         </div>
       </form>
     </Sheet>

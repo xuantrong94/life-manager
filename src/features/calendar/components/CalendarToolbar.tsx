@@ -1,13 +1,17 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarRange,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import Link from "next/link";
+import { SegmentedNav } from "@/components/shared/Segmented";
 import type { CalendarItemSource } from "@/lib/aggregate-types";
 import { shiftCalendarDate } from "@/features/calendar/logic";
 import {
   CALENDAR_TYPE_CHIPS,
   type CalendarView,
 } from "@/features/calendar/schema";
-import { pillStateClass } from "@/lib/active-style";
-import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 
 type Props = {
@@ -52,7 +56,7 @@ export function buildCalendarHref({
  * Thanh công cụ trang /calendar (Story 2.6, FR-8):
  * - Cụm ‹ Hôm nay › bằng Link 44px chuyển tháng (hoặc tuần ở chế độ tuần), vô hiệu hóa ở biên 2000..2100
  * - Nút Hôm nay về hôm nay, giữ nguyên `view` và `types`
- * - Cụm chip Tháng / Tuần bằng Link 44px giữ nguyên `date` và `types`.
+ * - Thanh chọn Tháng / Tuần bằng Link giữ nguyên `date` và `types`.
  */
 export function CalendarToolbar({ view, date, today, types }: Props) {
   const isToday = date === today;
@@ -71,11 +75,6 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
     "grid size-11 shrink-0 place-items-center rounded-pill border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
   const disabledArrowClass =
     "grid size-11 shrink-0 cursor-not-allowed place-items-center rounded-pill border border-field bg-surface-base text-ink-disabled opacity-60";
-
-  const viewChipBase =
-    "inline-flex h-11 shrink-0 items-center rounded-pill px-4 text-[0.9375rem]";
-  const viewChipSelected = cn(viewChipBase, pillStateClass(true));
-  const viewChipIdle = cn(viewChipBase, pillStateClass(false));
 
   return (
     <div
@@ -155,28 +154,27 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
         </Link>
       )}
 
-      <div
-        role="group"
-        aria-label={t("calendar.views.groupLabel")}
-        className="ml-auto flex items-center gap-2"
-      >
-        <Link
-          href={buildCalendarHref({ view: "month", date, today, types })}
-          scroll={false}
-          aria-current={view === "month" ? "page" : undefined}
-          className={view === "month" ? viewChipSelected : viewChipIdle}
-        >
-          <span>{t("calendar.views.month")}</span>
-        </Link>
-        <Link
-          href={buildCalendarHref({ view: "week", date, today, types })}
-          scroll={false}
-          aria-current={view === "week" ? "page" : undefined}
-          className={view === "week" ? viewChipSelected : viewChipIdle}
-        >
-          <span>{t("calendar.views.week")}</span>
-        </Link>
-      </div>
+      <SegmentedNav
+        className="ml-auto min-w-[10rem] flex-1"
+        alignEnd
+        scroll={false}
+        label={t("calendar.views.groupLabel")}
+        activeKey={view}
+        items={[
+          {
+            key: "month",
+            label: t("calendar.views.month"),
+            icon: <CalendarDays aria-hidden="true" strokeWidth={1.75} />,
+            href: buildCalendarHref({ view: "month", date, today, types }),
+          },
+          {
+            key: "week",
+            label: t("calendar.views.week"),
+            icon: <CalendarRange aria-hidden="true" strokeWidth={1.75} />,
+            href: buildCalendarHref({ view: "week", date, today, types }),
+          },
+        ]}
+      />
     </div>
   );
 }

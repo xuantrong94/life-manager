@@ -1,6 +1,23 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import {
+  Plus,
+  X,
+  Wheat,
+  Beef,
+  Soup,
+  Salad,
+  CookingPot,
+  Cookie,
+  Zap,
+  Clock,
+  ChefHat,
+  Package,
+  Utensils,
+  Carrot,
+  Sprout,
+  type LucideIcon,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -39,8 +56,34 @@ import {
   RECIPE_TAGS_MAX,
   recipeSchema,
 } from "@/features/meals/schema";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const DISH_ICONS: Record<DishType, LucideIcon> = {
+  starch: Wheat,
+  savory: Beef,
+  soup: Soup,
+  vegetable: Salad,
+  one_bowl: CookingPot,
+  snack: Cookie,
+};
+
+const EFFORT_ICONS: Record<Effort, LucideIcon> = {
+  quick: Zap,
+  medium: Clock,
+  elaborate: ChefHat,
+};
+
+const KEEPS_ICONS: Record<Keeps, LucideIcon> = {
+  keeps: Package,
+  eat_fresh: Utensils,
+};
+
+const INGREDIENT_ICONS: Record<IngredientKind, LucideIcon> = {
+  main: Carrot,
+  seasoning: Sprout,
+};
 
 const UNIT_SUGGESTIONS = [
   "g",
@@ -411,38 +454,38 @@ export function RecipeSheet({
     );
   }
 
-  function chips<T extends string>(
+  function choiceGroup<T extends string>(
     key: string,
     label: string,
     values: readonly T[],
     selected: T | null,
     text: (v: T) => string,
+    icons: Record<T, LucideIcon>,
     onSelect: (v: T) => void,
+    placeholder?: string,
   ) {
     return (
       <div>
         <span className="mb-1.5 block text-sm font-medium text-ink-primary">
           {label}
         </span>
-        <div
+        <SegmentedField
           id={id(key)}
-          tabIndex={-1}
-          role="group"
-          aria-label={label}
-          aria-describedby={errors[key] ? id(`${key}-error`) : undefined}
-          className="flex flex-wrap gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        >
-          {values.map((value) => (
-            <Chip
-              key={value}
-              selected={selected === value}
-              onSelect={() => onSelect(value)}
-              className="h-11 px-4 text-[0.9375rem] before:inset-0"
-            >
-              {text(value)}
-            </Chip>
-          ))}
-        </div>
+          label={label}
+          placeholder={placeholder}
+          invalid={Boolean(errors[key])}
+          describedBy={errors[key] ? id(`${key}-error`) : undefined}
+          value={selected}
+          onChange={onSelect}
+          options={values.map((value) => {
+            const Icon: LucideIcon = icons[value];
+            return {
+              value,
+              label: text(value),
+              icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+            };
+          })}
+        />
         {errorText(key)}
       </div>
     );
@@ -520,16 +563,18 @@ export function RecipeSheet({
             (v) => set("servings", v),
             { inputMode: "numeric" },
           )}
-          {chips(
+          {choiceGroup(
             "dishType",
             t("meals.sheet.dishType"),
             DISH_TYPES,
             form.dishType,
             (v) => t(`meals.dishTypes.${v}` as const),
+            DISH_ICONS,
             (v) => {
               set("dishType", v);
               if (!form.keepsTouched) set("keeps", defaultKeeps(v));
             },
+            t("meals.sheet.dishTypePlaceholder"),
           )}
 
           <h3 className="mt-1 text-lg font-semibold text-ink-primary">
@@ -598,24 +643,21 @@ export function RecipeSheet({
                 />
                 {t("meals.sheet.toTaste")}
               </label>
-              <div
-                role="group"
-                aria-label={t("meals.sheet.kind")}
-                className="flex flex-wrap gap-2"
-              >
-                {INGREDIENT_KINDS.map((kind) => (
-                  <Chip
-                    key={kind}
-                    selected={row.kind === kind}
-                    onSelect={() =>
-                      setRow(row.key, { kind, kindTouched: true })
-                    }
-                    className="h-11 px-4 text-[0.9375rem] before:inset-0"
-                  >
-                    {t(`meals.kinds.${kind}` as const)}
-                  </Chip>
-                ))}
-              </div>
+              <SegmentedField
+                label={t("meals.sheet.kind")}
+                value={row.kind}
+                onChange={(kind) =>
+                  setRow(row.key, { kind, kindTouched: true })
+                }
+                options={INGREDIENT_KINDS.map((kind) => {
+                  const Icon = INGREDIENT_ICONS[kind];
+                  return {
+                    value: kind,
+                    label: t(`meals.kinds.${kind}` as const),
+                    icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+                  };
+                })}
+              />
             </fieldset>
           ))}
           <datalist id={id("units")}>
@@ -666,20 +708,22 @@ export function RecipeSheet({
               </div>
             ))}
           </div>
-          {chips(
+          {choiceGroup(
             "effort",
             t("meals.sheet.effort"),
             EFFORTS,
             form.effort,
             (v) => t(`meals.efforts.${v}` as const),
+            EFFORT_ICONS,
             (v) => set("effort", v),
           )}
-          {chips(
+          {choiceGroup(
             "keeps",
             t("meals.sheet.keeps"),
             KEEPS,
             form.keeps,
             (v) => t(`meals.keeps.${v}` as const),
+            KEEPS_ICONS,
             (v) =>
               setForm((prev) => ({ ...prev, keeps: v, keepsTouched: true })),
           )}

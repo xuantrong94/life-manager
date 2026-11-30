@@ -1,7 +1,16 @@
 "use client";
 
+import {
+  Ban,
+  Sun,
+  CalendarDays,
+  CalendarRange,
+  Calendar,
+  type LucideIcon,
+} from "lucide-react";
 import { Chip } from "@/components/shared/Chip";
 import type { TodoRepeat } from "@/features/todo/schema";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 
 const DEFAULT_REPEAT_OPTIONS: readonly {
@@ -12,6 +21,17 @@ const DEFAULT_REPEAT_OPTIONS: readonly {
   { value: "daily", labelKey: "todo.repeat.daily" },
   { value: "weekly", labelKey: "todo.repeat.weekly" },
 ];
+
+/** Giá trị radio của "Không lặp" (null). */
+const NO_REPEAT = "none";
+
+const REPEAT_ICONS: Record<string, LucideIcon> = {
+  none: Ban,
+  daily: Sun,
+  weekly: CalendarDays,
+  monthly: CalendarRange,
+  yearly: Calendar,
+};
 
 const WEEKDAYS: {
   day: number;
@@ -96,28 +116,24 @@ export function RepeatField<T extends string = TodoRepeat>({
         <span className="mb-1.5 block text-sm font-medium text-ink-primary">
           {t("todo.repeat.label")}
         </span>
-        <div
+        <SegmentedField
           id={repeatGroupId}
-          role="group"
-          aria-label={t("todo.repeat.label")}
-          aria-describedby={repeatError ? repeatErrorId : undefined}
-          tabIndex={-1}
-          className="flex flex-wrap gap-2"
-        >
-          {resolvedOptions.map((opt) => {
-            const selected = repeat === opt.value;
-            return (
-              <Chip
-                key={opt.value ?? "none"}
-                selected={selected}
-                onSelect={() => onRepeatChange(opt.value)}
-                className="h-11 px-4 text-[0.9375rem] before:inset-0"
-              >
-                <span>{t(opt.labelKey)}</span>
-              </Chip>
-            );
+          label={t("todo.repeat.label")}
+          invalid={Boolean(repeatError)}
+          describedBy={repeatError ? repeatErrorId : undefined}
+          value={repeat ?? NO_REPEAT}
+          onChange={(next: string) =>
+            onRepeatChange(next === NO_REPEAT ? null : (next as T))
+          }
+          options={resolvedOptions.map((opt) => {
+            const Icon = REPEAT_ICONS[opt.value ?? NO_REPEAT] ?? Calendar;
+            return {
+              value: opt.value ?? NO_REPEAT,
+              label: t(opt.labelKey),
+              icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+            };
           })}
-        </div>
+        />
         {repeatError ? (
           <p id={repeatErrorId} className="mt-1.5 text-[0.8125rem] text-danger">
             {repeatError}

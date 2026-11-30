@@ -10,6 +10,14 @@ import {
   Moon,
   Pencil,
   Sprout,
+  CircleCheck,
+  Timer,
+  Hash,
+  ListChecks,
+  Sun,
+  CalendarDays,
+  CalendarRange,
+  Calendar,
 } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
@@ -43,8 +51,23 @@ import {
   normalizeHabitText,
 } from "@/features/habits/schema";
 import type { CardColor } from "@/lib/card-colors";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const KIND_ICONS: Record<HabitKind, LucideIcon> = {
+  check: CircleCheck,
+  duration: Timer,
+  count: Hash,
+  progress: ListChecks,
+};
+
+const PERIOD_ICONS: Record<HabitPeriod, LucideIcon> = {
+  day: Sun,
+  week: CalendarDays,
+  month: CalendarRange,
+  year: Calendar,
+};
 
 export const HABIT_ICON_COMPONENTS: Record<HabitIcon, LucideIcon> = {
   "book-open": BookOpen,
@@ -305,11 +328,12 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
     );
   }
 
-  function chipGroup<T extends string>(
+  function choiceGroup<T extends string>(
     label: string,
     values: readonly T[],
     selected: T,
     text: (v: T) => string,
+    icons: Record<T, LucideIcon>,
     onSelect: (v: T) => void,
     locked = false,
   ) {
@@ -318,21 +342,20 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
         <span className="mb-1.5 block text-sm font-medium text-ink-primary">
           {label}
         </span>
-        <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-          {values.map((value) => (
-            <Chip
-              key={value}
-              selected={selected === value}
-              disabled={locked && selected !== value}
-              onSelect={() => {
-                if (!locked) onSelect(value);
-              }}
-              className="h-11 px-4 text-[0.9375rem] before:inset-0 disabled:opacity-50"
-            >
-              {text(value)}
-            </Chip>
-          ))}
-        </div>
+        <SegmentedField
+          label={label}
+          value={selected}
+          onChange={onSelect}
+          locked={locked}
+          options={values.map((value) => {
+            const Icon: LucideIcon = icons[value];
+            return {
+              value,
+              label: text(value),
+              icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+            };
+          })}
+        />
       </div>
     );
   }
@@ -419,11 +442,12 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
         )}
 
         <div>
-          {chipGroup(
+          {choiceGroup(
             t("habits.fields.kind"),
             HABIT_KIND_VALUES,
             form.kind,
             (v) => t(`habits.kinds.${v}` as const),
+            KIND_ICONS,
             (v) => set("kind", v),
             isEdit || fromStudy,
           )}
@@ -438,11 +462,12 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
           ) : null}
         </div>
 
-        {chipGroup(
+        {choiceGroup(
           t("habits.fields.period"),
           HABIT_PERIOD_VALUES,
           form.period,
           (v) => t(`habits.periods.${v}` as const),
+          PERIOD_ICONS,
           (v) => set("period", v),
         )}
 

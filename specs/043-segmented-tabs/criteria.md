@@ -1,0 +1,5 @@
+- Quy tắc bố cục FR-001 đúng ở 375px, 768px, 1280px và chữ 200%; hàm thuần có Vitest.
+- Màu, trạng thái khóa, lỗi, mất mạng, bàn phím đúng FR-002…004 ở sáng và tối.
+- 13 file đã đổi; nhóm loại 2, 3 không đổi; dữ liệu và URL như trước.
+- Không trang nào cuộn ngang; khung chờ khớp; ảnh 390/768/1280 sáng và tối.
+- DESIGN.md, EXPERIENCE.md khớp; vitest, test:db, tsc, eslint, build đạt.

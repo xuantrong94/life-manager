@@ -34,11 +34,7 @@ const SKELETON_CELL_KEYS = Array.from(
 
 function CalendarPageSkeleton() {
   return (
-    <div
-      role="status"
-      aria-busy="true"
-      className="CalendarPageSkeleton w-full"
-    >
+    <div role="status" aria-busy="true" className="CalendarPageSkeleton w-full">
       <span className="sr-only">{t("common.loading")}</span>
       <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
         {t("calendar.title")}
@@ -48,9 +44,8 @@ function CalendarPageSkeleton() {
         <Skeleton className="size-11 rounded-pill" />
         <Skeleton className="h-11 w-24 rounded-pill" />
         <Skeleton className="size-11 rounded-pill" />
-        <div className="ml-auto flex gap-2">
-          <Skeleton className="h-11 w-20 rounded-pill" />
-          <Skeleton className="h-11 w-20 rounded-pill" />
+        <div className="flex min-w-[10rem] flex-1 justify-end">
+          <Skeleton className="h-[3.375rem] w-40 rounded-[14px]" />
         </div>
       </div>
       <div className="mb-2.5 flex gap-2 py-1.5">
@@ -133,19 +128,9 @@ async function CalendarPageContent({
         </p>
       </div>
 
-      <CalendarToolbar
-        view={view}
-        date={date}
-        today={today}
-        types={types}
-      />
+      <CalendarToolbar view={view} date={date} today={today} types={types} />
 
-      <CalendarTypeChips
-        view={view}
-        date={date}
-        today={today}
-        types={types}
-      />
+      <CalendarTypeChips view={view} date={date} today={today} types={types} />
 
       <CalendarGrid
         view={view}

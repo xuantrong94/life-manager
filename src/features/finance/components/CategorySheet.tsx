@@ -14,9 +14,10 @@ import {
   TrendingUp,
   Utensils,
   Wallet,
+  ArrowDownCircle,
+  ArrowUpCircle,
 } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
-import { Chip } from "@/components/shared/Chip";
 import { ColorPicker } from "@/components/shared/ColorPicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { IconPicker } from "@/components/shared/IconPicker";
@@ -39,8 +40,14 @@ import {
   updateCategorySchema,
 } from "@/features/finance/schema";
 import { CARD_COLORS } from "@/lib/card-colors";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+
+const KIND_ICONS: Record<string, LucideIcon> = {
+  expense: ArrowDownCircle,
+  income: ArrowUpCircle,
+};
 
 type Props = {
   open: boolean;
@@ -320,30 +327,20 @@ export function CategorySheet({
           <span className="mb-1.5 block text-sm font-medium text-ink-primary">
             {t("finance.categories.fields.kind")}
           </span>
-          <div
-            role="group"
-            aria-label={t("finance.categories.fields.kindGroupLabel")}
-            className="flex flex-wrap gap-2"
-          >
-            {CATEGORY_KIND_OPTIONS.map((opt) => {
-              const selected = kind === opt.value;
-              return (
-                <Chip
-                  key={opt.value}
-                  selected={selected}
-                  disabled={isEdit}
-                  onSelect={() => {
-                    if (!isEdit) {
-                      setKind(opt.value);
-                    }
-                  }}
-                  className="h-11 px-4 text-[0.9375rem] before:inset-0"
-                >
-                  <span>{t(opt.labelKey)}</span>
-                </Chip>
-              );
+          <SegmentedField
+            label={t("finance.categories.fields.kindGroupLabel")}
+            value={kind}
+            onChange={setKind}
+            locked={isEdit}
+            options={CATEGORY_KIND_OPTIONS.map((opt) => {
+              const Icon = KIND_ICONS[opt.value];
+              return {
+                value: opt.value,
+                label: t(opt.labelKey),
+                icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+              };
             })}
-          </div>
+          />
         </div>
 
         <IconPicker

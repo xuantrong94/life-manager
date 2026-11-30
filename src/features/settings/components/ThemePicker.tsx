@@ -2,13 +2,13 @@
 
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { Chip } from "@/components/shared/Chip";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { updateThemeAction } from "@/features/settings/actions";
 import { THEME_COOKIE } from "@/features/settings/constants";
 import type { Theme } from "@/features/settings/logic";
 import { t } from "@/lib/i18n/vi";
-import { notifyError, notifyInfo } from "@/lib/notify";
+import { notifyError, notifyInfo, notifyOffline } from "@/lib/notify";
 
 const OPTIONS: {
   value: Theme;
@@ -27,11 +27,11 @@ function applyDomTheme(theme: Theme) {
   document.cookie = `${THEME_COOKIE}=${theme}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
 }
 
-/** Khối chọn giao diện Sáng / Tối / Hệ thống bằng Chip (role=group, aria-pressed, cao 44px), áp dụng và lưu ngay. */
+/** Khối chọn giao diện Sáng / Tối / Hệ thống (radio), áp dụng và lưu ngay. */
 export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {
   const [selected, setSelected] = useState<Theme>(initialTheme);
   const [, startTransition] = useTransition();
-  const { blocked, guard } = useRequireOnline(true);
+  const { blocked } = useRequireOnline(true);
 
   useEffect(() => {
     applyDomTheme(selected);
@@ -56,31 +56,19 @@ export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {
 
   return (
     <div className="ThemePicker">
-      <div
-        role="group"
-        aria-label={t("settings.appearanceTitle")}
-        className="flex flex-wrap gap-2"
-      >
-        {OPTIONS.map(({ value, labelKey, Icon }) => {
-          const isSelected = selected === value;
-          return (
-            <Chip
-              key={value}
-              selected={isSelected}
-              aria-disabled={blocked || undefined}
-              onClick={guard(() => selectTheme(value))}
-              className="h-11 gap-1.5 px-4 text-[0.9375rem] before:inset-0"
-            >
-              <Icon
-                aria-hidden="true"
-                className={`size-[18px] ${isSelected ? "" : "text-ink-secondary"}`}
-                strokeWidth={1.75}
-              />
-              <span>{t(labelKey)}</span>
-            </Chip>
-          );
-        })}
-      </div>
+      <SegmentedField
+        label={t("settings.appearanceTitle")}
+        value={selected}
+        onChange={selectTheme}
+        blocked={blocked}
+        onBlocked={notifyOffline}
+        tabIcons
+        options={OPTIONS.map(({ value, labelKey, Icon }) => ({
+          value,
+          label: t(labelKey),
+          icon: <Icon aria-hidden="true" strokeWidth={1.75} />,
+        }))}
+      />
       <p className="mt-2.5 text-[0.8125rem] text-ink-secondary">
         {t("settings.systemHint")}
       </p>

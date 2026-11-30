@@ -146,6 +146,7 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 - [ ] Empty, loading (skeleton) and error states present
 - [ ] shadcn checked first (`components/ui` → `components/shared` → shadcn CLI); exceptions as in ARCHITECTURE-SPINE AD-10
 - [ ] New or edited components: root `className` starts with the component name (AD-10)
+- [ ] Single-choice groups with a fixed list use `SegmentedNav` / `SegmentedField` (tabs, icon grid or dropdown per DESIGN.md "Nhóm chọn một"), not chips
 - [ ] Active tab/chip changes color only, solid `accent`; no ✓, no weight/size change; TabBar and SideNav indicator bars per DESIGN.md "Trạng thái active"
 - [ ] Tab, chip and button text stays on one line at 375px and 200% text, without page-level horizontal scroll (exempt: bottom tab bar, collapsed sidebar)
 - [ ] Active items: keyboard focus ring is offset and visible; `forced-colors` uses `Highlight`
