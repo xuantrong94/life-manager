@@ -1,0 +1,5 @@
+- `pnpm-workspace.yaml`: `allowBuilds.esbuild: true`; giữ `sharp: false`, `unrs-resolver: false`.
+- `docs/trien-khai-vercel.md` (mới), theo thứ tự: (1) push lên GitHub (repo public, nên biết những gì sẽ công khai); (2) tạo project Vercel và database Neon, cùng vùng; (3) biến môi trường DATABASE_URL (loại pooled), BETTER_AUTH_SECRET (tạo mới bằng openssl rand -base64 32), BETTER_AUTH_URL (địa chỉ chính thức), ENABLE_EXPERIMENTAL_COREPACK=1; (4) chạy pnpm db:migrate bằng chuỗi unpooled trước khi dùng; (5) deploy, kiểm đăng ký, đăng nhập, các trang; (6) lưu ý đăng ký tự do và lỗi cài đặt pnpm 12.
+- `docs/index.md`: thêm liên kết.
+- Đối chiếu tên gói, lệnh với package.json, drizzle.config.ts, .env.example khi viết.
+- Không thêm vercel.json; không đổi package.json, pnpm-lock.yaml.

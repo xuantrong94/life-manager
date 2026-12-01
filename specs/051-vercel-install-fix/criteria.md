@@ -1,0 +1,5 @@
+- Trên bản sao sạch có thay đổi: `pnpm install --frozen-lockfile` thoát mã 0, không còn ERR_PNPM_IGNORED_BUILDS (FR-001, SC-001).
+- Trên cùng bản sao: `next build` (biến môi trường giả) và `vitest run` đạt (SC-001).
+- `package.json`, `pnpm-lock.yaml` không đổi; chỉ dòng esbuild đổi trong `pnpm-workspace.yaml` (FR-001).
+- `docs/trien-khai-vercel.md` đủ các bước ở mục 6, có liên kết từ `docs/index.md` (FR-002).
+- Tài liệu không chứa mật khẩu, khóa hay chuỗi kết nối thật (FR-003).

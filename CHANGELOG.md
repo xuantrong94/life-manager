@@ -47,6 +47,7 @@
 - Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
 
 ### Sửa
+- Triển khai: sửa dòng esbuild trong pnpm-workspace.yaml để cài thư viện được trên bản sạch; thêm hướng dẫn deploy Vercel + Neon (docs/trien-khai-vercel.md) (bug-0049)
 - Hook phê duyệt bỏ tin có thẻ liên phiên/thông báo tự động và chỉ nhận dòng duyệt riêng; còn các kẽ hở đã ghi ở deferred-work.md (bug-0037)
 - Sửa lỗi modal desktop kéo xuống đáy viewport và đóng hai nhịp trong src/components/ui/drawer.tsx kèm unit test hồi quy và bộ bằng chứng trước/sau. (bug-0020)
 - Mục giữ chỗ registry hợp lệ: loại type:, hậu tố @feature, kiểm tra kiểu type (bug-0002)

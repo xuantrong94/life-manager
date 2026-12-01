@@ -240,3 +240,17 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0047](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/feat-0047-thuc-don-uoc-tinh-calo-cua-cong-thuc.md) | feat | done | 8/8 | FR-44 | Thực đơn: ước tính calo của Công thức |
+
+### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0048](epic-5-thuc-don-va-ghi-chu/story-5.9-ho-so-suc-khoe/feat-0048-thuc-don-ho-so-suc-khoe-va-muc-calo-khuyen-nghi.md) | feat | done | 8/8 | FR-45 | Thực đơn: hồ sơ sức khỏe và mức calo khuyến nghị |
+
+## Epic 6 — Dashboard và Hoàn thiện
+
+### Story 6.11 — Triển khai và kiểm tra trình duyệt
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [bug-0049](epic-6-dashboard-va-hoan-thien/story-6.11-trien-khai-va-kiem-tra-trinh-duyet/bug-0049-trien-khai-sua-loi-cai-thu-vien-tren-ban-sach-va-v.md) | bug | done | 6/6 | AR2 | Triển khai: sửa lỗi cài thư viện trên bản sạch và viết hướng dẫn deploy Vercel |

@@ -31,6 +31,7 @@ Website "All in one" tiếng Việt, nhiều người dùng, thiết kế ưu ti
 | [Registry hiện trạng dự án](project-state/INDEX.md) | Hiện trạng tính năng/module/hàm/hằng/route/bảng; tra trùng lặp; bản đồ [vị trí chuẩn](project-state/locations.md) |
 | [Agents](../agents/README.md) | Mô tả từng agent: nhiệm vụ, được phép, bị cấm, điều kiện |
 | [Spec Kit](spec-kit.md) | Cài đặt Spec Kit; vai trò xem agents/ |
+| [Triển khai lên Vercel](trien-khai-vercel.md) | Push, project Vercel và database Neon, biến môi trường, migration, kiểm tra sau deploy |
 | [Ảnh dashboard mẫu](tham-khao/dashboard.webp) | Tham chiếu giao diện gốc |
 | [Cấu hình BMAD](../_bmad/config.toml) | Cấu hình do installer sinh; chỉnh riêng ở `_bmad/custom/` |
 

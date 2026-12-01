@@ -1,0 +1,6 @@
+- [ ] pnpm-workspace.yaml: đặt esbuild: true, giữ nguyên dòng khác
+- [ ] Bản sạch: pnpm install --frozen-lockfile đạt
+- [ ] Bản sạch: next build và vitest run đạt
+- [ ] Viết docs/trien-khai-vercel.md, không chứa giá trị bí mật
+- [ ] Thêm liên kết trong docs/index.md
+- [ ] package.json, pnpm-lock.yaml không đổi; validate.py khớp

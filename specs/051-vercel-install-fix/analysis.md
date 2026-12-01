@@ -1,0 +1,9 @@
+- Tái hiện (2026-12-01, bản `git archive` của commit 46dcffd, pnpm 12.3.4, Node 24.20.0): `pnpm install --frozen-lockfile` thoát mã 1, ERR_PNPM_IGNORED_BUILDS cho esbuild 0.18.20, 0.25.12, 0.28.2.
+- Nguyên nhân: `pnpm-workspace.yaml` có dòng mẫu `esbuild: set this to true or false`, thêm ở commit 7ca4753 (feat-0010).
+- Đã thử trên bản sao: đổi thành `esbuild: true`, xóa node_modules, cài frozen-lockfile thành công. `next build` (biến môi trường giả) đạt, nhưng chạy trên node_modules của lần cài lỗi, trước khi sửa. Vitest trên bản sạch chưa chạy.
+- `esbuild: true` cho phép script cài đặt của esbuild chạy trên máy dev và máy build.
+- Rủi ro: chưa thử trên Vercel. Thông tin Vercel hỗ trợ pnpm 12 (issue, PR trên GitHub) còn mâu thuẫn; ENABLE_EXPERIMENTAL_COREPACK=1 là cách phòng ngừa chưa kiểm chứng.
+- Build không tự chạy migration; chủ dự án chạy `pnpm db:migrate` với chuỗi kết nối trực tiếp của database production, từ đúng phiên bản được deploy.
+- Đăng ký đang mở cho mọi người; giới hạn tần suất của Better Auth trên serverless chưa được kiểm tra. Task chỉ cảnh báo trong tài liệu.
+- Story 6.11 chỉ được làm một phần: deploy thật và kiểm trình duyệt (NFR-8, AR11) còn lại.
+- Không đổi mã trong src/, schema, DB, giao diện. AD-1…10 không bị tác động. Đối chiếu FR-001…003 với checklist: đều có việc.
