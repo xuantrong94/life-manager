@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: thêm trang hồ sơ sức khỏe riêng tư /meals/health để tính mức calo khuyến nghị theo Mifflin–St Jeor hoặc tự nhập, không gợi ý cho nhóm loại trừ, xóa hẳn được. (feat-0048)
 - Thực đơn: ước tính calo cả món và mỗi suất theo Bảng thành phần thực phẩm Việt Nam, nêu phần chưa tính, người tạo chọn nguyên liệu tương ứng hoặc nhập số gam (feat-0047)
 - Thực đơn: lấy công thức từ link có JSON-LD (tải trang chống SSRF, robots.txt, 20 lượt/24 giờ, migration 0018); tabs toàn app bo tròn. (feat-0046)
 - Giao diện: nhóm chọn một dạng tabs, lưới icon hoặc dropdown (SegmentedNav, SegmentedField) ở toàn app. (feat-0045)

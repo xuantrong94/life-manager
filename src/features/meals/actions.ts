@@ -13,12 +13,23 @@ import {
 } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
-import { mealImportAttempts, mealRecipes } from "@/db/schema";
+import {
+  mealHealthProfiles,
+  mealImportAttempts,
+  mealRecipes,
+} from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
 import { fetchPublicPage, RECIPE_BOT_AGENT } from "@/lib/safe-fetch";
+import {
+  type ActivityLevel,
+  computeTargetKcal,
+  type HealthProfileRecord,
+  type HealthSex,
+  type TargetSource,
+} from "./health";
 import {
   findRecipeJsonLd,
   normalizeSourceUrl,
@@ -28,6 +39,7 @@ import {
 } from "./logic";
 import { getImportQuota } from "./queries";
 import {
+  healthProfileSchema,
   importRecipeSchema,
   MAX_IMPORTS_PER_DAY,
   MAX_RECIPES_PER_USER,
@@ -384,5 +396,107 @@ export async function importRecipeAction(
     } catch {
       return fail(t("meals.import.errors.failed"));
     }
+  });
+}
+
+function revalidateHealthPage() {
+  try {
+    revalidatePath("/meals/health");
+  } catch {
+    // Bỏ qua khi chạy ngoài phạm vi request của Next.js (test:db).
+  }
+}
+
+/** Lưu hồ sơ sức khỏe cho người đăng nhập; máy chủ tự tính lại khi ở chế độ App tính. */
+export async function saveHealthProfileAction(
+  input: unknown,
+): Promise<ActionResult<HealthProfileRecord>> {
+  return safeAction<HealthProfileRecord>(async (user) => {
+    const now = new Date();
+    const parsed = healthProfileSchema(now).safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+
+    let values: {
+      birthYear: number | null;
+      sex: HealthSex | null;
+      heightCm: number | null;
+      weightKg: number | null;
+      activityLevel: ActivityLevel | null;
+      targetKcal: number;
+      targetSource: TargetSource;
+      updatedAt: Date;
+    };
+
+    if (parsed.data.mode === "computed") {
+      const targetKcal = computeTargetKcal(parsed.data, now);
+      if (targetKcal === null) {
+        return fail(t("meals.health.errors.birthYear"));
+      }
+      values = {
+        birthYear: parsed.data.birthYear,
+        sex: parsed.data.sex,
+        heightCm: parsed.data.heightCm,
+        weightKg: parsed.data.weightKg,
+        activityLevel: parsed.data.activityLevel,
+        targetKcal,
+        targetSource: "computed",
+        updatedAt: now,
+      };
+    } else {
+      values = {
+        birthYear: null,
+        sex: null,
+        heightCm: null,
+        weightKg: null,
+        activityLevel: null,
+        targetKcal: parsed.data.targetKcal,
+        targetSource: "manual",
+        updatedAt: now,
+      };
+    }
+
+    const [row] = await db
+      .insert(mealHealthProfiles)
+      .values({ userId: user.id, ...values })
+      .onConflictDoUpdate({
+        target: mealHealthProfiles.userId,
+        set: values,
+      })
+      .returning({
+        targetKcal: mealHealthProfiles.targetKcal,
+        targetSource: mealHealthProfiles.targetSource,
+        birthYear: mealHealthProfiles.birthYear,
+        sex: mealHealthProfiles.sex,
+        heightCm: mealHealthProfiles.heightCm,
+        weightKg: mealHealthProfiles.weightKg,
+        activityLevel: mealHealthProfiles.activityLevel,
+        updatedAt: mealHealthProfiles.updatedAt,
+      });
+
+    revalidateHealthPage();
+    return ok({
+      targetKcal: row.targetKcal,
+      targetSource: row.targetSource as TargetSource,
+      birthYear: row.birthYear,
+      sex: (row.sex as HealthSex | null) ?? null,
+      heightCm: row.heightCm,
+      weightKg: row.weightKg,
+      activityLevel: (row.activityLevel as ActivityLevel | null) ?? null,
+      updatedAt: row.updatedAt.toISOString(),
+    });
+  });
+}
+
+/** Xóa hẳn hồ sơ sức khỏe của người đăng nhập. */
+export async function deleteHealthProfileAction(): Promise<
+  ActionResult<{ deleted: boolean }>
+> {
+  return safeAction<{ deleted: boolean }>(async (user) => {
+    const rows = await db
+      .delete(mealHealthProfiles)
+      .where(ownedBy(mealHealthProfiles, user.id))
+      .returning({ targetKcal: mealHealthProfiles.targetKcal });
+    revalidateHealthPage();
+    return ok({ deleted: rows.length > 0 });
   });
 }

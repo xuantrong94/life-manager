@@ -70,7 +70,7 @@ Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể 
 - **`meal_plan_items`**: plan_id fk, date date, slot (`lunch|dinner|snack`), recipe_id fk **not null**, servings, cook_group null (các bữa nấu chung một lần). Nhiều món mỗi (ngày, bữa). Phương án Đơn giản nấu tối cần nối bữa trưa thứ Hai với tối Chủ nhật tuần trước.
 - **`meal_shopping_items`**: plan_id fk, name, qty numeric null, unit text null, to_taste bool, source (`generated|manual`), claimed_by fk users null, bought bool.
 - **`meal_rooms`** *(theo Phòng)*: name, `user_id` là chủ phòng. **`meal_room_members`**: room_id fk, user_id, unique `(room_id, user_id)`.
-- **`meal_health_profiles`** *(riêng tư)*: height_cm, weight_kg, age, sex, activity_level, allergies, diet_restrictions, target_kcal, target_source (`manual|computed`). Truy vấn trong Phòng chỉ trả `target_kcal`.
+- **`meal_health_profiles`** *(riêng tư)*: `user_id` (PK, FK `users` cascade), `birth_year`, `sex`, `height_cm`, `weight_kg`, `activity_level`, `target_kcal`, `target_source` (`manual|computed`). Hai cột `allergies`, `diet_restrictions` để sau (chưa thêm ở Story 5.9). Truy vấn trong Phòng chỉ trả `target_kcal`.
 - Bảng dinh dưỡng và bảng đổi đơn vị: chờ quyết (Story 5.8).
 - Danh sách đi chợ sinh từ Thực đơn đã duyệt: chỉ nguyên liệu `main`, nhân theo `servings` bữa ÷ `servings` công thức, gộp theo `(name chuẩn hóa, unit)`; mục `manual` và mục đã mua không bị ghi đè khi sinh lại.
 

@@ -1,0 +1,8 @@
+- Phụ thuộc: feat-0044 (trang Thực đơn). `compareDayCalories` (feat-0047) chưa dùng ở task này. Nơi dùng mức calo: 5.2, 5.11, 5.12.
+- Rủi ro sức khỏe: số chỉ để tham khảo; câu loại trừ là tự khai, app không kiểm được. Máy chủ vẫn phải kiểm câu trả lời và tuổi, không chỉ ẩn ở giao diện.
+- Rủi ro tuổi: tính từ năm sinh có thể lệch 1 so với tuổi thật, nên người 17 tuổi có thể lọt giới hạn 18; câu loại trừ "Dưới 18 tuổi" là lớp chặn thứ hai.
+- Rủi ro công thức: hệ số vận động không thuộc công thức gốc; kết quả của mỗi người có thể lệch đáng kể.
+- Rủi ro riêng tư: số đo là dữ liệu nhạy cảm; không ghi vào log, URL hay thông báo lỗi; không trả userId ra client. Chưa mã hóa riêng ở tầng ứng dụng.
+- Mô hình dữ liệu đang ghi `age`, `allergies`, `diet_restrictions`: task sửa data-model.md thành `birth_year` và ghi hai cột kia để sau. PRD FR-45 và story 5.9 thêm "cho con bú" và việc nhóm loại trừ vẫn tự nhập được.
+- FR-42 (tải dữ liệu) sau này phải gồm hồ sơ này.
+- Đối chiếu nhất quán FR-001…010 với tasks.md: đều có việc; không có mục CRITICAL. AD-1: bảng thuộc loại riêng tư.

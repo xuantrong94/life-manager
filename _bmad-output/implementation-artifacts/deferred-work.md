@@ -98,3 +98,10 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Đổi tên nguyên liệu vẫn giữ mục đã chọn (chỉ xóa số gam); mục đang dùng hiện ngay dưới dòng.
 - Script đối chiếu dữ liệu với bản PDF chạy tay ở thư mục tạm, không nằm trong repo vì file gốc không vào repo.
 - Ô số gam và ô số lượng đọc "1.500" là 1,5, trong khi app hiện số nghìn bằng dấu chấm; dòng calo dưới ô hiện ngay giá trị đã hiểu.
+
+## Deferred from: feat-0048 (2026-11-30)
+
+- Dị ứng (`allergies`), kiêng ăn (`diet_restrictions`) và mục tiêu tăng/giảm cân chưa thêm vào `meal_health_profiles` (Story 5.9 chỉ làm mức calo khuyến nghị).
+- `getTargetKcal` chưa có nơi gọi; phần so sánh thực đơn ngày, AI lập bản nháp thực đơn và chia sẻ mức calo trong Phòng Nấu cùng nhau làm ở Story 5.2, 5.11, 5.12.
+- FR-42 (tải dữ liệu cá nhân) sau này phải bao gồm bảng `meal_health_profiles`.
+- Số đo sức khỏe chưa mã hóa riêng ở tầng ứng dụng (mới bảo vệ qua cách ly `user_id`, không ghi log/URL và không trả `userId` ra client).

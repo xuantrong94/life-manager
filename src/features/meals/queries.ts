@@ -9,9 +9,19 @@ import {
   type SQL,
   sql,
 } from "drizzle-orm";
-import { mealImportAttempts, mealRecipes } from "@/db/schema";
+import {
+  mealHealthProfiles,
+  mealImportAttempts,
+  mealRecipes,
+} from "@/db/schema";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy } from "@/lib/ownership";
+import type {
+  ActivityLevel,
+  HealthProfileRecord,
+  HealthSex,
+  TargetSource,
+} from "./health";
 import { type RecipeRecord, toRecipeSearchKey } from "./logic";
 import {
   MAX_IMPORTS_PER_DAY,
@@ -107,4 +117,43 @@ export async function getImportQuota(userId: string): Promise<number> {
       ),
     );
   return Math.max(0, MAX_IMPORTS_PER_DAY - used);
+}
+
+/** Hồ sơ sức khỏe riêng tư của người dùng; không trả userId ra ngoài. */
+export async function getHealthProfile(
+  userId: string,
+): Promise<HealthProfileRecord | null> {
+  const [row] = await db
+    .select({
+      targetKcal: mealHealthProfiles.targetKcal,
+      targetSource: mealHealthProfiles.targetSource,
+      birthYear: mealHealthProfiles.birthYear,
+      sex: mealHealthProfiles.sex,
+      heightCm: mealHealthProfiles.heightCm,
+      weightKg: mealHealthProfiles.weightKg,
+      activityLevel: mealHealthProfiles.activityLevel,
+      updatedAt: mealHealthProfiles.updatedAt,
+    })
+    .from(mealHealthProfiles)
+    .where(ownedBy(mealHealthProfiles, userId));
+  if (!row) return null;
+  return {
+    targetKcal: row.targetKcal,
+    targetSource: row.targetSource as TargetSource,
+    birthYear: row.birthYear,
+    sex: (row.sex as HealthSex | null) ?? null,
+    heightCm: row.heightCm,
+    weightKg: row.weightKg,
+    activityLevel: (row.activityLevel as ActivityLevel | null) ?? null,
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** Chỉ trả mức calo khuyến nghị một ngày của người dùng, không kèm số đo hay userId. */
+export async function getTargetKcal(userId: string): Promise<number | null> {
+  const [row] = await db
+    .select({ targetKcal: mealHealthProfiles.targetKcal })
+    .from(mealHealthProfiles)
+    .where(ownedBy(mealHealthProfiles, userId));
+  return row?.targetKcal ?? null;
 }

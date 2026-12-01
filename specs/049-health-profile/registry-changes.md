@@ -1,0 +1,13 @@
++ tbl:meal_health_profiles
++ route:/meals/health
++ mod:meals-health
++ const:ACTIVITY_LEVELS
++ const:HEALTH_LIMITS
++ fn:computeTargetKcal
++ fn:getHealthProfile
++ fn:getTargetKcal
++ act:saveHealthProfileAction
++ act:deleteHealthProfileAction
++ cmp:HealthProfileForm
+~ cmp:RecipeLibrary
+~ mod:meals

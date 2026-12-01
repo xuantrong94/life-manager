@@ -494,3 +494,51 @@ export const mealImportAttempts = pgTable(
     ),
   ],
 );
+
+/** Hồ sơ sức khỏe riêng tư để tính hoặc lưu mức calo khuyến nghị mỗi ngày; mỗi người tối đa một dòng. */
+export const mealHealthProfiles = pgTable(
+  "meal_health_profiles",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    birthYear: integer("birth_year"),
+    sex: text("sex"),
+    heightCm: numeric("height_cm", { mode: "number" }),
+    weightKg: numeric("weight_kg", { mode: "number" }),
+    activityLevel: text("activity_level"),
+    targetKcal: integer("target_kcal").notNull(),
+    targetSource: text("target_source").notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    check(
+      "meal_health_profiles_source_valid",
+      sql`${table.targetSource} in ('manual', 'computed')`,
+    ),
+    check(
+      "meal_health_profiles_sex_valid",
+      sql`${table.sex} is null or ${table.sex} in ('female', 'male')`,
+    ),
+    check(
+      "meal_health_profiles_activity_valid",
+      sql`${table.activityLevel} is null or ${table.activityLevel} in ('sedentary', 'light', 'moderate', 'very', 'extra')`,
+    ),
+    check(
+      "meal_health_profiles_height_range",
+      sql`${table.heightCm} is null or (${table.heightCm} >= 100 and ${table.heightCm} <= 250)`,
+    ),
+    check(
+      "meal_health_profiles_weight_range",
+      sql`${table.weightKg} is null or (${table.weightKg} >= 30 and ${table.weightKg} <= 300)`,
+    ),
+    check(
+      "meal_health_profiles_target_positive",
+      sql`${table.targetKcal} > 0`,
+    ),
+    check(
+      "meal_health_profiles_source_fields",
+      sql`(${table.targetSource} = 'computed' and ${table.birthYear} is not null and ${table.sex} is not null and ${table.heightCm} is not null and ${table.weightKg} is not null and ${table.activityLevel} is not null) or (${table.targetSource} = 'manual' and ${table.birthYear} is null and ${table.sex} is null and ${table.heightCm} is null and ${table.weightKg} is null and ${table.activityLevel} is null and ${table.targetKcal} between 800 and 6000)`,
+    ),
+  ],
+);

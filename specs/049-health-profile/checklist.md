@@ -1,0 +1,8 @@
+- [ ] health.ts: hệ số, giới hạn, computeTargetKcal, có Vitest
+- [ ] Bảng meal_health_profiles và migration
+- [ ] Schema, queries, actions; máy chủ tự tính và kiểm câu loại trừ
+- [ ] test:db: lưu, đổi cách đặt, xóa, từ chối, cách ly hai tài khoản
+- [ ] Trang /meals/health, HealthProfileForm, liên kết từ trang Thực đơn, khung chờ và lỗi
+- [ ] Sửa PRD FR-45, epics.md story 5.9, data-model.md; ghi deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

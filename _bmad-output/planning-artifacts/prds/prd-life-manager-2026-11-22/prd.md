@@ -294,10 +294,10 @@ Code tính calo cả món và mỗi suất từ nguyên liệu và Bảng thành
 - Trong Phòng, mục tiêu là tổng mức khuyến nghị của các thành viên × 80%, so với tổng calo của ngày theo số suất.
 
 #### FR-45: Hồ sơ sức khỏe và mức calo khuyến nghị
-Người lớn tự nhập mức calo, hoặc để app tính theo Mifflin–St Jeor từ chiều cao, cân nặng, tuổi, giới tính và mức vận động.
+Người lớn tự nhập mức calo, hoặc để app tính theo Mifflin–St Jeor từ chiều cao, cân nặng, năm sinh, giới tính và mức vận động.
 
 **Hệ quả:**
-- Không gợi ý mức calo cho trẻ em, phụ nữ mang thai, người có bệnh nền.
+- Không gợi ý mức calo cho trẻ em (dưới 18 tuổi), phụ nữ đang mang thai hoặc cho con bú, người có bệnh nền cần chế độ ăn riêng; nhóm này vẫn có thể tự nhập mức do bác sĩ hoặc chuyên gia dinh dưỡng đưa ra.
 - Dữ liệu sức khỏe riêng tư; trong Phòng chỉ mức calo khuyến nghị được chia sẻ.
 
 #### FR-46: AI gợi ý tên món

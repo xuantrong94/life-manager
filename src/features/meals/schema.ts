@@ -1,7 +1,13 @@
 import { z } from "zod";
+import { toLocalDate } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema } from "@/lib/ownership";
 import { findNutritionFood, INGREDIENT_GRAMS_MAX } from "./calories";
+import {
+  ACTIVITY_LEVELS,
+  type ActivityLevel,
+  HEALTH_LIMITS,
+} from "./health";
 import {
   DISH_TYPES,
   EFFORTS,
@@ -209,4 +215,65 @@ export function recipeListHref(view: Partial<RecipeView>): string {
   if (view.page && view.page > 1) params.set("page", String(view.page));
   const query = params.toString();
   return query ? `/meals?${query}` : "/meals";
+}
+
+const ACTIVITY_KEYS = Object.keys(ACTIVITY_LEVELS) as [
+  ActivityLevel,
+  ...ActivityLevel[],
+];
+
+/** Kiểm đầu vào hồ sơ sức khỏe theo cách đặt (`computed` không nhận `targetKcal`). */
+export function healthProfileSchema(now: Date) {
+  const currentYear = Number(toLocalDate(now).slice(0, 4));
+  const computed = z.object({
+    mode: z.literal("computed"),
+    eligible: z.literal("no", msg("meals.health.errors.eligible")),
+    birthYear: z
+      .number(msg("meals.health.errors.birthYear"))
+      .int(msg("meals.health.errors.birthYear"))
+      .superRefine((year, ctx) => {
+        if (year > currentYear) {
+          ctx.addIssue({
+            code: "custom",
+            message: t("meals.health.errors.birthYear"),
+          });
+          return;
+        }
+        const age = currentYear - year;
+        if (age < HEALTH_LIMITS.minAge) {
+          ctx.addIssue({
+            code: "custom",
+            message: t("meals.health.errors.under18"),
+          });
+        } else if (age > HEALTH_LIMITS.maxAge) {
+          ctx.addIssue({
+            code: "custom",
+            message: t("meals.health.errors.birthYear"),
+          });
+        }
+      }),
+    sex: z.enum(["female", "male"], msg("meals.health.errors.sex")),
+    heightCm: z
+      .number(msg("meals.health.errors.height"))
+      .finite(msg("meals.health.errors.height"))
+      .min(HEALTH_LIMITS.minHeightCm, msg("meals.health.errors.height"))
+      .max(HEALTH_LIMITS.maxHeightCm, msg("meals.health.errors.height")),
+    weightKg: z
+      .number(msg("meals.health.errors.weight"))
+      .finite(msg("meals.health.errors.weight"))
+      .min(HEALTH_LIMITS.minWeightKg, msg("meals.health.errors.weight"))
+      .max(HEALTH_LIMITS.maxWeightKg, msg("meals.health.errors.weight")),
+    activityLevel: z.enum(ACTIVITY_KEYS, msg("meals.health.errors.activity")),
+  });
+
+  const manual = z.object({
+    mode: z.literal("manual"),
+    targetKcal: z
+      .number(msg("meals.health.errors.manualKcal"))
+      .int(msg("meals.health.errors.manualKcal"))
+      .min(HEALTH_LIMITS.minManualKcal, msg("meals.health.errors.manualKcal"))
+      .max(HEALTH_LIMITS.maxManualKcal, msg("meals.health.errors.manualKcal")),
+  });
+
+  return z.discriminatedUnion("mode", [computed, manual]);
 }

@@ -376,8 +376,8 @@ Là người dùng, tôi thấy tổng calo ước tính để tham khảo.
 
 ### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị *(FR-45)*
 Là người lớn, tôi nhập mức calo hoặc để app tính mà không lộ dữ liệu sức khỏe.
-- **Cho** đủ chiều cao, cân nặng, tuổi, giới tính, mức vận động, **khi** tính, **thì** ra mức theo Mifflin–St Jeor (hàm thuần có Vitest); hoặc người dùng tự nhập.
-- **Cho** trẻ em, phụ nữ mang thai, người có bệnh nền, **khi** dùng, **thì** app không gợi ý mức calo.
+- **Cho** đủ chiều cao, cân nặng, năm sinh, giới tính, mức vận động, **khi** tính, **thì** ra mức theo Mifflin–St Jeor (hàm thuần có Vitest); hoặc người dùng tự nhập.
+- **Cho** trẻ em (dưới 18 tuổi), phụ nữ đang mang thai hoặc cho con bú, người có bệnh nền cần chế độ ăn riêng, **khi** dùng, **thì** app không gợi ý mức calo; người dùng vẫn tự nhập được.
 - **Cho** hai tài khoản, **khi** truy cập, **thì** không đọc được hồ sơ của nhau.
 
 ### Story 5.10 — AI gợi ý tên món *(FR-46)*

@@ -1,0 +1,6 @@
+- Hai ca mẫu ra 1.660 và 1.890 (SC-001); biên tuổi 18 và 100, cao, nặng, tự nhập đúng giới hạn (FR-003…005).
+- Trả lời "Có" hoặc chưa trả lời: không hiện số gợi ý; gửi thẳng lên máy chủ cũng bị từ chối (FR-002, FR-006, SC-002).
+- Client gửi kèm số calo khi App tính thì máy chủ không dùng số đó (FR-006).
+- Lưu Tự nhập xóa số đo; xóa hồ sơ không còn dòng dữ liệu; xóa tài khoản xóa theo (FR-007, FR-008).
+- Tài khoản B không đọc, sửa, xóa được hồ sơ của A (FR-009, SC-003).
+- Khớp mockup ở 390/768/1280 sáng và tối, 375px và chữ 200%, dùng được bằng bàn phím (FR-001, FR-010).

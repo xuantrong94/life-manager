@@ -167,6 +167,9 @@ export function RecipeLibrary({
         </h1>
         {isEmptyLibrary ? null : addButton}
       </div>
+      <Button asChild variant="outline" className="w-full justify-center">
+        <Link href="/meals/health">{t("meals.health.entry")}</Link>
+      </Button>
       {isEmptyLibrary ? (
         <EmptyState
           icon={ChefHat}
