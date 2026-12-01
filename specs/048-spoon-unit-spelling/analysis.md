@@ -1,0 +1,7 @@
+- Tái hiện (gọi `parseIngredientLine` bằng node, 2026-11-30): "2 thìa cafe đường" → đơn vị "thìa", tên "cafe đường"; "2 muỗng cafe đường", "2 muỗng café đường", "2 muỗng cf đường" tương tự; "1 thìa súp dầu ăn" → đơn vị "thìa", tên "súp dầu ăn"; "Đường 2 muỗng cafe" → không tách được. "2 thìa cà phê đường" đúng.
+- Tính calo: `VOLUME_UNITS` trong calories.ts chỉ có "canh" và "cà phê" nên cách viết khác ra "cần số gam" (đọc code, chưa chạy).
+- Nguyên nhân: `UNIT_PATTERN` (logic.ts) và `VOLUME_UNITS` (calories.ts) giữ hai danh sách riêng. Ở tách dòng, khi cụm hai chữ không khớp thì "thìa"/"muỗng" đứng một mình khớp trước, phần còn lại thành tên.
+- Rủi ro: "cf" ngắn; chỉ nhận khi đứng ngay sau thìa/muỗng và theo sau là hết dòng, khoảng trắng hoặc dấu câu (cách chặn sẵn có). "muỗng súp" luôn được hiểu là cỡ thìa, kể cả khi người viết muốn nói món súp.
+- Đã chạy thử: dòng không còn chữ nào sau cụm đơn vị ("1 muỗng cà phê", "1 muỗng canh") tách thành đơn vị "muỗng", tên "cà phê" hoặc "canh" (có thể hiểu là một muỗng cà phê bột). Task giữ hành vi này; "1 muỗng cafe" đứng một mình cho kết quả cùng kiểu: đơn vị "muỗng", tên "cafe".
+- Dữ liệu: công thức đã lưu giữ nguyên; dòng đơn vị "thìa", tên "cafe đường" vẫn sai cho đến khi người tạo sửa.
+- Không đổi schema, DB, quyền, giao diện. Đối chiếu nhất quán FR-001…005 với tasks.md: đều có việc; không có mục CRITICAL.

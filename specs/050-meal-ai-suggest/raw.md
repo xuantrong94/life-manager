@@ -1,0 +1,1 @@
+"đã xong feat-0048, bắt đầu task tiếp thoe" (theo thứ tự đã định là AI gợi ý tên món, story 5.10); trong lúc phỏng vấn: "bỏ qua tính năng dị ứng này, làm tiếp tính năng khác" (xác nhận: "Vẫn 5.10, bỏ dị ứng")

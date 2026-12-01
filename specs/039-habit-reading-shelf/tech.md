@@ -1,0 +1,8 @@
+- `src/db/schema.ts` + migration mới (drizzle-kit): `habit_items` thêm author, pages_total, pages_read, rating, finished_at (date), kèm check giới hạn; `habit_logs` thêm item_id null (FK habit_items, cascade) và chỉ mục duy nhất khi item_id khác null. Trạng thái dùng lại: todo = Muốn đọc, doing = Đang đọc, done = Đã đọc.
+- `features/habits/logic.ts`: giá trị mẫu Đọc sách, kiểu Cuốn sách, nhóm kệ theo FR-010, quy tắc chuyển kệ (trang, ngày xong).
+- `features/habits/schema.ts`: Zod cho sách; `habitSchema` nhận preset reading và buộc progress + year + "cuốn".
+- `features/habits/queries.ts`: `listHabitBooks`.
+- `features/habits/actions.ts`: thêm, sửa, đổi kệ, xóa, khôi phục sách, đồng bộ Bản ghi trong một giao dịch có khóa tư vấn; updateHabitAction khóa Kỳ và Đơn vị của mẫu reading; logHabitAction và undoHabitLogAction từ chối Bản ghi của mẫu reading.
+- Component: thẻ Kệ sách và sheet sách mới; sửa HabitSheet, HabitToday, trang chi tiết (khung chờ riêng).
+- Tái sử dụng: Sheet, Chip, ProgressBar, FormErrorSummary, EmptyState, Skeleton, dropdown-menu, notifyUndo/notifyError, useRequireOnline, ownedBy/ownedById/idSchema, safeAction, toLocalDate, normalizeHabitText.
+- Chuỗi trong `src/lib/i18n/vi.ts`; màu bằng token; class gốc trùng tên component; không thêm thư viện.

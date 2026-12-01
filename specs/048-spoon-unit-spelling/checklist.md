@@ -1,0 +1,6 @@
+- [ ] logic.ts: bảng cách viết thìa/muỗng và hàm đưa về dạng chuẩn
+- [ ] parseIngredientLine nhận đủ cách viết, ghi dạng chuẩn
+- [ ] gramsForIngredient dùng chung bảng, không đổi chữ đã lưu
+- [ ] Vitest: đủ cách viết cho tách dòng và đổi ra gam; ca "muỗng", "thìa" đứng một mình và "thìa cfx"
+- [ ] vitest, tsc, eslint đạt
+- [ ] Ghi registry; registry.py check và validate.py khớp

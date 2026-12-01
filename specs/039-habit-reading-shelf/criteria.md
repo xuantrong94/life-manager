@@ -1,0 +1,6 @@
+- Chọn chip rồi Lưu tạo Thói quen kiểu tiến độ, kỳ năm, 24 cuốn, đánh dấu mẫu Đọc sách; Kiểu, Kỳ, Đơn vị không đổi được (FR-001, FR-002).
+- Thẻ Kệ sách chỉ có ở mẫu Đọc sách; thêm, sửa, cập nhật trang, đổi kệ, xóa kèm Hoàn tác đều lưu đúng và còn sau khi tải lại (FR-003 đến FR-006, FR-009, FR-010).
+- Tiến độ năm luôn bằng số sách Đã đọc có ngày xong trong năm, kể cả sau đổi ngày, rời kệ, xóa, Hoàn tác (FR-007, SC-002).
+- Không ghi tay được cho mẫu Đọc sách, ở giao diện và ở máy chủ (FR-008).
+- Người khác không đọc, không ghi được sách; Bài tập của mẫu Học tập hoạt động như cũ.
+- Giao diện khớp mockup ở 390/768/1280, sáng và tối; dùng được bằng bàn phím; không cuộn ngang ở chữ 200%.

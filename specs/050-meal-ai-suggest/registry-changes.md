@@ -1,0 +1,14 @@
++ tbl:meal_ai_attempts
++ route:/meals/suggest
++ mod:meals-ai
++ const:AI_MODEL
++ const:MEAL_GOALS
++ const:MAX_AI_ASKS_PER_DAY
++ fn:isAiEnabled
++ fn:suggestDishes
++ fn:getAiQuota
++ act:suggestDishesAction
++ cmp:DishSuggest
+~ cmp:RecipeSheet
+~ cmp:RecipeLibrary
+~ mod:meals

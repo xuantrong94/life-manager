@@ -1,0 +1,25 @@
+~ feat:FR-31 (planned→active)
+~ mod:habits
+~ mod:habits-logic
+~ tbl:habit_items
+~ tbl:habit_logs
+~ type:HabitRow
+~ cmp:HabitSheet
+~ cmp:HabitToday
+~ route:/habits/[id]
+~ act:createHabitAction
+~ act:updateHabitAction
+~ act:logHabitAction
+~ act:undoHabitLogAction
++ const:HABIT_READING_PRESET
++ type:HabitBook
++ fn:groupHabitBooks
++ fn:moveHabitBook
++ fn:listHabitBooks
++ act:createHabitBookAction
++ act:updateHabitBookAction
++ act:setHabitBookStatusAction
++ act:deleteHabitBookAction
++ act:restoreHabitBookAction
++ cmp:HabitBooks
++ cmp:HabitBookSheet

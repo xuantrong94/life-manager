@@ -1,0 +1,10 @@
+- [ ] Hằng, schema đầu vào và kết quả, có Vitest
+- [ ] Cài @google/genai, lớp gọi AI, .env.example; Vitest với SDK giả
+- [ ] Bảng meal_ai_attempts và migration
+- [ ] getAiQuota, suggestDishesAction; test:db: lượt, đồng thời, thiếu key, cách ly hai tài khoản
+- [ ] Trang /meals/suggest, DishSuggest, nút ở trang Thực đơn, khung chờ và lỗi
+- [ ] RecipeSheet mở thẳng tab Lấy từ link; Google, thư viện; giữ kết quả trong phiên
+- [ ] Script 10 mẫu; chạy bằng key thật, chấm, ghi ai-samples.md
+- [ ] Sửa PRD FR-46, FR-47, epics.md story 5.10, AD-11, data-model.md; ghi deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

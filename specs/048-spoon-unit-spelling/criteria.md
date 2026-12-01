@@ -1,0 +1,6 @@
+- "2 thìa cafe đường" → 2, "thìa cà phê", "đường"; "1 muỗng súp dầu ăn" → 1, "muỗng canh", "dầu ăn"; "Đường 2 muỗng cf" → 2, "muỗng cà phê", "Đường" (FR-001, FR-002).
+- Với cả thìa và muỗng, 8 cách viết cỡ cà phê đổi theo 5 ml, 2 cách viết cỡ canh theo 15 ml, không phân biệt hoa thường (FR-001, FR-003, SC-001).
+- Đơn vị người dùng gõ được lưu nguyên chữ (FR-003).
+- "muỗng", "thìa" đứng một mình và "thìa cfx" không thành thìa cà phê; đơn vị khác không đổi (FR-005).
+- Bảng cách viết chỉ khai báo ở một chỗ (FR-004).
+- Test cũ vẫn đạt (SC-002).

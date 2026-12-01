@@ -1,0 +1,10 @@
+- Gửi được khi có mục tiêu hoặc nguyên liệu; thiếu cả hai thì báo lỗi đúng chữ, không trừ lượt (FR-002, FR-008).
+- Dữ liệu đưa vào lời gọi AI chỉ gồm mục tiêu và nguyên liệu, có test kiểm (FR-003, SC-003).
+- Một lượt bấm gọi AI tối đa một lần; quá 30 giây thì báo lỗi, giữ nội dung đã nhập (FR-004, FR-010).
+- Sai định dạng, bị cắt, bị từ chối thì báo lỗi; 0 món báo không có gợi ý; chữ AI không được hiểu thành HTML (FR-005).
+- Kết quả có đúng lời nhắc ở FR-006; ba hành động chạy đúng (FR-007).
+- Lượt thứ 11 trong 24 giờ không gọi AI, kể cả khi gửi đồng thời; AI lỗi vẫn trừ lượt; thiếu key không trừ (FR-008, SC-002).
+- Lượt của A không đổi số lượt của B; DB không chứa mục tiêu, nguyên liệu, kết quả (FR-009, SC-004).
+- Rời trang rồi quay lại cùng phiên vẫn còn kết quả; tài khoản khác trên cùng tab không thấy (FR-009).
+- Khớp mockup ở 390/768/1280 sáng và tối, 375px chữ 200%, dùng được bằng bàn phím (FR-001, FR-010, FR-011).
+- Bộ 10 mẫu thật đạt, kết quả chấm ghi trong ai-samples.md (FR-012, SC-001).

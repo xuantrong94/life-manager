@@ -1,0 +1,6 @@
+- Phụ thuộc: Story 4.1–4.5 đều done. Story 4.7 (ghi chép), 4.9 và 6.6 (tìm sách) dùng tiếp dữ liệu này.
+- AD-1: mọi truy vấn và action lọc user_id; kiểm Thói quen của người dùng, mẫu reading, chưa lưu trữ. AD-4: ngày xong mặc định và mốc "không quá hôm nay" tính theo múi giờ người dùng. AD-6: nhóm kệ và quy tắc chuyển kệ là hàm thuần. AD-9: cột mới qua drizzle-kit generate.
+- Rủi ro chính: số năm lệch kệ sách. Xử lý: sách và Bản ghi ghi trong cùng một giao dịch DB có khóa theo Thói quen; chỉ mục duy nhất trên habit_logs.item_id; đường ghi tay và hoàn tác tay bị chặn cho mẫu Đọc sách.
+- Rủi ro: nhánh Bài tập (mẫu study) dùng chung bảng; action Bài tập vẫn chỉ nhận mẫu study, action sách chỉ nhận mẫu reading.
+- Mặc định do thiết kế đặt, ngoài câu hỏi phỏng vấn: chọn Đã đọc trong sheet thì điền sẵn trang đã đọc bằng tổng (sửa được); đánh giá nhập được ở mọi kệ, chạm lại sao đang chọn để bỏ; chip mẫu chọn tối đa một; Hoàn tác đổi kệ trả đúng kệ, số trang và ngày xong cũ; mốc 500 không tính sách đã xóa; trang đã đọc để trống nghĩa là chưa nhập.
+- Đối chiếu nhất quán (spec ↔ plan ↔ tasks): FR-001 đến FR-011 đều có việc trong tasks.md; không có mục CRITICAL/HIGH.
