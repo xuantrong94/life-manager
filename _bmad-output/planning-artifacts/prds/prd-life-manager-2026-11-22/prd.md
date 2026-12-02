@@ -132,13 +132,14 @@ Hiển thị lời chào theo giờ trong ngày kèm tên người dùng ("Chào
 #### FR-5: Thẻ tổng quan
 Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:
 - Thu chi: tổng chi / Ngân sách tháng + thanh tiến độ; thu nhập tháng.
-- Thói quen: giờ Học tập tuần này / mục tiêu; số sách đã đọc / mục tiêu năm.
-- Thực đơn: các món bữa tối hôm nay; số món đi chợ đã mua / tổng.
-- Ghi chú: số ghi chú; số Câu nói hay yêu thích.
+- Thói quen: giờ Học tập tuần này / mục tiêu; số sách đã đọc / mục tiêu năm *(dòng Sách bổ sung bằng task phụ sau Story 4.6)*.
+- Thực đơn: các món bữa tối hôm nay; số món đi chợ đã mua / tổng *(ưu tiên Phòng nếu đang tham gia, không thì Riêng tư)*.
+- Ghi chú: số ghi chú; số Câu nói hay yêu thích *(bổ sung bằng task phụ sau Story 5.4–5.6)*.
 
 **Hệ quả:**
 - Chạm Thẻ mở Khu vực tương ứng.
-- Chưa có dữ liệu → hiện trạng thái rỗng thay vì số 0 gây hiểu nhầm.
+- Chưa có dữ liệu → hiện trạng thái rỗng ("Chưa có dữ liệu" kèm liên kết chữ gọn mở Khu vực) thay vì số 0 gây hiểu nhầm.
+- **Thu hẹp tạm thời (2026-12-02, feat-0057):** hiện hiển thị 3 thẻ Thu chi, Thói quen (Học tập), Thực đơn; thẻ Ghi chú và dòng Sách trong thẻ Thói quen sẽ được bổ sung bằng task phụ ngay khi hoàn thành các story tương ứng.
 
 #### FR-6: Khối To-do hôm nay trên Dashboard
 Hiển thị Việc của hôm nay (kể cả Việc gộp), tiến độ "x/y việc đã xong", cho phép tick ngay tại Dashboard.

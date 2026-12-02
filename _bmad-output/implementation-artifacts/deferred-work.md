@@ -131,3 +131,8 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 
 - Giới hạn số lần thử sai mã mời (`ROOM_INVITE_MAX_FAILS_PER_HOUR = 10` theo `userId`) lưu trong bộ nhớ tiến trình máy chủ; nếu triển khai nhiều instance hoặc khởi động lại máy chủ thì bộ đếm reset (chuyển sang bảng DB hoặc Redis khi mở rộng).
 - Chưa có cập nhật thời gian thực (SSE/WebSocket) khi hai thành viên cùng mở một Danh sách đi chợ của Phòng; khi hai người bấm "Để mình mua" cùng lúc, máy chủ vẫn đảm bảo nguyên tử và client tự `router.refresh()` sau khi báo lỗi.
+
+## Deferred from: self review of feat-0057 (2026-12-02)
+
+- **Thẻ Ghi chú trên Dashboard (`fn:getSummary@notes`)**: chưa hiển thị vì Story 5.4–5.6 (Ghi chú) chưa triển khai; sẽ bổ sung bằng task phụ ngay sau khi hoàn thành Ghi chú.
+- **Dòng "số sách đã đọc / mục tiêu năm" trong thẻ Thói quen**: chưa hiển thị vì Story 4.6 (Sách) chưa triển khai; sẽ bổ sung bằng task phụ ngay sau khi hoàn thành Story 4.6.

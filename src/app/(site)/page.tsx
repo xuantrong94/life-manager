@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { DashboardGreeting } from "@/features/dashboard/components/DashboardGreeting";
+import { SummaryCards } from "@/features/dashboard/components/SummaryCards";
 import { localHour } from "@/features/dashboard/logic";
 import { requireUser } from "@/lib/auth";
 import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
@@ -41,9 +42,10 @@ async function DashboardContent() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr]">
         <div
           data-dashboard-slot="cards"
-          aria-label={t("dashboard.sections.summary")}
-          className="order-2 empty:hidden md:order-1 md:col-span-2"
-        />
+          className="order-2 md:order-1 md:col-span-2"
+        >
+          <SummaryCards userId={user.id} today={today} />
+        </div>
         <div
           data-dashboard-slot="calendar"
           aria-label={t("dashboard.sections.calendar")}

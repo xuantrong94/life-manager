@@ -717,3 +717,65 @@ export async function listRoomMemberKcal(
     targetKcal: row.targetKcal ?? null,
   }));
 }
+
+export type MealsDashboardSummary = {
+  scope: MealScope;
+  roomName: string | null;
+  dinnerDishes: string[];
+  shopping: {
+    listId: string;
+    boughtItems: number;
+    totalItems: number;
+  } | null;
+};
+
+/**
+ * Tổng hợp Thực đơn cho Thẻ tổng quan Dashboard (AR7, FR-5, AD-1):
+ * ưu tiên Phòng nếu người dùng đang ở Phòng, ngược lại dùng Riêng tư;
+ * trả các món bữa tối hôm nay và danh sách đi chợ mới nhất bao gồm hôm nay; rỗng cả hai trả `null`.
+ */
+export async function getSummary(
+  userId: string,
+  today: string,
+): Promise<MealsDashboardSummary | null> {
+  const room = await getMyRoom(userId);
+  const scope: MealScope = room ? "room" : "private";
+  const weekStart = startOfWeek(today);
+
+  const [plan, lists] = await Promise.all([
+    getPlanForWeek(userId, weekStart, scope),
+    listShoppingLists(userId, scope),
+  ]);
+
+  const dinnerDishes = plan
+    ? [
+        ...new Set(
+          plan.items
+            .filter((item) => item.date === today && item.slot === "dinner")
+            .map((item) => item.recipeName),
+        ),
+      ]
+    : [];
+
+  const activeList = lists.find(
+    (l) => l.dateFrom <= today && l.dateTo >= today,
+  );
+  const shopping = activeList
+    ? {
+        listId: activeList.id,
+        boughtItems: activeList.boughtItems,
+        totalItems: activeList.totalItems,
+      }
+    : null;
+
+  if (dinnerDishes.length === 0 && shopping === null) {
+    return null;
+  }
+
+  return {
+    scope,
+    roomName: room?.name ?? null,
+    dinnerDishes,
+    shopping,
+  };
+}

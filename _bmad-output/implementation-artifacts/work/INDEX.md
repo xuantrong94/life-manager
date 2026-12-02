@@ -290,7 +290,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0057](epic-6-dashboard-va-hoan-thien/story-6.2-the-tong-quan/feat-0057-dashboard-ba-the-tong-quan-thu-chi-thoi-quen-hoc-t.md) | feat | ready | 0/6 | FR-5 | Dashboard: ba thẻ tổng quan Thu chi, Thói quen (Học tập), Thực đơn qua getSummary |
+| [feat-0057](epic-6-dashboard-va-hoan-thien/story-6.2-the-tong-quan/feat-0057-dashboard-ba-the-tong-quan-thu-chi-thoi-quen-hoc-t.md) | feat | done | 6/6 | FR-5 | Dashboard: ba thẻ tổng quan Thu chi, Thói quen (Học tập), Thực đơn qua getSummary |
 
 ### Story 6.3 — To-do hôm nay trên Dashboard
 

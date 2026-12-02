@@ -411,9 +411,10 @@ Là người dùng, tôi mở trang chủ và được chào theo giờ cùng ng
 
 ### Story 6.2 — Thẻ tổng quan *(FR-5)*
 Là người dùng, tôi thấy tóm tắt từng khu vực ngay ở trang chủ. *Phủ: AR7, UX-DR10, UX-DR13.*
-- **Cho** mỗi feature (Thu chi, Thói quen, Thực đơn, Ghi chú), **khi** Dashboard cần số liệu, **thì** gọi `getSummary(userId)` của feature đó.
-- **Cho** Thẻ, **khi** chạm, **thì** mở Khu vực tương ứng; lưới 2/3/5 cột theo điện thoại/tablet/desktop.
-- **Cho** khu vực chưa có dữ liệu, **khi** hiển thị, **thì** hiện "Chưa có dữ liệu" kèm nút thêm, không hiện "0".
+- **Cho** mỗi feature đã triển khai (Thu chi, Thói quen Học tập, Thực đơn), **khi** Dashboard cần số liệu, **thì** gọi song song `getSummary(userId, today)` của feature đó (Thực đơn ưu tiên Phòng nếu có), mỗi thẻ bọc `Suspense` và `DashboardBlockBoundary` độc lập.
+- **Cho** Thẻ, **khi** chạm, **thì** mở Khu vực tương ứng; lưới responsive `auto-fit`.
+- **Cho** khu vực chưa có dữ liệu, **khi** hiển thị, **thì** hiện "Chưa có dữ liệu" kèm liên kết chữ gọn mở khu vực, không hiện "0".
+- **Thu hẹp tạm thời (2026-12-02):** thẻ Ghi chú (`fn:getSummary@notes`) và dòng Sách của thẻ Thói quen bổ sung bằng task phụ sau khi làm xong Story 4.6 và 5.4–5.6.
 
 ### Story 6.3 — To-do hôm nay trên Dashboard *(FR-6)*
 Là người dùng, tôi tick việc ngay tại trang chủ. *Phủ: UX-DR11.*

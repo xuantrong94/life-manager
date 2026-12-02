@@ -153,3 +153,35 @@ export async function listHabitItems(
     .orderBy(asc(habitItems.createdAt), asc(habitItems.id));
   return rows as HabitItem[];
 }
+
+export type HabitsDashboardSummary = {
+  habitId: string;
+  name: string;
+  kind: HabitRow["kind"];
+  period: HabitRow["period"];
+  targetValue: number;
+  unit: string;
+  total: number;
+};
+
+/**
+ * Tổng hợp Thói quen Học tập cho Thẻ tổng quan Dashboard (AR7, FR-5, AD-1).
+ * Lấy Thói quen Học tập (`preset = "study"`) chưa lưu trữ đầu tiên kèm tiến độ kỳ hiện tại; không có trả `null`.
+ */
+export async function getSummary(
+  userId: string,
+  today: string,
+): Promise<HabitsDashboardSummary | null> {
+  const list = await listHabitsToday(userId, today);
+  const study = list.find((h) => h.preset === "study");
+  if (!study) return null;
+  return {
+    habitId: study.id,
+    name: study.name,
+    kind: study.kind,
+    period: study.period,
+    targetValue: study.targetValue,
+    unit: study.unit,
+    total: study.total,
+  };
+}

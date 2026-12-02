@@ -1001,4 +1001,36 @@ export async function listTodoItems(
   return sortTodoItems([...unpaidItems, ...paidTodayItems]);
 }
 
+export type FinanceDashboardSummary = {
+  month: string;
+  expenseVnd: number;
+  incomeVnd: number;
+  budgetLimitVnd: number | null;
+};
+
+/**
+ * Tổng hợp Thu chi tháng hiện tại cho Thẻ tổng quan Dashboard (AR7, FR-5, AD-1).
+ * Trả `null` khi tháng chưa có giao dịch nào và chưa đặt Ngân sách tháng.
+ */
+export async function getSummary(
+  userId: string,
+  today: string,
+): Promise<FinanceDashboardSummary | null> {
+  const month = today.slice(0, 7);
+  const [monthSummary, budgets] = await Promise.all([
+    getMonthSummary(userId, month),
+    getBudgetsForMonth(userId, month),
+  ]);
+  const budgetLimitVnd = budgets.total?.limitVnd ?? null;
+  if (monthSummary.count === 0 && budgetLimitVnd === null) {
+    return null;
+  }
+  return {
+    month,
+    expenseVnd: monthSummary.expenseVnd,
+    incomeVnd: monthSummary.incomeVnd,
+    budgetLimitVnd,
+  };
+}
+
 

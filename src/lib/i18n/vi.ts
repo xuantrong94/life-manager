@@ -1797,6 +1797,29 @@ export const vi = {
       retry: "Thử lại",
     },
     loadingBlock: "Đang tải {block}",
+    cards: {
+      finance: {
+        title: "Thu chi",
+        budgetTagline: "/ Ngân sách {budget}",
+        monthExpenseTagline: "Chi tháng này",
+        incomeLine: "Thu nhập tháng {income}",
+        progressLabel: "Tiến độ chi tiêu theo ngân sách tháng",
+        openAction: "Mở Thu chi",
+      },
+      habits: {
+        title: "Thói quen",
+        studyTagline: "{name} · {when}",
+        progressLabel: "Tiến độ Thói quen Học tập",
+        openAction: "Mở Thói quen",
+      },
+      meals: {
+        title: "Thực đơn",
+        roomTitle: "Thực đơn · {room}",
+        dinnerLine: "Tối nay: {dishes}",
+        shoppingLine: "Đi chợ: {bought}/{total} đã mua",
+        openAction: "Mở Thực đơn",
+      },
+    },
   },
 } as const;
 

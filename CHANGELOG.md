@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hoàn thành Story 6.2 Dashboard: 3 thẻ tổng quan pastel Thu chi, Thói quen (Học tập), Thực đơn gọi getSummary song song kèm Suspense và khung lỗi độc lập. (feat-0057)
 - Hoàn thành Story 6.1 Dashboard: lời chào theo 5 mốc giờ và múi giờ, ngày đầy đủ tiếng Việt, khung bố cục 3 cỡ màn, khung chờ và khối lỗi theo khối. (feat-0056)
 - Hoàn thành Story 5.12 Nấu cùng nhau: Phòng tối đa 8 người, mã mời 7 ngày, công tắc Riêng tư/Phòng, Để mình mua nguyên tử, thẻ calo thành viên và phân quyền access.ts. (feat-0055)
 - Danh sách đi chợ (/meals/shopping): sinh theo khoảng ngày tối đa 14 ngày từ tuần đã duyệt, nhân suất, gộp g/kg ml/l, 6 nhóm có icon SVG, tick đã mua, sửa tay, cập nhật giữ mục tay, sao chép và Hoàn tác xóa danh sách (migration 0023) (feat-0054)
