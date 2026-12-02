@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Plus, SearchX } from "lucide-react";
+import { ChefHat, Plus, SearchX, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -169,6 +169,12 @@ export function RecipeLibrary({
       </div>
       <Button asChild variant="outline" className="w-full justify-center">
         <Link href="/meals/health">{t("meals.health.entry")}</Link>
+      </Button>
+      <Button asChild variant="outline" className="w-full justify-center">
+        <Link href="/meals/suggest">
+          <Sparkles aria-hidden="true" />
+          {t("meals.suggest.entry")}
+        </Link>
       </Button>
       {isEmptyLibrary ? (
         <EmptyState

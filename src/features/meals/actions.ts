@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import {
   mealHealthProfiles,
+  mealAiAttempts,
   mealImportAttempts,
   mealRecipes,
 } from "@/db/schema";
@@ -38,6 +39,12 @@ import {
   toRecipeSearchKey,
 } from "./logic";
 import { getImportQuota } from "./queries";
+import { isAiEnabled, suggestDishes } from "./ai";
+import {
+  MAX_AI_ASKS_PER_DAY,
+  type SuggestData,
+  suggestInputSchema,
+} from "./suggest";
 import {
   healthProfileSchema,
   importRecipeSchema,
@@ -498,5 +505,74 @@ export async function deleteHealthProfileAction(): Promise<
       .returning({ targetKcal: mealHealthProfiles.targetKcal });
     revalidateHealthPage();
     return ok({ deleted: rows.length > 0 });
+  });
+}
+
+/** Giữ một lượt hỏi AI (khóa theo người dùng để gọi đồng thời không vượt mốc); null khi đã hết. */
+async function takeAiSlot(userId: string): Promise<number | null> {
+  return db.transaction(async (tx) => {
+    await lock(tx, `${userId}:ai-suggest`);
+    const since = sql`now() - interval '24 hours'`;
+    await tx
+      .delete(mealAiAttempts)
+      .where(
+        and(
+          ownedBy(mealAiAttempts, userId),
+          lt(mealAiAttempts.createdAt, since),
+        ),
+      );
+    const [{ used }] = await tx
+      .select({ used: count() })
+      .from(mealAiAttempts)
+      .where(
+        and(
+          ownedBy(mealAiAttempts, userId),
+          gt(mealAiAttempts.createdAt, since),
+        ),
+      );
+    if (used >= MAX_AI_ASKS_PER_DAY) return null;
+    await tx.insert(mealAiAttempts).values({ userId });
+    return MAX_AI_ASKS_PER_DAY - used - 1;
+  });
+}
+
+/**
+ * Hỏi AI gợi ý tên món (Story 5.10, FR-46): chỉ gửi mục tiêu và nguyên liệu, tối đa 10 lượt mỗi 24 giờ.
+ * Thiếu khóa thì không trừ lượt; hết lượt thì không gọi AI; còn lại trừ lượt trước khi gọi (kể cả khi AI lỗi).
+ */
+export async function suggestDishesAction(
+  input: unknown,
+): Promise<ActionResult<SuggestData>> {
+  return safeAction<SuggestData>(async (user) => {
+    const parsed = suggestInputSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    try {
+      if (!isAiEnabled()) return ok({ status: "disabled" as const });
+      const remaining = await takeAiSlot(user.id);
+      if (remaining === null) {
+        return ok({ status: "quota" as const, remaining: 0 as const });
+      }
+      const outcome = await suggestDishes(parsed.data);
+      switch (outcome.kind) {
+        case "ok":
+          return ok({
+            status: "ok" as const,
+            dishes: outcome.dishes,
+            remaining,
+          });
+        case "none":
+          return ok({ status: "none" as const, remaining });
+        case "missingKey":
+          return ok({ status: "disabled" as const });
+        default:
+          return ok({
+            status: "error" as const,
+            reason: outcome.kind,
+            remaining,
+          });
+      }
+    } catch {
+      return fail(t("meals.suggest.errors.failed"));
+    }
   });
 }

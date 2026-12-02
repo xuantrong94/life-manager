@@ -321,9 +321,9 @@ Là người dùng, tôi thấy thói quen hôm nay và hạn bài tập ở To-
 **Chờ quyết (chốt trong phỏng vấn trước khi làm story):**
 - 5.1: ai được ẩn Công thức sai hoặc rác.
 - 5.7: lấy dữ liệu từ link có khả thi không (thử 2026-11-30 chưa tới được trang công thức nào: Điện máy XANH trả 403, `www.cooky.vn` lỗi chứng chỉ, Bếp Gia Đình và Cookpad cấm bot của Anthropic); điều khoản từng trang khi app đọc hoặc gửi nội dung cho AI; kết quả thử Claude Haiku 5.5 với mẫu thật (tiếng Việt, ảnh).
-- 5.7, 5.10, 5.11: giới hạn lượt gọi AI mỗi người và chi phí.
+- 5.7, 5.11: giới hạn lượt gọi AI mỗi người và chi phí (5.10 đã chốt 10 lượt mỗi 24 giờ, Gemini trả phí).
 - 5.8: bảng dinh dưỡng và bảng đổi đơn vị.
-- 5.9, 5.10: dữ liệu sức khỏe nào gửi AI; quy định bảo vệ dữ liệu cá nhân.
+- 5.9: quy định bảo vệ dữ liệu cá nhân (5.10 đã chốt không gửi hồ sơ sức khỏe cho AI).
 - 5.12: quyền cụ thể của chủ phòng (mời, xóa thành viên, xóa phòng, chuyển quyền); thành viên rời phòng còn giữ Thực đơn không.
 
 ### Story 5.1 — Công thức *(FR-34)*
@@ -382,8 +382,8 @@ Là người lớn, tôi nhập mức calo hoặc để app tính mà không l�
 
 ### Story 5.10 — AI gợi ý tên món *(FR-46)*
 Là người dùng, tôi được gợi ý tên món theo mục tiêu và nguyên liệu rồi tự tìm công thức.
-- **Cho** mô tả mục tiêu, nguyên liệu, dị ứng và kiêng ăn, **khi** hỏi AI, **thì** nhận danh sách tên món kèm lý do; chọn một tên dẫn sang bước dán link (Story 5.7).
-- **Cho** màn hỏi AI, **khi** gửi, **thì** người dùng thấy dữ liệu nào được gửi; không gửi tên, email; nhắc tự kiểm tra dị ứng.
+- **Cho** mục tiêu (chip hoặc ô chữ) và nguyên liệu đang có, **khi** hỏi AI, **thì** nhận tối đa 6 tên món kèm lý do và nguyên liệu chính; mỗi món có dán link (Story 5.7), tìm Google, tìm trong thư viện. Không có dị ứng hay kiêng ăn (đã bỏ ngày 2026-12-01).
+- **Cho** màn hỏi AI, **khi** gửi, **thì** người dùng thấy dữ liệu nào được gửi; không gửi tên, email, hồ sơ sức khỏe; nhắc app không lọc dị ứng; tối đa 10 lượt mỗi 24 giờ.
 - **Cho** AI lỗi, quá lâu hoặc hết lượt, **khi** xảy ra, **thì** giữ dữ liệu đã nhập và cho thử lại hoặc nhập tay.
 
 ### Story 5.11 — AI lập bản nháp thực đơn *(FR-47)*

@@ -495,6 +495,26 @@ export const mealImportAttempts = pgTable(
   ],
 );
 
+/** Một lượt hỏi AI gợi ý món (Story 5.10): chỉ lưu thời điểm để đếm hạn mức, không lưu nội dung. */
+export const mealAiAttempts = pgTable(
+  "meal_ai_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("meal_ai_attempts_user_created_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+  ],
+);
+
 /** Hồ sơ sức khỏe riêng tư để tính hoặc lưu mức calo khuyến nghị mỗi ngày; mỗi người tối đa một dòng. */
 export const mealHealthProfiles = pgTable(
   "meal_health_profiles",

@@ -10,6 +10,7 @@ import {
   sql,
 } from "drizzle-orm";
 import {
+  mealAiAttempts,
   mealHealthProfiles,
   mealImportAttempts,
   mealRecipes,
@@ -28,6 +29,7 @@ import {
   RECIPE_PAGE_SIZE,
   type RecipeView,
 } from "./schema";
+import { MAX_AI_ASKS_PER_DAY } from "./suggest";
 
 const TAG_CHIPS_MAX = 20;
 
@@ -77,19 +79,28 @@ export async function listRecipes(userId: string, view: RecipeView) {
       .where(and(...where))
       .orderBy(desc(mealRecipes.createdAt), desc(mealRecipes.id))
       .limit(limit + 1),
-    db.execute<{ tag: string }>(sql`
-      select min(x.tag) as tag
-      from ${mealRecipes}, unnest(${mealRecipes.tags}) as x(tag)
-      where ${mealRecipes.deletedAt} is null
-      group by lower(x.tag)
-      order by count(*) desc, min(x.tag)
-      limit ${TAG_CHIPS_MAX}`),
+    queryTagChips(),
   ]);
   return {
     items: rows.slice(0, limit).map((row) => toRecord(row, userId)),
     hasMore: rows.length > limit,
     tags: [...tagRows].map((row) => row.tag),
   };
+}
+
+function queryTagChips() {
+  return db.execute<{ tag: string }>(sql`
+      select min(x.tag) as tag
+      from ${mealRecipes}, unnest(${mealRecipes.tags}) as x(tag)
+      where ${mealRecipes.deletedAt} is null
+      group by lower(x.tag)
+      order by count(*) desc, min(x.tag)
+      limit ${TAG_CHIPS_MAX}`);
+}
+
+/** Các thẻ dùng nhiều nhất trong thư viện, để gợi ý khi thêm công thức. */
+export async function listTagChips(): Promise<string[]> {
+  return [...(await queryTagChips())].map((row) => row.tag);
 }
 
 /** Một công thức chưa xóa; id hỏng, không tồn tại hay đã xóa đều là null. */
@@ -117,6 +128,20 @@ export async function getImportQuota(userId: string): Promise<number> {
       ),
     );
   return Math.max(0, MAX_IMPORTS_PER_DAY - used);
+}
+
+/** Số lượt hỏi AI gợi ý món còn lại trong 24 giờ gần nhất của chính người dùng (Story 5.10). */
+export async function getAiQuota(userId: string): Promise<number> {
+  const [{ used }] = await db
+    .select({ used: count() })
+    .from(mealAiAttempts)
+    .where(
+      and(
+        ownedBy(mealAiAttempts, userId),
+        gt(mealAiAttempts.createdAt, sql`now() - interval '24 hours'`),
+      ),
+    );
+  return Math.max(0, MAX_AI_ASKS_PER_DAY - used);
 }
 
 /** Hồ sơ sức khỏe riêng tư của người dùng; không trả userId ra ngoài. */

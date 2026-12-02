@@ -247,6 +247,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0048](epic-5-thuc-don-va-ghi-chu/story-5.9-ho-so-suc-khoe/feat-0048-thuc-don-ho-so-suc-khoe-va-muc-calo-khuyen-nghi.md) | feat | done | 8/8 | FR-45 | Thực đơn: hồ sơ sức khỏe và mức calo khuyến nghị |
 
+### Story 5.10 — AI gợi ý tên món
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0050](epic-5-thuc-don-va-ghi-chu/story-5.10-ai-goi-y-ten-mon/feat-0050-thuc-don-ai-goi-y-ten-mon-theo-muc-tieu-va-nguyen-.md) | feat | done | 10/10 | FR-46 | Thực đơn: AI gợi ý tên món theo mục tiêu và nguyên liệu |
+
 ## Epic 6 — Dashboard và Hoàn thiện
 
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt

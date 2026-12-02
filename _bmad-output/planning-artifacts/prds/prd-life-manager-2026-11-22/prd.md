@@ -305,14 +305,17 @@ Người dùng mô tả mục tiêu và nguyên liệu; AI tư vấn **tên món
 
 **Hệ quả:**
 - Gọi là "gợi ý món theo mục tiêu", không phải tư vấn sức khỏe; không chẩn đoán, điều trị.
-- AI chỉ nhận dữ liệu cần cho gợi ý, không nhận tên hay email; màn hình báo dữ liệu nào được gửi.
+- AI chỉ nhận mục tiêu và nguyên liệu người dùng nhập, không nhận tên, email hay hồ sơ sức khỏe; màn hình báo dữ liệu nào được gửi.
+- Mỗi người 10 lượt hỏi trong 24 giờ; kết quả tối đa 6 món, không lưu vào DB (chỉ giữ lần cuối trong phiên trình duyệt).
+- Không có bộ lọc dị ứng hay kiêng ăn: kết quả ghi rõ "app không lọc dị ứng, hãy tự kiểm tra nguyên liệu".
+- Nhà cung cấp mặc định: Google Gemini (`gemini-3.5-flash-lite`) qua gói trả phí.
 
 #### FR-47: AI lập bản nháp thực đơn
 AI đề xuất bản nháp Thực đơn tuần chỉ từ Công thức đã lưu, theo ràng buộc của FR-35 và mục tiêu calo của FR-44.
 
 **Hệ quả:**
 - Code loại mọi món không có trong danh sách Công thức được gửi; người dùng chỉnh rồi mới duyệt.
-- Cùng quy tắc dữ liệu gửi đi như FR-46.
+- Cùng quy tắc dữ liệu gửi đi như FR-46 (mục tiêu nhập tay, không hồ sơ sức khỏe); dị ứng và kiêng ăn không tính, giống FR-46.
 
 #### FR-48: Nấu cùng nhau
 Người dùng chia sẻ Thực đơn qua Phòng. Chủ phòng quản lý Phòng; Thực đơn thuộc về các thành viên, gắn với hồ sơ người dùng của từng người.

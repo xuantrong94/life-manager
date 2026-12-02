@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: AI gợi ý tên món theo mục tiêu và nguyên liệu (Gemini trả phí, trang /meals/suggest, 10 lượt mỗi 24 giờ, bảng meal_ai_attempts, migration 0020) (feat-0050)
 - Thực đơn: thêm trang hồ sơ sức khỏe riêng tư /meals/health để tính mức calo khuyến nghị theo Mifflin–St Jeor hoặc tự nhập, không gợi ý cho nhóm loại trừ, xóa hẳn được. (feat-0048)
 - Thực đơn: ước tính calo cả món và mỗi suất theo Bảng thành phần thực phẩm Việt Nam, nêu phần chưa tính, người tạo chọn nguyên liệu tương ứng hoặc nhập số gam (feat-0047)
 - Thực đơn: lấy công thức từ link có JSON-LD (tải trang chống SSRF, robots.txt, 20 lượt/24 giờ, migration 0018); tabs toàn app bo tròn. (feat-0046)

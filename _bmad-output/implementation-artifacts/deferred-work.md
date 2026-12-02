@@ -105,3 +105,9 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - `getTargetKcal` chưa có nơi gọi; phần so sánh thực đơn ngày, AI lập bản nháp thực đơn và chia sẻ mức calo trong Phòng Nấu cùng nhau làm ở Story 5.2, 5.11, 5.12.
 - FR-42 (tải dữ liệu cá nhân) sau này phải bao gồm bảng `meal_health_profiles`.
 - Số đo sức khỏe chưa mã hóa riêng ở tầng ứng dụng (mới bảo vệ qua cách ly `user_id`, không ghi log/URL và không trả `userId` ra client).
+
+## Từ feat-0050 (Story 5.10, AI gợi ý tên món)
+- Dị ứng và kiêng ăn đã bỏ khỏi 5.10 theo yêu cầu của người dùng (2026-12-01) và cũng không tính ở 5.11; nếu sau này cần, phải thêm cột `allergies`, `diet_restrictions` ở `meal_health_profiles` và chốt lại quy tắc dữ liệu gửi AI.
+- Khung chung `AppShell` ném `UNAUTHENTICATED` khi còn cookie nhưng phiên đã mất (proxy chỉ kiểm cookie): nên tự chuyển về `/login` thay vì hiện màn hình lỗi.
+- Chưa xác minh Google có lưu lượt hỏi theo mặc định khi gọi `generateContent` trên gói trả phí hay không; kiểm lại trước khi mở cho người dùng thật.
+- Người dùng cần chạy `db:migrate` (migration 0020) trên mọi cơ sở dữ liệu trước khi dùng /meals/suggest.

@@ -71,6 +71,7 @@ Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể 
 - **`meal_shopping_items`**: plan_id fk, name, qty numeric null, unit text null, to_taste bool, source (`generated|manual`), claimed_by fk users null, bought bool.
 - **`meal_rooms`** *(theo Phòng)*: name, `user_id` là chủ phòng. **`meal_room_members`**: room_id fk, user_id, unique `(room_id, user_id)`.
 - **`meal_health_profiles`** *(riêng tư)*: `user_id` (PK, FK `users` cascade), `birth_year`, `sex`, `height_cm`, `weight_kg`, `activity_level`, `target_kcal`, `target_source` (`manual|computed`). Hai cột `allergies`, `diet_restrictions` để sau (chưa thêm ở Story 5.9). Truy vấn trong Phòng chỉ trả `target_kcal`.
+- **`meal_ai_attempts`** *(Story 5.10)*: `id`, `user_id` (FK `users` cascade), `created_at`; chỉ mục `(user_id, created_at)`. Mỗi dòng là một lượt hỏi AI gợi ý món, chỉ để đếm hạn mức 10 lượt mỗi 24 giờ; không lưu mục tiêu, nguyên liệu hay kết quả.
 - Bảng dinh dưỡng và bảng đổi đơn vị: chờ quyết (Story 5.8).
 - Danh sách đi chợ sinh từ Thực đơn đã duyệt: chỉ nguyên liệu `main`, nhân theo `servings` bữa ÷ `servings` công thức, gộp theo `(name chuẩn hóa, unit)`; mục `manual` và mục đã mua không bị ghi đè khi sinh lại.
 
@@ -104,6 +105,7 @@ erDiagram
   habit_items ||--o{ habit_notes : annotates
   users ||--o{ meal_recipes : creates
   users ||--o| meal_health_profiles : has
+  users ||--o{ meal_ai_attempts : asks
   meal_rooms ||--o{ meal_room_members : has
   users ||--o{ meal_room_members : joins
   meal_rooms ||--o{ meal_plans : shares

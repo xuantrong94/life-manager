@@ -297,6 +297,8 @@ type Props = {
   /** Lưu xong một công thức mới. */
   onCreated?: (id: string) => void;
   fallbackFocus?: () => HTMLElement | null;
+  /** Tab mở đầu khi có `linkImport`; mặc định "manual". */
+  initialTab?: "manual" | "link";
   /** Chỉ truyền khi thêm mới: bật tab "Lấy từ link". */
   linkImport?: {
     remaining: number;
@@ -314,6 +316,7 @@ export function RecipeSheet({
   onNavigate,
   onCreated,
   fallbackFocus,
+  initialTab = "manual",
   linkImport,
 }: Props) {
   const baseId = useId();
@@ -334,7 +337,9 @@ export function RecipeSheet({
   const isEdit = Boolean(recipe) && !copy;
   const dirty = JSON.stringify(form) !== JSON.stringify(init);
   const withTabs = !recipe && Boolean(linkImport);
-  const [tab, setTab] = useState<"manual" | "link">("manual");
+  const [tab, setTab] = useState<"manual" | "link">(
+    !recipe && linkImport ? initialTab : "manual",
+  );
   /** Có khi biểu mẫu đang chứa dữ liệu lấy từ link. */
   const [imported, setImported] = useState<{
     host: string;
