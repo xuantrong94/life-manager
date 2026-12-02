@@ -1,5 +1,6 @@
 import {
   and,
+  asc,
   count,
   desc,
   eq,
@@ -13,17 +14,28 @@ import {
   mealAiAttempts,
   mealHealthProfiles,
   mealImportAttempts,
+  mealPlanItems,
+  mealPlans,
   mealRecipes,
 } from "@/db/schema";
+import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy } from "@/lib/ownership";
+import { estimateRecipeCalories } from "./calories";
 import type {
   ActivityLevel,
   HealthProfileRecord,
   HealthSex,
   TargetSource,
 } from "./health";
-import { type RecipeRecord, toRecipeSearchKey } from "./logic";
+import {
+  type DishType,
+  type Effort,
+  type Keeps,
+  type RecipeRecord,
+  toRecipeSearchKey,
+} from "./logic";
+import type { PlanMode, PlanSlot, PlanStatus } from "./plan";
 import {
   MAX_IMPORTS_PER_DAY,
   RECIPE_PAGE_SIZE,
@@ -181,4 +193,178 @@ export async function getTargetKcal(userId: string): Promise<number | null> {
     .from(mealHealthProfiles)
     .where(ownedBy(mealHealthProfiles, userId));
   return row?.targetKcal ?? null;
+}
+
+export type PlanItemRecord = {
+  id: string;
+  planId: string;
+  date: string;
+  slot: PlanSlot;
+  recipeId: string;
+  recipeName: string;
+  dishType: DishType;
+  effort: Effort;
+  keeps: Keeps;
+  kcalPerServing: number | null;
+  recipeDeleted: boolean;
+  servings: number;
+  cookGroup: string | null;
+  position: number;
+};
+
+export type MealPlanRecord = {
+  id: string;
+  weekStart: string;
+  mode: PlanMode;
+  weekendComplex: boolean;
+  people: number;
+  busyDays: number[];
+  status: PlanStatus;
+  items: PlanItemRecord[];
+};
+
+export type PlanRecipeOption = {
+  id: string;
+  name: string;
+  dishType: DishType;
+  effort: Effort;
+  keeps: Keeps;
+  servings: number;
+  kcalPerServing: number | null;
+};
+
+/** Thực đơn tuần riêng tư của chính người dùng kèm danh sách món và thông tin công thức (kể cả đã xóa mềm). */
+export async function getPlanForWeek(
+  userId: string,
+  weekStart: string,
+): Promise<MealPlanRecord | null> {
+  const normalizedWeek = startOfWeek(weekStart);
+  const [plan] = await db
+    .select({
+      id: mealPlans.id,
+      weekStart: mealPlans.weekStart,
+      mode: mealPlans.mode,
+      weekendComplex: mealPlans.weekendComplex,
+      people: mealPlans.people,
+      busyDays: mealPlans.busyDays,
+      status: mealPlans.status,
+    })
+    .from(mealPlans)
+    .where(
+      and(ownedBy(mealPlans, userId), eq(mealPlans.weekStart, normalizedWeek)),
+    );
+  if (!plan) return null;
+
+  const rows = await db
+    .select({
+      id: mealPlanItems.id,
+      planId: mealPlanItems.planId,
+      date: mealPlanItems.date,
+      slot: mealPlanItems.slot,
+      recipeId: mealPlanItems.recipeId,
+      servings: mealPlanItems.servings,
+      cookGroup: mealPlanItems.cookGroup,
+      position: mealPlanItems.position,
+      recipeName: mealRecipes.name,
+      dishType: mealRecipes.dishType,
+      effort: mealRecipes.effort,
+      keeps: mealRecipes.keeps,
+      recipeServings: mealRecipes.servings,
+      ingredients: mealRecipes.ingredients,
+      deletedAt: mealRecipes.deletedAt,
+    })
+    .from(mealPlanItems)
+    .innerJoin(mealRecipes, eq(mealPlanItems.recipeId, mealRecipes.id))
+    .where(
+      and(
+        ownedBy(mealPlanItems, userId),
+        eq(mealPlanItems.planId, plan.id),
+      ),
+    )
+    .orderBy(
+      asc(mealPlanItems.date),
+      asc(mealPlanItems.slot),
+      asc(mealPlanItems.position),
+      asc(mealPlanItems.id),
+    );
+
+  const slotOrder: Record<PlanSlot, number> = { lunch: 0, dinner: 1, snack: 2 };
+  const items: PlanItemRecord[] = rows.map((row) => {
+    const recipeDeleted = row.deletedAt !== null;
+    const est = recipeDeleted
+      ? null
+      : estimateRecipeCalories(row.ingredients, row.recipeServings);
+    const kcalPerServing =
+      est && est.missingCount === 0 && est.perServing !== null
+        ? Math.round(est.perServing)
+        : null;
+    return {
+      id: row.id,
+      planId: row.planId,
+      date: row.date,
+      slot: row.slot as PlanSlot,
+      recipeId: row.recipeId,
+      recipeName: row.recipeName,
+      dishType: row.dishType as DishType,
+      effort: row.effort as Effort,
+      keeps: row.keeps as Keeps,
+      kcalPerServing,
+      recipeDeleted,
+      servings: row.servings,
+      cookGroup: row.cookGroup,
+      position: row.position,
+    };
+  });
+
+  items.sort((a, b) => {
+    if (a.date !== b.date) return a.date.localeCompare(b.date);
+    if (a.slot !== b.slot) return slotOrder[a.slot] - slotOrder[b.slot];
+    if (a.position !== b.position) return a.position - b.position;
+    return a.id.localeCompare(b.id);
+  });
+
+  return {
+    id: plan.id,
+    weekStart: plan.weekStart,
+    mode: plan.mode as PlanMode,
+    weekendComplex: plan.weekendComplex,
+    people: plan.people,
+    busyDays: [...plan.busyDays].sort((a, b) => a - b),
+    status: plan.status as PlanStatus,
+    items,
+  };
+}
+
+/** Danh sách công thức chưa xóa trong thư viện dùng chung cho bộ chọn món của Thực đơn tuần. */
+export async function listPlanRecipes(): Promise<PlanRecipeOption[]> {
+  const rows = await db
+    .select({
+      id: mealRecipes.id,
+      name: mealRecipes.name,
+      dishType: mealRecipes.dishType,
+      effort: mealRecipes.effort,
+      keeps: mealRecipes.keeps,
+      servings: mealRecipes.servings,
+      ingredients: mealRecipes.ingredients,
+    })
+    .from(mealRecipes)
+    .where(isNull(mealRecipes.deletedAt))
+    .orderBy(asc(mealRecipes.name), desc(mealRecipes.createdAt));
+
+  return rows.map((row) => {
+    const est = estimateRecipeCalories(row.ingredients, row.servings);
+    const kcalPerServing =
+      est.missingCount === 0 && est.perServing !== null
+        ? Math.round(est.perServing)
+        : null;
+    return {
+      id: row.id,
+      name: row.name,
+      dishType: row.dishType as DishType,
+      effort: row.effort as Effort,
+      keeps: row.keeps as Keeps,
+      servings: row.servings,
+      kcalPerServing,
+    };
+  });
 }

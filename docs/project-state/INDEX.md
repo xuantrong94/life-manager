@@ -10,19 +10,19 @@ Bản mô tả hiện trạng của Life Manager cho **dev và agent**: có gì,
 
 ## Số liệu
 <!-- stats:start -->
-_Cập nhật 2026-12-02 10:15 · đóng feat-0050 (script sinh, không sửa tay)._
+_Cập nhật 2026-12-02 14:09 · đóng feat-0051 (script sinh, không sửa tay)._
 
 | Loại | planned | in-progress | partial | active | deprecated | removed | Đang có (không tính removed) |
 |---|---|---|---|---|---|---|---|
-| Tính năng (`feat:`) | 17 | 0 | 2 | 29 | 0 | 0 | 48 |
-| Module (`mod:`) | 6 | 0 | 0 | 10 | 0 | 0 | 16 |
-| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 89 | 0 | 1 | 89 |
-| Hàm/hook dùng chung (`fn:`) | 7 | 0 | 0 | 159 | 0 | 10 | 166 |
-| Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 33 | 0 | 2 | 33 |
+| Tính năng (`feat:`) | 16 | 0 | 3 | 29 | 0 | 0 | 48 |
+| Module (`mod:`) | 6 | 0 | 0 | 11 | 0 | 0 | 17 |
+| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 93 | 0 | 1 | 93 |
+| Hàm/hook dùng chung (`fn:`) | 7 | 0 | 0 | 164 | 0 | 10 | 171 |
+| Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 36 | 0 | 2 | 36 |
 | Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 30 | 0 | 0 | 30 |
-| Trang/API route (`route:`) | 1 | 0 | 0 | 18 | 0 | 0 | 19 |
-| Server Action (`act:`) | 0 | 0 | 0 | 55 | 0 | 0 | 55 |
-| Bảng DB (`tbl:`) | 6 | 0 | 0 | 22 | 0 | 0 | 28 |
+| Trang/API route (`route:`) | 1 | 0 | 0 | 19 | 0 | 0 | 20 |
+| Server Action (`act:`) | 0 | 0 | 0 | 64 | 0 | 0 | 64 |
+| Bảng DB (`tbl:`) | 5 | 0 | 0 | 24 | 0 | 0 | 29 |
 <!-- stats:end -->
 
 `planned` = đã lên kế hoạch/giữ chỗ tên, chưa có code. `active` = có trong mã nguồn. `deprecated` = còn nhưng không dùng cho code mới. `removed` = đã gỡ (giữ dòng để không ai tạo lại nhầm).

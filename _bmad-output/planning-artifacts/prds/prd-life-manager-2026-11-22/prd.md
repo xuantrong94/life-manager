@@ -265,6 +265,7 @@ Lập Thực đơn tuần từ Công thức đã lưu, theo hai phương án:
 - Tránh trùng món trong tuần; món kèm cơ bản (cơm) được lặp, cặp bữa dùng chung không tính là trùng. Không đủ món thì báo chỗ phải lặp và mời thêm Công thức.
 - Chỉ sau khi lọc dị ứng, kiêng ăn mà không còn món nào mới yêu cầu quay lại bước tạo Công thức.
 - Thực đơn có trạng thái nháp và đã duyệt; xem được hôm nay và cả tuần.
+- **Quyết định (2026-12-02):** phương án Đơn giản nấu tối không nối tối Chủ nhật sang trưa Thứ Hai tuần sau (trưa Thứ Hai tự nấu); bữa phụ chỉ xếp tay, không tự đề xuất.
 
 #### FR-36: Danh sách đi chợ
 Sinh từ Thực đơn đã duyệt: nhân lượng theo (số suất cần nấu ÷ số suất của Công thức), gộp theo tên và đơn vị; cho sửa tay, thêm, xóa, tick đã mua; Buổi đi chợ hiện trên Lịch.

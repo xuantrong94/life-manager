@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Plus, SearchX, Sparkles } from "lucide-react";
+import { CalendarRange, ChefHat, Plus, SearchX, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -167,6 +167,12 @@ export function RecipeLibrary({
         </h1>
         {isEmptyLibrary ? null : addButton}
       </div>
+      <Button asChild variant="outline" className="w-full justify-center">
+        <Link href="/meals/plan">
+          <CalendarRange aria-hidden="true" />
+          {t("meals.plan.entry")}
+        </Link>
+      </Button>
       <Button asChild variant="outline" className="w-full justify-center">
         <Link href="/meals/health">{t("meals.health.entry")}</Link>
       </Button>

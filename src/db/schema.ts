@@ -10,6 +10,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  smallint,
   text,
   time,
   timestamp,
@@ -559,6 +560,81 @@ export const mealHealthProfiles = pgTable(
     check(
       "meal_health_profiles_source_fields",
       sql`(${table.targetSource} = 'computed' and ${table.birthYear} is not null and ${table.sex} is not null and ${table.heightCm} is not null and ${table.weightKg} is not null and ${table.activityLevel} is not null) or (${table.targetSource} = 'manual' and ${table.birthYear} is null and ${table.sex} is null and ${table.heightCm} is null and ${table.weightKg} is null and ${table.activityLevel} is null and ${table.targetKcal} between 800 and 6000)`,
+    ),
+  ],
+);
+
+/** Thực đơn tuần riêng tư của một người; mỗi người tối đa một thực đơn cho mỗi tuần bắt đầu Thứ Hai. */
+export const mealPlans = pgTable(
+  "meal_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    weekStart: date("week_start").notNull(),
+    mode: text("mode").notNull(),
+    weekendComplex: boolean("weekend_complex").notNull().default(true),
+    people: smallint("people").notNull().default(2),
+    busyDays: smallint("busy_days")
+      .array()
+      .notNull()
+      .default(sql`'{1,2,3,4,5}'::smallint[]`),
+    status: text("status").notNull().default("draft"),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("meal_plans_user_week_uq").on(table.userId, table.weekStart),
+    check(
+      "meal_plans_mode_valid",
+      sql`${table.mode} in ('simple_dinner', 'simple_morning', 'complex')`,
+    ),
+    check(
+      "meal_plans_status_valid",
+      sql`${table.status} in ('draft', 'approved')`,
+    ),
+    check("meal_plans_people_range", sql`${table.people} between 1 and 20`),
+    check(
+      "meal_plans_week_start_monday",
+      sql`extract(isodow from ${table.weekStart}) = 1`,
+    ),
+  ],
+);
+
+/** Từng món trong Thực đơn tuần; `cookGroup` nối cặp bữa dùng chung một lần nấu. */
+export const mealPlanItems = pgTable(
+  "meal_plan_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    planId: uuid("plan_id")
+      .notNull()
+      .references(() => mealPlans.id, { onDelete: "cascade" }),
+    date: date("date").notNull(),
+    slot: text("slot").notNull(),
+    recipeId: uuid("recipe_id")
+      .notNull()
+      .references(() => mealRecipes.id),
+    servings: smallint("servings").notNull(),
+    cookGroup: text("cook_group"),
+    position: smallint("position").notNull().default(0),
+  },
+  (table) => [
+    index("meal_plan_items_plan_date_slot_idx").on(
+      table.planId,
+      table.date,
+      table.slot,
+    ),
+    index("meal_plan_items_user_idx").on(table.userId),
+    check(
+      "meal_plan_items_slot_valid",
+      sql`${table.slot} in ('lunch', 'dinner', 'snack')`,
+    ),
+    check(
+      "meal_plan_items_servings_range",
+      sql`${table.servings} between 1 and 100`,
     ),
   ],
 );

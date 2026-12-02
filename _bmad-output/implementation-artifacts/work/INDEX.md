@@ -229,6 +229,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0044](epic-5-thuc-don-va-ghi-chu/story-5.1-cong-thuc/feat-0044-thuc-don-cong-thuc-dung-chung.md) | feat | done | 9/9 | FR-34 | Thực đơn: Công thức dùng chung |
 
+### Story 5.2 — Thực đơn tuần
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0051](epic-5-thuc-don-va-ghi-chu/story-5.2-thuc-don-tuan/feat-0051-thuc-don-lap-chinh-duyet-thuc-don-tuan-tu-cong-thu.md) | feat | done | 9/9 | FR-35 | Thực đơn: lập, chỉnh, duyệt Thực đơn tuần từ Công thức đã lưu |
+
 ### Story 5.7 — Lấy Công thức từ link hoặc tệp
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
@@ -239,6 +245,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
+| [bug-0052](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/bug-0052-thuc-don-nhan-dung-don-vi-thia-muong-ca-phe-va-can.md) | bug | ready | 0/6 | FR-44 | Thực đơn: nhận đúng đơn vị thìa, muỗng cà phê và canh |
 | [feat-0047](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/feat-0047-thuc-don-uoc-tinh-calo-cua-cong-thuc.md) | feat | done | 8/8 | FR-44 | Thực đơn: ước tính calo của Công thức |
 
 ### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị

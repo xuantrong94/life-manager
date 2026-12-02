@@ -1,0 +1,9 @@
+- [ ] Phần thuần plan.ts: hằng, planWeek, findRepeatedRecipes, planDayKcal; Vitest bảng ca mẫu
+- [ ] Bảng meal_plans, meal_plan_items và migration 0021
+- [ ] getPlanForWeek, listPlanRecipes và các Server Action; test:db: cách ly, một tuần một thực đơn, đồng thời, duyệt và về nháp
+- [ ] Trang /meals/plan, MealPlanView, tab Hôm nay và Cả tuần, khung chờ và lỗi
+- [ ] PlanCreateSheet, PlanRecipePicker, thêm đổi bỏ Hoàn tác, Chuyển sang, kéo thả
+- [ ] Nhãn Lặp món, Đã xóa, calo ngày; nút Thực đơn tuần ở trang Thực đơn
+- [ ] Sửa PRD FR-35, epics.md story 5.2, data-model.md; ghi deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

@@ -1,0 +1,1 @@
+Story 5.2 — Thực đơn tuần (FR-35): người dùng xếp bữa trong tuần từ Công thức đã lưu để khỏi phải nghĩ mỗi ngày. Hai phương án (Đơn giản: nấu tối hoặc nấu sáng, trưa và tối dùng chung; Phức tạp), số người, khuôn bữa, ngày bận; bản nháp rồi duyệt; xem hôm nay và cả tuần. Yêu cầu thô: "Vòng 3 ngay" (sau "Cả hai: bug trước, rồi 5.2").

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toLocalDate } from "@/lib/dates";
+import { startOfWeek, toLocalDate } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema } from "@/lib/ownership";
 import { findNutritionFood, INGREDIENT_GRAMS_MAX } from "./calories";
@@ -16,6 +16,14 @@ import {
   normalizeRecipeText,
   normalizeSourceUrl,
 } from "./logic";
+import {
+  PLAN_MODES,
+  PLAN_PEOPLE_MAX,
+  PLAN_SERVINGS_MAX,
+  PLAN_SLOTS,
+  PLAN_STATUSES,
+  PLAN_TEMPLATES,
+} from "./plan";
 
 export const RECIPE_NAME_MAX = 80;
 export const RECIPE_INGREDIENTS_MAX = 50;
@@ -276,4 +284,129 @@ export function healthProfileSchema(now: Date) {
   });
 
   return z.discriminatedUnion("mode", [computed, manual]);
+}
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const isoDate = z
+  .string(msg("meals.plan.errors.weekStart"))
+  .refine((v) => {
+    if (!ISO_DATE_RE.test(v)) return false;
+    const [y, m, d] = v.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return (
+      dt.getUTCFullYear() === y &&
+      dt.getUTCMonth() + 1 === m &&
+      dt.getUTCDate() === d
+    );
+  }, msg("meals.plan.errors.weekStart"));
+
+const busyDays = z
+  .array(z.number().int().min(1).max(7), msg("meals.plan.errors.busyDays"))
+  .max(7, msg("meals.plan.errors.busyDays"))
+  .transform((arr) => [...new Set(arr)].sort((a, b) => a - b));
+
+const planPeople = z
+  .number(msg("meals.plan.errors.people"))
+  .int(msg("meals.plan.errors.people"))
+  .min(1, msg("meals.plan.errors.people"))
+  .max(PLAN_PEOPLE_MAX, msg("meals.plan.errors.people"));
+
+const planServings = z
+  .number(msg("meals.plan.errors.servings"))
+  .int(msg("meals.plan.errors.servings"))
+  .min(1, msg("meals.plan.errors.servings"))
+  .max(PLAN_SERVINGS_MAX, msg("meals.plan.errors.servings"));
+
+export const createPlanSchema = z.object({
+  weekStart: isoDate.transform((v) => startOfWeek(v)),
+  mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
+  weekendComplex: z.boolean().default(true),
+  people: planPeople,
+  busyDays: busyDays.default([1, 2, 3, 4, 5]),
+  defaultTemplate: z.enum(PLAN_TEMPLATES).default("full"),
+  slotTemplates: z.record(z.string(), z.enum(PLAN_TEMPLATES)).optional(),
+  seed: z.number().int().optional(),
+  overwrite: z.boolean().default(false),
+});
+
+export const savePlanOptionsSchema = z.object({
+  planId: idSchema,
+  mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
+  weekendComplex: z.boolean(),
+  people: planPeople,
+  busyDays,
+});
+
+export const addPlanItemSchema = z.object({
+  planId: idSchema,
+  date: isoDate,
+  slot: z.enum(PLAN_SLOTS, msg("meals.plan.errors.slot")),
+  recipeId: idSchema,
+  servings: planServings.optional(),
+  cookGroup: z.string().max(40).nullable().optional(),
+  position: z.number().int().min(0).max(500).optional(),
+});
+
+export const replacePlanItemSchema = z.object({
+  itemId: idSchema,
+  recipeId: idSchema,
+});
+
+export const removePlanItemSchema = z.object({
+  itemId: idSchema,
+});
+
+export const movePlanItemSchema = z.object({
+  itemId: idSchema,
+  targetDate: isoDate,
+  targetSlot: z.enum(PLAN_SLOTS, msg("meals.plan.errors.slot")),
+});
+
+export const setPlanServingsSchema = z.object({
+  itemId: idSchema,
+  servings: planServings,
+});
+
+export const setPlanStatusSchema = z.object({
+  planId: idSchema,
+  status: z.enum(PLAN_STATUSES),
+});
+
+export const deletePlanSchema = z.object({
+  planId: idSchema,
+});
+
+export type PlanViewMode = "week" | "today";
+
+export type PlanPageView = {
+  week: string;
+  view: PlanViewMode;
+};
+
+/** Đọc ?week=YYYY-MM-DD&view=today|week cho /meals/plan; chuẩn hóa week về Thứ Hai. */
+export function parsePlanView(raw: Raw, today: string): PlanPageView {
+  const rawWeek = one(raw.week);
+  const weekParsed = isoDate.safeParse(rawWeek);
+  const week = weekParsed.success
+    ? startOfWeek(weekParsed.data)
+    : startOfWeek(today);
+  const view: PlanViewMode = one(raw.view) === "today" ? "today" : "week";
+  return { week, view };
+}
+
+export function planPageHref(
+  params: { week?: string; view?: PlanViewMode },
+  today: string,
+): string {
+  const sp = new URLSearchParams();
+  const currentMonday = startOfWeek(today);
+  if (params.week && startOfWeek(params.week) !== currentMonday) {
+    sp.set("week", startOfWeek(params.week));
+  }
+  if (params.view === "today") {
+    sp.set("view", "today");
+  }
+  const qs = sp.toString();
+  return qs ? `/meals/plan?${qs}` : "/meals/plan";
 }

@@ -336,7 +336,7 @@ Là người dùng, tôi tự nhập Công thức vào thư viện chung để m
 ### Story 5.2 — Thực đơn tuần *(FR-35)*
 Là người dùng, tôi xếp bữa trong tuần từ Công thức đã lưu để khỏi phải nghĩ mỗi ngày. *Phủ: UX-DR6, UX-DR11, UX-DR13. Bảng/migration: `meal_plans`, `meal_plan_items`.*
 - **Cho** tuần mới, **khi** chọn phương án (Đơn giản: nấu tối hoặc nấu sáng; hoặc Phức tạp), số người, khuôn bữa và ngày bận, **thì** lập được bản nháp, mỗi bữa nhiều Công thức, không có bữa sáng.
-- **Cho** phương án Đơn giản, **khi** xếp món, **thì** bữa dùng chung có cùng món, số suất gấp theo số bữa, món "Nên ăn ngay" không vào hộp trưa mang đi.
+- **Cho** phương án Đơn giản, **khi** xếp món, **thì** bữa dùng chung có cùng món, số suất gấp theo số bữa, món "Nên ăn ngay" không vào hộp trưa mang đi; trưa Thứ Hai tự nấu (không nối tuần trước); bữa phụ chỉ xếp tay.
 - **Cho** bản nháp, **khi** xếp món, **thì** ưu tiên công sức theo ngày và báo món trùng hoặc phải lặp theo FR-35; tổng calo theo FR-44.
 - **Cho** điện thoại, **khi** xếp bữa, **thì** dùng dải chọn ngày + nút "Chọn công thức"; desktop có kéo thả.
 - **Cho** bản nháp, **khi** duyệt, **thì** lưu trạng thái đã duyệt; xem được hôm nay và cả tuần.

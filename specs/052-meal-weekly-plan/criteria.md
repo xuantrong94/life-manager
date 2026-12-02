@@ -1,0 +1,11 @@
+- Lập tuần mới từ thư viện đủ công thức cho ra bản nháp đủ Trưa và Tối 7 ngày, không có bữa sáng; mỗi bữa theo khuôn đã chọn (FR-002, FR-003, FR-004).
+- Ngày Bận chỉ có món Nhanh; ngày Rảnh có thể có món Vừa và Cầu kỳ (FR-005).
+- Đơn giản nấu tối: tối D và trưa D+1 cùng cook_group, món "Nên ăn ngay" không ở trưa; nấu sáng: trưa và tối cùng ngày; cuối tuần như Phức tạp khi bật công tắc; trưa Thứ Hai không nối tuần trước (FR-006).
+- Số suất mặc định đúng số người hoặc số người × 2 cho cặp chung, sửa được 1–100 (FR-007).
+- Thiếu món thì vẫn đủ bữa, chỗ lặp có nhãn "Lặp món" và nút mời thêm công thức; món tinh bột lặp không bị gắn nhãn (FR-005).
+- Đổi, thêm, bỏ (Hoàn tác 6 giây), kéo, "Chuyển sang…" hoạt động; món dùng chung đổi và bỏ theo cặp, không kéo (FR-009).
+- Duyệt chuyển "Đã duyệt"; sửa tiếp tự về "Bản nháp"; Lập lại và xóa tuần có xác nhận (FR-008).
+- Calo ngày hiện đúng hoặc "Chưa đủ dữ liệu" (FR-010); công thức bị xóa giữ chỗ và có nút Thay món (FR-011).
+- A không xem, sửa được thực đơn của B; một người một thực đơn mỗi tuần kể cả lập đồng thời; công thức đã xóa không thêm được (FR-012, SC-003, SC-004).
+- Tab Hôm nay chỉ có bữa của hôm nay theo múi giờ người dùng (FR-001).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200% không cuộn ngang, dùng được bằng bàn phím, mất mạng thì chặn ghi (FR-013).

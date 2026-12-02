@@ -111,3 +111,9 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Khung chung `AppShell` ném `UNAUTHENTICATED` khi còn cookie nhưng phiên đã mất (proxy chỉ kiểm cookie): nên tự chuyển về `/login` thay vì hiện màn hình lỗi.
 - Chưa xác minh Google có lưu lượt hỏi theo mặc định khi gọi `generateContent` trên gói trả phí hay không; kiểm lại trước khi mở cho người dùng thật.
 - Người dùng cần chạy `db:migrate` (migration 0020) trên mọi cơ sở dữ liệu trước khi dùng /meals/suggest.
+
+## Từ feat-0051 (Story 5.2, Thực đơn tuần)
+- Chưa nối tối Chủ nhật sang trưa Thứ Hai tuần sau (quyết định 2026-12-02: trưa Thứ Hai tự nấu).
+- Chia sẻ Thực đơn tuần qua Phòng Nấu cùng nhau làm ở Story 5.12 (`room_id` trên `meal_plans`).
+- Sinh Danh sách đi chợ từ Thực đơn đã duyệt làm ở Story 5.3; thẻ Thực đơn trên Dashboard làm ở Epic 6.
+- Người dùng cần chạy `db:migrate` (migration 0021) trên mọi cơ sở dữ liệu trước khi dùng `/meals/plan`.

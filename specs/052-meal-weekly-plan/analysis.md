@@ -1,0 +1,8 @@
+- Phụ thuộc: feat-0044 (thư viện Công thức), feat-0047 (ước tính calo), feat-0048 (mức calo khuyến nghị). 5.3 (đi chợ) và 5.11 (AI lập nháp) xây trên thực đơn này.
+- Rủi ro luật xếp: kết quả đề xuất phụ thuộc kho công thức của người dùng; kho nhỏ hoặc thiếu loại món (không có canh, rau, món Nhanh) sẽ thấy nhiều ô thiếu và nhãn "Lặp món". Đã chấp nhận: vẫn xếp và mời thêm công thức.
+- Rủi ro dữ liệu: công thức dùng chung nên người khác có thể xóa món người dùng đã xếp (xóa mềm); giữ chỗ và ghi "Công thức đã xóa" thay vì tự gỡ. Mỗi thực đơn chỉ của chủ sở hữu, kiểm bằng `user_id` ở mọi truy vấn; món thêm vào phải thuộc thư viện chưa xóa.
+- Nhãn "Để dành được" / "Nên ăn ngay" chỉ để xếp món, không bảo đảm an toàn thực phẩm (PRD FR-35).
+- Ca biên chốt: trưa Thứ Hai không nối với Chủ nhật tuần trước; bữa phụ không tự đề xuất; món dùng chung không kéo thả; một người một thực đơn mỗi tuần; tuần quá khứ chỉ xem; tối đa 8 tuần tới.
+- Quyết định agent tự chọn (chưa hỏi, đã ghi ở spec): số người tối đa 20; khuôn Mâm cơm = tinh bột + mặn + canh hoặc rau, Một món = một tô; giới hạn 8 tuần tới; dải 7 ngày điện thoại chia đều 7 ô (vừa 390px, cuộn ngang chỉ khi chữ 200%).
+- Nợ: nối Chủ nhật sang Thứ Hai tuần sau; chia sẻ qua Phòng (5.12); đi chợ sinh từ thực đơn đã duyệt (5.3); thẻ Thực đơn trên Dashboard.
+- Kéo thả: WCAG 2.2 cần cách thay thế một con trỏ và bàn phím; đã có nút "Chuyển sang…" và `KeyboardSensor`.

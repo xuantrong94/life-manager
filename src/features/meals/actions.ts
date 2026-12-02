@@ -14,12 +14,15 @@ import {
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import {
-  mealHealthProfiles,
   mealAiAttempts,
+  mealHealthProfiles,
   mealImportAttempts,
+  mealPlanItems,
+  mealPlans,
   mealRecipes,
 } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
+import { addDays, startOfWeek, toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
@@ -32,12 +35,21 @@ import {
   type TargetSource,
 } from "./health";
 import {
+  type DishType,
+  type Effort,
   findRecipeJsonLd,
+  type Keeps,
   normalizeSourceUrl,
   type RecipeDraft,
   robotsAllows,
   toRecipeSearchKey,
 } from "./logic";
+import {
+  PLAN_WEEKS_AHEAD_MAX,
+  type PlanSlot,
+  type PlanStatus,
+  planWeek,
+} from "./plan";
 import { getImportQuota } from "./queries";
 import { isAiEnabled, suggestDishes } from "./ai";
 import {
@@ -46,12 +58,21 @@ import {
   suggestInputSchema,
 } from "./suggest";
 import {
+  addPlanItemSchema,
+  createPlanSchema,
+  deletePlanSchema,
   healthProfileSchema,
   importRecipeSchema,
   MAX_IMPORTS_PER_DAY,
   MAX_RECIPES_PER_USER,
+  movePlanItemSchema,
   recipeIdSchema,
   recipeSchema,
+  removePlanItemSchema,
+  replacePlanItemSchema,
+  savePlanOptionsSchema,
+  setPlanServingsSchema,
+  setPlanStatusSchema,
   updateRecipeSchema,
 } from "./schema";
 
@@ -573,6 +594,660 @@ export async function suggestDishesAction(
       }
     } catch {
       return fail(t("meals.suggest.errors.failed"));
+    }
+  });
+}
+
+function revalidatePlanPage() {
+  try {
+    revalidatePath("/meals/plan");
+  } catch {
+    // Bỏ qua khi chạy ngoài phạm vi request của Next.js (test:db).
+  }
+}
+
+function checkWeekBounds(weekStart: string): string | null {
+  const today = toLocalDate(new Date());
+  const currentMonday = startOfWeek(today);
+  const normalized = startOfWeek(weekStart);
+  if (normalized < currentMonday) {
+    return t("meals.plan.errors.pastWeek");
+  }
+  const maxMonday = addDays(currentMonday, PLAN_WEEKS_AHEAD_MAX * 7);
+  if (normalized > maxMonday) {
+    return t("meals.plan.errors.tooFarAhead");
+  }
+  return null;
+}
+
+function isDateInWeek(date: string, weekStart: string): boolean {
+  return date >= weekStart && date <= addDays(weekStart, 6);
+}
+
+async function markDraftIfApproved(tx: Tx, planId: string, status: string) {
+  if (status !== "approved") return false;
+  await tx
+    .update(mealPlans)
+    .set({ status: "draft", updatedAt: new Date() })
+    .where(eq(mealPlans.id, planId));
+  return true;
+}
+
+export type CreatePlanData = {
+  planId: string;
+  missingCount: number;
+};
+
+/** Lập bản nháp Thực đơn tuần (hoặc ghi đè khi `overwrite: true`). Khóa theo `(user, week)` để chống lập đồng thời. */
+export async function createPlanAction(
+  input: unknown,
+): Promise<ActionResult<CreatePlanData>> {
+  return safeAction<CreatePlanData>(async (user) => {
+    const parsed = createPlanSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    const boundError = checkWeekBounds(data.weekStart);
+    if (boundError) return fail(boundError);
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const [existing] = await tx
+          .select({ id: mealPlans.id })
+          .from(mealPlans)
+          .where(
+            and(
+              ownedBy(mealPlans, user.id),
+              eq(mealPlans.weekStart, data.weekStart),
+            ),
+          );
+        if (existing && !data.overwrite) {
+          return fail(t("meals.plan.errors.alreadyExists"));
+        }
+
+        const recipes = await tx
+          .select({
+            id: mealRecipes.id,
+            dishType: mealRecipes.dishType,
+            effort: mealRecipes.effort,
+            keeps: mealRecipes.keeps,
+          })
+          .from(mealRecipes)
+          .where(isNull(mealRecipes.deletedAt));
+
+        if (recipes.length === 0) {
+          return fail(t("meals.plan.errors.noRecipes"));
+        }
+
+        const seed = data.seed ?? Math.floor(Math.random() * 2_000_000_000);
+        const planned = planWeek(
+          recipes.map((r) => ({
+            id: r.id,
+            dishType: r.dishType as DishType,
+            effort: r.effort as Effort,
+            keeps: r.keeps as Keeps,
+          })),
+          {
+            weekStart: data.weekStart,
+            mode: data.mode,
+            weekendComplex: data.weekendComplex,
+            people: data.people,
+            busyDays: data.busyDays,
+            defaultTemplate: data.defaultTemplate,
+            slotTemplates: data.slotTemplates as Record<
+              `${string}:${"lunch" | "dinner"}`,
+              "full" | "single"
+            >,
+          },
+          seed,
+        );
+
+        let planId: string;
+        if (existing) {
+          planId = existing.id;
+          await tx
+            .update(mealPlans)
+            .set({
+              mode: data.mode,
+              weekendComplex: data.weekendComplex,
+              people: data.people,
+              busyDays: data.busyDays,
+              status: "draft",
+              updatedAt: new Date(),
+            })
+            .where(ownedById(mealPlans, user.id, existing.id));
+          await tx
+            .delete(mealPlanItems)
+            .where(
+              and(
+                ownedBy(mealPlanItems, user.id),
+                eq(mealPlanItems.planId, existing.id),
+              ),
+            );
+        } else {
+          const [created] = await tx
+            .insert(mealPlans)
+            .values({
+              userId: user.id,
+              weekStart: data.weekStart,
+              mode: data.mode,
+              weekendComplex: data.weekendComplex,
+              people: data.people,
+              busyDays: data.busyDays,
+              status: "draft",
+            })
+            .returning({ id: mealPlans.id });
+          planId = created.id;
+        }
+
+        if (planned.items.length > 0) {
+          await tx.insert(mealPlanItems).values(
+            planned.items.map((item) => ({
+              userId: user.id,
+              planId,
+              date: item.date,
+              slot: item.slot,
+              recipeId: item.recipeId,
+              servings: item.servings,
+              cookGroup: item.cookGroup,
+              position: item.position,
+            })),
+          );
+        }
+
+        return ok({
+          planId,
+          missingCount: planned.missingSlots.length,
+        });
+      });
+
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Cập nhật tùy chọn (phương án, số người, cuối tuần, ngày bận) của một Thực đơn tuần. */
+export async function savePlanOptionsAction(
+  input: unknown,
+): Promise<ActionResult<{ planId: string; revertedToDraft: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = savePlanOptionsSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, data.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+
+        const revertedToDraft = plan.status === "approved";
+        await tx
+          .update(mealPlans)
+          .set({
+            mode: data.mode,
+            weekendComplex: data.weekendComplex,
+            people: data.people,
+            busyDays: data.busyDays,
+            status: revertedToDraft ? "draft" : plan.status,
+            updatedAt: new Date(),
+          })
+          .where(ownedById(mealPlans, user.id, plan.id));
+        return ok({ planId: plan.id, revertedToDraft });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Thêm một món (từ công thức chưa xóa) vào một bữa trong Thực đơn tuần; cũng dùng để Hoàn tác bỏ món. */
+export async function addPlanItemAction(
+  input: unknown,
+): Promise<ActionResult<{ id: string; revertedToDraft: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = addPlanItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            people: mealPlans.people,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, data.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+        if (!isDateInWeek(data.date, plan.weekStart)) {
+          return fail(t("meals.plan.errors.dateOutOfWeek"));
+        }
+
+        const [recipe] = await tx
+          .select({ id: mealRecipes.id })
+          .from(mealRecipes)
+          .where(
+            and(eq(mealRecipes.id, data.recipeId), isNull(mealRecipes.deletedAt)),
+          );
+        if (!recipe) return fail(t("meals.plan.errors.recipeNotFound"));
+
+        let position = data.position;
+        if (position === undefined) {
+          const [{ maxPos }] = await tx
+            .select({
+              maxPos: sql<number>`coalesce(max(${mealPlanItems.position}), -1)`,
+            })
+            .from(mealPlanItems)
+            .where(
+              and(
+                ownedBy(mealPlanItems, user.id),
+                eq(mealPlanItems.planId, plan.id),
+                eq(mealPlanItems.date, data.date),
+                eq(mealPlanItems.slot, data.slot),
+              ),
+            );
+          position = Number(maxPos) + 1;
+        }
+
+        const [inserted] = await tx
+          .insert(mealPlanItems)
+          .values({
+            userId: user.id,
+            planId: plan.id,
+            date: data.date,
+            slot: data.slot,
+            recipeId: recipe.id,
+            servings: data.servings ?? plan.people,
+            cookGroup: data.cookGroup ?? null,
+            position,
+          })
+          .returning({ id: mealPlanItems.id });
+
+        const revertedToDraft = await markDraftIfApproved(
+          tx,
+          plan.id,
+          plan.status,
+        );
+        return ok({ id: inserted.id, revertedToDraft });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Đổi công thức của một món; món dùng chung (cùng `cookGroup` và cùng `recipeId`) đổi cả cặp. */
+export async function replacePlanItemAction(
+  input: unknown,
+): Promise<ActionResult<{ replacedCount: number; revertedToDraft: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = replacePlanItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [item] = await tx
+          .select({
+            id: mealPlanItems.id,
+            planId: mealPlanItems.planId,
+            recipeId: mealPlanItems.recipeId,
+            cookGroup: mealPlanItems.cookGroup,
+          })
+          .from(mealPlanItems)
+          .where(ownedById(mealPlanItems, user.id, data.itemId));
+        if (!item) return fail(t("common.errors.notFound"));
+
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, item.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+
+        const [recipe] = await tx
+          .select({ id: mealRecipes.id })
+          .from(mealRecipes)
+          .where(
+            and(eq(mealRecipes.id, data.recipeId), isNull(mealRecipes.deletedAt)),
+          );
+        if (!recipe) return fail(t("meals.plan.errors.recipeNotFound"));
+
+        const updated = await tx
+          .update(mealPlanItems)
+          .set({ recipeId: recipe.id })
+          .where(
+            item.cookGroup !== null
+              ? and(
+                  ownedBy(mealPlanItems, user.id),
+                  eq(mealPlanItems.planId, plan.id),
+                  eq(mealPlanItems.cookGroup, item.cookGroup),
+                  eq(mealPlanItems.recipeId, item.recipeId),
+                )
+              : ownedById(mealPlanItems, user.id, item.id),
+          )
+          .returning({ id: mealPlanItems.id });
+
+        const revertedToDraft = await markDraftIfApproved(
+          tx,
+          plan.id,
+          plan.status,
+        );
+        return ok({ replacedCount: updated.length, revertedToDraft });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+export type RemovedPlanItemSnapshot = {
+  planId: string;
+  date: string;
+  slot: PlanSlot;
+  recipeId: string;
+  servings: number;
+  cookGroup: string | null;
+  position: number;
+};
+
+/** Bỏ một món khỏi bữa (món dùng chung bỏ cả cặp) và trả dữ liệu để Hoàn tác trong 6 giây. */
+export async function removePlanItemAction(
+  input: unknown,
+): Promise<
+  ActionResult<{
+    removed: RemovedPlanItemSnapshot[];
+    revertedToDraft: boolean;
+  }>
+> {
+  return safeAction(async (user) => {
+    const parsed = removePlanItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [item] = await tx
+          .select({
+            id: mealPlanItems.id,
+            planId: mealPlanItems.planId,
+            recipeId: mealPlanItems.recipeId,
+            cookGroup: mealPlanItems.cookGroup,
+          })
+          .from(mealPlanItems)
+          .where(ownedById(mealPlanItems, user.id, data.itemId));
+        if (!item) return fail(t("common.errors.notFound"));
+
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, item.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+
+        const deleted = await tx
+          .delete(mealPlanItems)
+          .where(
+            item.cookGroup !== null
+              ? and(
+                  ownedBy(mealPlanItems, user.id),
+                  eq(mealPlanItems.planId, plan.id),
+                  eq(mealPlanItems.cookGroup, item.cookGroup),
+                  eq(mealPlanItems.recipeId, item.recipeId),
+                )
+              : ownedById(mealPlanItems, user.id, item.id),
+          )
+          .returning({
+            planId: mealPlanItems.planId,
+            date: mealPlanItems.date,
+            slot: mealPlanItems.slot,
+            recipeId: mealPlanItems.recipeId,
+            servings: mealPlanItems.servings,
+            cookGroup: mealPlanItems.cookGroup,
+            position: mealPlanItems.position,
+          });
+
+        const revertedToDraft = await markDraftIfApproved(
+          tx,
+          plan.id,
+          plan.status,
+        );
+        return ok({
+          removed: deleted.map((d) => ({
+            ...d,
+            slot: d.slot as PlanSlot,
+          })),
+          revertedToDraft,
+        });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Chuyển món sang ngày/bữa khác trong cùng tuần; chặn món dùng chung (`cookGroup !== null`). */
+export async function movePlanItemAction(
+  input: unknown,
+): Promise<ActionResult<{ id: string; revertedToDraft: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = movePlanItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [item] = await tx
+          .select({
+            id: mealPlanItems.id,
+            planId: mealPlanItems.planId,
+            cookGroup: mealPlanItems.cookGroup,
+          })
+          .from(mealPlanItems)
+          .where(ownedById(mealPlanItems, user.id, data.itemId));
+        if (!item) return fail(t("common.errors.notFound"));
+        if (item.cookGroup !== null) {
+          return fail(t("meals.plan.errors.sharedCannotMove"));
+        }
+
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, item.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+        if (!isDateInWeek(data.targetDate, plan.weekStart)) {
+          return fail(t("meals.plan.errors.dateOutOfWeek"));
+        }
+
+        const [{ maxPos }] = await tx
+          .select({
+            maxPos: sql<number>`coalesce(max(${mealPlanItems.position}), -1)`,
+          })
+          .from(mealPlanItems)
+          .where(
+            and(
+              ownedBy(mealPlanItems, user.id),
+              eq(mealPlanItems.planId, plan.id),
+              eq(mealPlanItems.date, data.targetDate),
+              eq(mealPlanItems.slot, data.targetSlot),
+            ),
+          );
+
+        await tx
+          .update(mealPlanItems)
+          .set({
+            date: data.targetDate,
+            slot: data.targetSlot,
+            position: Number(maxPos) + 1,
+          })
+          .where(ownedById(mealPlanItems, user.id, item.id));
+
+        const revertedToDraft = await markDraftIfApproved(
+          tx,
+          plan.id,
+          plan.status,
+        );
+        return ok({ id: item.id, revertedToDraft });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Đổi số suất (1–100) cho một món; món dùng chung cập nhật cả cặp. */
+export async function setPlanServingsAction(
+  input: unknown,
+): Promise<ActionResult<{ updatedCount: number; revertedToDraft: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = setPlanServingsSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [item] = await tx
+          .select({
+            id: mealPlanItems.id,
+            planId: mealPlanItems.planId,
+            recipeId: mealPlanItems.recipeId,
+            cookGroup: mealPlanItems.cookGroup,
+          })
+          .from(mealPlanItems)
+          .where(ownedById(mealPlanItems, user.id, data.itemId));
+        if (!item) return fail(t("common.errors.notFound"));
+
+        const [plan] = await tx
+          .select({
+            id: mealPlans.id,
+            weekStart: mealPlans.weekStart,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(ownedById(mealPlans, user.id, item.planId));
+        if (!plan) return fail(t("common.errors.notFound"));
+        const boundError = checkWeekBounds(plan.weekStart);
+        if (boundError) return fail(boundError);
+
+        const updated = await tx
+          .update(mealPlanItems)
+          .set({ servings: data.servings })
+          .where(
+            item.cookGroup !== null
+              ? and(
+                  ownedBy(mealPlanItems, user.id),
+                  eq(mealPlanItems.planId, plan.id),
+                  eq(mealPlanItems.cookGroup, item.cookGroup),
+                  eq(mealPlanItems.recipeId, item.recipeId),
+                )
+              : ownedById(mealPlanItems, user.id, item.id),
+          )
+          .returning({ id: mealPlanItems.id });
+
+        const revertedToDraft = await markDraftIfApproved(
+          tx,
+          plan.id,
+          plan.status,
+        );
+        return ok({ updatedCount: updated.length, revertedToDraft });
+      });
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Duyệt thực đơn (`approved`) hoặc đưa về bản nháp (`draft`). */
+export async function setPlanStatusAction(
+  input: unknown,
+): Promise<ActionResult<{ planId: string; status: PlanStatus }>> {
+  return safeAction(async (user) => {
+    const parsed = setPlanStatusSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const [plan] = await db
+        .select({ id: mealPlans.id, weekStart: mealPlans.weekStart })
+        .from(mealPlans)
+        .where(ownedById(mealPlans, user.id, data.planId));
+      if (!plan) return fail(t("common.errors.notFound"));
+      const boundError = checkWeekBounds(plan.weekStart);
+      if (boundError) return fail(boundError);
+
+      await db
+        .update(mealPlans)
+        .set({ status: data.status, updatedAt: new Date() })
+        .where(ownedById(mealPlans, user.id, plan.id));
+      revalidatePlanPage();
+      return ok({ planId: plan.id, status: data.status });
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Xóa toàn bộ Thực đơn tuần của chính người dùng. */
+export async function deletePlanAction(
+  input: unknown,
+): Promise<ActionResult<{ planId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = deletePlanSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const [plan] = await db
+        .select({ id: mealPlans.id, weekStart: mealPlans.weekStart })
+        .from(mealPlans)
+        .where(ownedById(mealPlans, user.id, data.planId));
+      if (!plan) return fail(t("common.errors.notFound"));
+      const boundError = checkWeekBounds(plan.weekStart);
+      if (boundError) return fail(boundError);
+
+      await db
+        .delete(mealPlans)
+        .where(ownedById(mealPlans, user.id, plan.id));
+      revalidatePlanPage();
+      return ok({ planId: plan.id });
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
     }
   });
 }
