@@ -5,10 +5,10 @@ import { useEffect, useState, useTransition } from "react";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { updateThemeAction } from "@/features/settings/actions";
-import { THEME_COOKIE } from "@/features/settings/constants";
 import type { Theme } from "@/features/settings/logic";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyOffline } from "@/lib/notify";
+import { applyDomTheme } from "@/lib/theme-dom";
 
 const OPTIONS: {
   value: Theme;
@@ -20,12 +20,6 @@ const OPTIONS: {
   { value: "dark", labelKey: "settings.themes.dark", Icon: Moon },
   { value: "system", labelKey: "settings.themes.system", Icon: Monitor },
 ];
-
-function applyDomTheme(theme: Theme) {
-  if (typeof document === "undefined") return;
-  document.documentElement.dataset.theme = theme;
-  document.cookie = `${THEME_COOKIE}=${theme}; Path=/; Max-Age=${60 * 60 * 24 * 365}; SameSite=Lax`;
-}
 
 /** Khối chọn giao diện Sáng / Tối / Hệ thống (radio), áp dụng và lưu ngay. */
 export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {

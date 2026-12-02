@@ -309,3 +309,42 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [bug-0049](epic-6-dashboard-va-hoan-thien/story-6.11-trien-khai-va-kiem-tra-trinh-duyet/bug-0049-trien-khai-sua-loi-cai-thu-vien-tren-ban-sach-va-v.md) | bug | done | 6/6 | AR2 | Triển khai: sửa lỗi cài thư viện trên bản sạch và viết hướng dẫn deploy Vercel |
+
+## Epic 7 — Làm mới giao diện khung và trang chủ
+
+### Story 7.1 — Khung giao diện dùng chung mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [bug-0066](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.1-khung-giao-dien-dung-chung-moi/bug-0066-thanh-ben-het-cuon-ngang-va-muc-menu-bo-goc-8px.md) | bug | done | 7/7 | AR10, UX-DR2, UX-DR12 | Thanh bên: hết cuộn ngang và mục menu bo góc 8px |
+| [feat-0060](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.1-khung-giao-dien-dung-chung-moi/feat-0060-khung-giao-dien-moi-thanh-ben-shadcn-thu-gon-thanh.md) | feat | done | 12/12 | AR10, UX-DR2, UX-DR12 | Khung giao diện mới: thanh bên shadcn thu gọn, thanh trên, thanh đầu và ngăn kéo điện thoại |
+
+### Story 7.2 — Lời chào, ảnh theo buổi và bốn thẻ chỉ số
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0061](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.2-loi-chao-anh-theo-buoi-va-bon-the-chi-so/feat-0061-trang-chu-loi-chao-co-tom-tat-ngay-anh-theo-buoi-v.md) | feat | done | 9/9 | AR7, UX-DR13, UX-DR14 | Trang chủ: lời chào có tóm tắt ngày, ảnh theo buổi và bốn thẻ chỉ số |
+
+### Story 7.3 — Biểu đồ thu chi và đồng hồ ngân sách
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0062](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.3-bieu-do-thu-chi-va-dong-ho-ngan-sach/feat-0062-trang-chu-bieu-do-chi-cong-don-so-voi-ngan-sach-va.md) | feat | done | 10/10 | AR8, UX-DR7, UX-DR10 | Trang chủ: biểu đồ chi cộng dồn so với ngân sách và đồng hồ ngân sách tháng |
+
+### Story 7.4 — Lịch, To-do, Thực đơn tối và tab trên điện thoại
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0063](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.4-lich-to-do-thuc-don-toi-va-tab-dien-thoai/feat-0063-trang-chu-lich-to-do-the-thuc-don-toi-kieu-moi-va-.md) | feat | done | 10/10 | UX-DR11, UX-DR13 | Trang chủ: lịch, To-do, thẻ Thực đơn tối kiểu mới và tab trên điện thoại |
+
+### Story 7.5 — Animation và phản hồi vi mô
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0064](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.5-animation-va-phan-hoi-vi-mo/feat-0064-animation-nhe-cho-khung-va-trang-chu-bang-framer-m.md) | feat | done | 11/11 | NFR-2, UX-DR12 | Animation nhẹ cho khung và trang chủ bằng framer-motion và CSS |
+
+### Story 7.6 — Hướng dẫn sử dụng cho người mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0065](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.6-huong-dan-su-dung-cho-nguoi-moi/feat-0065-trang-chu-huong-dan-su-dung-cho-nguoi-dung-moi-chu.md) | feat | done | 10/10 | UX-DR10, UX-DR14 | Trang chủ: hướng dẫn sử dụng cho người dùng mới chưa có dữ liệu |

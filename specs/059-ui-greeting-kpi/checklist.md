@@ -1,0 +1,9 @@
+- [ ] countDueBills, formatDaySummary, greetingImage kèm Vitest
+- [ ] getSummary Thói quen có Học tập và Đọc sách; test:db hai người dùng
+- [ ] DashboardGreeting, GreetingImage, nền thay thế
+- [ ] SummaryCards và Card: bốn thẻ, ẩn thẻ rỗng, skeleton và lỗi riêng
+- [ ] Giữ thẻ Thực đơn cũ; bố cục 390/768/1280
+- [ ] Chuỗi vi.ts; token màu; trợ năng; chữ 200%
+- [ ] Cập nhật PRD FR-5, EXPERIENCE.md, DESIGN.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

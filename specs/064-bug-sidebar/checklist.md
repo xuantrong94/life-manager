@@ -1,0 +1,7 @@
+- [ ] Sửa đường kẻ hết tràn; rà các Separator ngang có lề
+- [ ] Bo 8px: SideNav, ThemeToggle, khung tài khoản, AccountDrawer
+- [ ] Kiểm tay 768/1280 mở rộng và thu gọn, màn thấp, ngăn kéo 390
+- [ ] Kiểm focus, forced-colors
+- [ ] Cập nhật DESIGN.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] tsc, eslint, build đạt; validate.py xanh

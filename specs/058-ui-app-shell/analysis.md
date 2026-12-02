@@ -1,0 +1,8 @@
+- Khung mới thay đổi mọi trang trong `(site)`: kiểm lại header dính, lề dưới và nút "+" ở từng khu vực.
+- `cacheComponents` đang bật: đọc cookie thu gọn ở máy chủ trong layout có thể chặn prerender. Đọc trong `Suspense` hoặc đặt thuộc tính trên `<html>` bằng script sớm như `ThemeScript` để không nhấp nháy độ rộng.
+- Tên, email lấy từ `requireUser()` (AD-1); không có truy vấn nhận id từ client.
+- shadcn CLI từng lỗi khi thêm component (gói `cn`): nếu lặp lại, tải JSON registry `new-york-v4`, đổi import sang `@/lib/cn`; dùng `/opt/homebrew/bin/pnpm`.
+- `components/ui/skeleton` của shadcn trùng vai trò với `shared/Skeleton`: chỉ để `ui/sidebar` dùng nội bộ; mã dự án tiếp tục dùng `shared/Skeleton`.
+- Thanh bên tablet đổi từ 96px (biểu tượng + chữ) sang 72px (chỉ biểu tượng, có tooltip và nhãn trợ năng).
+- Mục Tiện ích không tô active (isActive so theo pathname); "Thu chi" hoặc "Thói quen" vẫn sáng.
+- Loại trừ: nội dung trang chủ (7.2–7.4), animation framer-motion (7.5), chuyển form cũ sang shadcn.

@@ -1,0 +1,6 @@
+- Lỗi hiện tại: `CalendarMonthBlock` chọn màu theo `cell.inRange` thay vì `cell.inMonth`. Ngày ngoài tháng vẫn bấm được; chữ nhạt cần đạt tương phản đọc được (`ink-disabled` trên nền subtle khá thấp: cân nhắc `ink-secondary` nếu không đạt).
+- Đổi `TodoCheckbox` ảnh hưởng `/todo` (kéo thả, chỉ đọc, mất mạng): chạy lại e2e và kiểm tay.
+- Tab chỉ ở dưới 768px: ẩn/hiện bằng CSS trên cùng một cây, không tải dữ liệu hai lần; trên tablet/desktop không để lại vai trò tabpanel gây nhầm cho trình đọc màn hình.
+- Biểu đồ của 7.3 nằm trong tab đang ẩn có thể đo kích thước bằng 0: kiểm khi đổi tab.
+- shadcn CLI từng lỗi gói `cn`: tải JSON registry nếu lặp lại.
+- Ngoài phạm vi: thẻ Ghi chú ghim (chờ Story 5.5), trả hóa đơn tại chỗ, lưới `/calendar`, animation (7.5).

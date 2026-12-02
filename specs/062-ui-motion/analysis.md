@@ -1,0 +1,7 @@
+- framer-motion làm tăng JS: dùng `LazyMotion` với tập tính năng nhỏ nhất đủ cho `layout`; đo dung lượng trước và sau (NFR-2).
+- `router.refresh()` sau khi tick không được phát lại hiệu ứng: không gắn key theo dữ liệu; recharts phải tắt animation sau lần vẽ đầu.
+- recharts không tự theo `prefers-reduced-motion`: đọc media query và tắt.
+- Fade chuyển trang với `cacheComponents`: đọc `node_modules/next/dist/docs/01-app/02-guides/view-transitions.md` trước; nội dung không được kẹt ở opacity 0 khi lỗi hoặc không có JavaScript.
+- Thanh bên và tab bar bọc `Suspense` khi chưa biết đường dẫn: vạch không được trượt từ vị trí giả lúc tải đầu.
+- forced-colors: vạch vẫn dùng `Highlight`.
+- Ngoài phạm vi: hiệu ứng danh sách ở trang khác, kéo thả, công tắc tắt hiệu ứng trong Cài đặt, nhấc thẻ khi rê.

@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Story 7.6 — Hướng dẫn người mới</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--base:#fff;--ink:#2b2a28;--ink2:#6f6b65;--hair:#eae8e4;--field:#928d85;--accent:#3f7d58;--on:#fff;--cb:#e6f1f8;--cg:#e7f2ea;--cp:#efeaf6;--co:#fcebdd;--i1:#2f6b96;--i2:#3f7d58;--i3:#6b53a0}
+[data-theme=dark]{--base:#1b1b1a;--ink:#f1efeb;--ink2:#a8a39b;--hair:#34332f;--field:#77736b;--accent:#7cc096;--on:#10231a;--cb:#1f2d38;--cg:#1f2e25;--cp:#2a2434;--co:#35281d;--i1:#f1efeb;--i2:#f1efeb;--i3:#f1efeb}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);padding:24px 32px;font-size:15px;line-height:1.5}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}h1{font-size:28px;line-height:1.25}h2{font-size:20px}h3{font-size:16px}.meta{color:var(--ink2);font-size:13px}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.step{border:1px solid var(--hair);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.go{margin-top:auto;display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}.step:hover{border-color:var(--field)}
+.acc{border:1px solid var(--hair);border-radius:16px;overflow:hidden}details+details{border-top:1px solid var(--hair)}
+summary{list-style:none;display:flex;gap:12px;align-items:center;min-height:64px;padding:0 16px;cursor:pointer;font-weight:600}summary::-webkit-details-marker{display:none}
+summary .chev{margin-left:auto}details[open] .chev{transform:rotate(180deg)}svg{width:20px;height:20px;stroke-width:1.75;flex:none}
+.body{padding:0 16px 12px 68px}.body a{color:var(--accent);font-weight:600;display:inline-flex;min-height:44px;align-items:center}
+.tools{position:fixed;bottom:8px;right:8px;border:1px solid var(--field);border-radius:99px;background:var(--base);color:var(--ink);padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}
+@media(max-width:767px){body{padding:16px 16px 80px}.steps{grid-template-columns:1fr}h1{font-size:26px}}
+.ico{width:48px;height:48px;border-radius:12px;background:var(--base);display:grid;place-items:center;flex:none}.ico svg{width:26px;height:26px}.ico.sm{width:40px;height:40px;border-radius:10px}.ico.sm svg{width:22px;height:22px}.c1{color:var(--i1)}.c2{color:var(--i2)}.c3{color:var(--i3)}summary .ico{background:var(--tint)}
+</style></head><body><main>
+<header><h1>Chào buổi sáng, Minh Anh</h1><p class="meta">Thứ Tư, 2 tháng 12, 2026 · ảnh theo buổi giữ như hiện tại</p></header>
+<section style="display:flex;flex-direction:column;gap:12px"><div><h2>Bắt đầu với Life Manager</h2><p class="meta">Làm ba bước này để trang chủ bắt đầu hiện số liệu của bạn.</p></div>
+<div class="steps">
+<a class="step" href="#" style="background:var(--cb)"><span class="ico c1"><i data-lucide="list-checks"></i></span><h3>1. Thêm việc hôm nay</h3><p>Ghi một việc cần làm rồi tick khi xong.</p><span class="go">Thêm việc ›</span></a>
+<a class="step" href="#" style="background:var(--cg)"><span class="ico c2"><i data-lucide="wallet"></i></span><h3>2. Đặt ngân sách tháng</h3><p>Đặt hạn mức để theo dõi chi tiêu.</p><span class="go">Đặt ngân sách ›</span></a>
+<a class="step" href="#" style="background:var(--cp)"><span class="ico c3"><i data-lucide="sprout"></i></span><h3>3. Tạo một thói quen</h3><p>Chọn mẫu Học tập, Đọc sách hoặc tự đặt.</p><span class="go">Tạo thói quen ›</span></a>
+</div></section>
+<section style="display:flex;flex-direction:column;gap:12px"><h2>Từng khu vực</h2><div class="acc" id="acc"></div></section>
+</main><button class="tools" id="th">Sáng/Tối</button>
+<script>
+const a=[['house','Trang chủ','Khi có dữ liệu, trang chủ hiện việc hôm nay, các thẻ chỉ số, thu chi và lịch tháng. Nút "+" hoặc "Thêm nhanh" thêm việc, sự kiện, giao dịch mà không rời trang.'],['calendar-days','Lịch','Thêm sự kiện, chọn lặp lại nếu cần. Xem theo tháng hoặc tuần. Hóa đơn đến hạn cũng hiện trên lịch.'],['list-checks','To-do','Thêm việc, đặt ngày, giờ hoặc lặp lại. Tick khi xong. Dùng các chip để lọc.'],['wallet','Thu chi','Ghi khoản thu, chi. Đặt ngân sách. Thêm hóa đơn định kỳ và đánh dấu đã trả. Theo dõi mục tiêu tiết kiệm.'],['sprout','Thói quen','Tạo thói quen, ghi nhận mỗi ngày, xem tiến độ, chuỗi ngày và biểu đồ nhiệt.'],['utensils-crossed','Thực đơn','Lưu công thức, lập thực đơn tuần, tạo danh sách đi chợ. Có thể nấu cùng nhau trong một Phòng.']];
+acc.innerHTML=a.map((x,i)=>`<details name="g" ${i?'':'open'}><summary><span class="ico sm" style="--tint:var(--${['cg','cb','cb','cg','cp','co'][i]})"><i data-lucide="${x[0]}"></i></span>${x[1]}<i class="chev" data-lucide="chevron-down"></i></summary><div class="body"><p>${x[2]}</p>${i?`<a href="#">Mở ${x[1]} ›</a>`:''}</div></details>`).join('');
+th.onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'};
+lucide.createIcons();
+</script></body></html>

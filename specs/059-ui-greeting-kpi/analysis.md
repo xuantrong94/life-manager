@@ -1,0 +1,6 @@
+- Mỗi thẻ vẫn bọc `Suspense` và `DashboardBlockBoundary`: thẻ rỗng trả `null` sau khi tải; hàng không còn con thì ẩn cả khoảng cách; khung lỗi không bị coi là rỗng.
+- Thẻ biến mất sau khung chờ gây dịch bố cục: chấp nhận theo lựa chọn của người dùng.
+- Dòng tóm tắt cần dữ liệu Việc, Sự kiện, Bữa tối: bọc `Suspense` riêng để lời chào hiện ngay; một nguồn lỗi thì bỏ phần đó.
+- Tick Việc ở khối To-do gọi `router.refresh()`: thẻ và dòng tóm tắt cập nhật theo.
+- Ảnh do người dùng tạo theo `design/image-prompts.md`; thiếu file không chặn đóng task.
+- Ngoài phạm vi: hướng dẫn người mới (7.6), thẻ Thực đơn mới (7.4), biểu đồ (7.3), khung (7.1), animation (7.5).

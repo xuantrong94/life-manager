@@ -1,0 +1,4 @@
+- Sửa đường kẻ: đặt `data-[orientation=horizontal]:w-auto` (hoặc bọc trong khung có đệm) tại `SideNav`; nếu sửa ở `src/components/ui/sidebar.tsx` thì kiểm mọi nơi dùng.
+- `rounded-pill` → `rounded-control` (8px): mục menu `SideNav`, `ThemeToggle` kiểu thanh bên, mục `AccountDrawer`; khung tài khoản trên thanh bên `rounded-xl` → `rounded-control`.
+- Không đổi nút viên thuốc "Thêm nhanh", tab và chip.
+- `DESIGN.md` mục "Trạng thái active", dòng "Thanh bên": ghi bo 8px.

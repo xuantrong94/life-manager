@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Receipt } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
@@ -12,8 +12,8 @@ import { toggleTodoDoneAction } from "@/features/todo/actions";
 import { TodoCheckbox } from "@/features/todo/components/TodoCheckbox";
 import { TodoProgress } from "@/features/todo/components/TodoProgress";
 import {
-  formatTodoMeta,
   taskProgress,
+  todoMetaParts,
   type TodoRecord,
 } from "@/features/todo/logic";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
@@ -34,8 +34,8 @@ type CombinedItem =
 
 /**
  * Khối To-do hôm nay trên Dashboard (FR-6):
- * hiển thị tối đa 8 Việc (kể cả Việc gộp), thanh tiến độ role="progressbar",
- * tick lạc quan ≤ 100ms qua `toggleTodoDoneAction`, và liên kết "Xem tất cả" sang /todo.
+ * tối đa 8 Việc (kể cả Việc gộp), thanh tiến độ role="progressbar",
+ * nhãn phụ bên phải, dòng hóa đơn mở `/finance?tab=bills` và tick lạc quan ≤ 100ms.
  */
 export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
   const router = useRouter();
@@ -78,7 +78,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
   return (
     <section
       aria-label={t("dashboard.todo.title")}
-      className="TodoTodayBlock flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-4"
+      className="TodoTodayBlock flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-3 md:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ink-primary">
@@ -120,13 +120,14 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
         <>
           <TodoProgress progress={progress} />
 
-          <ul className="divide-y divide-hairline">
+          <ul className="mt-1 divide-y divide-hairline">
             {visible.map((entry) => {
               if (entry.kind === "todo") {
                 const { todo } = entry;
-                const meta =
-                  formatTodoMeta(todo, { includeDate: false }) ||
-                  t("dashboard.todo.allDay");
+                const chips = todoMetaParts(todo, {
+                  includeDate: false,
+                  fallbackAllDay: true,
+                });
                 return (
                   <li
                     key={todo.id}
@@ -138,47 +139,55 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
                       checked={todo.done}
                       onToggle={(nextDone) => handleToggle(todo, nextDone)}
                     />
-                    <div className="flex min-w-0 flex-1 flex-col">
-                      <span
-                        className={cn(
-                          "text-[0.9375rem] font-medium wrap-anywhere",
-                          todo.done
-                            ? "text-ink-secondary line-through"
-                            : "text-ink-primary",
-                        )}
-                      >
-                        {todo.title}
-                      </span>
-                      <span className="text-[0.8125rem] text-ink-secondary">
-                        {meta}
-                      </span>
-                    </div>
+                    <span
+                      className={cn(
+                        "min-w-0 flex-1 text-[0.9375rem] wrap-anywhere",
+                        todo.done
+                          ? "text-ink-secondary line-through"
+                          : "text-ink-primary",
+                      )}
+                    >
+                      {todo.title}
+                    </span>
+                    <span className="flex shrink-0 flex-wrap justify-end gap-1">
+                      {chips.map((chip, idx) => (
+                        <span
+                          key={idx}
+                          className="rounded-pill border border-hairline px-2.5 py-0.5 text-[0.8125rem] whitespace-nowrap text-ink-secondary tabular-nums"
+                        >
+                          {chip}
+                        </span>
+                      ))}
+                    </span>
                   </li>
                 );
               }
 
               const { item } = entry;
+              const billChip = item.done
+                ? t("dashboard.todo.billPaidChip")
+                : t("dashboard.todo.billUnpaidChip");
               return (
                 <li
                   key={`merged-${item.source}-${item.sourceId}`}
                   className="flex min-h-14 items-center gap-2 py-1.5"
                 >
-                  <TodoCheckbox
-                    title={item.title}
-                    checked={item.done}
-                    readOnly
-                    onToggle={() => {}}
-                  />
+                  <span
+                    aria-hidden="true"
+                    className="-ml-2 grid size-11 shrink-0 place-items-center text-ink-secondary"
+                  >
+                    <Receipt className="size-5" strokeWidth={1.75} />
+                  </span>
                   <Link
-                    href={item.href ?? "/todo"}
+                    href={item.href ?? "/finance?tab=bills"}
                     className={cn(
-                      "flex min-w-0 flex-1 flex-col rounded-md py-1",
+                      "flex min-w-0 flex-1 items-center justify-between gap-2 rounded-md py-1",
                       FOCUS_RING_OFFSET,
                     )}
                   >
                     <span
                       className={cn(
-                        "text-[0.9375rem] font-medium wrap-anywhere",
+                        "min-w-0 flex-1 text-[0.9375rem] wrap-anywhere",
                         item.done
                           ? "text-ink-secondary line-through"
                           : "text-ink-primary",
@@ -186,8 +195,8 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
                     >
                       {item.title}
                     </span>
-                    <span className="text-[0.8125rem] text-ink-secondary">
-                      {t("dashboard.todo.mergedSourceBill")}
+                    <span className="shrink-0 rounded-pill bg-card-orange px-2.5 py-0.5 text-[0.8125rem] whitespace-nowrap text-ink-primary">
+                      {billChip}
                     </span>
                   </Link>
                 </li>

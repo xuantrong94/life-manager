@@ -284,13 +284,14 @@ export function describeTodoMove(
  * Tạo dòng phụ "09:00 · 60 phút · Công việc" (hoặc kèm "24/11" ở đầu khi đang xem bộ lọc nhiều ngày)
  * từ ngày, giờ, thời lượng và thẻ của Việc; rỗng trả về "".
  */
-export function formatTodoMeta(
+/** Tách thông tin phụ của một Việc (ngày, giờ, thời lượng, thẻ) thành danh sách nhãn gọn. */
+export function todoMetaParts(
   todo: Pick<TodoRecord, "dueTime" | "durationMin" | "tag"> & {
     dueDate?: string;
     occurrenceDate?: string;
   },
-  options?: { includeDate?: boolean },
-): string {
+  options?: { includeDate?: boolean; fallbackAllDay?: boolean },
+): string[] {
   const parts: string[] = [];
   const displayDate = todo.occurrenceDate ?? todo.dueDate;
   if (options?.includeDate && displayDate) {
@@ -304,5 +305,18 @@ export function formatTodoMeta(
   }
   const tag = todo.tag?.trim();
   if (tag) parts.push(tag);
-  return parts.join(" · ");
+  if (parts.length === 0 && options?.fallbackAllDay) {
+    parts.push(t("dashboard.todo.allDay"));
+  }
+  return parts;
+}
+
+export function formatTodoMeta(
+  todo: Pick<TodoRecord, "dueTime" | "durationMin" | "tag"> & {
+    dueDate?: string;
+    occurrenceDate?: string;
+  },
+  options?: { includeDate?: boolean },
+): string {
+  return todoMetaParts(todo, options).join(" · ");
 }

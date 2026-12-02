@@ -7,10 +7,11 @@ import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { NAV_ITEMS, isActive } from "@/lib/navigation";
 import { t } from "@/lib/i18n/vi";
+import { SlidingIndicator } from "./SlidingIndicator";
 
-/* Mục đang chọn: màu accent + vạch ngắn ở mép trên, vẽ chồng không chiếm chỗ. */
+/* Mục đang chọn: màu accent + vạch ngắn trượt ở mép trên, vẽ chồng không chiếm chỗ. */
 const ACTIVE_TAB =
-  "text-accent before:absolute before:top-0 before:left-1/2 before:h-[3px] before:w-8 before:-translate-x-1/2 before:rounded-full before:bg-accent before:content-[''] forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:before:bg-[Highlight]";
+  "text-accent forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
 /** Tab bar dưới (điện thoại, dưới 768px): 4 mục + Thêm, cao 64px + safe-area iPhone. */
 export function TabBar() {
@@ -48,6 +49,12 @@ function TabBarView({ pathname }: { pathname: string | null }) {
                   active ? ACTIVE_TAB : "text-ink-secondary",
                 )}
               >
+                {active ? (
+                  <SlidingIndicator
+                    layoutId="tabbar-active-bar"
+                    className="absolute top-0 left-1/2 h-[3px] w-8 -translate-x-1/2 rounded-full bg-accent forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight]"
+                  />
+                ) : null}
                 <span className="flex h-6 items-center justify-center">
                   <Icon
                     aria-hidden="true"

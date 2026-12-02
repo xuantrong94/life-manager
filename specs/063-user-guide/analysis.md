@@ -1,0 +1,8 @@
+- Truy vấn kiểm dữ liệu chạy ở mỗi lần mở trang chủ: dùng `exists` (một lượt, giới hạn 1 dòng mỗi bảng), lọc `user_id` ở mọi bảng.
+- Mục xóa mềm vẫn tính; mục đã xóa hẳn không còn dấu vết nên người xóa sạch dữ liệu sẽ thấy lại hướng dẫn: chấp nhận.
+- Lỗi truy vấn: hiện trang chủ thường, không che dữ liệu thật.
+- Tránh nháy: chưa có kết quả thì giữ khung chờ, không vẽ trang thường rồi đổi sang hướng dẫn.
+- Nội dung chỉ nói tính năng đã có (đối chiếu lại với app khi viết); Ghi chú chưa làm nên không nêu.
+- shadcn CLI từng lỗi gói `cn`: tải JSON registry nếu lặp lại.
+- Khác câu tái sử dụng ở vòng 2: không dùng `Button`, theo phản hồi "không có các button cta này".
+- Ngoài phạm vi: nút và popup hướng dẫn, nút ẩn hướng dẫn, ảnh minh họa, đổi kiểu biểu tượng của bốn thẻ chỉ số.

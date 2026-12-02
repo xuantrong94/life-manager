@@ -1,0 +1,51 @@
+<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Story 7.4 — Lịch, To-do, Thực đơn tối, tab điện thoại</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--base:#fff;--sub:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--dis:#b9b5ae;--hair:#eae8e4;--field:#928d85;--accent:#3f7d58;--on:#fff;--danger:#c8423b;--cg:#e7f2ea;--co:#fcebdd;--ib:#2f6b96;--io:#b8611f}
+[data-theme=dark]{--base:#1b1b1a;--sub:#242423;--ink:#f1efeb;--ink2:#a8a39b;--dis:#77736b;--hair:#34332f;--field:#77736b;--accent:#7cc096;--on:#10231a;--danger:#e8736c;--cg:#1f2e25;--co:#35281d;--ib:#f1efeb;--io:#f1efeb}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);padding:24px 32px;font-size:15px}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.ph{border:1px dashed var(--field);border-radius:16px;color:var(--ink2);display:grid;place-items:center;text-align:center;padding:12px;font-size:13px}
+.cols{display:grid;grid-template-columns:7fr 5fr;gap:16px;align-items:start}.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{border:1px solid var(--hair);border-radius:16px;padding:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}h2{font-size:16px}
+.link{color:var(--accent);font-weight:600;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:8px 0}.wd{font-size:12px;font-weight:600;color:var(--ink2);padding:4px 0}
+.d{min-height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.d.out{color:var(--dis);background:var(--sub)}.d.today{background:var(--accent);color:var(--on);font-weight:600}
+.dots{display:flex;gap:3px;height:6px}.ev,.bl{width:6px;height:6px;display:inline-block}.ev{border-radius:50%;background:var(--ib)}.bl{background:var(--io);border-radius:1px}.today .ev,.today .bl{background:var(--on)}
+.legend{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);border-top:1px solid var(--hair);padding-top:10px}.legend span span{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.prog{font-size:13px;color:var(--ink);margin-bottom:6px}.bar{height:6px;border-radius:9px;background:var(--hair);overflow:hidden}.bar i{display:block;height:100%;width:50%;background:var(--accent)}
+li{list-style:none;display:flex;align-items:center;gap:6px;min-height:56px;border-top:1px solid var(--hair)}ul{margin-top:10px}
+.cb{width:44px;height:44px;display:grid;place-items:center;margin-left:-8px;flex:none}.cb b{width:24px;height:24px;border-radius:6px;border:2px solid var(--field);display:grid;place-items:center}.cb[aria-checked=true] b{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}.done .t{color:var(--ink2);text-decoration:line-through}
+.chips{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.chip{font-size:13px;color:var(--ink2);border:1px solid var(--hair);border-radius:99px;padding:2px 10px;white-space:nowrap}.chip.bill{color:var(--ink);background:var(--co)}
+svg{width:20px;height:20px;stroke-width:1.75;flex:none}.cb svg{width:16px;height:16px;stroke-width:3}
+.dinner{background:var(--cg);display:flex;gap:12px;align-items:center}.dinner .t small{display:block;font-size:13px}.dinner strong{font-size:16px}
+.tabs{display:none}
+@media(max-width:1023px){.cols{grid-template-columns:1fr}.right{order:-1}}
+@media(max-width:767px){body{padding:16px 16px 80px}.tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--hair);background:var(--sub);border-radius:99px}.tabs button{flex:1;min-height:44px;border-radius:99px;white-space:nowrap;font-size:14px}.tabs button[aria-selected=true]{background:var(--accent);color:var(--on)}.cols{display:block}[data-v]{display:none}body[data-view=today] [data-v=today],body[data-view=finance] [data-v=finance],body[data-view=calendar] [data-v=calendar]{display:block}body[data-view=today] .right{display:flex}.card{padding:12px}}
+.tools{position:fixed;bottom:8px;right:8px;display:flex;gap:4px;background:var(--base);border:1px solid var(--field);border-radius:99px;padding:4px}.tools button{font-size:12px;padding:6px 10px}
+</style></head><body data-view="today"><main>
+<div class="ph">Lời chào, ảnh theo buổi, 4 thẻ (đã làm ở 7.2)</div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="today">Hôm nay</button><button role="tab" aria-selected="false" data-tab="finance">Thu chi</button><button role="tab" aria-selected="false" data-tab="calendar">Lịch tháng</button></div>
+<div class="ph" data-v="finance" style="min-height:90px">Biểu đồ và đồng hồ ngân sách (7.3). Điện thoại: đồng hồ trước, biểu đồ sau</div>
+<div class="cols">
+<section class="card" data-v="calendar"><div class="head"><h2>Tháng 12, 2026</h2><a class="link" href="#">Mở Lịch ›</a></div><div class="cal" id="cal"></div><div class="legend"><span><span><i class="ev"></i>Sự kiện</span><span><i class="bl"></i>Hóa đơn</span></span><span>Chạm một ngày để mở Lịch ở ngày đó</span></div></section>
+<div class="right" data-v="today">
+<section class="card"><div class="head"><h2>To-do hôm nay</h2><a class="link" href="#">Xem tất cả ›</a></div><p class="prog">3/6 việc đã xong</p><div class="bar"><i></i></div><ul id="todo"></ul></section>
+<a class="card dinner" href="#"><i data-lucide="utensils-crossed"></i><span class="t"><small>Thực đơn tối · Bếp Nhà Mình</small><strong>Canh chua cá lóc, Rau xào</strong><small>Đi chợ: 5/7 đã mua</small></span><i data-lucide="chevron-right"></i></a>
+</div></div></main>
+<div class="tools"><button id="th">Sáng/Tối</button></div>
+<script>
+const ev=[2,5,9,14,19,24,30],bl=[2,10,20,28];let h=['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<span class="wd">${d}</span>`).join('');
+const days=[[30,1],...Array.from({length:31},(_,i)=>[i+1,0]),...Array.from({length:10},(_,i)=>[i+1,1])];
+for(const[d,o]of days)h+=`<a href="#" class="d ${o?'out':d===2?'today':''}">${d}<span class="dots">${!o&&ev.includes(d)?'<i class="ev"></i>':''}${!o&&bl.includes(d)?'<i class="bl"></i>':''}</span></a>`;
+cal.innerHTML=h;
+const rows=[['Gửi báo cáo tuần',0,['30 phút']],['Mua nguyên liệu bữa tối',0,['17:30']],['bill','Tiền điện tháng 11'],['Tưới cây ban công',1,['Routine']],['Đọc 20 trang sách sáng',1,['07:00','Routine']],['Chuyển khoản tiền nước',1,['Cả ngày']]];
+todo.innerHTML=rows.map(r=>r[0]==='bill'?`<li><span class="cb"><i data-lucide="receipt"></i></span><a class="t" href="#">${r[1]}</a><span class="chips"><span class="chip bill">Hóa đơn · Chưa trả</span></span></li>`:`<li class="${r[1]?'done':''}"><button class="cb" role="checkbox" aria-checked="${!!r[1]}" aria-label="Đánh dấu xong: ${r[0]}"><b>${r[1]?'<i data-lucide="check"></i>':''}</b></button><span class="t">${r[0]}</span><span class="chips">${r[2].map(c=>`<span class="chip">${c}</span>`).join('')}</span></li>`).join('');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.body.dataset.view=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b))});
+th.onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'};
+lucide.createIcons();
+</script></body></html>

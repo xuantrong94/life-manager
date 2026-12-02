@@ -1,0 +1,5 @@
+"Lập task 7.6"
+"tạo mới một document hướng dẫn sử dụng app"
+"hiển thị ngay trang chủ đối với người dùng mới hoàn toàn chưa có dữ liệu, tôi sẽ bổ sung button hiển thị hướng dẫn này dạng popup ở một task khác"
+"giao diện mới được duyệt không có các button cta này, tại sao xuất hiện lại"
+"icon lớn hơn hoặc thêm rounded padding"

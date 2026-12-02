@@ -1,0 +1,5 @@
+- Tái hiện: desktop, thanh bên mở 240px, máy hiện thanh cuộn (ví dụ dùng chuột); thanh cuộn ngang nằm ngay trên mục "Cài đặt".
+- Nguyên nhân: `SidebarSeparator` đặt `mx-2 w-auto`, nhưng `Separator` có `data-[orientation=horizontal]:w-full` với độ ưu tiên cao hơn; đường kẻ rộng 100% cộng lề 8px mỗi bên làm `SidebarContent` (`overflow-auto`) tràn 16px.
+- Đã tái hiện bằng trang tĩnh `design/mockup.html` (vùng nội dung rộng 226px, nội dung 242px); chưa đo trên app đang chạy.
+- Bo tròn: `ITEM_BASE` (SideNav), ThemeToggle kiểu thanh bên và mục của AccountDrawer dùng `rounded-pill`; khung tài khoản dùng `rounded-xl`.
+- Kiểm thêm: nơi khác dùng `Separator` ngang kèm lề cũng sẽ tràn tương tự.

@@ -1,0 +1,3 @@
+- Thanh bên không có cuộn ngang ở 768px và 1280px, cả mở rộng và thu gọn; vẫn cuộn dọc khi màn thấp.
+- Mục menu (active, rê chuột), nút Giao diện, khung tài khoản trên thanh bên và mục trong ngăn kéo bo 8px.
+- Giữ vạch accent trượt, nền pastel, vòng focus, forced-colors, vùng chạm 44px; sáng và tối đúng.

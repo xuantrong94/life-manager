@@ -130,9 +130,9 @@ Nội dung tiếng Việt thường dài hơn tiếng Anh: không cắt cứng c
 ## Layout & Spacing
 
 Thang 4 / 8 / 12 / 16 / 24 / 32. **Thiết kế từ 375px trở lên** rồi mở rộng:
-- Điện thoại (< 640px): một cột nội dung, lề 16px; Thẻ tổng quan lưới 2 cột; thanh tab dưới cố định.
-- Tablet (640–1023px): lưới Thẻ 3 cột; thanh tab dưới hoặc thanh bên thu gọn.
-- Desktop (≥ 1024px): thanh bên trái; lưới Thẻ 5 cột; hàng dưới là Lịch (trái) + To-do (phải) như ảnh mẫu.
+- Điện thoại (< 768px): một cột nội dung, lề 16px; thanh đầu dính (logo, ngày ngắn, tìm kiếm, Sáng/Tối, avatar mở ngăn kéo tài khoản); thanh tab dưới cố định và nút "+" tròn nổi.
+- Tablet (768–1023px): thanh bên gọn cố định 72px (chỉ biểu tượng kèm tooltip và nhãn trợ năng); thanh trên có ngày và nút tìm kiếm; nút "+" tròn nổi; lưới Thẻ 3 cột.
+- Desktop (≥ 1024px): thanh bên trái 240px thu gọn được còn 72px (lưu cookie, gồm 7 khu vực, nhóm Tiện ích, Cài đặt, nút Sáng/Tối, thẻ tài khoản có email và menu Đăng xuất); thanh trên có ngày, lối vào tìm kiếm và nút "Thêm nhanh"; lưới Thẻ 5 cột.
 Chừa vùng an toàn (safe-area) cho thanh tab dưới trên iPhone. Nội dung chính không bao giờ bị nút "+" nổi che.
 
 ## Elevation & Depth
@@ -145,14 +145,15 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 
 ## Components
 
-- **Card (Thẻ tổng quan):** nền pastel theo khu vực, tiêu đề `title` kèm biểu tượng, tagline `meta` màu `ink-*`, một số liệu chính `number`, thanh tiến độ tùy chọn, dòng phụ `meta`. Toàn thẻ là vùng chạm.
+- **Card (Thẻ tổng quan):** nền pastel theo khu vực (Thu chi `card-green`, Việc hôm nay `card-blue`, Học tập `card-purple`, Đọc sách & Nhắc `card-orange`), tiêu đề bên trái + biểu tượng màu `ink-*` bên phải, số liệu chính `number` (`tabular-nums`), thanh tiến độ 6px kèm nhãn chữ (`ink-primary`, vượt ngân sách đổi `danger` và đậm). Toàn thẻ là vùng chạm; trên Dashboard, thẻ rỗng trong hàng 4 thẻ chỉ số được ẩn sau khi tải xong.
 - **Nhóm chọn một:** theo mục "Nhóm chọn một".
 - **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 44px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
 - **Progress bar:** cao 6px, nền `border-hairline`, phần đã đạt màu `ink-*`; chuyển `danger` khi vượt ngân sách.
-- **Checkbox Việc:** hộp 24px trong vùng chạm 44px; chip thời lượng ("30 phút") và chip giờ + thẻ ("13:30 · Routine") ở bên phải.
-- **Ô lịch:** ô vuông trong lưới 7 cột; ngày hôm nay có vòng tròn `today`; mục lịch là chấm màu trên điện thoại, là nhãn chữ ở desktop; "+N" khi quá nhiều.
+- **Checkbox Việc:** hộp 24px dựng trên shadcn `checkbox` trong vùng chạm 44px; trên Dashboard nhãn giờ, thời lượng, thẻ ("30 phút", "17:30", "Routine", "Cả ngày") nằm bên phải; dòng hóa đơn dùng biểu tượng `Receipt` + nhãn `Hóa đơn · Chưa trả` / `Hóa đơn · Đã trả` mở `/finance?tab=bills`.
+- **Ô lịch:** ô vuông trong lưới 7 cột; ngày hôm nay có nền `accent`; ngày ngoài tháng (`!inMonth`) làm nhạt với nền `surface-subtle` và chữ `ink-secondary`; Sự kiện là chấm tròn (`ink-blue`), Hóa đơn là chấm vuông (`ink-orange`) để phân biệt ngoài màu sắc.
 - **Tab bar dưới:** 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) + nút "+" tròn nổi nằm giữa/cạnh; mục đang chọn tô `accent` và có vạch chỉ báo (xem "Trạng thái active").
 - **Bottom sheet:** biểu mẫu thêm/sửa trượt từ dưới lên, có tay nắm kéo, nút chính dính đáy.
+- **Biểu đồ & Đồng hồ ngân sách (Dashboard):** biểu đồ vùng chi cộng dồn Tuần/Tháng (dựng trên shadcn `chart` / Recharts, tải lười, tắt animation, đường hạn mức nét đứt `border-field` kèm chữ, vượt đổi `danger`, có bảng ẩn trợ năng) kết hợp đồng hồ bán nguyệt ngân sách tháng 2 mức (`Trong hạn mức` / `Vượt ngân sách`); desktop 8/4 ngay dưới hàng thẻ, dưới 1024px một cột; ẩn cả hàng khi người dùng chưa từng có giao dịch và chưa đặt ngân sách.
 - **Trạng thái rỗng:** biểu tượng nhỏ + một câu thân thiện + nút hành động chính.
 
 ### Trạng thái active
@@ -164,7 +165,7 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - Vẫn khai trạng thái cho trình đọc màn hình bằng `aria-pressed`, `aria-selected` hoặc `aria-current`.
 - **Chấm màu** trên chip active có vòng viền `on-accent` vẽ không chiếm chỗ (ví dụ `ring`).
 - **Thanh tab dưới:** mục đang chọn đổi màu chữ và biểu tượng sang `accent`, kèm một vạch chỉ báo ngắn màu `accent` ở mép trên của mục, vẽ chồng không chiếm chỗ. Vạch là dấu hiệu ngoài sắc màu chữ (`accent` và `ink-secondary` gần cùng độ sáng).
-- **Thanh bên:** giữ nền nhạt, kèm vạch `accent` ở mép trái mục đang chọn, vẽ chồng không chiếm chỗ, để phân biệt với mục đang rê chuột. Thanh tab dưới và thanh bên đều không đổi font-weight.
+- **Thanh bên:** mục menu, nút giao diện, khung tài khoản và mục trong ngăn kéo bo góc 8px (`rounded-control`); giữ nền nhạt, kèm vạch `accent` ở mép trái mục đang chọn, vẽ chồng không chiếm chỗ, để phân biệt với mục đang rê chuột. Thanh tab dưới và thanh bên đều không đổi font-weight.
 - **Focus bàn phím:** vòng focus `accent` cách mép phần tử một khoảng (ring offset màu nền), để không chìm vào nền `accent`; hàng cuộn ngang chừa chỗ cho vòng.
 - **Tương phản cao (`forced-colors`):** mục đang chọn dùng màu hệ thống `Highlight` / `HighlightText`; vạch chỉ báo dùng `Highlight`.
 - Chip active cùng màu nút chính nhưng không tính là nút chính thứ hai; phân biệt bằng kích thước và vị trí.
@@ -191,6 +192,11 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - Nội dung thẻ và danh sách vẫn được xuống dòng. Thẻ hoặc hàng danh sách bấm được không tính là nút.
 
 ## Do's and Don'ts
+
+### Chuyển động (Motion)
+- **Nguyên tắc:** nhẹ, nhanh (150–250ms `ease-out`), không đổi trọng lượng chữ hay kích thước, không nhấc thẻ khi rê chuột, chỉ chạy trên nội dung thật (khung chờ, khối lỗi, trạng thái rỗng không thêm animation).
+- **Thông số:** nội dung hiện dần 180ms (CSS), 4 thẻ chỉ số so le 35ms (tổng < 300ms, `StaggerItem`), vạch/nền active trượt 200ms (`SlidingIndicator` dùng `layoutId` cho `SideNav`, `TabBar`, `DashboardViews`), đường biểu đồ và cung đồng hồ vẽ một lần 250ms mỗi lần mở trang, fade vùng nội dung khi chuyển trang 150ms (thanh bên đứng yên), rê chuột đổi viền `hairline → field` 150ms và chạm `active:opacity-90`.
+- **Giảm chuyển động:** khi bật `prefers-reduced-motion: reduce`, toàn bộ CSS (`@media (prefers-reduced-motion: no-preference)`), `MotionConfig reducedMotion="user"` và Recharts tắt hoàn toàn; không xê dịch bố cục, nội dung không kẹt ở `opacity: 0`.
 
 **Nên:** dùng đúng màu khu vực; giữ một hành động chính mỗi màn hình; hiển thị tiền bằng định dạng VND thống nhất; để khoảng trắng rộng rãi; hiển thị trạng thái tải bằng skeleton theo EXPERIENCE.md, mục "Skeleton".
 

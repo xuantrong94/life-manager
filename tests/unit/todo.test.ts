@@ -20,6 +20,7 @@ import {
   sortTodos,
   sortTodosManual,
   taskProgress,
+  todoMetaParts,
   todoOccursOn,
   todoViewCriteria,
 } from "@/features/todo/logic";
@@ -635,5 +636,27 @@ describe("Sắp xếp thủ công Việc (Story 2.3 — feat-0026): sortTodosMan
         `11111111-1111-4111-8111-${String(i).padStart(12, "0")}`,
     );
     expect(reorderTodosSchema.safeParse(tooMany).success).toBe(false);
+  });
+
+  it("todoMetaParts tách nhãn giờ, thời lượng, thẻ và rơi về Cả ngày khi fallbackAllDay = true", () => {
+    expect(
+      todoMetaParts({
+        dueTime: "07:00:00",
+        durationMin: 30,
+        tag: "Routine",
+      }),
+    ).toEqual(["07:00", "30 phút", "Routine"]);
+    expect(
+      todoMetaParts(
+        { dueTime: null, durationMin: null, tag: null },
+        { fallbackAllDay: true },
+      ),
+    ).toEqual(["Cả ngày"]);
+    expect(
+      todoMetaParts({ dueTime: null, durationMin: null, tag: "  " }),
+    ).toEqual([]);
+    expect(
+      formatTodoMeta({ dueTime: "17:30", durationMin: null, tag: "Nhà" }),
+    ).toBe("17:30 · Nhà");
   });
 });

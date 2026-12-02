@@ -1,0 +1,10 @@
+- [ ] Cài shadcn chart và recharts; token --chart-*; không còn gói `cn` thừa
+- [ ] buildSpendSeries kèm Vitest (tuần vắt tháng, tháng 28–31 ngày, vượt, không ngân sách)
+- [ ] listDailyExpenses; test:db hai người dùng
+- [ ] SpendChart tải lười, tab Tuần/Tháng, đường hạn mức, bảng ẩn
+- [ ] BudgetGauge và lời mời đặt ngân sách
+- [ ] Ghép vào trang chủ; ẩn hàng khi trống hẳn; skeleton, lỗi riêng
+- [ ] Chuỗi vi.ts; tắt animation của recharts; chữ 200%
+- [ ] Cập nhật EXPERIENCE.md, DESIGN.md (khối biểu đồ)
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

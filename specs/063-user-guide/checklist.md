@@ -1,0 +1,10 @@
+- [ ] hasAnyUserData; test:db hai người dùng, gồm xóa mềm và Phòng
+- [ ] Card: biến thể thẻ bước, không nút CTA
+- [ ] Cài shadcn accordion; UserGuide tách độc lập
+- [ ] Ghép vào trang chủ; khung chờ không nháy; lỗi thì trang thường
+- [ ] Chuỗi vi.ts theo content.md; đối chiếu tính năng thật
+- [ ] Trợ năng: bàn phím, tiêu đề đúng cấp, 44px, chữ 200%
+- [ ] Playwright: tài khoản mới thấy hướng dẫn, thêm Việc thì mất
+- [ ] Cập nhật EXPERIENCE.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build, e2e đạt; registry và validate.py khớp

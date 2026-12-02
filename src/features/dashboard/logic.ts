@@ -55,6 +55,60 @@ export function formatGreeting(name: string, hour: number): string {
   return trimmed ? `${phrase}, ${trimmed}` : phrase;
 }
 
+const GREETING_IMAGES: Record<GreetingPeriod, string> = {
+  morning: "/dashboard/morning.webp",
+  noon: "/dashboard/noon.webp",
+  afternoon: "/dashboard/afternoon.webp",
+  evening: "/dashboard/evening.webp",
+  lateNight: "/dashboard/late-night.webp",
+};
+
+/** Trả đường dẫn ảnh banner trang chủ theo mốc giờ trong ngày (tỉ lệ 3:1). */
+export function greetingImage(hour: number): string {
+  return GREETING_IMAGES[greetingForHour(hour)];
+}
+
+export type DaySummaryInput = {
+  todoDone?: number;
+  todoTotal?: number;
+  eventCount?: number;
+  dinnerRoomName?: string | null;
+  dinnerDishes?: readonly string[];
+};
+
+/**
+ * Ghép dòng tóm tắt ngày dưới lời chào:
+ * `"x/y việc đã xong · n sự kiện hôm nay · Bữa tối cùng <Phòng>"` (hoặc `"Bữa tối: <món>"`).
+ * Phần không có dữ liệu được bỏ qua; không có phần nào trả `null`.
+ */
+export function formatDaySummary(input: DaySummaryInput): string | null {
+  const parts: string[] = [];
+  if (input.todoTotal && input.todoTotal > 0) {
+    parts.push(
+      t("dashboard.summary.todos")
+        .replace("{done}", String(input.todoDone ?? 0))
+        .replace("{total}", String(input.todoTotal)),
+    );
+  }
+  if (input.eventCount && input.eventCount > 0) {
+    parts.push(
+      t("dashboard.summary.events").replace("{n}", String(input.eventCount)),
+    );
+  }
+  const room = input.dinnerRoomName?.trim();
+  if (room) {
+    parts.push(t("dashboard.summary.dinnerRoom").replace("{room}", room));
+  } else if (input.dinnerDishes && input.dinnerDishes.length > 0) {
+    parts.push(
+      t("dashboard.summary.dinnerDishes").replace(
+        "{dishes}",
+        input.dinnerDishes.join(", "),
+      ),
+    );
+  }
+  return parts.length > 0 ? parts.join(" · ") : null;
+}
+
 const DOT_SOURCE_ORDER: readonly CalendarItemSource[] = [
   "calendar",
   "finance",

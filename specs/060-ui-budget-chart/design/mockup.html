@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Story 7.3 — Biểu đồ và đồng hồ ngân sách</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--base:#fff;--sub:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--hair:#eae8e4;--field:#928d85;--accent:#3f7d58;--on:#fff;--g:#3f7d58;--danger:#c8423b}
+[data-theme=dark]{--base:#1b1b1a;--sub:#242423;--ink:#f1efeb;--ink2:#a8a39b;--hair:#34332f;--field:#77736b;--accent:#7cc096;--on:#10231a;--g:#7cc096;--danger:#e8736c}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);padding:24px 32px;font-size:15px}
+main{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:8fr 4fr;gap:16px}
+.card{border:1px solid var(--hair);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}h2{font-size:16px}
+.meta{font-size:13px;color:var(--ink2)}
+.tabs{display:inline-flex;gap:4px}.tabs button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--field);background:var(--base);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chart{width:100%;height:220px}.x{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.gauge{max-width:240px;width:100%;margin:0 auto}.pct{font-size:28px;font-weight:700;fill:var(--ink)}.lbl{font-size:13px;fill:var(--ink2)}
+dl{border-top:1px solid var(--hair);padding-top:8px}dl div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;flex-wrap:wrap}dd{font-variant-numeric:tabular-nums;font-weight:600}
+.link{color:var(--accent);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.state{flex:1;min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;text-align:center}
+.sk{background:var(--hair);border-radius:8px}.err{border:1px solid var(--danger);border-radius:8px;padding:10px;font-size:14px}
+.retry{font:inherit;font-weight:600;min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--accent);color:var(--on)}
+.tools{position:fixed;bottom:8px;right:8px;display:flex;gap:4px;background:var(--base);border:1px solid var(--field);border-radius:99px;padding:4px;flex-wrap:wrap}.tools button{font:inherit;font-size:12px;border:0;background:none;color:var(--ink);padding:6px 10px;cursor:pointer}
+@media(max-width:1023px){main{grid-template-columns:1fr}}@media(max-width:767px){body{padding:16px 16px 80px}.chart{height:180px}}
+</style></head><body><main id="m"></main>
+<div class="tools"><button data-s="ok">Đủ</button><button data-s="over">Vượt</button><button data-s="nobudget">Chưa đặt NS</button><button data-s="nospend">Chưa chi</button><button data-s="state">Tải/lỗi</button><button data-s="theme">Sáng/Tối</button></div>
+<script>
+let s='ok',tab='week';
+function chart(){
+ const over=s==='over',budget=s!=='nobudget';
+ const pts=tab==='week'?(over?[500,1200,1700,2600,3100]:[300,700,950,1500,1800]):(over?[900,2500,5200,8300,10800]:[600,1500,3200,5000,6450]);
+ const lim=tab==='week'?2258:10000,max=Math.max(lim,...pts)*1.12,n=tab==='week'?7:31,W=600,H=220;
+ const xs=tab==='week'?[0,1,2,3,4]:[0,7,14,22,28];
+ const P=pts.map((v,i)=>[10+xs[i]*(W-20)/(n-1),H-10-v/max*(H-30)]);
+ const line=P.map(p=>p.join(',')).join(' '),y=H-10-lim/max*(H-30),c=over?'var(--danger)':'var(--g)';
+ return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Tổng chi cộng dồn"><polygon points="${P[0][0]},${H-10} ${line} ${P.at(-1)[0]},${H-10}" fill="${c}" opacity=".12"/><polyline points="${line}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/>${budget?`<line x1="10" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--field)" stroke-width="2" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>`:''}</svg>
+ <div class="x">${tab==='week'?['T2','T3','T4','T5','T6','T7','CN'].map(d=>`<span>${d}</span>`).join(''):['1','8','15','23','31'].map(d=>`<span>${d}</span>`).join('')}</div>
+ <p class="meta">${budget?`┄ Hạn mức ${tab==='week'?'tuần: 2.258.065đ':'tháng: 10.000.000đ'} · `:''}Đã chi ${tab==='week'?(over?'3.100.000đ':'1.800.000đ'):(over?'10.800.000đ':'6.450.000đ')}${over?' · <b>Vượt hạn mức</b>':''}</p>`;
+}
+function gauge(){
+ if(s==='nobudget')return `<div class="head"><h2>Ngân sách tháng</h2></div><div class="state"><p>Chưa đặt ngân sách tháng này.</p><a class="link" href="#">Đặt ngân sách ›</a></div>`;
+ const over=s==='over',p=over?108:s==='nospend'?0:65;
+ return `<div class="head"><h2>Ngân sách tháng</h2><span class="meta" style="color:var(--ink);font-weight:600">${over?'Vượt ngân sách':'Trong hạn mức'}</span></div>
+ <svg class="gauge" viewBox="0 0 200 118" role="img" aria-label="Đã sử dụng ${p}% ngân sách"><path d="M16 104a84 84 0 0 1 168 0" fill="none" stroke="var(--hair)" stroke-width="16" stroke-linecap="round" pathLength="100"/>${p?`<path d="M16 104a84 84 0 0 1 168 0" fill="none" stroke="${over?'var(--danger)':'var(--g)'}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${Math.min(p,100)} 100"/>`:''}<text class="pct" x="100" y="90" text-anchor="middle">${p}%</text><text class="lbl" x="100" y="108" text-anchor="middle">Đã sử dụng</text></svg>
+ <dl><div><dt>Hạn mức</dt><dd>10.000.000đ</dd></div><div><dt>Đã chi</dt><dd>${over?'10.800.000đ':p?'6.450.000đ':'0đ'}</dd></div><div><dt>${over?'Vượt':'Còn lại'}</dt><dd>${over?'800.000đ':p?'3.550.000đ':'10.000.000đ'}</dd></div></dl>`;
+}
+function render(){
+ const m=document.getElementById('m');
+ if(s==='state'){m.innerHTML=`<section class="card"><div class="sk" style="width:50%;height:20px"></div><div class="sk" style="height:220px"></div></section><section class="card"><h2>Ngân sách tháng</h2><div class="err">Chưa tải được Ngân sách tháng. Kiểm tra mạng rồi thử lại.</div><div><button class="retry">Thử lại</button></div></section>`;return}
+ m.innerHTML=`<section class="card"><div class="head"><div><h2>Thu chi so với ngân sách</h2><p class="meta">Tổng chi cộng dồn so với hạn mức</p></div><div class="tabs">${[['week','Tuần này'],['month','Tháng này']].map(([k,l])=>`<button data-t="${k}" aria-pressed="${tab===k}">${l}</button>`).join('')}</div></div>${s==='nospend'?'<div class="state"><p>Chưa có khoản chi nào trong kỳ này.</p></div>':chart()}</section><section class="card">${gauge()}</section>`;
+}
+document.addEventListener('click',e=>{const t=e.target.dataset;if(t.t){tab=t.t;render()}if(t.s){if(t.s==='theme'){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'}else s=t.s;render()}});
+render();
+</script></body></html>

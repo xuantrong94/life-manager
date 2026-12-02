@@ -1,0 +1,10 @@
+- [ ] Cài shadcn checkbox; TodoCheckbox đổi bên trong; kiểm hồi quy /todo và e2e
+- [ ] todoMetaParts kèm Vitest
+- [ ] TodoTodayBlock: nhãn bên phải, dòng hóa đơn
+- [ ] CalendarMonthBlock: inMonth, chấm tròn/vuông, tương phản ngày ngoài tháng
+- [ ] DinnerCard; bỏ thẻ Thực đơn khỏi SummaryCards
+- [ ] DashboardViews: tab điện thoại, bố cục tablet và desktop; biểu đồ hiển thị đúng khi đổi tab
+- [ ] Chuỗi vi.ts; skeleton, lỗi, rỗng; chữ 200%
+- [ ] Cập nhật EXPERIENCE.md, DESIGN.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

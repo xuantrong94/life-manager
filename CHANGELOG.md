@@ -5,6 +5,12 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hướng dẫn sử dụng cho người dùng mới chưa có dữ liệu trên Trang chủ (hasAnyUserData, Card biến thể step, UserGuide độc lập kèm Accordion 6 khu vực) (feat-0065)
+- Animation nhẹ 150–250ms cho khung và trang chủ bằng framer-motion (LazyMotion) và CSS: hiện dần so le, vạch active trượt, biểu đồ/đồng hồ vẽ một lần, fade chuyển trang, tắt hoàn toàn khi giảm chuyển động (feat-0064)
+- Trang chủ: lịch làm nhạt ngày ngoài tháng và chấm tròn/vuông, To-do có nhãn bên phải và checkbox shadcn, thẻ Thực đơn tối mới, tab Hôm nay/Thu chi/Lịch tháng trên điện thoại (feat-0063)
+- Trang chủ: biểu đồ chi cộng dồn Tuần/Tháng bằng shadcn chart (Recharts tải lười) và đồng hồ bán nguyệt ngân sách tháng (feat-0062)
+- Trang chủ: lời chào có dòng tóm tắt ngày, 5 ảnh banner theo buổi và 4 thẻ chỉ số pastel (ẩn thẻ rỗng), giữ thẻ Thực đơn cũ (feat-0061)
+- Khung giao diện dùng chung mới: thanh bên shadcn thu gọn 240↔72px, thanh trên desktop/tablet, thanh đầu và ngăn kéo tài khoản điện thoại, nút Sáng/Tối dùng chung (feat-0060)
 - Hoàn thành Story 6.4 Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn), ô hôm nay nhấn và chạm ngày mở /calendar. (feat-0059)
 - Hoàn thành Story 6.3 Dashboard: khối To-do hôm nay tối đa 8 Việc kể cả Việc gộp, thanh tiến độ role=progressbar, tick lạc quan ≤100ms và Xem tất cả. (feat-0058)
 - Hoàn thành Story 6.2 Dashboard: 3 thẻ tổng quan pastel Thu chi, Thói quen (Học tập), Thực đơn gọi getSummary song song kèm Suspense và khung lỗi độc lập. (feat-0057)
@@ -56,6 +62,7 @@
 - Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
 
 ### Sửa
+- Sửa lỗi cuộn ngang thanh bên do SidebarSeparator và đổi mục menu thanh bên, nút giao diện, khung tài khoản, ngăn kéo từ bo tròn hẳn sang bo 8px (rounded-control) (bug-0066)
 - Thực đơn: nhận đủ 8 cách viết thìa/muỗng cà phê và 2 cách viết canh/súp qua bảng chung SPOON_SIZE_SPELLINGS khi tách dòng lấy từ link và tính calo (bug-0052)
 - Triển khai: sửa dòng esbuild trong pnpm-workspace.yaml để cài thư viện được trên bản sạch; thêm hướng dẫn deploy Vercel + Neon (docs/trien-khai-vercel.md) (bug-0049)
 - Hook phê duyệt bỏ tin có thẻ liên phiên/thông báo tự động và chỉ nhận dòng duyệt riêng; còn các kẽ hở đã ghi ở deferred-work.md (bug-0037)

@@ -1,7 +1,8 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { useId } from "react";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
+import { Checkbox } from "@/components/ui/checkbox";
 import { t } from "@/lib/i18n/vi";
 import { notifyOffline } from "@/lib/notify";
 
@@ -16,10 +17,9 @@ type Props = {
 };
 
 /**
- * Hộp kiểm tick/bỏ tick Việc (UX-DR4, UX-DR12):
- * input checkbox thật (ẩn bằng sr-only + peer) để hỗ trợ phím Space và trình đọc màn hình,
- * tên truy cập "Đánh dấu xong: {tiêu đề}", ô hiển thị 24×24px nằm trong vùng chạm 44×44px,
- * mất mạng thì aria-disabled và hiện toast lý do.
+ * Hộp kiểm tick/bỏ tick Việc dựng trên checkbox shadcn (UX-DR4, UX-DR12):
+ * hỗ trợ phím Space và trình đọc màn hình, tên truy cập "Đánh dấu xong: {tiêu đề}",
+ * ô hiển thị 24×24px nằm trong vùng chạm 44×44px, mất mạng thì aria-disabled và hiện toast lý do.
  */
 export function TodoCheckbox({
   title,
@@ -28,12 +28,14 @@ export function TodoCheckbox({
   readOnly = false,
   onToggle,
 }: Props) {
+  const id = useId();
   const { blocked } = useRequireOnline(true);
   const label =
     customLabel ?? t("todo.checkbox.markDoneFor").replace("{title}", title);
 
   return (
     <label
+      htmlFor={id}
       className={`TodoCheckbox -ml-2 grid size-11 shrink-0 place-items-center select-none ${
         readOnly ? "cursor-default" : "cursor-pointer"
       }`}
@@ -48,32 +50,23 @@ export function TodoCheckbox({
         }
       }}
     >
-      <input
-        type="checkbox"
+      <Checkbox
+        id={id}
         checked={checked}
         aria-label={label}
         aria-disabled={blocked || readOnly || undefined}
-        onChange={(e) => {
+        onCheckedChange={(next) => {
           if (readOnly) return;
           if (blocked) {
-            e.preventDefault();
             notifyOffline();
             return;
           }
-          onToggle(e.target.checked);
+          onToggle(next === true);
         }}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={`grid size-6 place-items-center rounded-[7px] border-2 transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface-base ${
-          checked
-            ? "border-accent bg-accent text-on-accent"
-            : "border-field bg-surface-base"
+        className={`size-6 rounded-[7px] border-2 ${
+          readOnly ? "cursor-default" : "cursor-pointer"
         } ${blocked ? "opacity-70" : ""}`}
-      >
-        {checked ? <Check className="size-4" strokeWidth={3} /> : null}
-      </span>
+      />
     </label>
   );
 }

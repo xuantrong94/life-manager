@@ -16,8 +16,13 @@ import {
   mealRecipes,
   mealRooms,
   mealShoppingLists,
+  todos,
 } from "@/db/schema";
-import { getSummary as getFinanceSummary } from "@/features/finance/queries";
+import { hasAnyUserData } from "@/features/dashboard/queries";
+import {
+  getSummary as getFinanceSummary,
+  listDailyExpenses,
+} from "@/features/finance/queries";
 import { getSummary as getHabitsSummary } from "@/features/habits/queries";
 import {
   addPlanItemAction,
@@ -40,6 +45,7 @@ let B: TestUser;
 const todayStr = () => toLocalDate(new Date());
 
 beforeEach(async () => {
+  await db.delete(todos);
   await db.delete(mealRooms);
   await db.delete(mealShoppingLists);
   await db.delete(mealPlans);
@@ -56,6 +62,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  await db.delete(todos);
   await db.delete(mealRooms);
   await db.delete(mealShoppingLists);
   await db.delete(mealPlans);
@@ -145,11 +152,20 @@ describe("Dashboard getSummary — Thu chi, Thói quen, Thực đơn", () => {
 
     // B không thấy dữ liệu của A
     expect(await getFinanceSummary(B.id, today)).toBeNull();
+
+    // listDailyExpenses chỉ tính giao dịch Chi của A, bỏ Thu và cách ly hoàn toàn với B
+    const dailyA = await listDailyExpenses(A.id, { from: monthStart, to: today });
+    expect(dailyA.hasAnyTransaction).toBe(true);
+    expect(dailyA.days).toEqual([{ date: today, totalVnd: 4_200_000 }]);
+
+    const dailyB = await listDailyExpenses(B.id, { from: monthStart, to: today });
+    expect(dailyB.hasAnyTransaction).toBe(false);
+    expect(dailyB.days).toEqual([]);
   });
 
-  it("getSummary@habits lấy Thói quen Học tập đầu tiên kèm tổng kỳ tuần và cách ly hai tài khoản", async () => {
+  it("getSummary@habits lấy Thói quen Học tập và Đọc sách đầu tiên kèm tổng kỳ và cách ly hai tài khoản", async () => {
     const today = todayStr();
-    // Tạo 1 thói quen thường (không phải study) trước để chắc chắn bị bỏ qua
+    // Tạo 1 thói quen thường (không phải study/reading) trước để chắc chắn bị bỏ qua
     await db.insert(habits).values({
       userId: A.id,
       name: "Uống nước",
@@ -173,26 +189,60 @@ describe("Dashboard getSummary — Thu chi, Thói quen, Thực đơn", () => {
         targetValue: 600,
         unit: "phút",
         icon: "graduation-cap",
-        color: "green",
+        color: "purple",
       })
       .returning({ id: habits.id });
 
-    await db.insert(habitLogs).values({
-      userId: A.id,
-      habitId: study.id,
-      date: today,
-      value: 270,
-    });
+    const [reading] = await db
+      .insert(habits)
+      .values({
+        userId: A.id,
+        name: "Đọc sách",
+        preset: "reading",
+        kind: "count",
+        period: "month",
+        targetValue: 100,
+        unit: "trang",
+        icon: "book-open",
+        color: "orange",
+      })
+      .returning({ id: habits.id });
+
+    await db.insert(habitLogs).values([
+      {
+        userId: A.id,
+        habitId: study.id,
+        date: today,
+        value: 270,
+      },
+      {
+        userId: A.id,
+        habitId: reading.id,
+        date: today,
+        value: 24,
+      },
+    ]);
 
     const sumA = await getHabitsSummary(A.id, today);
     expect(sumA).toEqual({
-      habitId: study.id,
-      name: "Học tập",
-      kind: "duration",
-      period: "week",
-      targetValue: 600,
-      unit: "phút",
-      total: 270,
+      study: {
+        habitId: study.id,
+        name: "Học tập",
+        kind: "duration",
+        period: "week",
+        targetValue: 600,
+        unit: "phút",
+        total: 270,
+      },
+      reading: {
+        habitId: reading.id,
+        name: "Đọc sách",
+        kind: "count",
+        period: "month",
+        targetValue: 100,
+        unit: "trang",
+        total: 24,
+      },
     });
 
     expect(await getHabitsSummary(B.id, today)).toBeNull();
@@ -273,5 +323,46 @@ describe("Dashboard getSummary — Thu chi, Thói quen, Thực đơn", () => {
     // B rời Phòng -> mất quyền ngay, trả null
     expect((await leaveRoomAction({ roomId: room.data.roomId })).ok).toBe(true);
     expect(await getMealsSummary(B.id, today)).toBeNull();
+  });
+});
+
+describe("hasAnyUserData — phát hiện người dùng mới", () => {
+  it("trả false cho tài khoản mới dù đã có Ví và Danh mục mặc định", async () => {
+    await db.insert(finAccounts).values({
+      userId: A.id,
+      name: "Tiền mặt",
+      kind: "cash",
+    });
+    await db.insert(finCategories).values({
+      userId: A.id,
+      name: "Ăn uống",
+      kind: "expense",
+      icon: "utensils",
+      color: "orange",
+    });
+
+    expect(await hasAnyUserData(A.id)).toBe(false);
+    expect(await hasAnyUserData(B.id)).toBe(false);
+  });
+
+  it("trả true khi có bản ghi đã xóa mềm và cách ly giữa hai người dùng", async () => {
+    await db.insert(todos).values({
+      userId: A.id,
+      title: "Việc đã xóa",
+      dueDate: todayStr(),
+      deletedAt: new Date(),
+    });
+
+    expect(await hasAnyUserData(A.id)).toBe(true);
+    expect(await hasAnyUserData(B.id)).toBe(false);
+  });
+
+  it("trả true khi người dùng là thành viên của Phòng Nấu cùng nhau", async () => {
+    asUser(B);
+    const room = await createRoomAction({ name: "Bếp chung" });
+    if (!room.ok) throw new Error("room failed");
+
+    expect(await hasAnyUserData(B.id)).toBe(true);
+    expect(await hasAnyUserData(A.id)).toBe(false);
   });
 });

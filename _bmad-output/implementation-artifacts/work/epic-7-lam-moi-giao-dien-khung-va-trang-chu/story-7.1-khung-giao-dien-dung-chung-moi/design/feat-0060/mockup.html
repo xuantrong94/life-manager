@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Story 7.1 — Khung giao diện dùng chung</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--base:#fff;--subtle:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--hair:#eae8e4;--field:#928d85;--accent:#3f7d58;--on:#fff;--cg:#e7f2ea;--danger:#c8423b}
+[data-theme=dark]{--base:#1b1b1a;--subtle:#242423;--ink:#f1efeb;--ink2:#a8a39b;--hair:#34332f;--field:#77736b;--accent:#7cc096;--on:#10231a;--cg:#1f2e25;--danger:#e8736c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);font-size:15px;min-height:100vh;display:flex}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{width:20px;height:20px;stroke-width:1.75;flex:none}
+.side{position:sticky;top:0;height:100vh;width:240px;flex:none;display:flex;flex-direction:column;background:var(--subtle);border-right:1px solid var(--hair);transition:width .2s ease-out;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;height:64px;padding:0 14px;font-weight:600}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--on);display:grid;place-items:center;flex:none}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
+.brand .icon{margin-left:auto}
+nav.menu{flex:1;overflow:auto;padding:0 10px}
+.item{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:999px;white-space:nowrap;width:100%}
+.item:hover{background:color-mix(in srgb,var(--cg) 60%,transparent)}
+.item.on{background:var(--cg)}
+.item.on::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--accent)}
+.item.on svg{color:var(--accent)}
+.group{font-size:13px;color:var(--ink2);font-weight:600;padding:12px 12px 4px;border-top:1px solid var(--hair);margin-top:10px;text-transform:uppercase;white-space:nowrap}
+.foot{border-top:1px solid var(--hair);padding:10px}
+.acct{display:flex;gap:10px;align-items:center;padding:8px 4px;min-height:52px;width:100%;text-align:left}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--cg);display:grid;place-items:center;font-weight:600;flex:none}
+.acct small{display:block;color:var(--ink2);font-size:13px}
+.pop{margin:0 4px 6px;border:1px solid var(--hair);border-radius:12px;background:var(--base);box-shadow:0 4px 16px #0002}
+.collapsed .side{width:72px}
+.collapsed .side .txt,.collapsed .side .group span{display:none}
+.collapsed .side .item{justify-content:center;padding:0}
+.collapsed .side .brand{flex-direction:column;height:auto;padding:12px 0}
+.collapsed .side .brand .icon{margin:0}
+.collapsed .side .group{padding:0;margin:10px 8px}
+.collapsed .side .acct{justify-content:center}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;height:64px;padding:0 32px;border-bottom:1px solid var(--hair)}
+.date{font-weight:500;font-variant-numeric:tabular-nums}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;width:260px;height:44px;padding:0 14px;border:1px solid var(--field);border-radius:8px;background:var(--subtle);color:var(--ink2);font-size:16px}
+.add{display:flex;align-items:center;gap:6px;height:44px;padding:0 20px;border-radius:999px;background:var(--accent);color:var(--on);font-weight:600;white-space:nowrap}
+.mtop{display:none}
+main{padding:24px 32px 120px;flex:1}
+.ph{border:1px dashed var(--field);border-radius:16px;color:var(--ink2);display:grid;place-items:center;text-align:center;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:16px 0}
+.grid .ph{height:120px}
+.tabbar,.fab,.drawer,.scrim{display:none}
+.tools{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;display:flex;gap:6px;background:var(--base);border:1px solid var(--field);border-radius:999px;padding:4px;font-size:13px;white-space:nowrap}
+.tools button{padding:6px 12px;min-height:36px}
+.offline{display:none;gap:10px;padding:10px 16px;background:#fbf3d8;color:#2b2a28;font-size:14px}
+.is-off .offline{display:flex}
+.is-off .add,.is-off .fab,.is-off [data-theme-btn]{opacity:.6}
+@media(max-width:1023px){
+ .side{width:72px}.side .txt,.side .group span{display:none}.side .item{justify-content:center;padding:0}
+ .side .brand{flex-direction:column;height:auto;padding:12px 0}.side .brand .icon{display:none}
+ .side .group{padding:0;margin:10px 8px}.side .acct{justify-content:center}
+ .top .search{margin-left:auto;width:44px;justify-content:center;padding:0}.top .search span,.top .add{display:none}
+ .fab{display:grid;place-items:center;position:fixed;right:24px;bottom:72px;width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--on);z-index:20}
+}
+@media(max-width:767px){
+ .side,.top{display:none}
+ .mtop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:10;background:var(--base);border-bottom:1px solid var(--hair);padding:8px 16px;min-height:60px}
+ .mtop .name{font-weight:600;line-height:1.3;min-width:0}.mtop .name small{display:block;font-weight:400;color:var(--ink2);font-size:13px}
+ .mtop .sp{flex:1}
+ main{padding:16px 16px 180px}
+ .grid{grid-template-columns:1fr 1fr;gap:12px}
+ .tabbar{display:flex;position:fixed;inset:auto 0 0 0;height:64px;background:var(--base);border-top:1px solid var(--hair);z-index:20}
+ .tabbar a{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--ink2)}
+ .tabbar a.on{color:var(--accent)}
+ .tabbar a.on::before{content:"";position:absolute;top:0;width:32px;height:3px;border-radius:3px;background:var(--accent)}
+ .fab{right:16px;bottom:80px}
+ .tools{bottom:150px;left:16px;transform:none}
+ .scrim{position:fixed;inset:0;background:#0006;z-index:30}
+ .drawer{display:flex;flex-direction:column;position:fixed;inset:auto 0 0 0;max-height:85vh;overflow:auto;background:var(--base);border-radius:24px 24px 0 0;padding:8px 12px 20px;z-index:40;transform:translateY(105%);visibility:hidden;transition:transform .22s ease-out,visibility .22s}
+ .open .scrim{display:block}.open .drawer{transform:none;visibility:visible}
+ .grab{width:40px;height:4px;border-radius:4px;background:var(--field);margin:4px auto 10px}
+ .drawer .item{min-height:48px;flex:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<aside class="side" aria-label="Điều hướng chính">
+ <div class="brand"><span class="logo"><i data-lucide="sprout"></i></span><span class="txt">Life Manager</span><button class="icon" id="collapse" aria-label="Thu gọn thanh bên"><i data-lucide="panel-left-close"></i></button></div>
+ <nav class="menu">
+  <a class="item on" href="#" aria-current="page" title="Trang chủ"><i data-lucide="house"></i><span class="txt">Trang chủ</span></a>
+  <a class="item" href="#" title="Lịch"><i data-lucide="calendar-days"></i><span class="txt">Lịch</span></a>
+  <a class="item" href="#" title="To-do"><i data-lucide="list-checks"></i><span class="txt">To-do</span></a>
+  <a class="item" href="#" title="Thu chi"><i data-lucide="wallet"></i><span class="txt">Thu chi</span></a>
+  <a class="item" href="#" title="Thói quen"><i data-lucide="sprout"></i><span class="txt">Thói quen</span></a>
+  <a class="item" href="#" title="Thực đơn"><i data-lucide="utensils-crossed"></i><span class="txt">Thực đơn</span></a>
+  <a class="item" href="#" title="Ghi chú"><i data-lucide="notebook-pen"></i><span class="txt">Ghi chú</span></a>
+  <div class="group"><span>Tiện ích</span></div>
+  <a class="item" href="#" title="Hóa đơn định kỳ"><i data-lucide="receipt"></i><span class="txt">Hóa đơn định kỳ</span></a>
+  <a class="item" href="#" title="Thư viện sách"><i data-lucide="book-open"></i><span class="txt">Thư viện sách</span></a>
+ </nav>
+ <div class="foot">
+  <a class="item" href="#" title="Cài đặt"><i data-lucide="settings"></i><span class="txt">Cài đặt</span></a>
+  <button class="item" data-theme-btn><i data-lucide="moon"></i><span class="txt" data-theme-label>Giao diện tối</span></button>
+  <div class="pop" id="pop" hidden><button class="item"><i data-lucide="log-out"></i><span class="txt">Đăng xuất</span></button></div>
+  <button class="acct" id="acct" aria-label="Tài khoản Minh Anh" aria-expanded="false"><span class="ava">M</span><span class="txt">Minh Anh<small>minhanh@example.vn</small></span></button>
+ </div>
+</aside>
+<div class="col">
+ <header class="top"><span class="date">Thứ Tư, 02/12/2026</span><a class="search" href="#" aria-label="Tìm kiếm"><i data-lucide="search"></i><span>Tìm kiếm...</span></a><button class="add"><i data-lucide="plus"></i>Thêm nhanh</button></header>
+ <header class="mtop"><span class="logo"><i data-lucide="sprout"></i></span><span class="name">Life Manager<small>Thứ 4, 02/12/2026</small></span><span class="sp"></span><a class="icon" href="#" aria-label="Tìm kiếm"><i data-lucide="search"></i></a><button class="icon" data-theme-btn aria-label="Đổi giao diện sáng tối"><i data-lucide="moon"></i></button><button class="icon" id="menu" aria-label="Mở menu tài khoản"><span class="ava">M</span></button></header>
+ <div class="offline" role="status"><i data-lucide="wifi-off"></i><span><b>Không có kết nối.</b> Bạn vẫn xem được, nhưng chưa lưu thay đổi.</span></div>
+ <main>
+  <div class="ph" style="height:96px">Lời chào và ảnh theo buổi (Story 7.2)</div>
+  <div class="grid"><div class="ph">Thu chi</div><div class="ph">Việc hôm nay</div><div class="ph">Học tập</div><div class="ph">Đọc &amp; Nhắc</div></div>
+  <div class="ph" style="height:260px">Nội dung trang (Story 7.3, 7.4)</div>
+ </main>
+</div>
+<nav class="tabbar" aria-label="Điều hướng chính"><a class="on" href="#" aria-current="page"><i data-lucide="house"></i>Trang chủ</a><a href="#"><i data-lucide="calendar-days"></i>Lịch</a><a href="#"><i data-lucide="list-checks"></i>To-do</a><a href="#"><i data-lucide="wallet"></i>Thu chi</a><a href="#"><i data-lucide="layout-grid"></i>Thêm</a></nav>
+<button class="fab" aria-label="Thêm nhanh"><i data-lucide="plus"></i></button>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" role="dialog" aria-label="Menu tài khoản">
+ <div class="grab"></div>
+ <div class="acct"><span class="ava">M</span><span>Minh Anh<small>minhanh@example.vn</small></span></div>
+ <a class="item" href="#"><i data-lucide="sprout"></i>Thói quen</a><a class="item" href="#"><i data-lucide="utensils-crossed"></i>Thực đơn</a><a class="item" href="#"><i data-lucide="notebook-pen"></i>Ghi chú</a>
+ <div class="group">Tiện ích</div>
+ <a class="item" href="#"><i data-lucide="receipt"></i>Hóa đơn định kỳ</a><a class="item" href="#"><i data-lucide="book-open"></i>Thư viện sách</a><a class="item" href="#"><i data-lucide="settings"></i>Cài đặt</a><button class="item"><i data-lucide="log-out"></i>Đăng xuất</button>
+</div>
+<div class="tools"><button id="off">Giả lập mất mạng</button></div>
+<script>
+lucide.createIcons();
+const $=s=>document.querySelector(s), b=document.body;
+$('#collapse').onclick=()=>{const c=b.classList.toggle('collapsed');$('#collapse').setAttribute('aria-label',c?'Mở rộng thanh bên':'Thu gọn thanh bên')};
+document.querySelectorAll('[data-theme-btn]').forEach(x=>x.onclick=()=>{if(b.classList.contains('is-off'))return;const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;const l=$('[data-theme-label]');l.textContent=n==='dark'?'Giao diện sáng':'Giao diện tối'});
+$('#acct').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#acct').setAttribute('aria-expanded',!p.hidden)};
+$('#menu').onclick=()=>b.classList.add('open');
+$('#scrim').onclick=()=>b.classList.remove('open');
+addEventListener('keydown',e=>{if(e.key==='Escape')b.classList.remove('open')});
+$('#off').onclick=()=>b.classList.toggle('is-off');
+</script>
+</body>
+</html>

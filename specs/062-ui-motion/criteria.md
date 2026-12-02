@@ -1,0 +1,7 @@
+- Thông số theo `design/motion-spec.md`; không hiệu ứng nào dài quá 250ms (so le bốn thẻ xong trong 300ms).
+- Chạy mỗi lần mở trang; không chạy lại khi tick, đổi tab điện thoại, làm mới dữ liệu.
+- Vạch mục đang chọn trượt ở thanh bên, tab bar, nền tab trang chủ; không đổi trọng lượng chữ hay kích thước.
+- Chuyển trang: vùng nội dung fade, thanh bên đứng yên.
+- Khung chờ giữ như cũ; khối lỗi, thẻ rỗng không animation.
+- prefers-reduced-motion: không còn chuyển động; không xê dịch bố cục; không cướp tiêu điểm; nội dung không kẹt mờ.
+- Ghi dung lượng JS trước và sau vào report.

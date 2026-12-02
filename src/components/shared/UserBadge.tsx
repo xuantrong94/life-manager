@@ -5,6 +5,7 @@ type Props = {
   name: string;
   subtitle?: string;
   compactOnTablet?: boolean;
+  iconOnly?: boolean;
   className?: string;
 };
 
@@ -13,37 +14,43 @@ export function UserBadge({
   name,
   subtitle,
   compactOnTablet = false,
+  iconOnly = false,
   className,
 }: Props) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3",
-        compactOnTablet && "flex-col gap-1 text-center lg:flex-row lg:gap-2.5 lg:text-left",
+        "UserBadge flex items-center gap-2.5",
+        iconOnly && "justify-center gap-0",
+        !iconOnly &&
+          compactOnTablet &&
+          "flex-col gap-1 text-center lg:flex-row lg:gap-2.5 lg:text-left",
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-card-green text-base font-semibold text-ink-primary"
+        className="grid size-9 shrink-0 place-items-center rounded-full bg-card-green text-sm font-semibold text-ink-primary"
       >
         {initialLetter(name)}
       </div>
-      <div
-        className={cn(
-          "min-w-0",
-          compactOnTablet && "max-w-full lg:flex-1",
-        )}
-      >
-        <p className="truncate text-sm font-semibold text-ink-primary lg:text-[0.9375rem]">
-          {name}
-        </p>
-        {subtitle ? (
-          <p className="truncate text-[0.8125rem] text-ink-secondary">
-            {subtitle}
+      {!iconOnly && (
+        <div
+          className={cn(
+            "sidebar-label min-w-0",
+            compactOnTablet && "max-w-full lg:flex-1",
+          )}
+        >
+          <p className="truncate text-sm font-semibold text-ink-primary lg:text-[0.9375rem]">
+            {name}
           </p>
-        ) : null}
-      </div>
+          {subtitle ? (
+            <p className="truncate text-[0.8125rem] text-ink-secondary">
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

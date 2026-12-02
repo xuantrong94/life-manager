@@ -2,7 +2,7 @@
 title: Life Manager — Epic và Story
 status: draft
 created: 2026-11-22
-updated: 2026-11-26
+updated: 2026-12-02
 inputs:
   - prds/prd-life-manager-2026-11-22/prd.md
   - architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md
@@ -85,7 +85,7 @@ inputs:
 | Yêu cầu | Story |
 |---|---|
 | NFR-1 Mobile-first | 1.5 và tiêu chí di động của mọi story giao diện |
-| NFR-2 Hiệu năng | 2.2, 6.8 |
+| NFR-2 Hiệu năng | 2.2, 6.8, 7.5 |
 | NFR-3 Bảo mật | 1.3, 1.4 |
 | NFR-4 Trợ năng | 1.5, 2.6, 6.9 |
 | NFR-5 Tiếng Việt | 1.2 |
@@ -99,26 +99,26 @@ inputs:
 | AR4 | 1.4 |
 | AR5 | 3.1, 3.2 |
 | AR6 | 1.2, 4.3 |
-| AR7 | 2.1, 2.2, 3.8, 4.9, 6.2 |
-| AR8 | 2.4, 2.7, 3.5, 4.3, 5.3 |
+| AR7 | 2.1, 2.2, 3.8, 4.9, 6.2, 7.2 |
+| AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3 |
 | AR9 | 1.5 |
-| AR10 | 1.2 |
+| AR10 | 1.2, 7.1 |
 | AR11 | 1.3, 6.11 |
 | AR12 | 1.1, 1.3 |
 | UX-DR1 | 1.5 |
-| UX-DR2 | 1.5 |
+| UX-DR2 | 1.5, 7.1 |
 | UX-DR3 | 1.5, 2.1, 2.5, 6.5 |
 | UX-DR4 | 2.1 |
 | UX-DR5 | 2.3, 2.6 |
 | UX-DR6 | 2.3, 3.3, 5.2 |
-| UX-DR7 | 1.5, 2.2, 3.4 |
+| UX-DR7 | 1.5, 2.2, 3.4, 7.3 |
 | UX-DR8 | 3.2 |
 | UX-DR9 | 2.1, 2.5, 4.8 |
-| UX-DR10 | 1.5, 3.4, 6.2 |
-| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5 |
-| UX-DR12 | 1.5, 2.6, 4.4, 6.9 |
-| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2 |
-| UX-DR14 | 1.3, 6.1 |
+| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6 |
+| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4 |
+| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5 |
+| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4 |
+| UX-DR14 | 1.3, 6.1, 7.2, 7.6 |
 
 ---
 
@@ -463,6 +463,43 @@ Là nhóm phát triển, tôi có kiểm thử tự động cho các luồng ch�
 Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã chọn. *Phủ: NFR-8, AR2, AR11.*
 - **Cho** Vercel + Neon với `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, **khi** triển khai và chạy migration, **thì** website truy cập được và đăng nhập được.
 - **Cho** Safari iOS 16+ và Chrome Android/desktop hai bản mới nhất, **khi** kiểm tay các luồng chính, **thì** đều dùng được.
+
+---
+
+## Epic 7 — Làm mới giao diện khung và trang chủ
+**Mục tiêu:** áp dụng bố cục mockup trong `specs/057-ui-shadcn-survey/design/` bằng token màu của dự án, component shadcn và animation nhẹ (`docs/tham-khao/dashboard-crm-v10-adaptation.md` mục 4). **Phụ thuộc:** Epic 6 (story 6.1–6.4). Màn hình khác chỉ đổi phần khung dùng chung.
+
+### Story 7.1 — Khung giao diện dùng chung mới *(không FR)*
+Là người dùng, tôi điều hướng bằng khung mới trên mọi trang. *Phủ: AR10, UX-DR2, UX-DR12.*
+- **Cho** desktop (≥ 1024px), **khi** xem, **thì** thanh bên 240px thu gọn được còn 72px và nhớ lựa chọn, có nhóm Tiện ích (Hóa đơn định kỳ, Thư viện sách), nút Sáng/Tối, thẻ tài khoản (tên, email, đăng xuất); thanh trên có ngày hôm nay, lối tìm kiếm và một nút "Thêm nhanh".
+- **Cho** điện thoại, **khi** xem, **thì** có thanh đầu (logo, ngày, tìm kiếm, sáng/tối, avatar mở ngăn kéo), tab bar 5 mục và nút tròn "+" không che nội dung.
+
+### Story 7.2 — Lời chào, ảnh theo buổi và bốn thẻ chỉ số *(không FR)*
+Là người dùng, tôi thấy tình hình trong ngày ngay đầu trang chủ. *Phủ: AR7, UX-DR13, UX-DR14.*
+- **Cho** trang chủ, **khi** mở, **thì** có lời chào kèm một dòng tóm tắt ngày và ảnh theo năm buổi.
+- **Cho** bốn thẻ nền pastel (Thu chi tháng, Việc hôm nay, Học tập, Đọc sách & Nhắc), **khi** có dữ liệu, **thì** hiện số, thanh tiến độ và dòng phụ; thẻ "Việc hôm nay" ghi số việc còn lại; thẻ "Đọc sách & Nhắc" ghi số trang kỳ này và số hóa đơn quá hạn hoặc đến hạn trong 7 ngày; chạm thẻ mở khu vực tương ứng.
+- **Cho** thẻ chưa có dữ liệu, **khi** đã tải xong, **thì** thẻ ẩn; cả bốn thẻ rỗng thì ẩn hàng thẻ; thẻ lỗi vẫn hiện khung lỗi. Thẻ Thực đơn cũ giữ đến Story 7.4.
+
+### Story 7.3 — Biểu đồ thu chi và đồng hồ ngân sách *(không FR)*
+Là người dùng, tôi thấy nhịp chi tiêu so với ngân sách. *Phủ: AR8, UX-DR7, UX-DR10.*
+- **Cho** khối biểu đồ, **khi** chọn Tuần này hoặc Tháng này, **thì** vẽ tổng chi cộng dồn theo ngày cùng đường hạn mức (tuần: hạn mức tháng chia theo số ngày).
+- **Cho** tháng chưa đặt ngân sách, **khi** xem, **thì** đồng hồ hiện lời mời đặt ngân sách kèm liên kết, biểu đồ vẫn vẽ chi tiêu và không có đường hạn mức.
+
+### Story 7.4 — Lịch, To-do, Thực đơn tối và tab trên điện thoại *(không FR)*
+Là người dùng, tôi xử lý việc trong ngày ở trang chủ. *Phủ: UX-DR11, UX-DR13.*
+- **Cho** điện thoại, **khi** xem, **thì** dưới bốn thẻ có tab "Hôm nay | Thu chi | Lịch tháng".
+- **Cho** lịch tháng, **khi** xem, **thì** ngày ngoài tháng được làm nhạt.
+- **Cho** thẻ Thực đơn tối, **khi** có dữ liệu, **thì** hiện món, tiến độ đi chợ và Phòng; thẻ Ghi chú ghim ẩn đến khi có tính năng Ghi chú (Story 5.5).
+
+### Story 7.5 — Animation và phản hồi vi mô *(không FR)*
+Là người dùng, tôi thấy giao diện chuyển trạng thái mượt mà không bị làm phiền. *Phủ: NFR-2, UX-DR12.*
+- **Cho** trang chủ và thanh bên, **khi** tải hoặc chuyển mục, **thì** nội dung hiện dần (≤ 250ms), vạch mục đang chọn trượt, biểu đồ vẽ một lần; rê chuột không làm xê dịch bố cục.
+- **Cho** người chọn giảm chuyển động, **khi** xem, **thì** tắt toàn bộ animation.
+
+### Story 7.6 — Hướng dẫn sử dụng cho người mới *(không FR)*
+Là người dùng mới, tôi thấy cách dùng app ngay ở trang chủ. *Phủ: UX-DR10, UX-DR14.*
+- **Cho** người chưa từng tạo dữ liệu nào (Ví, Danh mục tạo sẵn không tính), **khi** mở trang chủ, **thì** thấy hướng dẫn gồm bắt đầu nhanh và từng khu vực đã có; không viết tính năng chưa có.
+- Nút mở hướng dẫn dạng popup thuộc task khác, người dùng bổ sung sau.
 
 ---
 

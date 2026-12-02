@@ -5,6 +5,7 @@ import {
   DEFAULT_TIMEZONE,
   formatLongDate,
   formatMonthYear,
+  formatShellDate,
   formatWeekdayShort,
   formatWeekRange,
   isoWeekday,
@@ -117,5 +118,16 @@ describe("addMonths, formatMonthYear và formatWeekRange (Story 2.6)", () => {
     expect(formatWeekRange("2027-01-01")).toBe(
       "28 tháng 12, 2026 – 3 tháng 1, 2027",
     );
+  });
+});
+
+describe("formatShellDate", () => {
+  it("định dạng dài cho desktop và ngắn cho điện thoại", () => {
+    expect(formatShellDate("2026-12-02", "long")).toBe("Thứ Tư, 02/12/2026");
+    expect(formatShellDate("2026-12-02", "short")).toBe("Thứ 4, 02/12/2026");
+    expect(formatShellDate("2026-11-30", "short")).toBe("Thứ 2, 30/11/2026");
+    expect(formatShellDate("2026-12-05", "short")).toBe("Thứ 7, 05/12/2026");
+    expect(formatShellDate("2026-12-06", "long")).toBe("Chủ nhật, 06/12/2026");
+    expect(formatShellDate("2026-12-06", "short")).toBe("Chủ nhật, 06/12/2026");
   });
 });

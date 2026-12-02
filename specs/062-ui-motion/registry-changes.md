@@ -1,0 +1,10 @@
+~ cmp:SideNav
+~ cmp:TabBar
+~ cmp:DashboardViews
+~ cmp:AppShell
+~ cmp:SummaryCards
+~ cmp:SpendChart
+~ cmp:BudgetGauge
++ cmp:MotionProvider
++ cmp:SlidingIndicator
++ cmp:StaggerItem

@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   budgetStatus,
   buildFinanceHref,
+  buildSpendSeries,
   canArchiveWallet,
   CATEGORY_COLORS,
   CATEGORY_ICONS,
   categoryMatchesKind,
+  countDueBills,
   DEFAULT_CATEGORIES,
   describeBill,
   describeBillPayment,
@@ -1433,5 +1435,74 @@ describe("Hóa đơn trên Lịch và To-do (Story 3.8)", () => {
       "Nước",
       "Đã trả",
     ]);
+  });
+
+  it("countDueBills đếm hóa đơn quá hạn và đến hạn trong cửa sổ ngày (mặc định 7 ngày)", () => {
+    const bills = [
+      { nextDue: "2026-11-28" }, // quá hạn
+      { nextDue: "2026-12-02" }, // hôm nay
+      { nextDue: "2026-12-09" }, // đúng +7 ngày
+      { nextDue: "2026-12-10" }, // +8 ngày (ngoài cửa sổ)
+    ];
+    expect(countDueBills([], "2026-12-02")).toBe(0);
+    expect(countDueBills(bills, "2026-12-02")).toBe(3);
+    expect(countDueBills(bills, "2026-12-02", 0)).toBe(2);
+    expect(countDueBills(bills, "2026-12-02", 10)).toBe(4);
+  });
+
+  it("buildSpendSeries tính cộng dồn tuần vắt hai tháng, tháng 28–31 ngày, vượt hạn mức và không ngân sách", () => {
+    // Tuần vắt từ tháng 11 sang tháng 12 (2026-12-02 là Thứ Tư; T2 = 2026-11-30)
+    const week = buildSpendSeries(
+      [
+        { date: "2026-11-30", totalVnd: 500_000 },
+        { date: "2026-12-01", totalVnd: 700_000 },
+        { date: "2026-12-02", totalVnd: 600_000 },
+        { date: "2026-12-03", totalVnd: 999_999 }, // ngày tương lai phải bỏ qua
+      ],
+      "2026-12-02",
+      "week",
+      10_000_000,
+    );
+    expect(week.points).toHaveLength(7);
+    expect(week.points[0]).toMatchObject({
+      date: "2026-11-30",
+      label: "T2",
+      cumulativeVnd: 500_000,
+    });
+    expect(week.points[2]).toMatchObject({
+      date: "2026-12-02",
+      label: "T4",
+      cumulativeVnd: 1_800_000,
+    });
+    expect(week.points[3].cumulativeVnd).toBeNull();
+    expect(week.totalVnd).toBe(1_800_000);
+    // 10_000_000 * 7 / 31 = 2_258_064.516 -> 2_258_065
+    expect(week.limitVnd).toBe(2_258_065);
+    expect(week.overLimit).toBe(false);
+    expect(week.hasExpense).toBe(true);
+
+    // Tháng 2 năm thường (28 ngày) & năm nhuận (29 ngày)
+    const feb28 = buildSpendSeries([], "2026-02-10", "month", 2_800_000);
+    expect(feb28.points).toHaveLength(28);
+    expect(feb28.hasExpense).toBe(false);
+    const feb29Week = buildSpendSeries(
+      [{ date: "2024-02-26", totalVnd: 1_000_000 }],
+      "2024-02-29",
+      "week",
+      2_900_000,
+    );
+    expect(feb29Week.limitVnd).toBe(700_000);
+    expect(feb29Week.overLimit).toBe(true);
+
+    // Không đặt ngân sách
+    const noBudget = buildSpendSeries(
+      [{ date: "2026-12-02", totalVnd: 300_000 }],
+      "2026-12-02",
+      "month",
+      null,
+    );
+    expect(noBudget.limitVnd).toBeNull();
+    expect(noBudget.overLimit).toBe(false);
+    expect(noBudget.points).toHaveLength(31);
   });
 });

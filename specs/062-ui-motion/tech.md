@@ -1,0 +1,8 @@
+- Cài `framer-motion`.
+- `cmp:MotionProvider` (`src/components/shared/MotionProvider.tsx`): `LazyMotion` và `MotionConfig reducedMotion="user"`.
+- `cmp:SlidingIndicator` (`src/components/shared/SlidingIndicator.tsx`): vạch/nền dùng `layoutId` cho SideNav, TabBar, DashboardViews.
+- `cmp:StaggerItem` (`src/components/shared/StaggerItem.tsx`): lệch 35ms cho bốn thẻ.
+- Fade nội dung 180ms và fade chuyển trang 150ms bằng CSS trong `globals.css`, bọc trong `@media (prefers-reduced-motion: no-preference)`.
+- Biểu đồ: `isAnimationActive` 250ms cho lần vẽ đầu; cung đồng hồ bằng CSS.
+- Rê chuột đổi viền `hairline → field` 150ms; chạm `active:opacity-90`.
+- Cập nhật `DESIGN.md` (mục chuyển động), `EXPERIENCE.md`, `design-system/life-manager/MASTER.md`.

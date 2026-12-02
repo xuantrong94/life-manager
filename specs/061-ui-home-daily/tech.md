@@ -1,0 +1,8 @@
+- Cài shadcn `checkbox` (`src/components/ui/checkbox.tsx`); `Tabs` đã có.
+- `cmp:CalendarMonthBlock`: dùng `cell.inMonth`; Sự kiện chấm tròn, Hóa đơn chấm vuông, chú giải theo.
+- `fn:todoMetaParts` (`src/features/todo/logic.ts`): trả danh sách nhãn; `formatTodoMeta` dùng lại; "Cả ngày" khi không có gì.
+- `cmp:TodoTodayBlock`: nhãn bên phải; dòng hóa đơn có biểu tượng, nhãn, mở `/finance?tab=bills`.
+- `cmp:DinnerCard` (`src/features/dashboard/components/DinnerCard.tsx`) dùng `getSummary` Thực đơn; trả null khi rỗng; bỏ thẻ Thực đơn khỏi `SummaryCards`.
+- `cmp:DashboardViews`: tab dưới 768px (Hôm nay, Thu chi, Lịch tháng), mặc định Hôm nay; Thu chi gồm đồng hồ rồi biểu đồ của 7.3; ẩn tab khi hàng đó trống.
+- ≥ 1024px: lịch 7 phần, To-do và Thực đơn 5 phần; 768–1023px một cột To-do, Thực đơn, Lịch.
+- Cập nhật `EXPERIENCE.md`, `DESIGN.md` (tab trang chủ, thứ tự khối, chấm lịch). Đọc `node_modules/next/dist/docs/` trước khi code.

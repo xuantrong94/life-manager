@@ -6,23 +6,51 @@ import {
   listActiveCategories,
   listActiveWallets,
 } from "@/features/finance/queries";
+import { readingLibraryHref } from "@/features/habits/logic";
+import { listHabits } from "@/features/habits/queries";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { requireUser } from "@/lib/auth";
+import { cn } from "@/lib/cn";
+import { formatShellDate, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { MobileHeader } from "./MobileHeader";
+import { MotionProvider } from "./MotionProvider";
 import { OfflineBanner } from "./OfflineBanner";
 import { QuickAddButton } from "./QuickAddButton";
 import { SideNav } from "./SideNav";
-import { SkeletonRow } from "./Skeleton";
 import { TabBar } from "./TabBar";
-import { UserBadge } from "./UserBadge";
 
-async function SideNavUser() {
+async function SideNavSlot() {
   const user = await requireUser();
+  const habits = await listHabits(user.id);
   return (
-    <UserBadge
-      name={user.name}
-      compactOnTablet
-      className="px-1.5 py-1 lg:px-2"
+    <SideNav
+      user={{ name: user.name, email: user.email }}
+      readingHref={readingLibraryHref(habits)}
     />
+  );
+}
+
+async function MobileHeaderSlot() {
+  const user = await requireUser();
+  const habits = await listHabits(user.id);
+  const today = toLocalDate(new Date());
+  return (
+    <MobileHeader
+      user={{ name: user.name, email: user.email }}
+      dateLabel={formatShellDate(today, "short")}
+      readingHref={readingLibraryHref(habits)}
+    />
+  );
+}
+
+async function DesktopDate() {
+  await requireUser();
+  const today = toLocalDate(new Date());
+  return (
+    <span className="font-medium text-ink-primary tabular-nums">
+      {formatShellDate(today, "long")}
+    </span>
   );
 }
 
@@ -43,52 +71,81 @@ async function QuickAddSlot({ variant }: { variant: "fab" | "bar" }) {
 }
 
 /**
- * Khung trang (site): link bỏ qua, điều hướng (tab bar / thanh bên), thanh trên (desktop),
- * banner mất mạng, nút thêm nhanh và vùng nội dung. Nội dung có padding dưới đủ chỗ cho
- * tab bar + nút "+" nên không bị che.
+ * Khung trang (site): link bỏ qua, thanh bên thu gọn (desktop/tablet), thanh trên (desktop/tablet),
+ * thanh đầu + ngăn kéo tài khoản + tab bar (điện thoại), banner mất mạng, nút thêm nhanh và vùng nội dung.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-1 md:flex-row">
+    <MotionProvider>
+      <div className="AppShell flex min-h-dvh flex-1 md:flex-row">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:border-2 focus:border-accent focus:bg-surface-base focus:px-3 focus:py-1.5 focus:text-[0.8125rem] focus:font-semibold focus:text-accent"
       >
         {t("nav.skipToContent")}
       </a>
-      <SideNav
-        userSlot={
-          <Suspense fallback={<SkeletonRow />}>
-            <SideNavUser />
-          </Suspense>
-        }
-      />
+
+      <Suspense fallback={<SideNav />}>
+        <SideNavSlot />
+      </Suspense>
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="hidden items-center gap-3 border-b border-hairline px-6 py-4 lg:flex">
+        <header className="hidden h-16 shrink-0 items-center gap-3 border-b border-hairline bg-surface-base px-6 md:flex lg:px-8">
+          <Suspense
+            fallback={
+              <span
+                aria-hidden="true"
+                className="inline-block h-5 w-40 rounded bg-surface-subtle"
+              />
+            }
+          >
+            <DesktopDate />
+          </Suspense>
+
           <Link
             href="/search"
-            className="flex h-11 max-w-md flex-1 items-center gap-2.5 rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] whitespace-nowrap text-ink-secondary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            aria-label={t("nav.search")}
+            className={cn(
+              "ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-field bg-surface-subtle text-ink-secondary hover:bg-card-green/40 lg:w-[260px] lg:justify-start lg:gap-2 lg:px-3.5 lg:text-[0.9375rem]",
+              FOCUS_RING_OFFSET,
+            )}
           >
-            <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            {t("nav.search")}
+            <Search
+              aria-hidden="true"
+              className="size-5 shrink-0"
+              strokeWidth={1.75}
+            />
+            <span className="hidden truncate lg:inline">
+              {t("nav.searchPlaceholder")}
+            </span>
           </Link>
+
           <Suspense fallback={<QuickAddButton variant="bar" />}>
             <QuickAddSlot variant="bar" />
           </Suspense>
         </header>
+
+        <Suspense fallback={<MobileHeader />}>
+          <MobileHeaderSlot />
+        </Suspense>
+
         <OfflineBanner />
+
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-4 pt-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-28 lg:pb-10"
+          className="flex-1 px-4 pt-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-28 lg:px-8 lg:pb-10"
         >
           {children}
         </main>
       </div>
+
       <TabBar />
-      <Suspense fallback={<QuickAddButton variant="fab" />}>
-        <QuickAddSlot variant="fab" />
-      </Suspense>
-    </div>
+
+        <Suspense fallback={<QuickAddButton variant="fab" />}>
+          <QuickAddSlot variant="fab" />
+        </Suspense>
+      </div>
+    </MotionProvider>
   );
 }

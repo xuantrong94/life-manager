@@ -1,0 +1,12 @@
+- [ ] Cài shadcn sidebar và phụ thuộc; token --sidebar-* trỏ token dự án; không còn gói `cn` thừa
+- [ ] SideNav: 240/72px, tooltip, nhóm Tiện ích, Cài đặt, tài khoản có email, Đăng xuất
+- [ ] Lưu trạng thái thu gọn bằng cookie, không nhấp nháy
+- [ ] ThemeToggle và applyDomTheme dùng chung với ThemePicker
+- [ ] Thanh trên desktop/tablet và formatShellDate (Vitest)
+- [ ] MobileHeader và AccountDrawer (Esc, trả tiêu điểm)
+- [ ] readingLibraryHref (Vitest); test:db xác nhận chỉ đọc thói quen của người đăng nhập
+- [ ] Chuỗi vi.ts; class gốc component; forced-colors; vùng chạm 44px; chữ 200%
+- [ ] Kiểm từng trang (site): không che nội dung, banner mất mạng, link bỏ qua
+- [ ] Cập nhật DESIGN.md, EXPERIENCE.md, MASTER.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

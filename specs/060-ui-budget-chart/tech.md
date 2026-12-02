@@ -1,0 +1,7 @@
+- Cài shadcn `chart` (`src/components/ui/chart.tsx`) và `recharts`.
+- `fn:listDailyExpenses` (`src/features/finance/queries.ts`): tổng chi theo ngày trong khoảng, lọc `user_id`, kèm cờ đã từng có giao dịch.
+- `fn:buildSpendSeries` (`src/features/finance/logic.ts`): hàm thuần, chuỗi cộng dồn tuần/tháng, ngày chưa tới không có điểm, hạn mức tuần = hạn mức tháng ÷ số ngày tháng hiện tại × 7.
+- `cmp:BudgetRowSection` (máy chủ), `cmp:SpendChart` (client, tải lười), `cmp:BudgetGauge` (`src/features/dashboard/components/`), mỗi khối bọc `Suspense` và `DashboardBlockBoundary`.
+- Đặt ngay dưới hàng thẻ: desktop `8/4`, dưới 1024px một cột. Link "Đặt ngân sách" mở tab ngân sách của `/finance`.
+- Chuỗi ở `vi.ts`; token màu; class gốc component.
+- Trước khi code Next.js, đọc `node_modules/next/dist/docs/` (tải lười trong App Router).

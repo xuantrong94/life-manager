@@ -457,3 +457,11 @@ export function groupHabitItems(items: readonly HabitItem[]): {
     done: sorted.filter((item) => item.status === "done"),
   };
 }
+
+/** Đường dẫn Thư viện sách: thói quen mẫu Đọc sách đầu tiên của người dùng, chưa có thì về `/habits`. */
+export function readingLibraryHref(
+  habits: readonly Pick<HabitRow, "id" | "preset">[],
+): string {
+  const reading = habits.find((h) => h.preset === "reading");
+  return reading ? `/habits/${reading.id}` : "/habits";
+}

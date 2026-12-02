@@ -130,16 +130,15 @@ Người dùng có thể đổi tên hiển thị, múi giờ (mặc định Asi
 Hiển thị lời chào theo giờ trong ngày kèm tên người dùng ("Chào buổi sáng, Lan" — 5 mốc giờ: 5–11 sáng, 11–14 trưa, 14–18 chiều, 18–22 tối, còn lại khuya, theo múi giờ người dùng) và ngày đầy đủ bằng tiếng Việt ("Chủ nhật, 22 tháng 11, 2026"). Khung trang chủ hỗ trợ 3 cỡ màn (điện thoại xếp dọc, tablet 2 cột, desktop Lịch trái + To-do phải) cùng khung chờ và khối lỗi độc lập có "Thử lại" cho từng khối.
 
 #### FR-5: Thẻ tổng quan
-Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:
-- Thu chi: tổng chi / Ngân sách tháng + thanh tiến độ; thu nhập tháng.
-- Thói quen: giờ Học tập tuần này / mục tiêu; số sách đã đọc / mục tiêu năm *(dòng Sách bổ sung bằng task phụ sau Story 4.6)*.
-- Thực đơn: các món bữa tối hôm nay; số món đi chợ đã mua / tổng *(ưu tiên Phòng nếu đang tham gia, không thì Riêng tư)*.
-- Ghi chú: số ghi chú; số Câu nói hay yêu thích *(bổ sung bằng task phụ sau Story 5.4–5.6)*.
+Hàng 4 thẻ chỉ số pastel ở đầu Dashboard (cùng thẻ Thực đơn cũ đặt dưới cho đến Story 7.4):
+- **Thu chi tháng này** (`card-green`): tổng chi tháng hiện tại + thanh tiến độ và dòng "Còn X" / "Vượt X" (chưa đặt ngân sách thì hiện "Chi tháng này", không thanh); chạm mở `/finance`.
+- **Việc hôm nay** (`card-blue`): số việc đã xong / tổng (gồm cả hóa đơn gộp) + thanh tiến độ và dòng "Còn n việc"; chạm mở `/todo`.
+- **Học tập** (`card-purple`): tiến độ kỳ hiện tại của thói quen mẫu Học tập đầu tiên + thanh tiến độ; chạm mở `/habits/<id>`.
+- **Đọc sách & Nhắc** (`card-orange`): tiến độ kỳ hiện tại của thói quen mẫu Đọc sách đầu tiên và số hóa đơn quá hạn hoặc đến hạn trong 7 ngày; chỉ có hóa đơn thì chạm mở `/finance?tab=bills`, có thói quen Đọc sách thì mở `/habits/<id>`.
 
 **Hệ quả:**
 - Chạm Thẻ mở Khu vực tương ứng.
-- Chưa có dữ liệu → hiện trạng thái rỗng ("Chưa có dữ liệu" kèm liên kết chữ gọn mở Khu vực) thay vì số 0 gây hiểu nhầm.
-- **Thu hẹp tạm thời (2026-12-02, feat-0057):** hiện hiển thị 3 thẻ Thu chi, Thói quen (Học tập), Thực đơn; thẻ Ghi chú và dòng Sách trong thẻ Thói quen sẽ được bổ sung bằng task phụ ngay khi hoàn thành các story tương ứng.
+- **Ẩn thẻ rỗng (cập nhật 2026-12-02, feat-0061):** trong 4 thẻ chỉ số, thẻ chưa có dữ liệu được ẩn sau khi tải xong; nếu cả 4 thẻ đều rỗng thì ẩn cả hàng thẻ (hướng dẫn người mới làm ở Story 7.6). Thẻ lỗi hiển thị khung lỗi kèm nút "Thử lại" riêng. Thẻ Thực đơn cũ giữ nguyên hành vi cho đến Story 7.4.
 
 #### FR-6: Khối To-do hôm nay trên Dashboard
 Hiển thị tối đa 8 Việc của hôm nay (kể cả Việc gộp), tiến độ "x/y việc đã xong" kèm thanh tiến độ `role="progressbar"`, cho phép tick lạc quan ngay tại Dashboard (≤ 100ms), phần còn lại liên kết "Xem tất cả" sang `/todo`; khi rỗng mời thêm Việc đầu tiên.

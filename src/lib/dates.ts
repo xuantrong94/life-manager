@@ -71,6 +71,31 @@ export function formatWeekdayDayMonth(date: string): string {
   return formatWeekdayShort(date).slice(0, -"/yyyy".length);
 }
 
+const SHORT_WEEKDAYS: Record<number, string> = {
+  1: "Thứ 2",
+  2: "Thứ 3",
+  3: "Thứ 4",
+  4: "Thứ 5",
+  5: "Thứ 6",
+  6: "Thứ 7",
+  7: "Chủ nhật",
+};
+
+/**
+ * Định dạng ngày trên khung ứng dụng:
+ * - `"long"` (desktop/tablet): `"Thứ Tư, 02/12/2026"`
+ * - `"short"` (điện thoại): `"Thứ 4, 02/12/2026"`
+ */
+export function formatShellDate(
+  date: string,
+  style: "long" | "short" = "long",
+): string {
+  if (style === "long") return formatWeekdayShort(date);
+  const [y, m, d] = date.split("-");
+  const weekday = SHORT_WEEKDAYS[isoWeekday(date)] ?? "Chủ nhật";
+  return `${weekday}, ${d}/${m}/${y}`;
+}
+
 /** Thứ ISO trong tuần của `date` (YYYY-MM-DD) tính theo lịch dương: 1 = Thứ Hai .. 7 = Chủ nhật (độc lập múi giờ máy). */
 export function isoWeekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);

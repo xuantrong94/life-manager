@@ -1,0 +1,7 @@
+- `fn:hasAnyUserData` (`src/features/dashboard/queries.ts`): `exists` trên Việc, Sự kiện, Giao dịch, Ngân sách, Hóa đơn, Mục tiêu tiết kiệm, Thói quen, Thực đơn, Công thức của người dùng, và `getMyRoom`; gồm cả mục xóa mềm (AD-1).
+- `cmp:UserGuide` (`src/features/dashboard/components/UserGuide.tsx`): không nhận dữ liệu của trang chủ, nhúng được vào popup sau này.
+- `cmp:Card`: biến thể thẻ bước (ô biểu tượng 48px bo 12px, biểu tượng 26px, mô tả, dòng "… ›"); cả thẻ là liên kết; không dùng `Button`.
+- Cài shadcn `accordion` (`src/components/ui/accordion.tsx`): một mục mở, mở sẵn mục đầu; ô biểu tượng 40px nền pastel.
+- Trang chủ: người mới thì hiện `DashboardGreeting` và `UserGuide`, bỏ các khối dưới.
+- Đường dẫn: `/todo`, `/finance?tab=budgets`, `/habits`. Toàn bộ chữ theo `design/content.md`, đặt ở `vi.ts`.
+- Cập nhật `EXPERIENCE.md` (trạng thái người mới). Đọc `node_modules/next/dist/docs/` trước khi code.

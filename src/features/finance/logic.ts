@@ -1,6 +1,6 @@
 import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
 import { CARD_COLORS, type CardColor } from "@/lib/card-colors";
-import { addDays, DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
+import { addDays, DEFAULT_TIMEZONE, startOfWeek, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
 
@@ -508,6 +508,101 @@ export type BillRow = {
   note: string | null;
   createdAt: Date;
 };
+
+/** Đếm số hóa đơn quá hạn hoặc đến hạn trong `days` ngày tới (mặc định 7 ngày, gồm cả `today`). */
+export function countDueBills(
+  bills: readonly Pick<BillRow, "nextDue">[],
+  today: string,
+  days = 7,
+): number {
+  const safeDays = Math.max(0, Math.floor(days));
+  const limit = addDays(today, safeDays);
+  let count = 0;
+  for (const bill of bills) {
+    if (bill.nextDue <= limit) count += 1;
+  }
+  return count;
+}
+
+export type SpendPeriod = "week" | "month";
+
+export type SpendPoint = {
+  date: string;
+  label: string;
+  dailyVnd: number;
+  cumulativeVnd: number | null;
+};
+
+export type SpendSeries = {
+  period: SpendPeriod;
+  points: SpendPoint[];
+  totalVnd: number;
+  limitVnd: number | null;
+  overLimit: boolean;
+  hasExpense: boolean;
+};
+
+const WEEKDAY_LABELS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"] as const;
+
+/**
+ * Dựng chuỗi tổng chi cộng dồn cho biểu đồ Tuần này / Tháng này so với hạn mức (AD-3, AD-4, AD-6):
+ * - Tuần bắt đầu thứ Hai (kể cả ngày thuộc tháng trước); hạn mức tuần = hạn mức tháng ÷ số ngày tháng hiện tại × 7 (làm tròn đến đồng).
+ * - Ngày chưa tới (`date > today`) có `cumulativeVnd: null` để không vẽ điểm.
+ */
+export function buildSpendSeries(
+  dailyExpenses: readonly { date: string; totalVnd: number }[],
+  today: string,
+  period: SpendPeriod,
+  monthlyBudgetVnd: number | null,
+): SpendSeries {
+  const byDate = new Map<string, number>();
+  for (const row of dailyExpenses) {
+    byDate.set(row.date, (byDate.get(row.date) ?? 0) + Math.trunc(row.totalVnd));
+  }
+
+  const month = today.slice(0, 7);
+  const { from: monthFrom, to: monthTo } = monthRange(month);
+  const daysInMonth = Number(monthTo.slice(8, 10));
+
+  const dates: { date: string; label: string }[] = [];
+  if (period === "week") {
+    const weekStart = startOfWeek(today);
+    for (let i = 0; i < 7; i += 1) {
+      dates.push({ date: addDays(weekStart, i), label: WEEKDAY_LABELS[i] });
+    }
+  } else {
+    for (let i = 0; i < daysInMonth; i += 1) {
+      dates.push({ date: addDays(monthFrom, i), label: String(i + 1) });
+    }
+  }
+
+  let running = 0;
+  const points: SpendPoint[] = dates.map(({ date, label }) => {
+    const dailyVnd = byDate.get(date) ?? 0;
+    if (date > today) {
+      return { date, label, dailyVnd: 0, cumulativeVnd: null };
+    }
+    running += dailyVnd;
+    return { date, label, dailyVnd, cumulativeVnd: running };
+  });
+
+  let limitVnd: number | null = null;
+  if (monthlyBudgetVnd !== null && monthlyBudgetVnd > 0) {
+    limitVnd =
+      period === "week"
+        ? Math.round((monthlyBudgetVnd * 7) / daysInMonth)
+        : Math.trunc(monthlyBudgetVnd);
+  }
+
+  return {
+    period,
+    points,
+    totalVnd: running,
+    limitVnd,
+    overLimit: limitVnd !== null && running > limitVnd,
+    hasExpense: running > 0,
+  };
+}
 
 const MAX_BILL_DATE = "2100-12-31";
 const MIN_BILL_DATE = "2000-01-01";

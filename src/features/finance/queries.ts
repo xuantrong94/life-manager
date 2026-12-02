@@ -1033,4 +1033,60 @@ export async function getSummary(
   };
 }
 
+export type DailyExpenseRow = {
+  date: string;
+  totalVnd: number;
+};
+
+export type DailyExpensesResult = {
+  days: DailyExpenseRow[];
+  hasAnyTransaction: boolean;
+};
+
+/**
+ * Tổng chi theo ngày trong khoảng `from..to` (mọi Ví, chỉ giao dịch `expense`, lọc `user_id`, không giới hạn 500 dòng),
+ * kèm cờ `hasAnyTransaction` cho biết người dùng đã từng có giao dịch chưa xóa nào chưa (AD-1).
+ */
+export async function listDailyExpenses(
+  userId: string,
+  range: { from: string; to: string },
+): Promise<DailyExpensesResult> {
+  const [days, anyRows] = await Promise.all([
+    db
+      .select({
+        date: finTransactions.date,
+        totalVnd: sql<number>`coalesce(sum(${finTransactions.amountVnd}), 0)`.mapWith(
+          Number,
+        ),
+      })
+      .from(finTransactions)
+      .where(
+        and(
+          ownedBy(finTransactions, userId),
+          isNull(finTransactions.deletedAt),
+          eq(finTransactions.kind, "expense"),
+          gte(finTransactions.date, range.from),
+          lte(finTransactions.date, range.to),
+        ),
+      )
+      .groupBy(finTransactions.date)
+      .orderBy(asc(finTransactions.date)),
+    db
+      .select({ id: finTransactions.id })
+      .from(finTransactions)
+      .where(
+        and(
+          ownedBy(finTransactions, userId),
+          isNull(finTransactions.deletedAt),
+        ),
+      )
+      .limit(1),
+  ]);
+
+  return {
+    days: days.map((row) => ({ date: row.date, totalVnd: row.totalVnd })),
+    hasAnyTransaction: anyRows.length > 0,
+  };
+}
+
 

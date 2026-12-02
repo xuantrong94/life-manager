@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><title>Mockup bug thanh bên — trước và sau</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--base:#fff;--sub:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--hair:#eae8e4;--accent:#3f7d58;--cg:#e7f2ea}
+[data-theme=dark]{--base:#1b1b1a;--sub:#242423;--ink:#f1efeb;--ink2:#a8a39b;--hair:#34332f;--accent:#7cc096;--cg:#1f2e25}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);display:flex;gap:48px;padding:16px;font-size:15px}
+h2{font-size:14px;margin-bottom:8px}.side{width:240px;height:560px;background:var(--sub);border:1px solid var(--hair);display:flex;flex-direction:column}
+.content{flex:1;overflow:auto;padding:12px 10px 0}.content::-webkit-scrollbar{height:12px;width:12px}.content::-webkit-scrollbar-thumb{background:#c1c1c1;border-radius:9px;border:2px solid var(--sub)}
+.item{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;margin-bottom:4px;white-space:nowrap}
+.item i{width:18px;height:18px;border:1.75px solid var(--ink2);border-radius:5px}.on{background:var(--cg)}.on i{border-color:var(--accent)}
+.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:9px;background:var(--accent)}
+.sep{height:1px;flex:none;background:var(--hair);margin:8px}
+.before .item{border-radius:999px}.before .sep{width:100%}
+.after .item{border-radius:var(--r,8px)}.after .sep{width:auto}
+.foot{border-top:1px solid var(--hair);padding:10px}
+.collapsed{width:72px}.collapsed .content{overflow:hidden}.collapsed .item{justify-content:center;padding:0;width:44px;margin-inline:auto}.collapsed span,.collapsed small{display:none}
+small{display:block;font-weight:600;color:var(--ink2);padding:4px 12px;font-size:13px}
+</style></head><body></body>
+<script>
+const items=['Trang chủ','Lịch','To-do','Thu chi','Thói quen','Thực đơn','Ghi chú'];
+const side=(cls)=>`<div class="side ${cls}"><div class="content">${items.map((t,i)=>`<div class="item ${i?'':'on'}"><i></i><span>${t}</span></div>`).join('')}<div class="sep"></div><small>TIỆN ÍCH</small><div class="item"><i></i><span>Hóa đơn định kỳ</span></div><div class="item"><i></i><span>Thư viện sách</span></div></div><div class="foot"><div class="item"><i></i><span>Cài đặt</span></div><div class="item"><i></i><span>Giao diện tối</span></div></div></div>`;
+document.body.innerHTML=`<section><h2>Hiện tại (lỗi)</h2>${side('before')}</section><section><h2>Sau khi sửa</h2>${side('after')}</section><section><h2>Sau, thu gọn</h2>${side('after collapsed')}</section>`;
+const q=new URLSearchParams(location.search);if(q.get('t'))document.documentElement.dataset.theme=q.get('t');
+</script></html>

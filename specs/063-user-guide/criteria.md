@@ -1,0 +1,7 @@
+- Người chưa từng tạo gì (Ví, danh mục tạo sẵn không tính) và không ở Phòng nào: trang chủ gồm lời chào và hướng dẫn.
+- Có bất kỳ mục nào, kể cả đã xóa mềm, hoặc kiểm tra lỗi: trang chủ thường.
+- Ba thẻ bước là liên kết, không có nút CTA; biểu tượng 26px trong ô bo góc 48px.
+- Accordion sáu khu vực, mở sẵn "Trang chủ" (không có liên kết tự trỏ), các mục khác có "Mở <khu vực> ›"; biểu tượng 22px trong ô 40px.
+- Chữ đúng `design/content.md`; sáng/tối; bàn phím; vùng chạm 44px; chữ 200% không vỡ.
+- Điện thoại một cột; desktop ba bước một hàng.
+- Chỉ xét dữ liệu của người đăng nhập.

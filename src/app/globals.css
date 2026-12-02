@@ -29,6 +29,20 @@
   --ink-pink: #b5416f;
   --ink-orange: #b8611f;
   --ink-yellow: #8a6d12;
+  --border: var(--border-hairline);
+  --sidebar: var(--surface-subtle);
+  --sidebar-foreground: var(--ink-primary);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--on-accent);
+  --sidebar-accent: var(--card-green);
+  --sidebar-accent-foreground: var(--ink-primary);
+  --sidebar-border: var(--border-hairline);
+  --sidebar-ring: var(--accent);
+  --chart-1: var(--ink-green);
+  --chart-2: var(--ink-blue);
+  --chart-3: var(--ink-purple);
+  --chart-4: var(--ink-orange);
+  --chart-5: var(--danger);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -134,6 +148,20 @@
   --color-ink-pink: var(--ink-pink);
   --color-ink-orange: var(--ink-orange);
   --color-ink-yellow: var(--ink-yellow);
+  --color-border: var(--border);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --font-sans: var(--font-be-vietnam-pro);
 
   /* Bo góc theo DESIGN.md (tên riêng để không đổi rounded-* mặc định của Tailwind). */
@@ -187,6 +215,38 @@ body {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes lm-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes lm-gauge-draw {
+    from {
+      stroke-dashoffset: var(--gauge-len, 100);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .motion-fade-in {
+    animation: lm-fade-in 180ms ease-out both;
+  }
+
+  .motion-route-fade {
+    animation: lm-fade-in 150ms ease-out both;
+  }
+
+  .motion-gauge-arc {
+    animation: lm-gauge-draw 250ms ease-out both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -194,5 +254,23 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Chống nhấp nháy độ rộng thanh bên trước khi React hydrate: tablet luôn 72px, desktop theo data-sidebar từ ThemeScript. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .SideNav [data-slot="sidebar-wrapper"] {
+    --sidebar-width: 72px !important;
+  }
+  .SideNav .sidebar-label {
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) {
+  :root[data-sidebar="collapsed"] .SideNav [data-slot="sidebar-wrapper"] {
+    --sidebar-width: 72px !important;
+  }
+  :root[data-sidebar="collapsed"] .SideNav .sidebar-label {
+    display: none !important;
   }
 }

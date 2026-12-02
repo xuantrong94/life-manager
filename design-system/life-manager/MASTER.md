@@ -138,7 +138,7 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 - [ ] Touch targets ≥ 44×44px, gaps ≥ 8px; no hover dependence
 - [ ] Contrast ≥ 4.5:1 in light **and** dark
 - [ ] Visible keyboard focus; labels on all controls
-- [ ] `prefers-reduced-motion` respected; text scales to 200% without breakage
+- [ ] `prefers-reduced-motion` respected (MotionProvider `reducedMotion="user"`, CSS `no-preference`, Recharts disabled); motion ≤ 250ms (4-card stagger < 300ms); text scales to 200% without breakage
 - [ ] Only tokens used for color/spacing/radius
 - [ ] Strings come from `src/lib/i18n/vi.ts`
 - [ ] Money formatted VND consistently, `tabular-nums`
@@ -147,7 +147,7 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 - [ ] shadcn checked first (`components/ui` → `components/shared` → shadcn CLI); exceptions as in ARCHITECTURE-SPINE AD-10
 - [ ] New or edited components: root `className` starts with the component name (AD-10)
 - [ ] Single-choice groups with a fixed list use `SegmentedNav` / `SegmentedField` (tabs, icon grid or dropdown per DESIGN.md "Nhóm chọn một"), not chips
-- [ ] Active tab/chip changes color only, solid `accent`; no ✓, no weight/size change; TabBar and SideNav indicator bars per DESIGN.md "Trạng thái active"
+- [ ] Active tab/chip changes color only, solid `accent`; no ✓, no weight/size change; TabBar and SideNav (240↔72px desktop, 72px tablet with tooltips) indicator bars per DESIGN.md "Trạng thái active"
 - [ ] Tab, chip and button text stays on one line at 375px and 200% text, without page-level horizontal scroll (exempt: bottom tab bar, collapsed sidebar)
 - [ ] Active items: keyboard focus ring is offset and visible; `forced-colors` uses `Highlight`
 - [ ] Skeleton matches the loaded layout at 390 / 768 / 1280 (EXPERIENCE.md "Skeleton")

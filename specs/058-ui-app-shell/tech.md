@@ -1,0 +1,11 @@
+- Cài shadcn `sidebar` (kèm `sheet`, `tooltip`, `separator`, `skeleton`, hook mobile) vào `src/components/ui/`; hook mobile đặt cạnh trong `src/components/ui/use-mobile.ts`, không tạo `src/hooks/`. Biến `--sidebar-*` trong `globals.css` trỏ về token dự án (AD-7).
+- `cmp:SideNav` (`src/components/shared/SideNav.tsx`): ≥ 1024px 240px thu gọn 72px; 768–1023px cố định 72px; < 768px ẩn.
+- `const:SIDEBAR_COOKIE` (`src/lib/sidebar-cookie.ts`): cookie trạng thái thu gọn.
+- `cmp:MobileHeader`, `cmp:AccountDrawer` (`src/components/shared/`): dùng `ui/drawer`.
+- `cmp:ThemeToggle` (`src/components/shared/ThemeToggle.tsx`) và `fn:applyDomTheme` (`src/lib/theme-dom.ts`) tách từ `ThemePicker`; lưu qua `updateThemeAction`, `useRequireOnline`, lỗi thì hoàn lại và `notifyError`.
+- `fn:formatShellDate` (`src/lib/dates.ts`): nhận ngày và dạng dài/ngắn, hàm thuần (AD-4).
+- `fn:readingLibraryHref` (`src/features/habits/logic.ts`): từ `listHabits(userId)`, thói quen preset Đọc sách đầu tiên → `/habits/<id>`, không có → `/habits`.
+- Hóa đơn định kỳ → `/finance?tab=bills`.
+- Chuỗi mới trong `src/lib/i18n/vi.ts` (AD-8). Class gốc trùng tên component (AD-10).
+- Cập nhật `DESIGN.md`, `EXPERIENCE.md` (điều hướng) và `design-system/life-manager/MASTER.md` nếu nêu bề rộng thanh bên.
+- Trước khi viết code Next.js, đọc hướng dẫn trong `node_modules/next/dist/docs/` về cookie với Cache Components.

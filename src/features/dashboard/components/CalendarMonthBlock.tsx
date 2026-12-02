@@ -22,8 +22,8 @@ type Props = {
 
 /**
  * Khối Lịch tháng thu gọn 42 ô trên Dashboard (FR-7):
- * tháng hiện tại, chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn), ô hôm nay nhấn,
- * chạm từng ngày mở `/calendar?date=YYYY-MM-DD`.
+ * tháng hiện tại, làm nhạt ngày ngoài tháng (`cell.inMonth`), phân biệt Sự kiện (chấm tròn)
+ * và Hóa đơn (chấm vuông), ô hôm nay nhấn, chạm từng ngày mở `/calendar?date=YYYY-MM-DD`.
  */
 export function CalendarMonthBlock({ today, dotsByDate }: Props) {
   const cells = buildMonthGrid(today);
@@ -32,7 +32,7 @@ export function CalendarMonthBlock({ today, dotsByDate }: Props) {
   return (
     <section
       aria-label={monthTitle}
-      className="CalendarMonthBlock flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4"
+      className="CalendarMonthBlock flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-3 md:p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-semibold text-ink-primary">
@@ -65,7 +65,7 @@ export function CalendarMonthBlock({ today, dotsByDate }: Props) {
 
         {cells.map((cell) => {
           const isToday = cell.date === today;
-          const dots = dotsByDate[cell.date] ?? [];
+          const dots = cell.inMonth ? (dotsByDate[cell.date] ?? []) : [];
           const dayNum = Number(cell.date.slice(8, 10));
           const longDate = formatLongDate(cell.date);
           const ariaLabel = (
@@ -84,22 +84,23 @@ export function CalendarMonthBlock({ today, dotsByDate }: Props) {
                 "flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-sm tabular-nums transition-colors",
                 isToday
                   ? "bg-accent font-semibold text-on-accent"
-                  : cell.inRange
+                  : cell.inMonth
                     ? "text-ink-primary hover:bg-surface-subtle"
-                    : "text-ink-disabled hover:bg-surface-subtle",
+                    : "bg-surface-subtle text-ink-secondary hover:bg-card-green/40",
                 FOCUS_RING_OFFSET,
               )}
             >
               <span className="leading-none">{dayNum}</span>
               <span
                 aria-hidden="true"
-                className="flex h-1.5 items-center justify-center gap-0.5"
+                className="flex h-1.5 items-center justify-center gap-1"
               >
                 {dots.map((source) => (
                   <span
                     key={source}
                     className={cn(
-                      "size-1.5 rounded-full",
+                      "size-1.5",
+                      source === "finance" ? "rounded-[1px]" : "rounded-full",
                       isToday ? "bg-on-accent" : DOT_BG[source],
                     )}
                   />
@@ -110,24 +111,24 @@ export function CalendarMonthBlock({ today, dotsByDate }: Props) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-secondary">
-        <span>{t("dashboard.calendar.hint")}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-2.5 text-xs text-ink-secondary">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-ink-blue"
+              className="size-1.5 rounded-full bg-ink-blue"
             />
             <span>{t("dashboard.calendar.legendEvent")}</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="size-2 rounded-full bg-ink-orange"
+              className="size-1.5 rounded-[1px] bg-ink-orange"
             />
             <span>{t("dashboard.calendar.legendBill")}</span>
           </span>
         </div>
+        <span>{t("dashboard.calendar.hint")}</span>
       </div>
     </section>
   );

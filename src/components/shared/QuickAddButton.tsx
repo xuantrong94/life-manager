@@ -35,16 +35,16 @@ export function QuickAddButton({
       {variant === "bar" ? (
         <button
           {...common}
-          className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill bg-accent px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+          className="QuickAddButton hidden min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-accent px-5 text-[0.9375rem] font-semibold whitespace-nowrap text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70 lg:inline-flex"
         >
           <Plus aria-hidden="true" className="size-5" strokeWidth={2} />
-          {t("nav.add")}
+          {t("nav.quickAdd")}
         </button>
       ) : (
         <button
           {...common}
           aria-label={t("nav.quickAdd")}
-          className="fixed right-4 bottom-[calc(4rem+1rem+env(safe-area-inset-bottom))] z-30 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70 md:right-6 md:bottom-6 lg:hidden"
+          className="QuickAddButton fixed right-4 bottom-[calc(4rem+1rem+env(safe-area-inset-bottom))] z-30 flex size-14 cursor-pointer items-center justify-center rounded-full bg-accent text-on-accent outline-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-base aria-disabled:cursor-not-allowed aria-disabled:opacity-70 md:right-6 md:bottom-6 lg:hidden"
         >
           <Plus aria-hidden="true" className="size-6" strokeWidth={2} />
         </button>

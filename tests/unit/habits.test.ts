@@ -3,6 +3,7 @@ import {
   describeHabitTarget,
   HABIT_ICONS,
   readHabitTarget,
+  readingLibraryHref,
   splitDurationMinutes,
   validateHabitTarget,
 } from "@/features/habits/logic";
@@ -222,5 +223,24 @@ describe("chuẩn hóa chữ và sửa", () => {
       }).unit;
     expect(of("check")).toBe("lần");
     expect(of("duration")).toBe("phút");
+  });
+});
+
+describe("readingLibraryHref", () => {
+  it("chọn thói quen mẫu Đọc sách đầu tiên, không có thì về /habits", () => {
+    expect(readingLibraryHref([])).toBe("/habits");
+    expect(
+      readingLibraryHref([
+        { id: "h1", preset: "custom" },
+        { id: "h2", preset: "study" },
+      ]),
+    ).toBe("/habits");
+    expect(
+      readingLibraryHref([
+        { id: "h1", preset: "study" },
+        { id: "r1", preset: "reading" },
+        { id: "r2", preset: "reading" },
+      ]),
+    ).toBe("/habits/r1");
   });
 });

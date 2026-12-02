@@ -1,0 +1,7 @@
+- `src/features/dashboard/logic.ts`: `fn:formatDaySummary` ghép "x/y việc đã xong · n sự kiện hôm nay · Bữa tối cùng <Phòng>" (không có Phòng mà có món: "Bữa tối: <món>"); `fn:greetingImage` trả đường dẫn ảnh từ `greetingForHour`.
+- `src/features/finance/logic.ts`: `fn:countDueBills(bills, today, days = 7)` thuần, gồm quá hạn; dữ liệu từ `listBills(userId)`.
+- `fn:getSummary@habits`: trả cả Học tập và Đọc sách (thói quen đầu tiên mỗi mẫu).
+- `cmp:GreetingImage` (`src/features/dashboard/components/GreetingImage.tsx`): `next/image`, lỗi tải thì nền pastel.
+- `cmp:SummaryCards`: Thu chi (card-green), Việc hôm nay (card-blue, gồm hóa đơn gộp, dòng "Còn n việc"), Học tập (card-purple), Đọc sách & Nhắc (card-orange); thẻ Thực đơn cũ đặt dưới, giữ hành vi.
+- Tiền qua `formatVnd` (AD-3); chuỗi ở `vi.ts` (AD-8); dùng component shadcn khi có cái phù hợp (AD-10).
+- Cập nhật PRD FR-5, `EXPERIENCE.md`, `DESIGN.md` (màu thẻ, thẻ rỗng ẩn). Trước khi code Next.js, đọc `node_modules/next/dist/docs/`.

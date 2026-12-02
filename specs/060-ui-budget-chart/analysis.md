@@ -1,0 +1,7 @@
+- recharts thêm dung lượng JS trên trang chủ (NFR hiệu năng): tải lười phần biểu đồ, khung chờ cùng chiều cao.
+- shadcn CLI từng lỗi vì gói `cn`: nếu lặp lại, tải JSON registry `new-york-v4` và đổi import sang `@/lib/cn`; biến `--chart-*` trỏ token dự án.
+- Tiền là số nguyên VND: cộng dồn bằng số nguyên; hạn mức tuần làm tròn đến đồng.
+- Ngày của giao dịch theo múi giờ người dùng (AD-4); tuần bắt đầu thứ Hai; hàm nhận `today`.
+- Tuần vắt hai tháng cần dữ liệu từ thứ Hai của tuần, có thể thuộc tháng trước.
+- Điện thoại xếp một cột sau To-do cho đến khi 7.4 thêm tab.
+- Ngoài phạm vi: animation vẽ đường (7.5), tab điện thoại (7.4), lọc theo Ví hoặc Danh mục.

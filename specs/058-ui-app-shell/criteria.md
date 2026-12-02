@@ -1,0 +1,7 @@
+- Desktop ≥ 1024px: thanh bên 240px có 7 khu vực, nhóm Tiện ích, Cài đặt, nút Sáng/Tối, thẻ tài khoản (tên, email, menu Đăng xuất); thu gọn 72px và giữ sau khi tải lại, không nhấp nháy độ rộng.
+- Thanh trên desktop: ngày "Thứ Tư, 02/12/2026", lối vào /search, một nút "Thêm nhanh".
+- Tablet: thanh bên 72px, mục chỉ biểu tượng có nhãn trợ năng và tooltip; lối tìm kiếm và nút tròn "+".
+- Điện thoại: thanh đầu (logo, ngày "Thứ 4, 02/12/2026", tìm kiếm, Sáng/Tối, avatar); ngăn kéo gồm Thói quen, Thực đơn, Ghi chú, Hóa đơn định kỳ, Thư viện sách, Cài đặt, Đăng xuất; tab bar 5 mục và nút tròn "+" không che nội dung.
+- Nút Sáng/Tối đổi ngay và lưu; lỗi hoặc mất mạng thì hoàn lại, báo toast.
+- Giữ link bỏ qua nội dung, banner mất mạng, forced-colors; vùng chạm ≥ 44px; chữ 200% không vỡ.
+- Mọi trang trong (site) dùng khung mới, không bị che nội dung.

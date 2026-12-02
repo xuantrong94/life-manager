@@ -1,0 +1,8 @@
+- Điện thoại: tab "Hôm nay" (mặc định) gồm To-do và Thực đơn tối; "Thu chi" gồm đồng hồ rồi biểu đồ; "Lịch tháng" gồm lịch; không nhớ tab; đi bằng phím mũi tên; chữ không xuống dòng.
+- Hàng biểu đồ trống hẳn thì không có tab Thu chi.
+- Tablet một cột: To-do, Thực đơn, Lịch; desktop lịch 7 phần, cột phải 5 phần.
+- Lịch: ngày ngoài tháng làm nhạt mà vẫn đọc được; Sự kiện chấm tròn, Hóa đơn chấm vuông.
+- To-do: tối đa 8 dòng, tiến độ, nhãn bên phải, tick lạc quan; dòng hóa đơn "Hóa đơn · Chưa trả" (đã trả thì ghi đã trả) mở tab Hóa đơn.
+- TodoCheckbox dùng checkbox shadcn; /todo giữ nguyên hành vi (chỉ đọc, mất mạng, Space, vùng chạm 44px).
+- Thực đơn tối: món, đi chợ, tên Phòng; rỗng thì ẩn; thẻ Thực đơn cũ bị bỏ.
+- Khung chờ, "Thử lại" theo khối; sáng/tối; chữ 200% không vỡ.

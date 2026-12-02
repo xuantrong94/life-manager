@@ -1,0 +1,1 @@
+"Lập task 7.2" (thuộc Epic 7: "tôi đã cung cấp mockup và 057-shadcn-survey, hãy áp dụng; sử dụng màu của dự án; sử dụng component của shadcn; đọc docs/tham-khao/dashboard... để làm animation; hỏi lại tôi cho đến khi hiểu rõ")

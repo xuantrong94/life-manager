@@ -1,0 +1,7 @@
+- Lời chào, ngày đầy đủ, dòng tóm tắt (phần không có dữ liệu ẩn; không có gì thì chỉ ngày) và ảnh đúng buổi; ảnh thiếu thì nền pastel.
+- Bốn thẻ pastel là liên kết: Thu chi ("Còn X" / "Vượt X" thanh đỏ; chưa đặt ngân sách: "Chi tháng này", không thanh) mở /finance; Việc hôm nay mở /todo; Học tập và Đọc sách mở thói quen tương ứng.
+- Đọc sách & Nhắc: trang kỳ này và số hóa đơn quá hạn hoặc đến hạn trong 7 ngày; chỉ có hóa đơn thì mở Thu chi.
+- Thẻ rỗng ẩn sau khi tải; cả bốn rỗng ẩn hàng thẻ; thẻ lỗi hiện "Thử lại".
+- Thẻ Thực đơn cũ giữ nguyên hành vi.
+- Desktop: lời chào trái, ảnh phải, 4 thẻ một hàng; tablet 2×2; điện thoại ảnh trên lời chào, thẻ 2×2, thứ tự lời chào, thẻ, các khối.
+- Số liệu chỉ của người đăng nhập (Phòng: chỉ thành viên); chữ 200% không vỡ.

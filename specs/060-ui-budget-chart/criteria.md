@@ -1,0 +1,8 @@
+- Khối "Thu chi so với ngân sách": tab "Tuần này" (mặc định) và "Tháng này", đổi tại chỗ; tổng chi cộng dồn từ mọi Ví; đường hạn mức nét đứt kèm chữ.
+- Tuần tính từ thứ Hai kể cả ngày thuộc tháng trước; ngày chưa tới không vẽ.
+- Đồng hồ "Ngân sách tháng": %, Hạn mức, Đã chi, Còn lại; ≤ 100% "Trong hạn mức", > 100% cung đỏ, "Vượt ngân sách", dòng "Vượt X".
+- Chưa đặt ngân sách: đồng hồ mời đặt kèm liên kết; biểu đồ không có đường hạn mức.
+- Kỳ chưa có khoản chi: "Chưa có khoản chi nào trong kỳ này". Chưa từng có giao dịch và chưa đặt ngân sách: ẩn cả hàng.
+- Mỗi khối có khung chờ và "Thử lại" riêng.
+- Trình đọc màn hình có câu tóm tắt và bảng ẩn; tooltip dùng bằng bàn phím và chạm; sáng/tối bằng token; không animation.
+- Desktop 8/4; tablet, điện thoại một cột; ngay dưới hàng thẻ trên desktop và tablet, điện thoại sau To-do.

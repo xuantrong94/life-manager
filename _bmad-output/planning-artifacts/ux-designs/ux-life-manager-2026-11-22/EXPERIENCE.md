@@ -34,8 +34,9 @@ Các **Khu vực** (mỗi khu vực là một trang):
 /login, /register
 ```
 
-**Điều hướng điện thoại:** thanh tab dưới 4 mục cố định (Trang chủ, Lịch, To-do, Thu chi) + mục "Thêm" mở danh sách các khu vực còn lại (Thói quen, Thực đơn, Ghi chú, Tìm kiếm, Cài đặt). Nút "+" nổi mở menu thêm nhanh.
-**Điều hướng desktop:** thanh bên trái liệt kê mọi Khu vực, ô tìm kiếm ở thanh trên, nút "+ Thêm" ở thanh trên.
+**Điều hướng điện thoại:** thanh đầu dính (logo, ngày ngắn, tìm kiếm, Sáng/Tối, avatar mở ngăn kéo gồm Thói quen, Thực đơn, Ghi chú, nhóm Tiện ích, Cài đặt, Đăng xuất), thanh tab dưới 4 mục cố định (Trang chủ, Lịch, To-do, Thu chi) + mục "Thêm" (/more) và nút "+" tròn nổi mở menu thêm nhanh.
+**Điều hướng tablet (768–1023px):** thanh bên gọn cố định 72px (chỉ biểu tượng kèm tooltip), thanh trên có ngày và nút tìm kiếm, nút "+" tròn nổi.
+**Điều hướng desktop (≥ 1024px):** thanh bên trái 240px thu gọn còn 72px (7 khu vực, nhóm Tiện ích, Cài đặt, nút Sáng/Tối, thẻ tài khoản có email và menu Đăng xuất); thanh trên có ngày, lối vào tìm kiếm và nút "Thêm nhanh".
 
 **Liên hệ giữa khu vực** (điều hướng chéo có chủ đích):
 - Mục lịch từ khu vực khác → chạm mở khu vực gốc (hóa đơn → Thu chi/Hóa đơn; bài tập → Thói quen/Bài tập; đi chợ → Thực đơn/Đi chợ).
@@ -61,7 +62,7 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 | Trạng thái | Hành vi |
 |---|---|
 | Đang tải | Skeleton dựng theo giao diện đã tải xong (xem "Skeleton"); không spinner toàn trang. |
-| Rỗng | Biểu tượng nhỏ + câu mời + nút hành động chính (ví dụ "Thêm việc đầu tiên"). Thẻ Dashboard hiện "Chưa có dữ liệu", không hiện "0" gây hiểu lầm. |
+| Rỗng | Biểu tượng nhỏ + câu mời + nút hành động chính (ví dụ "Thêm việc đầu tiên"). Riêng hàng 4 thẻ chỉ số trên Dashboard ẩn thẻ chưa có dữ liệu sau khi tải xong (cả 4 rỗng thì ẩn hàng thẻ). Người dùng mới hoàn toàn chưa có dữ liệu (và không ở Phòng nào) thấy khối Hướng dẫn sử dụng (3 bước bắt đầu nhanh không nút CTA + accordion 6 khu vực) thay cho các khối dưới; khi có bất kỳ dữ liệu nào (kể cả xóa mềm) hoặc lỗi kiểm tra thì hiển thị trang chủ thường. |
 | Lỗi tải | Khối lỗi ngay tại vị trí + nút "Thử lại"; phần còn lại của trang vẫn dùng được. |
 | Lỗi lưu | Hoàn tác thay đổi lạc quan, toast báo lỗi, giữ nguyên dữ liệu đã nhập trong biểu mẫu. |
 | Mất mạng | Banner "Không có kết nối"; thao tác ghi bị chặn rõ ràng (v1 không ngoại tuyến). |
@@ -92,16 +93,16 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 - Vùng chạm ≥ 44×44px; khoảng cách giữa các vùng chạm ≥ 8px (ngoại lệ: các mục trong tabs và lưới của nhóm chọn một cách nhau 4px, xem DESIGN.md "Nhóm chọn một").
 - Mọi chức năng dùng được bằng bàn phím: lưới lịch di chuyển bằng phím mũi tên, Enter mở ngày; hộp kiểm bằng Space.
 - Nhãn `aria-label` cho nút chỉ có biểu tượng; thanh tiến độ có `role="progressbar"` + giá trị.
-- Tôn trọng `prefers-reduced-motion` và cỡ chữ hệ thống; bố cục không vỡ khi chữ to 200%.
+- Tôn trọng `prefers-reduced-motion` (tắt toàn bộ fade, stagger, vạch trượt `layoutId` và vẽ biểu đồ/đồng hồ) và cỡ chữ hệ thống; bố cục không vỡ khi chữ to 200%.
 - Bottom sheet giữ tiêu điểm trong sheet, đóng bằng Esc, trả tiêu điểm về nút mở.
 
 ## Responsive & Platform
 
 | Thành phần | Điện thoại | Tablet | Desktop |
 |---|---|---|---|
-| Điều hướng | Tab bar dưới + "+" nổi | Tab bar hoặc thanh bên thu gọn | Thanh bên + "+ Thêm" ở thanh trên |
-| Thẻ tổng quan | Lưới 2 cột | 3 cột | 5 cột |
-| Dashboard | Lời chào → To-do hôm nay → Thẻ → Lịch (xếp dọc) | Thẻ → hai cột Lịch/To-do | Thẻ → Lịch (trái, rộng) + To-do (phải) |
+| Điều hướng | Thanh đầu + ngăn kéo tài khoản + Tab bar dưới + "+" tròn nổi | Thanh bên gọn 72px + thanh trên + "+" tròn nổi | Thanh bên 240↔72px + thanh trên có "Thêm nhanh" |
+| Thẻ tổng quan | Lưới 2×2 (ẩn thẻ rỗng) | Lưới 2×2 (ẩn thẻ rỗng) | 4 thẻ một hàng (tự co khi ẩn thẻ rỗng) |
+| Dashboard | Ảnh theo buổi → Lời chào & tóm tắt → Thẻ → Tab (Hôm nay: To-do + Thực đơn tối · Thu chi: Đồng hồ + Biểu đồ · Lịch tháng) | Lời chào + ảnh → Thẻ → Biểu đồ & Ngân sách (1 cột) → To-do + Thực đơn tối → Lịch tháng | Lời chào + ảnh → Thẻ → Biểu đồ (8/12) + Đồng hồ (4/12) → Lịch (7/12) + To-do & Thực đơn tối (5/12) |
 | Lịch | Lưới tháng chấm màu + danh sách ngày bên dưới | Lưới tháng nhãn ngắn | Lưới tháng nhãn đầy đủ |
 | Biểu mẫu | Bottom sheet | Bottom sheet/hộp thoại | Hộp thoại |
 | Thực đơn tuần | Chọn ngày (dải 7 ngày), danh sách bữa trưa, tối, phụ; mỗi bữa nhiều món | Lưới 7 ngày cuộn ngang | Lưới 7 ngày |

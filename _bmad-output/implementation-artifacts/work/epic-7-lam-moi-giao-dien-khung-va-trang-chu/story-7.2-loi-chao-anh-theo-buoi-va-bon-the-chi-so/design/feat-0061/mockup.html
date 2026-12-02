@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mockup Story 7.2 — Lời chào và bốn thẻ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"><script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--base:#fff;--ink:#2b2a28;--ink2:#6f6b65;--hair:#eae8e4;--field:#928d85;--accent:#3f7d58;--danger:#c8423b;--cb:#e6f1f8;--cg:#e7f2ea;--cp:#efeaf6;--co:#fcebdd;--ib:#2f6b96;--ig:#3f7d58;--ip:#6b53a0;--io:#b8611f}
+[data-theme=dark]{--base:#1b1b1a;--ink:#f1efeb;--ink2:#a8a39b;--hair:#34332f;--field:#77736b;--accent:#7cc096;--danger:#e8736c;--cb:#1f2d38;--cg:#1f2e25;--cp:#2a2434;--co:#35281d;--ib:#f1efeb;--ig:#f1efeb;--ip:#f1efeb;--io:#f1efeb}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Be Vietnam Pro",sans-serif;background:var(--base);color:var(--ink);padding:24px 32px;font-size:15px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between}
+h1{font-size:28px;line-height:1.25}.sum{font-size:13px;color:var(--ink2);margin-top:4px}
+.img{width:240px;aspect-ratio:3/1;border-radius:16px;border:1px solid var(--hair);background:var(--cg);display:grid;place-items:center;color:var(--ink);font-size:13px;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.card{border:1px solid var(--hair);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:136px}
+.card:hover{border-color:var(--field)}
+.h{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;gap:8px}
+svg{width:20px;height:20px;stroke-width:1.75;flex:none}
+.v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:9px;background:var(--hair);overflow:hidden;margin-top:auto}.bar i{display:block;height:100%}
+.s{font-size:13px}.nobar{margin-top:auto}
+.blk{border:1px dashed var(--field);border-radius:16px;height:180px;display:grid;place-items:center;color:var(--ink2);text-align:center;padding:16px}
+.sk{background:var(--hair);border-radius:8px;height:16px}
+.err{border:1px solid var(--danger);border-radius:8px;padding:8px;font-size:13px}
+.err button{font:inherit;font-weight:600;background:none;border:0;color:var(--accent);min-height:44px;cursor:pointer}
+.tools{position:fixed;bottom:8px;right:8px;display:flex;gap:4px;background:var(--base);border:1px solid var(--field);border-radius:99px;padding:4px}.tools button{font:inherit;font-size:12px;border:0;background:none;color:var(--ink);padding:6px 10px;cursor:pointer}
+@media(max-width:1023px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:767px){body{padding:16px}.hero{flex-direction:column-reverse;align-items:stretch;gap:12px}.img{width:100%}h1{font-size:26px}.card{padding:12px}}
+</style></head><body><main>
+<section class="hero"><div><h1>Chào buổi sáng, Minh Anh</h1><p class="sum">Thứ Tư, 2 tháng 12, 2026<br>3/6 việc đã xong · 2 sự kiện hôm nay · Bữa tối cùng Bếp Nhà Mình</p></div><div class="img">Ảnh buổi sáng (3:1)</div></section>
+<section class="grid" id="g">
+<a class="card" href="#" style="background:var(--cg)"><div class="h">Thu chi tháng này<i data-lucide="wallet" style="color:var(--ig)"></i></div><div class="v">6.450.000 ₫</div><div class="bar"><i style="width:65%;background:var(--ig)"></i></div><div class="s">Còn 3.550.000 ₫</div></a>
+<a class="card" href="#" style="background:var(--cb)"><div class="h">Việc hôm nay<i data-lucide="list-checks" style="color:var(--ib)"></i></div><div class="v">3/6 việc</div><div class="bar"><i style="width:50%;background:var(--ib)"></i></div><div class="s">Còn 3 việc</div></a>
+<a class="card" href="#" style="background:var(--cp)"><div class="h">Học tập<i data-lucide="graduation-cap" style="color:var(--ip)"></i></div><div class="v">45/300 phút</div><div class="bar"><i style="width:15%;background:var(--ip)"></i></div><div class="s">Tiếng Anh · tuần này</div></a>
+<a class="card" href="#" style="background:var(--co)"><div class="h">Đọc sách &amp; Nhắc<i data-lucide="book-open" style="color:var(--io)"></i></div><div class="v">24/100 trang</div><div class="bar"><i style="width:24%;background:var(--io)"></i></div><div class="s">1 hóa đơn quá hạn hoặc sắp đến hạn</div></a>
+</section>
+<section class="grid"><a class="card" href="#" style="background:var(--co)"><div class="h">Thực đơn (thẻ cũ, giữ đến 7.4)<i data-lucide="utensils-crossed" style="color:var(--io)"></i></div><div class="s">Tối nay: Canh chua cá lóc</div><div class="s">Đi chợ: 5/7 đã mua</div></a></section>
+<div class="blk">Lịch, To-do và các khối khác (giữ nguyên ở task này)</div>
+</main><div class="tools"><button data-s="full">Đủ</button><button data-s="over">Vượt / ít thẻ</button><button data-s="state">Tải / lỗi</button><button data-s="theme">Sáng/Tối</button></div>
+<script>
+const g=document.getElementById('g'),orig=g.innerHTML;
+document.querySelector('.tools').onclick=e=>{const s=e.target.dataset.s;if(!s)return;if(s==='theme'){const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';return}g.innerHTML=orig;lucide.createIcons();const c=g.children;
+if(s==='over'){c[0].querySelector('.v').textContent='10.800.000 ₫';c[0].querySelector('.bar i').style.cssText='width:100%;background:var(--danger)';c[0].querySelector('.s').innerHTML='<b>Vượt 800.000 ₫</b>';c[2].remove();const r=g.lastElementChild;r.querySelector('.v').remove();r.querySelector('.bar').remove();r.querySelector('.s').classList.add('nobar')}
+if(s==='state'){c[1].innerHTML='<div class="sk" style="width:50%"></div><div class="sk" style="width:70%;height:24px"></div><div class="sk" style="margin-top:auto;height:6px"></div>';c[2].outerHTML='<div class="card"><div class="err">Chưa tải được Học tập.<br><button>Thử lại</button></div></div>'}};
+lucide.createIcons();
+</script></body></html>

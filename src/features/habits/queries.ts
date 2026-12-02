@@ -154,7 +154,7 @@ export async function listHabitItems(
   return rows as HabitItem[];
 }
 
-export type HabitsDashboardSummary = {
+export type HabitDashboardItem = {
   habitId: string;
   name: string;
   kind: HabitRow["kind"];
@@ -164,24 +164,36 @@ export type HabitsDashboardSummary = {
   total: number;
 };
 
+export type HabitsDashboardSummary = {
+  study: HabitDashboardItem | null;
+  reading: HabitDashboardItem | null;
+};
+
+function toDashboardItem(h: HabitTodayRow | undefined): HabitDashboardItem | null {
+  if (!h) return null;
+  return {
+    habitId: h.id,
+    name: h.name,
+    kind: h.kind,
+    period: h.period,
+    targetValue: h.targetValue,
+    unit: h.unit,
+    total: h.total,
+  };
+}
+
 /**
- * Tổng hợp Thói quen Học tập cho Thẻ tổng quan Dashboard (AR7, FR-5, AD-1).
- * Lấy Thói quen Học tập (`preset = "study"`) chưa lưu trữ đầu tiên kèm tiến độ kỳ hiện tại; không có trả `null`.
+ * Tổng hợp Thói quen Học tập và Đọc sách cho Thẻ tổng quan Dashboard (AR7, AD-1).
+ * Lấy thói quen chưa lưu trữ đầu tiên của mẫu `study` và mẫu `reading` trong một truy vấn `listHabitsToday`;
+ * không có cả hai thì trả `null`.
  */
 export async function getSummary(
   userId: string,
   today: string,
 ): Promise<HabitsDashboardSummary | null> {
   const list = await listHabitsToday(userId, today);
-  const study = list.find((h) => h.preset === "study");
-  if (!study) return null;
-  return {
-    habitId: study.id,
-    name: study.name,
-    kind: study.kind,
-    period: study.period,
-    targetValue: study.targetValue,
-    unit: study.unit,
-    total: study.total,
-  };
+  const study = toDashboardItem(list.find((h) => h.preset === "study"));
+  const reading = toDashboardItem(list.find((h) => h.preset === "reading"));
+  if (!study && !reading) return null;
+  return { study, reading };
 }

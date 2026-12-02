@@ -1,9 +1,11 @@
 import {
+  BookOpen,
   CalendarDays,
   House,
   LayoutGrid,
   ListChecks,
   NotebookPen,
+  Receipt,
   Search,
   Settings,
   Sprout,
@@ -44,6 +46,10 @@ export const NAV_ITEMS = {
     item("habits", "/habits", "nav.habits", Sprout),
     item("meals", "/meals", "nav.meals", UtensilsCrossed),
     item("notes", "/notes", "nav.notes", NotebookPen),
+  ],
+  shortcuts: [
+    item("recurringBills", "/finance?tab=bills", "nav.recurringBills", Receipt),
+    item("readingLibrary", "/habits", "nav.readingLibrary", BookOpen),
   ],
   utility: [
     item("search", "/search", "nav.search", Search),

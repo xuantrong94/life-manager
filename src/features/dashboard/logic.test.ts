@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   calendarDots,
   DASHBOARD_TODO_LIMIT,
+  formatDaySummary,
   formatGreeting,
   greetingForHour,
+  greetingImage,
   limitTodos,
   localHour,
 } from "./logic";
@@ -87,5 +89,38 @@ describe("dashboard/logic — lời chào theo giờ và múi giờ", () => {
       "2026-12-02": ["calendar", "finance"],
       "2026-12-05": ["finance"],
     });
+  });
+
+  it("greetingImage chọn đúng 5 đường dẫn ảnh WebP theo mốc giờ", () => {
+    expect(greetingImage(6)).toBe("/dashboard/morning.webp");
+    expect(greetingImage(12)).toBe("/dashboard/noon.webp");
+    expect(greetingImage(15)).toBe("/dashboard/afternoon.webp");
+    expect(greetingImage(19)).toBe("/dashboard/evening.webp");
+    expect(greetingImage(23)).toBe("/dashboard/late-night.webp");
+    expect(greetingImage(2)).toBe("/dashboard/late-night.webp");
+  });
+
+  it("formatDaySummary ghép đủ các phần có dữ liệu, bỏ phần rỗng và ưu tiên tên Phòng", () => {
+    expect(formatDaySummary({})).toBeNull();
+    expect(
+      formatDaySummary({ todoDone: 0, todoTotal: 0, eventCount: 0 }),
+    ).toBeNull();
+    expect(
+      formatDaySummary({
+        todoDone: 3,
+        todoTotal: 6,
+        eventCount: 2,
+        dinnerRoomName: "Bếp Nhà Mình",
+        dinnerDishes: ["Canh chua"],
+      }),
+    ).toBe("3/6 việc đã xong · 2 sự kiện hôm nay · Bữa tối cùng Bếp Nhà Mình");
+    expect(
+      formatDaySummary({
+        todoDone: 1,
+        todoTotal: 4,
+        dinnerDishes: ["Canh chua cá lóc", "Thịt kho"],
+      }),
+    ).toBe("1/4 việc đã xong · Bữa tối: Canh chua cá lóc, Thịt kho");
+    expect(formatDaySummary({ eventCount: 1 })).toBe("1 sự kiện hôm nay");
   });
 });

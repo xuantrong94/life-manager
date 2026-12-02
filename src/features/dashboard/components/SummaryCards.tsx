@@ -1,11 +1,23 @@
-import { GraduationCap, UtensilsCrossed, Wallet } from "lucide-react";
+import {
+  BookOpen,
+  GraduationCap,
+  ListChecks,
+  Wallet,
+} from "lucide-react";
 import { Suspense } from "react";
 import { Card } from "@/components/shared/Card";
 import { Skeleton } from "@/components/shared/Skeleton";
-import { getSummary as getFinanceSummary } from "@/features/finance/queries";
+import { StaggerItem } from "@/components/shared/StaggerItem";
+import { countDueBills } from "@/features/finance/logic";
+import {
+  getSummary as getFinanceSummary,
+  listBills,
+  listTodoItems as listBillTodoItems,
+} from "@/features/finance/queries";
 import { describePeriodProgress } from "@/features/habits/logic";
 import { getSummary as getHabitsSummary } from "@/features/habits/queries";
-import { getSummary as getMealsSummary } from "@/features/meals/queries";
+import { listTodosByDate } from "@/features/todo/queries";
+import type { TodoItem } from "@/lib/aggregate-types";
 import { t } from "@/lib/i18n/vi";
 import { formatVnd } from "@/lib/money";
 import { DashboardBlockBoundary } from "./DashboardBlockError";
@@ -15,14 +27,14 @@ function CardSkeleton({ label }: { label: string }) {
     <div
       role="status"
       aria-busy="true"
-      className="flex min-h-33 flex-col gap-2 rounded-card border border-hairline bg-surface-subtle p-4"
+      className="flex min-h-[136px] flex-col gap-2 rounded-card border border-hairline bg-surface-subtle p-3 md:p-4"
     >
       <span className="sr-only">
         {t("dashboard.loadingBlock").replace("{block}", label)}
       </span>
-      <Skeleton className="h-5 w-24 rounded-md" />
-      <Skeleton className="h-7 w-32 rounded-md" />
-      <Skeleton className="mt-auto h-2 w-full rounded-full" />
+      <Skeleton className="h-4 w-24 rounded-md" />
+      <Skeleton className="h-6 w-32 rounded-md" />
+      <Skeleton className="mt-auto h-1.5 w-full rounded-full" />
     </div>
   );
 }
@@ -35,163 +47,209 @@ async function FinanceSummaryCard({
   today: string;
 }) {
   const data = await getFinanceSummary(userId, today);
-  if (!data) {
-    return (
-      <Card
-        area="blue"
-        icon={Wallet}
-        title={t("dashboard.cards.finance.title")}
-        emptyActionLabel={t("dashboard.cards.finance.openAction")}
-        href="/finance"
-      />
-    );
+  if (!data) return null;
+
+  const hasBudget = data.budgetLimitVnd !== null && data.budgetLimitVnd > 0;
+  let progress: { value: number; max: number; label: string } | undefined;
+  let details: string[] | undefined;
+
+  if (hasBudget && data.budgetLimitVnd !== null) {
+    const diff = data.budgetLimitVnd - data.expenseVnd;
+    const label =
+      diff >= 0
+        ? t("dashboard.cards.finance.remainingLine").replace(
+            "{amount}",
+            formatVnd(diff),
+          )
+        : t("dashboard.cards.finance.overLine").replace(
+            "{amount}",
+            formatVnd(-diff),
+          );
+    progress = {
+      value: data.expenseVnd,
+      max: data.budgetLimitVnd,
+      label,
+    };
+  } else {
+    details = [t("dashboard.cards.finance.monthExpenseTagline")];
   }
 
-  const tagline =
-    data.budgetLimitVnd !== null
-      ? t("dashboard.cards.finance.budgetTagline").replace(
-          "{budget}",
-          formatVnd(data.budgetLimitVnd),
-        )
-      : t("dashboard.cards.finance.monthExpenseTagline");
-
-  const details =
-    data.incomeVnd > 0
-      ? [
-          t("dashboard.cards.finance.incomeLine").replace(
-            "{income}",
-            formatVnd(data.incomeVnd),
-          ),
-        ]
-      : undefined;
-
   return (
-    <Card
-      area="blue"
-      icon={Wallet}
-      title={t("dashboard.cards.finance.title")}
-      tagline={tagline}
-      value={formatVnd(data.expenseVnd)}
-      progress={
-        data.budgetLimitVnd && data.budgetLimitVnd > 0
-          ? {
-              value: data.expenseVnd,
-              max: data.budgetLimitVnd,
-              label: t("dashboard.cards.finance.progressLabel"),
-            }
-          : undefined
-      }
-      details={details}
-      href="/finance"
-    />
+    <StaggerItem index={0}>
+      <Card
+        area="green"
+        icon={Wallet}
+        title={t("dashboard.cards.finance.monthTitle")}
+        value={formatVnd(data.expenseVnd)}
+        progress={progress}
+        details={details}
+        href="/finance"
+      />
+    </StaggerItem>
   );
 }
 
-async function HabitsSummaryCard({
+async function TodoSummaryCard({
   userId,
   today,
 }: {
   userId: string;
   today: string;
 }) {
-  const data = await getHabitsSummary(userId, today);
-  if (!data) {
-    return (
+  const todos = await listTodosByDate(userId, today);
+  let billItems: TodoItem[] = [];
+  try {
+    billItems = await listBillTodoItems(userId, today);
+  } catch (error) {
+    console.error(error);
+  }
+
+  const total = todos.length + billItems.length;
+  if (total === 0) return null;
+
+  const done =
+    todos.filter((item) => item.done).length +
+    billItems.filter((item) => item.done).length;
+  const remaining = total - done;
+  const progressLabel =
+    remaining > 0
+      ? t("dashboard.cards.todo.remainingLine").replace(
+          "{n}",
+          String(remaining),
+        )
+      : t("dashboard.cards.todo.allDoneLine");
+
+  return (
+    <StaggerItem index={1}>
       <Card
-        area="green"
-        icon={GraduationCap}
-        title={t("dashboard.cards.habits.title")}
-        emptyActionLabel={t("dashboard.cards.habits.openAction")}
-        href="/habits"
+        area="blue"
+        icon={ListChecks}
+        title={t("dashboard.cards.todo.title")}
+        value={t("dashboard.cards.todo.value")
+          .replace("{done}", String(done))
+          .replace("{total}", String(total))}
+        progress={{
+          value: done,
+          max: total,
+          label: progressLabel,
+        }}
+        href="/todo"
       />
+    </StaggerItem>
+  );
+}
+
+async function StudySummaryCard({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
+  const summary = await getHabitsSummary(userId, today);
+  const study = summary?.study ?? null;
+  if (!study) return null;
+
+  const when = t(`habits.today.when.${study.period}` as const);
+  const fullLabel = describePeriodProgress(study, study.total);
+  const valueOnly = fullLabel.endsWith(` ${when}`)
+    ? fullLabel.slice(0, -(when.length + 1))
+    : fullLabel;
+  const subline = t("dashboard.cards.habits.studyTagline")
+    .replace("{name}", study.name)
+    .replace("{when}", when);
+
+  return (
+    <StaggerItem index={2}>
+      <Card
+        area="purple"
+        icon={GraduationCap}
+        title={t("dashboard.cards.habits.studyTitle")}
+        value={valueOnly}
+        progress={
+          study.targetValue > 0
+            ? {
+                value: study.total,
+                max: study.targetValue,
+                label: subline,
+              }
+            : undefined
+        }
+        details={study.targetValue <= 0 ? [subline] : undefined}
+        href={`/habits/${study.habitId}`}
+      />
+    </StaggerItem>
+  );
+}
+
+async function ReadingRemindersCard({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
+  const [habitsSummary, bills] = await Promise.all([
+    getHabitsSummary(userId, today),
+    listBills(userId),
+  ]);
+  const reading = habitsSummary?.reading ?? null;
+  const dueCount = countDueBills(bills, today, 7);
+
+  if (!reading && dueCount === 0) return null;
+
+  const reminderLine =
+    dueCount > 0
+      ? t("dashboard.cards.reading.dueBillsLine").replace(
+          "{n}",
+          String(dueCount),
+        )
+      : t("dashboard.cards.reading.noDueBillsLine");
+
+  if (!reading) {
+    return (
+      <StaggerItem index={3}>
+        <Card
+          area="orange"
+          icon={BookOpen}
+          title={t("dashboard.cards.reading.title")}
+          details={[reminderLine]}
+          href="/finance?tab=bills"
+        />
+      </StaggerItem>
     );
   }
 
-  const when = t(`habits.today.when.${data.period}` as const);
-  const fullLabel = describePeriodProgress(data, data.total);
+  const when = t(`habits.today.when.${reading.period}` as const);
+  const fullLabel = describePeriodProgress(reading, reading.total);
   const valueOnly = fullLabel.endsWith(` ${when}`)
     ? fullLabel.slice(0, -(when.length + 1))
     : fullLabel;
 
   return (
-    <Card
-      area="green"
-      icon={GraduationCap}
-      title={t("dashboard.cards.habits.title")}
-      tagline={t("dashboard.cards.habits.studyTagline")
-        .replace("{name}", data.name)
-        .replace("{when}", when)}
-      value={valueOnly}
-      progress={
-        data.targetValue > 0
-          ? {
-              value: data.total,
-              max: data.targetValue,
-              label: t("dashboard.cards.habits.progressLabel"),
-            }
-          : undefined
-      }
-      href={`/habits/${data.habitId}`}
-    />
-  );
-}
-
-async function MealsSummaryCard({
-  userId,
-  today,
-}: {
-  userId: string;
-  today: string;
-}) {
-  const data = await getMealsSummary(userId, today);
-  if (!data) {
-    return (
+    <StaggerItem index={3}>
       <Card
         area="orange"
-        icon={UtensilsCrossed}
-        title={t("dashboard.cards.meals.title")}
-        emptyActionLabel={t("dashboard.cards.meals.openAction")}
-        href="/meals"
+        icon={BookOpen}
+        title={t("dashboard.cards.reading.title")}
+        value={valueOnly}
+        progress={
+          reading.targetValue > 0
+            ? {
+                value: reading.total,
+                max: reading.targetValue,
+                label: reminderLine,
+              }
+            : undefined
+        }
+        details={reading.targetValue <= 0 ? [reminderLine] : undefined}
+        href={`/habits/${reading.habitId}`}
       />
-    );
-  }
-
-  const title = data.roomName
-    ? t("dashboard.cards.meals.roomTitle").replace("{room}", data.roomName)
-    : t("dashboard.cards.meals.title");
-
-  const details: string[] = [];
-  if (data.dinnerDishes.length > 0) {
-    details.push(
-      t("dashboard.cards.meals.dinnerLine").replace(
-        "{dishes}",
-        data.dinnerDishes.join(", "),
-      ),
-    );
-  }
-  if (data.shopping) {
-    details.push(
-      t("dashboard.cards.meals.shoppingLine")
-        .replace("{bought}", String(data.shopping.boughtItems))
-        .replace("{total}", String(data.shopping.totalItems)),
-    );
-  }
-
-  const href =
-    data.scope === "room" ? "/meals/plan?scope=room" : "/meals/plan";
-
-  return (
-    <Card
-      area="orange"
-      icon={UtensilsCrossed}
-      title={title}
-      details={details}
-      href={href}
-    />
+    </StaggerItem>
   );
 }
 
-/** Ba thẻ tổng quan pastel (Thu chi, Thói quen Học tập, Thực đơn) gọi getSummary song song, mỗi thẻ bọc Suspense và khung lỗi riêng (FR-5). */
+/** Bốn thẻ chỉ số pastel (Thu chi, Việc hôm nay, Học tập, Đọc sách & Nhắc); thẻ rỗng ẩn sau khi tải xong. */
 export function SummaryCards({
   userId,
   today,
@@ -202,29 +260,47 @@ export function SummaryCards({
   return (
     <section
       aria-label={t("dashboard.sections.summary")}
-      className="SummaryCards grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3"
+      className="SummaryCards grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(200px,1fr))] lg:gap-4 empty:hidden"
     >
-      <DashboardBlockBoundary blockLabel={t("dashboard.cards.finance.title")}>
+      <DashboardBlockBoundary
+        blockLabel={t("dashboard.cards.finance.monthTitle")}
+      >
         <Suspense
-          fallback={<CardSkeleton label={t("dashboard.cards.finance.title")} />}
+          fallback={
+            <CardSkeleton label={t("dashboard.cards.finance.monthTitle")} />
+          }
         >
           <FinanceSummaryCard userId={userId} today={today} />
         </Suspense>
       </DashboardBlockBoundary>
 
-      <DashboardBlockBoundary blockLabel={t("dashboard.cards.habits.title")}>
+      <DashboardBlockBoundary blockLabel={t("dashboard.cards.todo.title")}>
         <Suspense
-          fallback={<CardSkeleton label={t("dashboard.cards.habits.title")} />}
+          fallback={<CardSkeleton label={t("dashboard.cards.todo.title")} />}
         >
-          <HabitsSummaryCard userId={userId} today={today} />
+          <TodoSummaryCard userId={userId} today={today} />
         </Suspense>
       </DashboardBlockBoundary>
 
-      <DashboardBlockBoundary blockLabel={t("dashboard.cards.meals.title")}>
+      <DashboardBlockBoundary
+        blockLabel={t("dashboard.cards.habits.studyTitle")}
+      >
         <Suspense
-          fallback={<CardSkeleton label={t("dashboard.cards.meals.title")} />}
+          fallback={
+            <CardSkeleton label={t("dashboard.cards.habits.studyTitle")} />
+          }
         >
-          <MealsSummaryCard userId={userId} today={today} />
+          <StudySummaryCard userId={userId} today={today} />
+        </Suspense>
+      </DashboardBlockBoundary>
+
+      <DashboardBlockBoundary blockLabel={t("dashboard.cards.reading.title")}>
+        <Suspense
+          fallback={
+            <CardSkeleton label={t("dashboard.cards.reading.title")} />
+          }
+        >
+          <ReadingRemindersCard userId={userId} today={today} />
         </Suspense>
       </DashboardBlockBoundary>
     </section>

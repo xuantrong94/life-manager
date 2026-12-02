@@ -11,6 +11,7 @@ import {
   createHabitAction,
   updateHabitAction,
 } from "@/features/habits/actions";
+import { readingLibraryHref } from "@/features/habits/logic";
 import { listHabits } from "@/features/habits/queries";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
@@ -255,5 +256,24 @@ describe("bổ sung sau code review", () => {
         error: { message: t("common.errors.generic") },
       });
     }
+  });
+
+  it("readingLibraryHref chỉ đọc thói quen Đọc sách của người đăng nhập", async () => {
+    const readingA = await create({
+      name: "Đọc sách của A",
+      kind: "progress",
+      period: "year",
+      targetValue: 12,
+      unit: "cuốn",
+    });
+    await db
+      .update(habits)
+      .set({ preset: "reading" })
+      .where(eq(habits.id, readingA.id));
+
+    expect(readingLibraryHref(await listHabits(A.id))).toBe(
+      `/habits/${readingA.id}`,
+    );
+    expect(readingLibraryHref(await listHabits(B.id))).toBe("/habits");
   });
 });

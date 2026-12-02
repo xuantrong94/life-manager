@@ -1,0 +1,11 @@
+- [ ] Cài framer-motion; MotionProvider với LazyMotion
+- [ ] SlidingIndicator cho SideNav, TabBar, DashboardViews; forced-colors
+- [ ] StaggerItem cho bốn thẻ; fade nội dung bằng CSS
+- [ ] Fade chuyển trang vùng nội dung
+- [ ] Biểu đồ và cung đồng hồ vẽ một lần; không chạy lại khi làm mới
+- [ ] Đổi viền khi rê, mờ khi chạm
+- [ ] Playwright: giảm chuyển động và không xê dịch bố cục
+- [ ] Đo dung lượng JS trước và sau
+- [ ] Cập nhật DESIGN.md, EXPERIENCE.md, MASTER.md
+- [ ] Ảnh 390/768/1280 sáng và tối
+- [ ] vitest, tsc, eslint, build, e2e đạt; registry và validate.py khớp
