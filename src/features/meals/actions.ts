@@ -21,6 +21,8 @@ import {
   mealPlanItems,
   mealPlans,
   mealRecipes,
+  mealRoomMembers,
+  mealRooms,
   mealShoppingItems,
   mealShoppingLists,
 } from "@/db/schema";
@@ -30,6 +32,16 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
 import { fetchPublicPage, RECIPE_BOT_AGENT } from "@/lib/safe-fetch";
+import {
+  accessPlanById,
+  accessPlanItemById,
+  accessShoppingItemById,
+  accessShoppingListById,
+  type MealScope,
+  planScope,
+  requireRoomOwner,
+  RoomAccessError,
+} from "./access";
 import {
   type ActivityLevel,
   computeTargetKcal,
@@ -72,6 +84,15 @@ import {
   type ShoppingGroup,
 } from "./shopping";
 import {
+  canReleaseClaim,
+  canToggleBought,
+  generateInviteCode,
+  isInviteValid,
+  ROOM_INVITE_DAYS,
+  ROOM_INVITE_MAX_FAILS_PER_HOUR,
+  ROOM_MAX_MEMBERS,
+} from "./room";
+import {
   MAX_AI_ASKS_PER_DAY,
   type SuggestData,
   suggestInputSchema,
@@ -79,20 +100,28 @@ import {
 import {
   addPlanItemSchema,
   applyAiDraftSchema,
+  claimShoppingItemSchema,
+  createInviteSchema,
   createPlanSchema,
+  createRoomSchema,
   createShoppingListSchema,
   deletePlanSchema,
+  deleteRoomSchema,
   deleteShoppingItemSchema,
   deleteShoppingListSchema,
   draftPlanSchema,
   healthProfileSchema,
   importRecipeSchema,
+  joinRoomSchema,
+  leaveRoomSchema,
   MAX_IMPORTS_PER_DAY,
   MAX_RECIPES_PER_USER,
   movePlanItemSchema,
   recipeIdSchema,
   recipeSchema,
   refreshShoppingListSchema,
+  releaseShoppingItemSchema,
+  removeMemberSchema,
   removePlanItemSchema,
   renameShoppingListSchema,
   replacePlanItemSchema,
@@ -103,6 +132,7 @@ import {
   setPlanServingsSchema,
   setPlanStatusSchema,
   toggleShoppingItemSchema,
+  transferOwnerSchema,
   updateRecipeSchema,
 } from "./schema";
 
@@ -671,7 +701,7 @@ export type CreatePlanData = {
   missingCount: number;
 };
 
-/** Lập bản nháp Thực đơn tuần (hoặc ghi đè khi `overwrite: true`). Khóa theo `(user, week)` để chống lập đồng thời. */
+/** Lập bản nháp Thực đơn tuần (hoặc ghi đè khi `overwrite: true`). Khóa theo `(user|room, week)` để chống lập đồng thời. */
 export async function createPlanAction(
   input: unknown,
 ): Promise<ActionResult<CreatePlanData>> {
@@ -682,17 +712,20 @@ export async function createPlanAction(
     const boundError = checkWeekBounds(data.weekStart);
     if (boundError) return fail(boundError);
 
+    const resolved = await planScope(user.id, data.scope);
+    if (!resolved) return fail(t("meals.room.errors.notMember"));
+
     try {
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const lockKey = resolved.roomId
+          ? `room:${resolved.roomId}:plan:${data.weekStart}`
+          : `${user.id}:plan:${data.weekStart}`;
+        await lock(tx, lockKey);
         const [existing] = await tx
           .select({ id: mealPlans.id })
           .from(mealPlans)
           .where(
-            and(
-              ownedBy(mealPlans, user.id),
-              eq(mealPlans.weekStart, data.weekStart),
-            ),
+            and(resolved.planWhere, eq(mealPlans.weekStart, data.weekStart)),
           );
         if (existing && !data.overwrite) {
           return fail(t("meals.plan.errors.alreadyExists"));
@@ -748,20 +781,16 @@ export async function createPlanAction(
               status: "draft",
               updatedAt: new Date(),
             })
-            .where(ownedById(mealPlans, user.id, existing.id));
+            .where(eq(mealPlans.id, existing.id));
           await tx
             .delete(mealPlanItems)
-            .where(
-              and(
-                ownedBy(mealPlanItems, user.id),
-                eq(mealPlanItems.planId, existing.id),
-              ),
-            );
+            .where(eq(mealPlanItems.planId, existing.id));
         } else {
           const [created] = await tx
             .insert(mealPlans)
             .values({
               userId: user.id,
+              roomId: resolved.roomId,
               weekStart: data.weekStart,
               mode: data.mode,
               weekendComplex: data.weekendComplex,
@@ -811,35 +840,26 @@ export async function savePlanOptionsAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            status: mealPlans.status,
-          })
-          .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, data.planId));
-        if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
+      const access = await accessPlanById(user.id, data.planId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { plan } = access;
+      const boundError = checkWeekBounds(plan.weekStart);
+      if (boundError) return fail(boundError);
 
-        const revertedToDraft = plan.status === "approved";
-        await tx
-          .update(mealPlans)
-          .set({
-            mode: data.mode,
-            weekendComplex: data.weekendComplex,
-            people: data.people,
-            busyDays: data.busyDays,
-            status: revertedToDraft ? "draft" : plan.status,
-            updatedAt: new Date(),
-          })
-          .where(ownedById(mealPlans, user.id, plan.id));
-        return ok({ planId: plan.id, revertedToDraft });
-      });
-      if (result.ok) revalidatePlanPage();
-      return result;
+      const revertedToDraft = plan.status === "approved";
+      await db
+        .update(mealPlans)
+        .set({
+          mode: data.mode,
+          weekendComplex: data.weekendComplex,
+          people: data.people,
+          busyDays: data.busyDays,
+          status: revertedToDraft ? "draft" : plan.status,
+          updatedAt: new Date(),
+        })
+        .where(eq(mealPlans.id, plan.id));
+      revalidatePlanPage();
+      return ok({ planId: plan.id, revertedToDraft });
     } catch {
       return fail(t("meals.plan.errors.failed"));
     }
@@ -855,23 +875,16 @@ export async function addPlanItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            people: mealPlans.people,
-            status: mealPlans.status,
-          })
-          .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, data.planId));
-        if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
-        if (!isDateInWeek(data.date, plan.weekStart)) {
-          return fail(t("meals.plan.errors.dateOutOfWeek"));
-        }
+      const access = await accessPlanById(user.id, data.planId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { plan } = access;
+      const boundError = checkWeekBounds(plan.weekStart);
+      if (boundError) return fail(boundError);
+      if (!isDateInWeek(data.date, plan.weekStart)) {
+        return fail(t("meals.plan.errors.dateOutOfWeek"));
+      }
 
+      const result = await db.transaction(async (tx) => {
         const [recipe] = await tx
           .select({ id: mealRecipes.id })
           .from(mealRecipes)
@@ -889,7 +902,6 @@ export async function addPlanItemAction(
             .from(mealPlanItems)
             .where(
               and(
-                ownedBy(mealPlanItems, user.id),
                 eq(mealPlanItems.planId, plan.id),
                 eq(mealPlanItems.date, data.date),
                 eq(mealPlanItems.slot, data.slot),
@@ -936,29 +948,18 @@ export async function replacePlanItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [item] = await tx
-          .select({
-            id: mealPlanItems.id,
-            planId: mealPlanItems.planId,
-            recipeId: mealPlanItems.recipeId,
-            cookGroup: mealPlanItems.cookGroup,
-          })
-          .from(mealPlanItems)
-          .where(ownedById(mealPlanItems, user.id, data.itemId));
-        if (!item) return fail(t("common.errors.notFound"));
+      const access = await accessPlanItemById(user.id, data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { item } = access;
+      const boundError = checkWeekBounds(item.weekStart);
+      if (boundError) return fail(boundError);
 
+      const result = await db.transaction(async (tx) => {
         const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            status: mealPlans.status,
-          })
+          .select({ id: mealPlans.id, status: mealPlans.status })
           .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, item.planId));
+          .where(eq(mealPlans.id, item.planId));
         if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
 
         const [recipe] = await tx
           .select({ id: mealRecipes.id })
@@ -974,12 +975,11 @@ export async function replacePlanItemAction(
           .where(
             item.cookGroup !== null
               ? and(
-                  ownedBy(mealPlanItems, user.id),
                   eq(mealPlanItems.planId, plan.id),
                   eq(mealPlanItems.cookGroup, item.cookGroup),
                   eq(mealPlanItems.recipeId, item.recipeId),
                 )
-              : ownedById(mealPlanItems, user.id, item.id),
+              : eq(mealPlanItems.id, item.id),
           )
           .returning({ id: mealPlanItems.id });
 
@@ -1022,41 +1022,29 @@ export async function removePlanItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [item] = await tx
-          .select({
-            id: mealPlanItems.id,
-            planId: mealPlanItems.planId,
-            recipeId: mealPlanItems.recipeId,
-            cookGroup: mealPlanItems.cookGroup,
-          })
-          .from(mealPlanItems)
-          .where(ownedById(mealPlanItems, user.id, data.itemId));
-        if (!item) return fail(t("common.errors.notFound"));
+      const access = await accessPlanItemById(user.id, data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { item } = access;
+      const boundError = checkWeekBounds(item.weekStart);
+      if (boundError) return fail(boundError);
 
+      const result = await db.transaction(async (tx) => {
         const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            status: mealPlans.status,
-          })
+          .select({ id: mealPlans.id, status: mealPlans.status })
           .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, item.planId));
+          .where(eq(mealPlans.id, item.planId));
         if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
 
         const deleted = await tx
           .delete(mealPlanItems)
           .where(
             item.cookGroup !== null
               ? and(
-                  ownedBy(mealPlanItems, user.id),
                   eq(mealPlanItems.planId, plan.id),
                   eq(mealPlanItems.cookGroup, item.cookGroup),
                   eq(mealPlanItems.recipeId, item.recipeId),
                 )
-              : ownedById(mealPlanItems, user.id, item.id),
+              : eq(mealPlanItems.id, item.id),
           )
           .returning({
             planId: mealPlanItems.planId,
@@ -1098,34 +1086,24 @@ export async function movePlanItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [item] = await tx
-          .select({
-            id: mealPlanItems.id,
-            planId: mealPlanItems.planId,
-            cookGroup: mealPlanItems.cookGroup,
-          })
-          .from(mealPlanItems)
-          .where(ownedById(mealPlanItems, user.id, data.itemId));
-        if (!item) return fail(t("common.errors.notFound"));
-        if (item.cookGroup !== null) {
-          return fail(t("meals.plan.errors.sharedCannotMove"));
-        }
+      const access = await accessPlanItemById(user.id, data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { item } = access;
+      if (item.cookGroup !== null) {
+        return fail(t("meals.plan.errors.sharedCannotMove"));
+      }
+      const boundError = checkWeekBounds(item.weekStart);
+      if (boundError) return fail(boundError);
+      if (!isDateInWeek(data.targetDate, item.weekStart)) {
+        return fail(t("meals.plan.errors.dateOutOfWeek"));
+      }
 
+      const result = await db.transaction(async (tx) => {
         const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            status: mealPlans.status,
-          })
+          .select({ id: mealPlans.id, status: mealPlans.status })
           .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, item.planId));
+          .where(eq(mealPlans.id, item.planId));
         if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
-        if (!isDateInWeek(data.targetDate, plan.weekStart)) {
-          return fail(t("meals.plan.errors.dateOutOfWeek"));
-        }
 
         const [{ maxPos }] = await tx
           .select({
@@ -1134,7 +1112,6 @@ export async function movePlanItemAction(
           .from(mealPlanItems)
           .where(
             and(
-              ownedBy(mealPlanItems, user.id),
               eq(mealPlanItems.planId, plan.id),
               eq(mealPlanItems.date, data.targetDate),
               eq(mealPlanItems.slot, data.targetSlot),
@@ -1148,7 +1125,7 @@ export async function movePlanItemAction(
             slot: data.targetSlot,
             position: Number(maxPos) + 1,
           })
-          .where(ownedById(mealPlanItems, user.id, item.id));
+          .where(eq(mealPlanItems.id, item.id));
 
         const revertedToDraft = await markDraftIfApproved(
           tx,
@@ -1174,29 +1151,18 @@ export async function setPlanServingsAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const result = await db.transaction(async (tx) => {
-        const [item] = await tx
-          .select({
-            id: mealPlanItems.id,
-            planId: mealPlanItems.planId,
-            recipeId: mealPlanItems.recipeId,
-            cookGroup: mealPlanItems.cookGroup,
-          })
-          .from(mealPlanItems)
-          .where(ownedById(mealPlanItems, user.id, data.itemId));
-        if (!item) return fail(t("common.errors.notFound"));
+      const access = await accessPlanItemById(user.id, data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { item } = access;
+      const boundError = checkWeekBounds(item.weekStart);
+      if (boundError) return fail(boundError);
 
+      const result = await db.transaction(async (tx) => {
         const [plan] = await tx
-          .select({
-            id: mealPlans.id,
-            weekStart: mealPlans.weekStart,
-            status: mealPlans.status,
-          })
+          .select({ id: mealPlans.id, status: mealPlans.status })
           .from(mealPlans)
-          .where(ownedById(mealPlans, user.id, item.planId));
+          .where(eq(mealPlans.id, item.planId));
         if (!plan) return fail(t("common.errors.notFound"));
-        const boundError = checkWeekBounds(plan.weekStart);
-        if (boundError) return fail(boundError);
 
         const updated = await tx
           .update(mealPlanItems)
@@ -1204,12 +1170,11 @@ export async function setPlanServingsAction(
           .where(
             item.cookGroup !== null
               ? and(
-                  ownedBy(mealPlanItems, user.id),
                   eq(mealPlanItems.planId, plan.id),
                   eq(mealPlanItems.cookGroup, item.cookGroup),
                   eq(mealPlanItems.recipeId, item.recipeId),
                 )
-              : ownedById(mealPlanItems, user.id, item.id),
+              : eq(mealPlanItems.id, item.id),
           )
           .returning({ id: mealPlanItems.id });
 
@@ -1237,18 +1202,16 @@ export async function setPlanStatusAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const [plan] = await db
-        .select({ id: mealPlans.id, weekStart: mealPlans.weekStart })
-        .from(mealPlans)
-        .where(ownedById(mealPlans, user.id, data.planId));
-      if (!plan) return fail(t("common.errors.notFound"));
+      const access = await accessPlanById(user.id, data.planId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { plan } = access;
       const boundError = checkWeekBounds(plan.weekStart);
       if (boundError) return fail(boundError);
 
       await db
         .update(mealPlans)
         .set({ status: data.status, updatedAt: new Date() })
-        .where(ownedById(mealPlans, user.id, plan.id));
+        .where(eq(mealPlans.id, plan.id));
       revalidatePlanPage();
       return ok({ planId: plan.id, status: data.status });
     } catch {
@@ -1257,7 +1220,7 @@ export async function setPlanStatusAction(
   });
 }
 
-/** Xóa toàn bộ Thực đơn tuần của chính người dùng. */
+/** Xóa toàn bộ Thực đơn tuần (riêng tư hoặc của Phòng hiện tại). */
 export async function deletePlanAction(
   input: unknown,
 ): Promise<ActionResult<{ planId: string }>> {
@@ -1266,17 +1229,13 @@ export async function deletePlanAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const [plan] = await db
-        .select({ id: mealPlans.id, weekStart: mealPlans.weekStart })
-        .from(mealPlans)
-        .where(ownedById(mealPlans, user.id, data.planId));
-      if (!plan) return fail(t("common.errors.notFound"));
+      const access = await accessPlanById(user.id, data.planId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { plan } = access;
       const boundError = checkWeekBounds(plan.weekStart);
       if (boundError) return fail(boundError);
 
-      await db
-        .delete(mealPlans)
-        .where(ownedById(mealPlans, user.id, plan.id));
+      await db.delete(mealPlans).where(eq(mealPlans.id, plan.id));
       revalidatePlanPage();
       return ok({ planId: plan.id });
     } catch {
@@ -1412,6 +1371,7 @@ export async function draftPlanAction(
 }
 
 export type PlanUndoSnapshot = {
+  scope: MealScope;
   weekStart: string;
   previousPlan: {
     mode: PlanMode;
@@ -1457,9 +1417,15 @@ export async function applyAiDraftAction(
       }
     }
 
+    const resolved = await planScope(user.id, data.scope);
+    if (!resolved) return fail(t("meals.room.errors.notMember"));
+
     try {
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const lockKey = resolved.roomId
+          ? `room:${resolved.roomId}:plan:${data.weekStart}`
+          : `${user.id}:plan:${data.weekStart}`;
+        await lock(tx, lockKey);
         const [existing] = await tx
           .select({
             id: mealPlans.id,
@@ -1471,10 +1437,7 @@ export async function applyAiDraftAction(
           })
           .from(mealPlans)
           .where(
-            and(
-              ownedBy(mealPlans, user.id),
-              eq(mealPlans.weekStart, data.weekStart),
-            ),
+            and(resolved.planWhere, eq(mealPlans.weekStart, data.weekStart)),
           );
 
         const prevItems = existing
@@ -1488,12 +1451,7 @@ export async function applyAiDraftAction(
                 position: mealPlanItems.position,
               })
               .from(mealPlanItems)
-              .where(
-                and(
-                  ownedBy(mealPlanItems, user.id),
-                  eq(mealPlanItems.planId, existing.id),
-                ),
-              )
+              .where(eq(mealPlanItems.planId, existing.id))
           : [];
 
         if (existing && prevItems.length > 0 && !data.overwrite) {
@@ -1531,20 +1489,16 @@ export async function applyAiDraftAction(
               status: "draft",
               updatedAt: new Date(),
             })
-            .where(ownedById(mealPlans, user.id, existing.id));
+            .where(eq(mealPlans.id, existing.id));
           await tx
             .delete(mealPlanItems)
-            .where(
-              and(
-                ownedBy(mealPlanItems, user.id),
-                eq(mealPlanItems.planId, existing.id),
-              ),
-            );
+            .where(eq(mealPlanItems.planId, existing.id));
         } else {
           const [created] = await tx
             .insert(mealPlans)
             .values({
               userId: user.id,
+              roomId: resolved.roomId,
               weekStart: data.weekStart,
               mode: data.mode,
               weekendComplex: data.weekendComplex,
@@ -1572,6 +1526,7 @@ export async function applyAiDraftAction(
         }
 
         const snapshot: PlanUndoSnapshot = {
+          scope: data.scope,
           weekStart: data.weekStart,
           previousPlan: existing
             ? {
@@ -1615,24 +1570,25 @@ export async function restorePlanItemsAction(
     const boundError = checkWeekBounds(data.weekStart);
     if (boundError) return fail(boundError);
 
+    const resolved = await planScope(user.id, data.scope);
+    if (!resolved) return fail(t("meals.room.errors.notMember"));
+
     try {
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const lockKey = resolved.roomId
+          ? `room:${resolved.roomId}:plan:${data.weekStart}`
+          : `${user.id}:plan:${data.weekStart}`;
+        await lock(tx, lockKey);
         const [existing] = await tx
           .select({ id: mealPlans.id })
           .from(mealPlans)
           .where(
-            and(
-              ownedBy(mealPlans, user.id),
-              eq(mealPlans.weekStart, data.weekStart),
-            ),
+            and(resolved.planWhere, eq(mealPlans.weekStart, data.weekStart)),
           );
 
         if (data.previousPlan === null) {
           if (existing) {
-            await tx
-              .delete(mealPlans)
-              .where(ownedById(mealPlans, user.id, existing.id));
+            await tx.delete(mealPlans).where(eq(mealPlans.id, existing.id));
           }
           return ok({ restoredCount: 0 });
         }
@@ -1650,20 +1606,16 @@ export async function restorePlanItemsAction(
               status: data.previousPlan.status,
               updatedAt: new Date(),
             })
-            .where(ownedById(mealPlans, user.id, existing.id));
+            .where(eq(mealPlans.id, existing.id));
           await tx
             .delete(mealPlanItems)
-            .where(
-              and(
-                ownedBy(mealPlanItems, user.id),
-                eq(mealPlanItems.planId, existing.id),
-              ),
-            );
+            .where(eq(mealPlanItems.planId, existing.id));
         } else {
           const [created] = await tx
             .insert(mealPlans)
             .values({
               userId: user.id,
+              roomId: resolved.roomId,
               weekStart: data.weekStart,
               mode: data.previousPlan.mode,
               weekendComplex: data.previousPlan.weekendComplex,
@@ -1744,7 +1696,7 @@ export type CreateShoppingListData = {
   unapprovedMealCount: number;
 };
 
-/** Tạo Danh sách đi chợ từ các bữa thuộc tuần ĐÃ DUYỆT trong khoảng ngày (tối đa 14 ngày, tối đa 10 danh sách). */
+/** Tạo Danh sách đi chợ từ các bữa thuộc tuần ĐÃ DUYỆT trong khoảng ngày (tối đa 14 ngày, tối đa 10 danh sách mỗi phạm vi). */
 export async function createShoppingListAction(
   input: unknown,
 ): Promise<ActionResult<CreateShoppingListData>> {
@@ -1753,9 +1705,17 @@ export async function createShoppingListAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
 
+    const resolved = await planScope(user.id, data.scope);
+    if (!resolved) return fail(t("meals.room.errors.notMember"));
+
     try {
       const { planItems, recipesById, unapprovedMealCount } =
-        await listApprovedPlanItemsInRange(user.id, data.dateFrom, data.dateTo);
+        await listApprovedPlanItemsInRange(
+          user.id,
+          data.dateFrom,
+          data.dateTo,
+          data.scope,
+        );
       if (planItems.length === 0) {
         return fail(t("meals.shopping.errors.noApprovedMeals"));
       }
@@ -1769,11 +1729,14 @@ export async function createShoppingListAction(
         data.name || defaultShoppingListName(data.dateFrom, data.dateTo);
 
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:shopping-lists`);
+        const lockKey = resolved.roomId
+          ? `room:${resolved.roomId}:shopping-lists`
+          : `${user.id}:shopping-lists`;
+        await lock(tx, lockKey);
         const [{ total }] = await tx
           .select({ total: count() })
           .from(mealShoppingLists)
-          .where(ownedBy(mealShoppingLists, user.id));
+          .where(resolved.shoppingListWhere);
         if (total >= SHOPPING_MAX_LISTS) {
           return fail(t("meals.shopping.errors.limitReached"));
         }
@@ -1782,6 +1745,7 @@ export async function createShoppingListAction(
           .insert(mealShoppingLists)
           .values({
             userId: user.id,
+            roomId: resolved.roomId,
             name: listName,
             dateFrom: data.dateFrom,
             dateTo: data.dateTo,
@@ -1841,25 +1805,28 @@ export async function refreshShoppingListAction(
     const data = parsed.data;
 
     try {
-      const [list] = await db
-        .select({
-          id: mealShoppingLists.id,
-          dateFrom: mealShoppingLists.dateFrom,
-          dateTo: mealShoppingLists.dateTo,
-        })
-        .from(mealShoppingLists)
-        .where(ownedById(mealShoppingLists, user.id, data.listId));
-      if (!list) return fail(t("common.errors.notFound"));
+      const access = await accessShoppingListById(user.id, data.listId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { list } = access;
+      const listScope: MealScope = list.roomId ? "room" : "private";
 
       const { planItems, recipesById, unapprovedMealCount } =
-        await listApprovedPlanItemsInRange(user.id, list.dateFrom, list.dateTo);
+        await listApprovedPlanItemsInRange(
+          user.id,
+          list.dateFrom,
+          list.dateTo,
+          listScope,
+        );
       const { items: fresh, deletedMealCount } = buildShoppingItems(
         planItems,
         recipesById,
       );
 
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:shopping-list:${list.id}`);
+        const lockKey = list.roomId
+          ? `room:${list.roomId}:shopping-list:${list.id}`
+          : `${user.id}:shopping-list:${list.id}`;
+        await lock(tx, lockKey);
         const existingRows = await tx
           .select({
             id: mealShoppingItems.id,
@@ -1874,12 +1841,7 @@ export async function refreshShoppingListAction(
             position: mealShoppingItems.position,
           })
           .from(mealShoppingItems)
-          .where(
-            and(
-              ownedBy(mealShoppingItems, user.id),
-              eq(mealShoppingItems.listId, list.id),
-            ),
-          );
+          .where(eq(mealShoppingItems.listId, list.id));
 
         const existing = existingRows.map((r) => ({
           ...r,
@@ -1897,7 +1859,7 @@ export async function refreshShoppingListAction(
               unit: upd.unit,
               boughtQty: upd.boughtQty,
             })
-            .where(ownedById(mealShoppingItems, user.id, upd.id));
+            .where(eq(mealShoppingItems.id, upd.id));
         }
 
         let nextPos =
@@ -1927,7 +1889,7 @@ export async function refreshShoppingListAction(
             .delete(mealShoppingItems)
             .where(
               and(
-                ownedBy(mealShoppingItems, user.id),
+                eq(mealShoppingItems.listId, list.id),
                 inArray(mealShoppingItems.id, staleIds),
               ),
             )
@@ -1938,7 +1900,7 @@ export async function refreshShoppingListAction(
         await tx
           .update(mealShoppingLists)
           .set({ updatedAt: new Date() })
-          .where(ownedById(mealShoppingLists, user.id, list.id));
+          .where(eq(mealShoppingLists.id, list.id));
 
         return ok({
           insertedCount: diff.toInsert.length,
@@ -1960,7 +1922,7 @@ export async function refreshShoppingListAction(
   });
 }
 
-/** Đổi tên Danh sách đi chợ của chính người dùng. */
+/** Đổi tên Danh sách đi chợ (riêng tư hoặc của Phòng hiện tại). */
 export async function renameShoppingListAction(
   input: unknown,
 ): Promise<ActionResult<{ listId: string; name: string }>> {
@@ -1969,10 +1931,13 @@ export async function renameShoppingListAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
+      const access = await accessShoppingListById(user.id, data.listId);
+      if (!access) return fail(t("common.errors.notFound"));
+
       const [updated] = await db
         .update(mealShoppingLists)
         .set({ name: data.name, updatedAt: new Date() })
-        .where(ownedById(mealShoppingLists, user.id, data.listId))
+        .where(eq(mealShoppingLists.id, access.list.id))
         .returning({ id: mealShoppingLists.id, name: mealShoppingLists.name });
       if (!updated) return fail(t("common.errors.notFound"));
       revalidateShoppingPages();
@@ -1984,6 +1949,7 @@ export async function renameShoppingListAction(
 }
 
 export type DeletedShoppingListSnapshot = {
+  scope: MealScope;
   name: string;
   dateFrom: string;
   dateTo: string;
@@ -2008,18 +1974,11 @@ export async function deleteShoppingListAction(
     const parsed = deleteShoppingListSchema.safeParse(input);
     if (!parsed.success) return inputError(parsed.error.issues);
     try {
-      const result = await db.transaction(async (tx) => {
-        const [list] = await tx
-          .select({
-            id: mealShoppingLists.id,
-            name: mealShoppingLists.name,
-            dateFrom: mealShoppingLists.dateFrom,
-            dateTo: mealShoppingLists.dateTo,
-          })
-          .from(mealShoppingLists)
-          .where(ownedById(mealShoppingLists, user.id, parsed.data.listId));
-        if (!list) return fail(t("common.errors.notFound"));
+      const access = await accessShoppingListById(user.id, parsed.data.listId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { list } = access;
 
+      const result = await db.transaction(async (tx) => {
         const items = await tx
           .select({
             name: mealShoppingItems.name,
@@ -2033,19 +1992,15 @@ export async function deleteShoppingListAction(
             position: mealShoppingItems.position,
           })
           .from(mealShoppingItems)
-          .where(
-            and(
-              ownedBy(mealShoppingItems, user.id),
-              eq(mealShoppingItems.listId, list.id),
-            ),
-          );
+          .where(eq(mealShoppingItems.listId, list.id));
 
         await tx
           .delete(mealShoppingLists)
-          .where(ownedById(mealShoppingLists, user.id, list.id));
+          .where(eq(mealShoppingLists.id, list.id));
 
         return ok({
           snapshot: {
+            scope: (list.roomId ? "room" : "private") as MealScope,
             name: list.name,
             dateFrom: list.dateFrom,
             dateTo: list.dateTo,
@@ -2073,13 +2028,19 @@ export async function restoreShoppingListAction(
     const parsed = restoreShoppingListSchema.safeParse(input);
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
+    const resolved = await planScope(user.id, data.scope);
+    if (!resolved) return fail(t("meals.room.errors.notMember"));
+
     try {
       const result = await db.transaction(async (tx) => {
-        await lock(tx, `${user.id}:shopping-lists`);
+        const lockKey = resolved.roomId
+          ? `room:${resolved.roomId}:shopping-lists`
+          : `${user.id}:shopping-lists`;
+        await lock(tx, lockKey);
         const [{ total }] = await tx
           .select({ total: count() })
           .from(mealShoppingLists)
-          .where(ownedBy(mealShoppingLists, user.id));
+          .where(resolved.shoppingListWhere);
         if (total >= SHOPPING_MAX_LISTS) {
           return fail(t("meals.shopping.errors.limitReached"));
         }
@@ -2088,6 +2049,7 @@ export async function restoreShoppingListAction(
           .insert(mealShoppingLists)
           .values({
             userId: user.id,
+            roomId: resolved.roomId,
             name: data.name,
             dateFrom: data.dateFrom,
             dateTo: data.dateTo,
@@ -2122,7 +2084,7 @@ export async function restoreShoppingListAction(
   });
 }
 
-/** Tick / bỏ tick Đã mua cho một mục đi chợ (lưu `boughtQty` khi đánh dấu đã mua). */
+/** Tick / bỏ tick Đã mua cho một mục đi chợ; trong Phòng chỉ người đã nhận mua mới được tick. */
 export async function toggleShoppingItemAction(
   input: unknown,
 ): Promise<ActionResult<{ itemId: string; bought: boolean }>> {
@@ -2131,14 +2093,13 @@ export async function toggleShoppingItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const [item] = await db
-        .select({
-          id: mealShoppingItems.id,
-          qty: mealShoppingItems.qty,
-        })
-        .from(mealShoppingItems)
-        .where(ownedById(mealShoppingItems, user.id, data.itemId));
-      if (!item) return fail(t("common.errors.notFound"));
+      const access = await accessShoppingItemById(user.id, data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { item, room } = access;
+
+      if (room && !canToggleBought(item.claimedBy, user.id, room.isOwner)) {
+        return fail(t("meals.room.errors.notClaimer"));
+      }
 
       await db
         .update(mealShoppingItems)
@@ -2146,7 +2107,7 @@ export async function toggleShoppingItemAction(
           bought: data.bought,
           boughtQty: data.bought ? item.qty : null,
         })
-        .where(ownedById(mealShoppingItems, user.id, item.id));
+        .where(eq(mealShoppingItems.id, item.id));
       revalidateShoppingPages();
       return ok({ itemId: item.id, bought: data.bought });
     } catch {
@@ -2164,11 +2125,9 @@ export async function saveShoppingItemAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const data = parsed.data;
     try {
-      const [list] = await db
-        .select({ id: mealShoppingLists.id })
-        .from(mealShoppingLists)
-        .where(ownedById(mealShoppingLists, user.id, data.listId));
-      if (!list) return fail(t("common.errors.notFound"));
+      const access = await accessShoppingListById(user.id, data.listId);
+      if (!access) return fail(t("common.errors.notFound"));
+      const { list } = access;
 
       const nameKey = toRecipeSearchKey(data.name);
 
@@ -2184,7 +2143,7 @@ export async function saveShoppingItemAction(
           })
           .where(
             and(
-              ownedById(mealShoppingItems, user.id, data.itemId),
+              eq(mealShoppingItems.id, data.itemId),
               eq(mealShoppingItems.listId, list.id),
             ),
           )
@@ -2199,12 +2158,7 @@ export async function saveShoppingItemAction(
           maxPos: sql<number>`coalesce(max(${mealShoppingItems.position}), -1)`,
         })
         .from(mealShoppingItems)
-        .where(
-          and(
-            ownedBy(mealShoppingItems, user.id),
-            eq(mealShoppingItems.listId, list.id),
-          ),
-        );
+        .where(eq(mealShoppingItems.listId, list.id));
 
       const [created] = await db
         .insert(mealShoppingItems)
@@ -2231,7 +2185,7 @@ export async function saveShoppingItemAction(
   });
 }
 
-/** Xóa một mục khỏi Danh sách đi chợ của chính người dùng. */
+/** Xóa một mục khỏi Danh sách đi chợ (riêng tư hoặc của Phòng hiện tại). */
 export async function deleteShoppingItemAction(
   input: unknown,
 ): Promise<ActionResult<{ itemId: string }>> {
@@ -2239,15 +2193,495 @@ export async function deleteShoppingItemAction(
     const parsed = deleteShoppingItemSchema.safeParse(input);
     if (!parsed.success) return inputError(parsed.error.issues);
     try {
+      const access = await accessShoppingItemById(user.id, parsed.data.itemId);
+      if (!access) return fail(t("common.errors.notFound"));
+
       const [deleted] = await db
         .delete(mealShoppingItems)
-        .where(ownedById(mealShoppingItems, user.id, parsed.data.itemId))
+        .where(eq(mealShoppingItems.id, access.item.id))
         .returning({ id: mealShoppingItems.id });
       if (!deleted) return fail(t("common.errors.notFound"));
       revalidateShoppingPages();
       return ok({ itemId: deleted.id });
     } catch {
       return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+function revalidateRoomPages() {
+  try {
+    revalidatePath("/meals/room");
+    revalidatePath("/meals/plan");
+    revalidatePath("/meals/shopping");
+    revalidatePath("/(site)/meals/shopping/[id]", "page");
+  } catch {
+    // Bỏ qua khi chạy ngoài phạm vi request của Next.js (test:db).
+  }
+}
+
+const inviteFailBuckets = new Map<string, number[]>();
+const INVITE_FAIL_WINDOW_MS = 3_600_000;
+
+function isInviteRateLimited(userId: string, nowMs: number): boolean {
+  const prev = inviteFailBuckets.get(userId);
+  if (!prev) return false;
+  const recent = prev.filter((ts) => nowMs - ts < INVITE_FAIL_WINDOW_MS);
+  if (recent.length === 0) {
+    inviteFailBuckets.delete(userId);
+    return false;
+  }
+  inviteFailBuckets.set(userId, recent);
+  return recent.length >= ROOM_INVITE_MAX_FAILS_PER_HOUR;
+}
+
+function recordInviteFail(userId: string, nowMs: number) {
+  const prev = inviteFailBuckets.get(userId) ?? [];
+  const recent = prev.filter((ts) => nowMs - ts < INVITE_FAIL_WINDOW_MS);
+  recent.push(nowMs);
+  inviteFailBuckets.set(userId, recent);
+}
+
+async function generateUniqueInviteCode(tx: Tx): Promise<string> {
+  for (let i = 0; i < 8; i++) {
+    const candidate = generateInviteCode();
+    const [hit] = await tx
+      .select({ id: mealRooms.id })
+      .from(mealRooms)
+      .where(eq(mealRooms.inviteCode, candidate));
+    if (!hit) return candidate;
+  }
+  return generateInviteCode();
+}
+
+function inviteExpiryDate(now = new Date()): Date {
+  return new Date(now.getTime() + ROOM_INVITE_DAYS * 86_400_000);
+}
+
+/** Tạo Phòng nấu cùng nhau mới (mỗi người tối đa 1 Phòng); tự sinh mã mời 7 ngày. */
+export async function createRoomAction(
+  input: unknown,
+): Promise<ActionResult<{ roomId: string; name: string; inviteCode: string }>> {
+  return safeAction(async (user) => {
+    const parsed = createRoomSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:room-membership`);
+        const [existing] = await tx
+          .select({ id: mealRoomMembers.id })
+          .from(mealRoomMembers)
+          .where(eq(mealRoomMembers.userId, user.id));
+        if (existing) return fail(t("meals.room.errors.alreadyInRoom"));
+
+        const inviteCode = await generateUniqueInviteCode(tx);
+        const inviteExpiresAt = inviteExpiryDate();
+
+        const [room] = await tx
+          .insert(mealRooms)
+          .values({
+            ownerId: user.id,
+            name: data.name,
+            inviteCode,
+            inviteExpiresAt,
+          })
+          .returning({ id: mealRooms.id, name: mealRooms.name });
+
+        await tx.insert(mealRoomMembers).values({
+          roomId: room.id,
+          userId: user.id,
+        });
+
+        return ok({ roomId: room.id, name: room.name, inviteCode });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch {
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Tham gia Phòng bằng mã mời 8 ký tự; không lộ mã tồn tại hay hết hạn hay đã đủ người. */
+export async function joinRoomAction(
+  input: unknown,
+): Promise<ActionResult<{ roomId: string; name: string }>> {
+  return safeAction(async (user) => {
+    const nowMs = Date.now();
+    if (isInviteRateLimited(user.id, nowMs)) {
+      return fail(t("meals.room.errors.rateLimited"));
+    }
+
+    const parsed = joinRoomSchema.safeParse(input);
+    if (!parsed.success) {
+      recordInviteFail(user.id, nowMs);
+      return inputError(parsed.error.issues);
+    }
+    const { code } = parsed.data;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:room-membership`);
+        const [already] = await tx
+          .select({ id: mealRoomMembers.id })
+          .from(mealRoomMembers)
+          .where(eq(mealRoomMembers.userId, user.id));
+        if (already) return fail(t("meals.room.errors.alreadyInRoom"));
+
+        const [room] = await tx
+          .select({
+            id: mealRooms.id,
+            name: mealRooms.name,
+            inviteExpiresAt: mealRooms.inviteExpiresAt,
+          })
+          .from(mealRooms)
+          .where(eq(mealRooms.inviteCode, code));
+
+        if (!room || !isInviteValid(room.inviteExpiresAt, new Date(nowMs))) {
+          recordInviteFail(user.id, nowMs);
+          return fail(t("meals.room.errors.invalidInvite"));
+        }
+
+        await lock(tx, `room:${room.id}:members`);
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(mealRoomMembers)
+          .where(eq(mealRoomMembers.roomId, room.id));
+
+        if (total >= ROOM_MAX_MEMBERS) {
+          recordInviteFail(user.id, nowMs);
+          return fail(t("meals.room.errors.invalidInvite"));
+        }
+
+        await tx.insert(mealRoomMembers).values({
+          roomId: room.id,
+          userId: user.id,
+        });
+
+        return ok({ roomId: room.id, name: room.name });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch {
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Chủ phòng tạo hoặc đổi mã mời mới (hết hạn sau 7 ngày; mã cũ vô hiệu ngay). */
+export async function createInviteAction(
+  input: unknown,
+): Promise<ActionResult<{ inviteCode: string; inviteExpiresAt: string }>> {
+  return safeAction(async (user) => {
+    const parsed = createInviteSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      await requireRoomOwner(user.id, data.roomId);
+      const result = await db.transaction(async (tx) => {
+        const inviteCode = await generateUniqueInviteCode(tx);
+        const inviteExpiresAt = inviteExpiryDate();
+        await tx
+          .update(mealRooms)
+          .set({ inviteCode, inviteExpiresAt, updatedAt: new Date() })
+          .where(eq(mealRooms.id, data.roomId));
+        return ok({
+          inviteCode,
+          inviteExpiresAt: inviteExpiresAt.toISOString(),
+        });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch (err) {
+      if (err instanceof RoomAccessError) {
+        return fail(
+          err.code === "NOT_OWNER"
+            ? t("meals.room.errors.notOwner")
+            : t("meals.room.errors.notMember"),
+        );
+      }
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+async function releaseMemberUnboughtClaims(
+  tx: Tx,
+  roomId: string,
+  memberUserId: string,
+) {
+  const roomLists = await tx
+    .select({ id: mealShoppingLists.id })
+    .from(mealShoppingLists)
+    .where(eq(mealShoppingLists.roomId, roomId));
+  if (roomLists.length === 0) return;
+  await tx
+    .update(mealShoppingItems)
+    .set({ claimedBy: null, claimedAt: null })
+    .where(
+      and(
+        inArray(
+          mealShoppingItems.listId,
+          roomLists.map((l) => l.id),
+        ),
+        eq(mealShoppingItems.claimedBy, memberUserId),
+        eq(mealShoppingItems.bought, false),
+      ),
+    );
+}
+
+/** Thành viên rời Phòng; chủ phòng phải chuyển quyền trước khi rời. Dữ liệu Phòng giữ nguyên. */
+export async function leaveRoomAction(
+  input: unknown,
+): Promise<ActionResult<{ roomId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = leaveRoomSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `room:${data.roomId}:members`);
+        const [room] = await tx
+          .select({ id: mealRooms.id, ownerId: mealRooms.ownerId })
+          .from(mealRooms)
+          .where(eq(mealRooms.id, data.roomId));
+        if (!room) return fail(t("meals.room.errors.notMember"));
+        if (room.ownerId === user.id) {
+          return fail(t("meals.room.errors.ownerCannotLeave"));
+        }
+
+        const deleted = await tx
+          .delete(mealRoomMembers)
+          .where(
+            and(
+              eq(mealRoomMembers.roomId, data.roomId),
+              eq(mealRoomMembers.userId, user.id),
+            ),
+          )
+          .returning({ id: mealRoomMembers.id });
+        if (deleted.length === 0) return fail(t("meals.room.errors.notMember"));
+
+        await releaseMemberUnboughtClaims(tx, data.roomId, user.id);
+        return ok({ roomId: data.roomId });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch {
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Chủ phòng xóa một thành viên khỏi Phòng; người bị xóa mất quyền ngay, dữ liệu Phòng ở lại. */
+export async function removeMemberAction(
+  input: unknown,
+): Promise<ActionResult<{ memberUserId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = removeMemberSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      await requireRoomOwner(user.id, data.roomId);
+      if (data.memberUserId === user.id) {
+        return fail(t("meals.room.errors.ownerCannotLeave"));
+      }
+
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `room:${data.roomId}:members`);
+        const deleted = await tx
+          .delete(mealRoomMembers)
+          .where(
+            and(
+              eq(mealRoomMembers.roomId, data.roomId),
+              eq(mealRoomMembers.userId, data.memberUserId),
+            ),
+          )
+          .returning({ id: mealRoomMembers.id });
+        if (deleted.length === 0) {
+          return fail(t("meals.room.errors.memberNotFound"));
+        }
+        await releaseMemberUnboughtClaims(tx, data.roomId, data.memberUserId);
+        return ok({ memberUserId: data.memberUserId });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch (err) {
+      if (err instanceof RoomAccessError) {
+        return fail(
+          err.code === "NOT_OWNER"
+            ? t("meals.room.errors.notOwner")
+            : t("meals.room.errors.notMember"),
+        );
+      }
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Chủ phòng chuyển quyền chủ phòng cho một thành viên hiện tại trong Phòng. */
+export async function transferOwnerAction(
+  input: unknown,
+): Promise<ActionResult<{ newOwnerUserId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = transferOwnerSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      await requireRoomOwner(user.id, data.roomId);
+      if (data.newOwnerUserId === user.id) {
+        return fail(t("meals.room.errors.memberNotFound"));
+      }
+
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `room:${data.roomId}:members`);
+        const [target] = await tx
+          .select({ id: mealRoomMembers.id })
+          .from(mealRoomMembers)
+          .where(
+            and(
+              eq(mealRoomMembers.roomId, data.roomId),
+              eq(mealRoomMembers.userId, data.newOwnerUserId),
+            ),
+          );
+        if (!target) return fail(t("meals.room.errors.memberNotFound"));
+
+        await tx
+          .update(mealRooms)
+          .set({ ownerId: data.newOwnerUserId, updatedAt: new Date() })
+          .where(eq(mealRooms.id, data.roomId));
+
+        return ok({ newOwnerUserId: data.newOwnerUserId });
+      });
+
+      if (result.ok) revalidateRoomPages();
+      return result;
+    } catch (err) {
+      if (err instanceof RoomAccessError) {
+        return fail(
+          err.code === "NOT_OWNER"
+            ? t("meals.room.errors.notOwner")
+            : t("meals.room.errors.notMember"),
+        );
+      }
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Chủ phòng xóa Phòng (phải gõ đúng tên Phòng); cascade xóa toàn bộ thực đơn và đi chợ của Phòng. */
+export async function deleteRoomAction(
+  input: unknown,
+): Promise<ActionResult<{ roomId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = deleteRoomSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const room = await requireRoomOwner(user.id, data.roomId);
+      if (data.confirmName !== room.name) {
+        return fail(t("meals.room.errors.confirmNameMismatch"));
+      }
+
+      await db.delete(mealRooms).where(eq(mealRooms.id, data.roomId));
+      revalidateRoomPages();
+      return ok({ roomId: data.roomId });
+    } catch (err) {
+      if (err instanceof RoomAccessError) {
+        return fail(
+          err.code === "NOT_OWNER"
+            ? t("meals.room.errors.notOwner")
+            : t("meals.room.errors.notMember"),
+        );
+      }
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Nhận mua một mục trong Danh sách đi chợ của Phòng (cập nhật có điều kiện `claimed_by IS NULL`, nguyên tử). */
+export async function claimShoppingItemAction(
+  input: unknown,
+): Promise<ActionResult<{ itemId: string; claimedBy: string }>> {
+  return safeAction(async (user) => {
+    const parsed = claimShoppingItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const access = await accessShoppingItemById(user.id, data.itemId);
+      if (!access || !access.room) return fail(t("common.errors.notFound"));
+
+      const [claimed] = await db
+        .update(mealShoppingItems)
+        .set({ claimedBy: user.id, claimedAt: new Date() })
+        .where(
+          and(
+            eq(mealShoppingItems.id, access.item.id),
+            isNull(mealShoppingItems.claimedBy),
+            eq(mealShoppingItems.bought, false),
+          ),
+        )
+        .returning({ id: mealShoppingItems.id });
+
+      if (!claimed) return fail(t("meals.room.errors.alreadyClaimed"));
+
+      revalidateShoppingPages();
+      return ok({ itemId: claimed.id, claimedBy: user.id });
+    } catch {
+      return fail(t("meals.room.errors.failed"));
+    }
+  });
+}
+
+/** Bỏ nhận mua một mục (chỉ người đang nhận hoặc chủ phòng mới bỏ được, khi mục chưa tick Đã mua). */
+export async function releaseShoppingItemAction(
+  input: unknown,
+): Promise<ActionResult<{ itemId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = releaseShoppingItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const access = await accessShoppingItemById(user.id, data.itemId);
+      if (!access || !access.room) return fail(t("common.errors.notFound"));
+
+      if (
+        access.item.bought ||
+        !canReleaseClaim(access.item.claimedBy, user.id, access.room.isOwner)
+      ) {
+        return fail(t("meals.room.errors.cannotRelease"));
+      }
+
+      const [released] = await db
+        .update(mealShoppingItems)
+        .set({ claimedBy: null, claimedAt: null })
+        .where(
+          and(
+            eq(mealShoppingItems.id, access.item.id),
+            eq(mealShoppingItems.bought, false),
+          ),
+        )
+        .returning({ id: mealShoppingItems.id });
+
+      if (!released) return fail(t("meals.room.errors.cannotRelease"));
+
+      revalidateShoppingPages();
+      return ok({ itemId: released.id });
+    } catch {
+      return fail(t("meals.room.errors.failed"));
     }
   });
 }

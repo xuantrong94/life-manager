@@ -1,0 +1,10 @@
+- [ ] Phần thuần room.ts và Vitest
+- [ ] Bảng meal_rooms, meal_room_members, cột room_id và claimed_by, migration 0024
+- [ ] access.ts: kiểm quyền duy nhất; chuyển plan và shopping sang hàm này; test:db chống rò quyền
+- [ ] createRoom, joinRoom, mã mời, rời, xóa người, chuyển quyền, xóa Phòng; test:db đủ vai trò
+- [ ] claim/release mua nguyên tử; test:db đồng thời
+- [ ] Trang /meals/room, công tắc phạm vi ở Thực đơn tuần và Đi chợ, chip người nhận
+- [ ] Thẻ calo thành viên (chỉ target_kcal); chuỗi vi.ts
+- [ ] Sửa PRD FR-48, epics 5.12, ARCHITECTURE-SPINE, data-model, deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

@@ -169,6 +169,13 @@
       "when": 1796201540862,
       "tag": "0023_meal_shopping_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796204111727,
+      "tag": "0024_meal_rooms",
+      "breakpoints": true
     }
   ]
 }

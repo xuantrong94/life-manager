@@ -569,7 +569,48 @@ export const mealHealthProfiles = pgTable(
   ],
 );
 
-/** Thực đơn tuần riêng tư của một người; mỗi người tối đa một thực đơn cho mỗi tuần bắt đầu Thứ Hai. */
+/** Phòng Nấu cùng nhau (Story 5.12, FR-48): tối đa 8 thành viên, mỗi người tối đa 1 Phòng, mã mời 7 ngày. */
+export const mealRooms = pgTable(
+  "meal_rooms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    inviteCode: text("invite_code").unique(),
+    inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("meal_rooms_owner_idx").on(table.ownerId),
+    check(
+      "meal_rooms_name_length",
+      sql`char_length(${table.name}) between 1 and 60`,
+    ),
+  ],
+);
+
+/** Thành viên Phòng Nấu cùng nhau; `userId` duy nhất để mỗi người thuộc tối đa một Phòng. */
+export const mealRoomMembers = pgTable(
+  "meal_room_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    roomId: uuid("room_id")
+      .notNull()
+      .references(() => mealRooms.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+    joinedAt: timestamp("joined_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("meal_room_members_room_idx").on(table.roomId)],
+);
+
+/** Thực đơn tuần riêng tư (`roomId` null) hoặc của Phòng (`roomId` not null); mỗi tuần một thực đơn mỗi bên. */
 export const mealPlans = pgTable(
   "meal_plans",
   {
@@ -577,6 +618,9 @@ export const mealPlans = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    roomId: uuid("room_id").references(() => mealRooms.id, {
+      onDelete: "cascade",
+    }),
     weekStart: date("week_start").notNull(),
     mode: text("mode").notNull(),
     weekendComplex: boolean("weekend_complex").notNull().default(true),
@@ -589,7 +633,12 @@ export const mealPlans = pgTable(
     ...timestamps,
   },
   (table) => [
-    uniqueIndex("meal_plans_user_week_uq").on(table.userId, table.weekStart),
+    uniqueIndex("meal_plans_user_week_uq")
+      .on(table.userId, table.weekStart)
+      .where(sql`${table.roomId} is null`),
+    uniqueIndex("meal_plans_room_week_uq")
+      .on(table.roomId, table.weekStart)
+      .where(sql`${table.roomId} is not null`),
     check(
       "meal_plans_mode_valid",
       sql`${table.mode} in ('simple_dinner', 'simple_morning', 'complex')`,
@@ -644,7 +693,7 @@ export const mealPlanItems = pgTable(
   ],
 );
 
-/** Danh sách đi chợ riêng tư của người dùng sinh theo khoảng ngày (tối đa 14 ngày, tối đa 10 danh sách). */
+/** Danh sách đi chợ riêng tư (`roomId` null) hoặc của Phòng (`roomId` not null), tối đa 14 ngày, tối đa 10 danh sách. */
 export const mealShoppingLists = pgTable(
   "meal_shopping_lists",
   {
@@ -652,6 +701,9 @@ export const mealShoppingLists = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    roomId: uuid("room_id").references(() => mealRooms.id, {
+      onDelete: "cascade",
+    }),
     name: text("name").notNull(),
     dateFrom: date("date_from").notNull(),
     dateTo: date("date_to").notNull(),
@@ -660,6 +712,10 @@ export const mealShoppingLists = pgTable(
   (table) => [
     index("meal_shopping_lists_user_created_idx").on(
       table.userId,
+      table.createdAt,
+    ),
+    index("meal_shopping_lists_room_created_idx").on(
+      table.roomId,
       table.createdAt,
     ),
     check(
@@ -673,7 +729,7 @@ export const mealShoppingLists = pgTable(
   ],
 );
 
-/** Từng mục cần mua trong Danh sách đi chợ (tự sinh từ thực đơn đã duyệt hoặc thêm tay). */
+/** Từng mục cần mua trong Danh sách đi chợ; `claimedBy` lưu người nhận mua trong Phòng. */
 export const mealShoppingItems = pgTable(
   "meal_shopping_items",
   {
@@ -692,6 +748,10 @@ export const mealShoppingItems = pgTable(
     source: text("source").notNull().default("auto"),
     bought: boolean("bought").notNull().default(false),
     boughtQty: numeric("bought_qty", { mode: "number" }),
+    claimedBy: uuid("claimed_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
     position: smallint("position").notNull().default(0),
   },
   (table) => [

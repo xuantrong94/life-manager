@@ -5,6 +5,7 @@ import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { MealScope } from "@/features/meals/access";
 import { createShoppingListAction } from "@/features/meals/actions";
 import { addDays, startOfWeek } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
@@ -14,11 +15,17 @@ import { useSheetNavigate } from "./useSheetNavigate";
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  scope?: MealScope;
   today: string;
 };
 
 /** Sheet tạo Danh sách đi chợ theo khoảng ngày (tối đa 14 ngày, chỉ lấy tuần đã duyệt). */
-export function ShoppingListSheet({ open, onOpenChange, today }: Props) {
+export function ShoppingListSheet({
+  open,
+  onOpenChange,
+  scope = "private",
+  today,
+}: Props) {
   const navigate = useSheetNavigate(() => onOpenChange(false));
   const monday = startOfWeek(today);
   const sunday = addDays(monday, 6);
@@ -32,6 +39,7 @@ export function ShoppingListSheet({ open, onOpenChange, today }: Props) {
     setError(null);
     startTransition(async () => {
       const res = await createShoppingListAction({
+        scope,
         name,
         dateFrom,
         dateTo,

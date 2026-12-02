@@ -13,6 +13,7 @@ import {
   createPlanAction,
   savePlanOptionsAction,
 } from "@/features/meals/actions";
+import type { MealScope } from "@/features/meals/access";
 import {
   DEFAULT_BUSY_DAYS,
   PLAN_PEOPLE_MAX,
@@ -38,6 +39,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   purpose: SheetPurpose;
+  scope?: MealScope;
   weekStart: string;
   planId?: string;
   initialMode?: PlanMode;
@@ -52,6 +54,7 @@ export function PlanCreateSheet({
   open,
   onOpenChange,
   purpose,
+  scope = "private",
   weekStart,
   planId,
   initialMode = "simple_dinner",
@@ -109,6 +112,7 @@ export function PlanCreateSheet({
       }
 
       const res = await createPlanAction({
+        scope,
         weekStart,
         mode,
         weekendComplex,

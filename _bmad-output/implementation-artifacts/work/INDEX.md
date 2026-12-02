@@ -272,6 +272,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0053](epic-5-thuc-don-va-ghi-chu/story-5.11-ai-lap-ban-nhap-thuc-don/feat-0053-thuc-don-ai-lap-ban-nhap-thuc-don-tuan-tu-cong-thu.md) | feat | done | 9/9 | FR-47 | Thực đơn: AI lập bản nháp Thực đơn tuần từ Công thức đã chọn, xem trước rồi áp dụng |
 
+### Story 5.12 — Nấu cùng nhau
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0055](epic-5-thuc-don-va-ghi-chu/story-5.12-nau-cung-nhau/feat-0055-thuc-don-nau-cung-nhau-phong-ma-moi-thuc-don-tuan-.md) | feat | done | 10/10 | FR-48 | Thực đơn: Nấu cùng nhau — Phòng, mã mời, Thực đơn tuần và Đi chợ chung, nhận mua, thẻ calo thành viên |
+
 ## Epic 6 — Dashboard và Hoàn thiện
 
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt

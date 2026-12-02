@@ -126,3 +126,8 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Buổi đi chợ trên Lịch (`fn:listCalendarItems@meals` và phần FR-11 của Thực đơn) hoãn vì người dùng chọn danh sách theo khoảng ngày, không gắn ngày đi chợ ở v1.
 - Chia sẻ danh sách đi chợ và cột `claimed_by` ("Để mình mua") làm ở Story 5.12 (Phòng Nấu cùng nhau).
 - Người dùng cần chạy `db:migrate` (migration 0023) trên mọi cơ sở dữ liệu trước khi dùng `/meals/shopping`.
+
+## Deferred from: self review of feat-0055 (2026-12-02)
+
+- Giới hạn số lần thử sai mã mời (`ROOM_INVITE_MAX_FAILS_PER_HOUR = 10` theo `userId`) lưu trong bộ nhớ tiến trình máy chủ; nếu triển khai nhiều instance hoặc khởi động lại máy chủ thì bộ đếm reset (chuyển sang bảng DB hoặc Redis khi mở rộng).
+- Chưa có cập nhật thời gian thực (SSE/WebSocket) khi hai thành viên cùng mở một Danh sách đi chợ của Phòng; khi hai người bấm "Để mình mua" cùng lúc, máy chủ vẫn đảm bảo nguyên tử và client tự `router.refresh()` sau khi báo lỗi.

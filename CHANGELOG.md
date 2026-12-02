@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hoàn thành Story 5.12 Nấu cùng nhau: Phòng tối đa 8 người, mã mời 7 ngày, công tắc Riêng tư/Phòng, Để mình mua nguyên tử, thẻ calo thành viên và phân quyền access.ts. (feat-0055)
 - Danh sách đi chợ (/meals/shopping): sinh theo khoảng ngày tối đa 14 ngày từ tuần đã duyệt, nhân suất, gộp g/kg ml/l, 6 nhóm có icon SVG, tick đã mua, sửa tay, cập nhật giữ mục tay, sao chép và Hoàn tác xóa danh sách (migration 0023) (feat-0054)
 - Thực đơn tuần (/meals/plan): thêm luồng AI lập bản nháp hai bước (AiDraftSheet), kiểm luật Story 5.2, xem trước với nhãn AI đề xuất, Áp dụng có Hoàn tác 6 giây và dùng chung 10 lượt/24 giờ (migration 0022) (feat-0053)
 - Thực đơn tuần (/meals/plan): đề xuất bản nháp 7 ngày Trưa/Tối theo phương án Đơn giản/Phức tạp, ngày Bận/Rảnh, chỉnh, kéo thả, duyệt và xem Hôm nay/Cả tuần (feat-0051)

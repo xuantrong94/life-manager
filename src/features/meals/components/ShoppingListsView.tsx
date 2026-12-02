@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, MoreVertical, ShoppingBasket } from "lucide-react";
+import { ChevronLeft, MoreVertical, ShoppingBasket, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -21,17 +21,20 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { MealScope, MyRoom } from "@/features/meals/access";
 import {
   deleteShoppingListAction,
   renameShoppingListAction,
   restoreShoppingListAction,
 } from "@/features/meals/actions";
 import type { ShoppingListSummary } from "@/features/meals/queries";
+import { planPageHref, shoppingPageHref } from "@/features/meals/schema";
 import { SHOPPING_MAX_LISTS } from "@/features/meals/shopping";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyUndo } from "@/lib/notify";
+import { ScopeSwitch } from "./ScopeSwitch";
 import { ShoppingListSheet } from "./ShoppingListSheet";
 
 function shortRange(from: string, to: string): string {
@@ -45,10 +48,20 @@ type Props = {
   lists: readonly ShoppingListSummary[];
   hasAnyApprovedPlan: boolean;
   today: string;
+  scope: MealScope;
+  room: MyRoom | null;
+  requestedRoomMissing: boolean;
 };
 
 /** Trang /meals/shopping: liệt kê các Danh sách đi chợ (tối đa 10), tạo mới, đổi tên, xóa có Hoàn tác 6 giây. */
-export function ShoppingListsView({ lists, hasAnyApprovedPlan, today }: Props) {
+export function ShoppingListsView({
+  lists,
+  hasAnyApprovedPlan,
+  today,
+  scope,
+  room,
+  requestedRoomMissing,
+}: Props) {
   const router = useRouter();
   const online = useOnline();
   const [pending, startTransition] = useTransition();
@@ -115,9 +128,44 @@ export function ShoppingListsView({ lists, hasAnyApprovedPlan, today }: Props) {
         <span>{t("meals.shopping.backMeals")}</span>
       </Link>
 
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("meals.shopping.title")}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("meals.shopping.title")}
+        </h1>
+        <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+          <Link href="/meals/room">
+            <Users aria-hidden="true" className="size-4" />
+            <span>{room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}</span>
+          </Link>
+        </Button>
+      </div>
+
+      <ScopeSwitch
+        scope={scope}
+        hasRoom={Boolean(room)}
+        roomName={room?.name}
+        privateHref={shoppingPageHref("private")}
+        roomHref={shoppingPageHref("room")}
+      />
+
+      {requestedRoomMissing ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-field bg-surface-subtle px-4 py-3"
+        >
+          <div className="flex flex-col gap-0.5">
+            <p className="text-sm font-semibold text-ink-primary">
+              {t("meals.room.noRoomBannerTitle")}
+            </p>
+            <p className="text-xs text-ink-secondary">
+              {t("meals.room.noRoomBannerBody")}
+            </p>
+          </div>
+          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+            <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
+          </Button>
+        </div>
+      ) : null}
 
       {lists.length === 0 ? (
         !hasAnyApprovedPlan ? (
@@ -128,7 +176,7 @@ export function ShoppingListsView({ lists, hasAnyApprovedPlan, today }: Props) {
             titleAs="h2"
             action={
               <Button asChild>
-                <Link href="/meals/plan">
+                <Link href={planPageHref({ scope }, today)}>
                   {t("meals.shopping.empty.openPlan")}
                 </Link>
               </Button>
@@ -256,6 +304,7 @@ export function ShoppingListsView({ lists, hasAnyApprovedPlan, today }: Props) {
         key={createSheet.key}
         open={createSheet.open}
         onOpenChange={(open) => setCreateSheet((s) => ({ ...s, open }))}
+        scope={scope}
         today={today}
       />
 

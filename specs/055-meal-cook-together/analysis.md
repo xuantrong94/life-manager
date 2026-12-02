@@ -1,0 +1,6 @@
+- Thay đổi rộng: bảng plan và shopping hiện lọc `user_id` ở khoảng 320 vị trí trong `actions.ts` và `queries.ts`; cần tầng quyền theo phạm vi (riêng tư hoặc Phòng) để không lộ dữ liệu. Đây là rủi ro chính; bù bằng test:db đủ vai trò.
+- Đối chiếu AD-1: dữ liệu theo Phòng là ngoại lệ đã khai ở ARCHITECTURE-SPINE (`meal_rooms`, `meal_room_members`); kiểm quyền bằng tư cách thành viên hiện tại qua một hàm duy nhất trong `features/meals`; thao tác quản lý chỉ chủ phòng; chỉ `target_kcal` chia sẻ.
+- Quyết định mới cần ghi: mỗi người tối đa một Phòng; mã mời 7 ngày; tối đa 8 thành viên; rời Phòng mất quyền, không bản sao (PRD FR-48 chờ quyết đã chốt).
+- Riêng tư: mã mời không lộ tồn tại; tên hiển thị của thành viên là dữ liệu hiển thị trong Phòng.
+- Đồng thời: nhận mua và lập thực đơn tuần chung phải nguyên tử (khóa advisory hoặc cập nhật có điều kiện).
+- Không đụng: hồ sơ sức khỏe (chỉ target_kcal), Công thức dùng chung.

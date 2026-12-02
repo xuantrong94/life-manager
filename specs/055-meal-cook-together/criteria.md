@@ -1,0 +1,9 @@
+- Một người tối đa một Phòng; tối đa 8 thành viên; chủ phòng tạo mã 7 ngày, đổi được; mã sai, hết hạn, đã đủ, đã có Phòng đều báo lỗi mà không lộ mã tồn tại (FR-002, FR-003).
+- Chủ phòng mời, xóa người, chuyển quyền, xóa Phòng (gõ tên); không rời được khi chưa chuyển quyền; hộp xác nhận nêu hậu quả (FR-004).
+- Công tắc Riêng tư | Phòng ở Thực đơn tuần và Đi chợ; mỗi bên một thực đơn mỗi tuần (FR-005).
+- Mọi thành viên xem, sửa thực đơn và danh sách của Phòng như nhau; số người mặc định bằng số thành viên (FR-006).
+- Để mình mua nguyên tử; hiện tên người nhận; chỉ người nhận tick Đã mua hoặc Bỏ nhận; chủ phòng bỏ nhận thay (FR-007, SC-002).
+- Thẻ calo thành viên chỉ có tên và target_kcal (FR-008, SC-003).
+- Rời, bị xóa mất quyền ngay, dữ liệu Phòng ở lại (FR-009).
+- Người ngoài, đã rời, bị xóa không đọc, ghi được (FR-010, SC-001).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-011).

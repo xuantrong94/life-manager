@@ -23,6 +23,7 @@ import {
   draftPlanAction,
   restorePlanItemsAction,
 } from "@/features/meals/actions";
+import type { MealScope } from "@/features/meals/access";
 import {
   AI_PLAN_MAX_RECIPES,
   AI_PLAN_MIN_RECIPES,
@@ -68,6 +69,7 @@ type ErrorBanner = {
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  scope?: MealScope;
   weekStart: string;
   recipes: readonly PlanRecipeOption[];
   initialMode: PlanMode;
@@ -85,6 +87,7 @@ type Props = {
 export function AiDraftSheet({
   open,
   onOpenChange,
+  scope = "private",
   weekStart,
   recipes,
   initialMode,
@@ -256,6 +259,7 @@ export function AiDraftSheet({
     const currentPreview = preview;
     startApply(async () => {
       const res = await applyAiDraftAction({
+        scope,
         weekStart,
         mode,
         weekendComplex,

@@ -1,0 +1,11 @@
+# Tasks
+- [ ] T001 Phần thuần room.ts và Vitest
+- [ ] T002 Bảng meal_rooms, meal_room_members, cột mới và migration 0024
+- [ ] T003 access.ts và chuyển plan, shopping sang kiểm quyền theo phạm vi; test:db chống rò quyền
+- [ ] T004 Server Action Phòng, mã mời, quản lý; test:db đủ vai trò
+- [ ] T005 Nhận mua nguyên tử và test:db đồng thời
+- [ ] T006 Trang /meals/room, công tắc phạm vi, chip người nhận, thẻ calo
+- [ ] T007 Sửa PRD FR-48, epics 5.12, ARCHITECTURE-SPINE, data-model, deferred-work
+- [ ] T008 Kiểm trình duyệt, ảnh 390/768/1280 sáng tối
+- [ ] T009 vitest, test:db, tsc, eslint, build; registry và validate.py
+- Phụ thuộc: feat-0051 (Thực đơn tuần), feat-0053 (AI lập nháp), feat-0054 (Danh sách đi chợ), hồ sơ sức khỏe (target_kcal).

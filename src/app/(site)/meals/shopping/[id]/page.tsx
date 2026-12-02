@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { getMyRoom } from "@/features/meals/access";
 import { ShoppingListView } from "@/features/meals/components/ShoppingListView";
 import {
   getShoppingList,
@@ -35,8 +36,12 @@ async function ShoppingDetailContent({ params }: { params: Params }) {
   const list = await getShoppingList(user.id, id);
   if (!list) notFound();
 
-  const { planItems, recipesById, unapprovedMealCount } =
-    await listApprovedPlanItemsInRange(user.id, list.dateFrom, list.dateTo);
+  const listScope = list.roomId ? "room" : "private";
+  const [{ planItems, recipesById, unapprovedMealCount }, room] =
+    await Promise.all([
+      listApprovedPlanItemsInRange(user.id, list.dateFrom, list.dateTo, listScope),
+      list.roomId ? getMyRoom(user.id) : Promise.resolve(null),
+    ]);
   const { deletedMealCount } = buildShoppingItems(planItems, recipesById);
 
   return (
@@ -44,6 +49,8 @@ async function ShoppingDetailContent({ params }: { params: Params }) {
       list={list}
       initialDeletedMealCount={deletedMealCount}
       initialUnapprovedMealCount={unapprovedMealCount}
+      currentUserId={user.id}
+      room={room}
     />
   );
 }

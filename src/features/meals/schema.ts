@@ -27,6 +27,11 @@ import {
   PLAN_TEMPLATES,
 } from "./plan";
 import { SHOPPING_GROUPS, SHOPPING_MAX_DAYS } from "./shopping";
+import {
+  normalizeInviteCode,
+  ROOM_INVITE_LENGTH,
+  ROOM_NAME_MAX,
+} from "./room";
 
 export const RECIPE_NAME_MAX = 80;
 export const RECIPE_INGREDIENTS_MAX = 50;
@@ -321,7 +326,10 @@ const planServings = z
   .min(1, msg("meals.plan.errors.servings"))
   .max(PLAN_SERVINGS_MAX, msg("meals.plan.errors.servings"));
 
+export const mealScopeSchema = z.enum(["private", "room"]).default("private");
+
 export const createPlanSchema = z.object({
+  scope: mealScopeSchema,
   weekStart: isoDate.transform((v) => startOfWeek(v)),
   mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
   weekendComplex: z.boolean().default(true),
@@ -381,6 +389,7 @@ export const deletePlanSchema = z.object({
 });
 
 export const draftPlanSchema = z.object({
+  scope: mealScopeSchema,
   weekStart: isoDate.transform((v) => startOfWeek(v)),
   mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
   weekendComplex: z.boolean().default(true),
@@ -410,6 +419,7 @@ const aiAppliedItemSchema = z.object({
 });
 
 export const applyAiDraftSchema = z.object({
+  scope: mealScopeSchema,
   weekStart: isoDate.transform((v) => startOfWeek(v)),
   mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
   weekendComplex: z.boolean().default(true),
@@ -420,6 +430,7 @@ export const applyAiDraftSchema = z.object({
 });
 
 export const restorePlanItemsSchema = z.object({
+  scope: mealScopeSchema,
   weekStart: isoDate.transform((v) => startOfWeek(v)),
   previousPlan: z
     .object({
@@ -438,9 +449,15 @@ export type PlanViewMode = "week" | "today";
 export type PlanPageView = {
   week: string;
   view: PlanViewMode;
+  scope: "private" | "room";
 };
 
-/** Đọc ?week=YYYY-MM-DD&view=today|week cho /meals/plan; chuẩn hóa week về Thứ Hai. */
+/** Đọc ?scope=room|private; giá trị lạ rơi về "private". */
+export function parseMealScope(raw: Raw): "private" | "room" {
+  return one(raw.scope) === "room" ? "room" : "private";
+}
+
+/** Đọc ?week=YYYY-MM-DD&view=today|week&scope=private|room cho /meals/plan; chuẩn hóa week về Thứ Hai. */
 export function parsePlanView(raw: Raw, today: string): PlanPageView {
   const rawWeek = one(raw.week);
   const weekParsed = isoDate.safeParse(rawWeek);
@@ -448,11 +465,12 @@ export function parsePlanView(raw: Raw, today: string): PlanPageView {
     ? startOfWeek(weekParsed.data)
     : startOfWeek(today);
   const view: PlanViewMode = one(raw.view) === "today" ? "today" : "week";
-  return { week, view };
+  const scope = parseMealScope(raw);
+  return { week, view, scope };
 }
 
 export function planPageHref(
-  params: { week?: string; view?: PlanViewMode },
+  params: { week?: string; view?: PlanViewMode; scope?: "private" | "room" },
   today: string,
 ): string {
   const sp = new URLSearchParams();
@@ -463,8 +481,15 @@ export function planPageHref(
   if (params.view === "today") {
     sp.set("view", "today");
   }
+  if (params.scope === "room") {
+    sp.set("scope", "room");
+  }
   const qs = sp.toString();
   return qs ? `/meals/plan?${qs}` : "/meals/plan";
+}
+
+export function shoppingPageHref(scope: "private" | "room" = "private"): string {
+  return scope === "room" ? "/meals/shopping?scope=room" : "/meals/shopping";
 }
 
 function diffIsoDays(from: string, to: string): number {
@@ -477,6 +502,7 @@ function diffIsoDays(from: string, to: string): number {
 
 export const createShoppingListSchema = z
   .object({
+    scope: mealScopeSchema,
     name: z
       .string()
       .transform(normalizeRecipeText)
@@ -520,6 +546,7 @@ const restoreItemSchema = z.object({
 });
 
 export const restoreShoppingListSchema = z.object({
+  scope: mealScopeSchema,
   name: text(RECIPE_NAME_MAX, "meals.shopping.errors.name"),
   dateFrom: isoDate,
   dateTo: isoDate,
@@ -551,5 +578,50 @@ export const saveShoppingItemSchema = z.object({
 });
 
 export const deleteShoppingItemSchema = z.object({
+  itemId: idSchema,
+});
+
+export const createRoomSchema = z.object({
+  name: text(ROOM_NAME_MAX, "meals.room.errors.name"),
+});
+
+export const joinRoomSchema = z.object({
+  code: z
+    .string(msg("meals.room.errors.invalidInvite"))
+    .transform(normalizeInviteCode)
+    .refine(
+      (v) => v.length === ROOM_INVITE_LENGTH,
+      msg("meals.room.errors.invalidInvite"),
+    ),
+});
+
+export const createInviteSchema = z.object({
+  roomId: idSchema,
+});
+
+export const leaveRoomSchema = z.object({
+  roomId: idSchema,
+});
+
+export const removeMemberSchema = z.object({
+  roomId: idSchema,
+  memberUserId: idSchema,
+});
+
+export const transferOwnerSchema = z.object({
+  roomId: idSchema,
+  newOwnerUserId: idSchema,
+});
+
+export const deleteRoomSchema = z.object({
+  roomId: idSchema,
+  confirmName: z.string().transform(normalizeRecipeText),
+});
+
+export const claimShoppingItemSchema = z.object({
+  itemId: idSchema,
+});
+
+export const releaseShoppingItemSchema = z.object({
   itemId: idSchema,
 });

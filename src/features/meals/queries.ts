@@ -6,6 +6,7 @@ import {
   eq,
   gte,
   gt,
+  inArray,
   isNull,
   like,
   lte,
@@ -19,12 +20,21 @@ import {
   mealPlanItems,
   mealPlans,
   mealRecipes,
+  mealRoomMembers,
+  mealRooms,
   mealShoppingItems,
   mealShoppingLists,
+  users,
 } from "@/db/schema";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy } from "@/lib/ownership";
+import {
+  accessShoppingListById,
+  getMyRoom,
+  type MealScope,
+  planScope,
+} from "./access";
 import { estimateRecipeCalories } from "./calories";
 import type {
   ActivityLevel,
@@ -219,6 +229,7 @@ export type PlanItemRecord = {
 
 export type MealPlanRecord = {
   id: string;
+  roomId: string | null;
   weekStart: string;
   mode: PlanMode;
   weekendComplex: boolean;
@@ -241,15 +252,20 @@ export type PlanRecipeOption = {
   kcalPerServing: number | null;
 };
 
-/** Thực đơn tuần riêng tư của chính người dùng kèm danh sách món và thông tin công thức (kể cả đã xóa mềm). */
+/** Thực đơn tuần theo phạm vi (Riêng tư hoặc Phòng hiện tại) kèm danh sách món và thông tin công thức. */
 export async function getPlanForWeek(
   userId: string,
   weekStart: string,
+  scope: MealScope = "private",
 ): Promise<MealPlanRecord | null> {
+  const resolved = await planScope(userId, scope);
+  if (!resolved) return null;
+
   const normalizedWeek = startOfWeek(weekStart);
   const [plan] = await db
     .select({
       id: mealPlans.id,
+      roomId: mealPlans.roomId,
       weekStart: mealPlans.weekStart,
       mode: mealPlans.mode,
       weekendComplex: mealPlans.weekendComplex,
@@ -258,9 +274,7 @@ export async function getPlanForWeek(
       status: mealPlans.status,
     })
     .from(mealPlans)
-    .where(
-      and(ownedBy(mealPlans, userId), eq(mealPlans.weekStart, normalizedWeek)),
-    );
+    .where(and(resolved.planWhere, eq(mealPlans.weekStart, normalizedWeek)));
   if (!plan) return null;
 
   const rows = await db
@@ -283,12 +297,7 @@ export async function getPlanForWeek(
     })
     .from(mealPlanItems)
     .innerJoin(mealRecipes, eq(mealPlanItems.recipeId, mealRecipes.id))
-    .where(
-      and(
-        ownedBy(mealPlanItems, userId),
-        eq(mealPlanItems.planId, plan.id),
-      ),
-    )
+    .where(eq(mealPlanItems.planId, plan.id))
     .orderBy(
       asc(mealPlanItems.date),
       asc(mealPlanItems.slot),
@@ -333,6 +342,7 @@ export async function getPlanForWeek(
 
   return {
     id: plan.id,
+    roomId: plan.roomId,
     weekStart: plan.weekStart,
     mode: plan.mode as PlanMode,
     weekendComplex: plan.weekendComplex,
@@ -403,21 +413,28 @@ export type ShoppingItemRecord = {
   source: "auto" | "manual";
   bought: boolean;
   boughtQty: number | null;
+  claimedBy: string | null;
+  claimedByName: string | null;
   position: number;
 };
 
 export type ShoppingListDetail = {
   id: string;
+  roomId: string | null;
   name: string;
   dateFrom: string;
   dateTo: string;
   items: ShoppingItemRecord[];
 };
 
-/** Liệt kê tối đa 10 Danh sách đi chợ riêng tư của người dùng kèm đếm tiến độ đã mua. */
+/** Liệt kê tối đa 10 Danh sách đi chợ theo phạm vi (Riêng tư hoặc Phòng hiện tại) kèm tiến độ đã mua. */
 export async function listShoppingLists(
   userId: string,
+  scope: MealScope = "private",
 ): Promise<ShoppingListSummary[]> {
+  const resolved = await planScope(userId, scope);
+  if (!resolved) return [];
+
   const lists = await db
     .select({
       id: mealShoppingLists.id,
@@ -426,11 +443,12 @@ export async function listShoppingLists(
       dateTo: mealShoppingLists.dateTo,
     })
     .from(mealShoppingLists)
-    .where(ownedBy(mealShoppingLists, userId))
+    .where(resolved.shoppingListWhere)
     .orderBy(desc(mealShoppingLists.createdAt), desc(mealShoppingLists.id));
 
   if (lists.length === 0) return [];
 
+  const listIds = lists.map((l) => l.id);
   const counts = await db
     .select({
       listId: mealShoppingItems.listId,
@@ -438,7 +456,7 @@ export async function listShoppingLists(
       bought: sql<number>`count(*) filter (where ${mealShoppingItems.bought})`,
     })
     .from(mealShoppingItems)
-    .where(ownedBy(mealShoppingItems, userId))
+    .where(inArray(mealShoppingItems.listId, listIds))
     .groupBy(mealShoppingItems.listId);
 
   const countMap = new Map(
@@ -455,24 +473,14 @@ export async function listShoppingLists(
   });
 }
 
-/** Chi tiết một Danh sách đi chợ riêng tư của chính người dùng; id hỏng hoặc của người khác trả null. */
+/** Chi tiết một Danh sách đi chợ (riêng tư hoặc Phòng hiện tại); id hỏng hoặc không có quyền trả null. */
 export async function getShoppingList(
   userId: string,
   id: string,
 ): Promise<ShoppingListDetail | null> {
-  if (!idSchema.safeParse(id).success) return null;
-  const [list] = await db
-    .select({
-      id: mealShoppingLists.id,
-      name: mealShoppingLists.name,
-      dateFrom: mealShoppingLists.dateFrom,
-      dateTo: mealShoppingLists.dateTo,
-    })
-    .from(mealShoppingLists)
-    .where(
-      and(ownedBy(mealShoppingLists, userId), eq(mealShoppingLists.id, id)),
-    );
-  if (!list) return null;
+  const access = await accessShoppingListById(userId, id);
+  if (!access) return null;
+  const { list } = access;
 
   const rows = await db
     .select({
@@ -486,21 +494,24 @@ export async function getShoppingList(
       source: mealShoppingItems.source,
       bought: mealShoppingItems.bought,
       boughtQty: mealShoppingItems.boughtQty,
+      claimedBy: mealShoppingItems.claimedBy,
+      claimedByName: users.name,
       position: mealShoppingItems.position,
     })
     .from(mealShoppingItems)
-    .where(
-      and(
-        ownedBy(mealShoppingItems, userId),
-        eq(mealShoppingItems.listId, list.id),
-      ),
-    )
+    .leftJoin(users, eq(mealShoppingItems.claimedBy, users.id))
+    .where(eq(mealShoppingItems.listId, list.id))
     .orderBy(asc(mealShoppingItems.position), asc(mealShoppingItems.id));
 
   return {
-    ...list,
+    id: list.id,
+    roomId: list.roomId,
+    name: list.name,
+    dateFrom: list.dateFrom,
+    dateTo: list.dateTo,
     items: rows.map((row) => ({
       ...row,
+      claimedByName: row.claimedBy ? (row.claimedByName ?? null) : null,
       group: row.group as ShoppingGroup,
       source: row.source as "auto" | "manual",
     })),
@@ -508,19 +519,30 @@ export async function getShoppingList(
 }
 
 /**
- * Lấy tất cả các bữa thuộc tuần ĐÃ DUYỆT của chính người dùng trong khoảng `[dateFrom, dateTo]`,
+ * Lấy tất cả các bữa thuộc tuần ĐÃ DUYỆT theo phạm vi (Riêng tư hoặc Phòng) trong khoảng `[dateFrom, dateTo]`,
  * kèm bản đồ Công thức (kể cả đã xóa mềm) và số bữa bị bỏ qua do thuộc tuần chưa duyệt.
  */
 export async function listApprovedPlanItemsInRange(
   userId: string,
   dateFrom: string,
   dateTo: string,
+  scope: MealScope = "private",
 ): Promise<{
   planItems: ShoppingPlanItemInput[];
   recipesById: Map<string, ShoppingRecipeInput>;
   unapprovedMealCount: number;
   hasAnyApprovedPlan: boolean;
 }> {
+  const resolved = await planScope(userId, scope);
+  if (!resolved) {
+    return {
+      planItems: [],
+      recipesById: new Map(),
+      unapprovedMealCount: 0,
+      hasAnyApprovedPlan: false,
+    };
+  }
+
   const [rows, [{ approvedPlans }]] = await Promise.all([
     db
       .select({
@@ -537,8 +559,7 @@ export async function listApprovedPlanItemsInRange(
       .innerJoin(mealRecipes, eq(mealPlanItems.recipeId, mealRecipes.id))
       .where(
         and(
-          ownedBy(mealPlanItems, userId),
-          ownedBy(mealPlans, userId),
+          resolved.planWhere,
           gte(mealPlanItems.date, dateFrom),
           lte(mealPlanItems.date, dateTo),
         ),
@@ -546,9 +567,7 @@ export async function listApprovedPlanItemsInRange(
     db
       .select({ approvedPlans: count() })
       .from(mealPlans)
-      .where(
-        and(ownedBy(mealPlans, userId), eq(mealPlans.status, "approved")),
-      ),
+      .where(and(resolved.planWhere, eq(mealPlans.status, "approved"))),
   ]);
 
   const planItems: ShoppingPlanItemInput[] = [];
@@ -581,4 +600,120 @@ export async function listApprovedPlanItemsInRange(
     unapprovedMealCount,
     hasAnyApprovedPlan: approvedPlans > 0,
   };
+}
+
+export type RoomMemberRecord = {
+  userId: string;
+  name: string;
+  isOwner: boolean;
+  isMe: boolean;
+  joinedAt: string;
+};
+
+export type RoomOverview = {
+  id: string;
+  name: string;
+  ownerId: string;
+  isOwner: boolean;
+  inviteCode: string | null;
+  inviteExpiresAt: string | null;
+  members: RoomMemberRecord[];
+};
+
+/** Tổng quan Phòng hiện tại của người dùng; mã mời chỉ trả cho chủ phòng. */
+export async function getRoomOverview(
+  userId: string,
+): Promise<RoomOverview | null> {
+  const myRoom = await getMyRoom(userId);
+  if (!myRoom) return null;
+
+  const [roomRow] = await db
+    .select({
+      id: mealRooms.id,
+      name: mealRooms.name,
+      ownerId: mealRooms.ownerId,
+      inviteCode: mealRooms.inviteCode,
+      inviteExpiresAt: mealRooms.inviteExpiresAt,
+    })
+    .from(mealRooms)
+    .where(eq(mealRooms.id, myRoom.roomId));
+
+  if (!roomRow) return null;
+
+  const memberRows = await db
+    .select({
+      userId: mealRoomMembers.userId,
+      name: users.name,
+      joinedAt: mealRoomMembers.joinedAt,
+    })
+    .from(mealRoomMembers)
+    .innerJoin(users, eq(mealRoomMembers.userId, users.id))
+    .where(eq(mealRoomMembers.roomId, roomRow.id))
+    .orderBy(asc(mealRoomMembers.joinedAt), asc(mealRoomMembers.id));
+
+  const members: RoomMemberRecord[] = memberRows
+    .map((m) => ({
+      userId: m.userId,
+      name: m.name,
+      isOwner: m.userId === roomRow.ownerId,
+      isMe: m.userId === userId,
+      joinedAt: m.joinedAt.toISOString(),
+    }))
+    .sort((a, b) => {
+      if (a.isOwner !== b.isOwner) return a.isOwner ? -1 : 1;
+      return a.joinedAt.localeCompare(b.joinedAt);
+    });
+
+  return {
+    id: roomRow.id,
+    name: roomRow.name,
+    ownerId: roomRow.ownerId,
+    isOwner: myRoom.isOwner,
+    inviteCode: myRoom.isOwner ? roomRow.inviteCode : null,
+    inviteExpiresAt:
+      myRoom.isOwner && roomRow.inviteExpiresAt
+        ? roomRow.inviteExpiresAt.toISOString()
+        : null,
+    members,
+  };
+}
+
+export type RoomMemberKcalRecord = {
+  userId: string;
+  name: string;
+  targetKcal: number | null;
+};
+
+/**
+ * Chỉ trả tên hiển thị và `target_kcal` của các thành viên trong Phòng hiện tại (FR-48, AD-1).
+ * Tuyệt đối không truy vấn hay trả về bất kỳ số đo sức khỏe nào (chiều cao, cân nặng, năm sinh, giới tính, vận động).
+ */
+export async function listRoomMemberKcal(
+  userId: string,
+  roomId: string,
+): Promise<RoomMemberKcalRecord[]> {
+  const myRoom = await getMyRoom(userId);
+  if (!myRoom || myRoom.roomId !== roomId) return [];
+
+  const rows = await db
+    .select({
+      userId: mealRoomMembers.userId,
+      name: users.name,
+      targetKcal: mealHealthProfiles.targetKcal,
+      joinedAt: mealRoomMembers.joinedAt,
+    })
+    .from(mealRoomMembers)
+    .innerJoin(users, eq(mealRoomMembers.userId, users.id))
+    .leftJoin(
+      mealHealthProfiles,
+      eq(mealHealthProfiles.userId, mealRoomMembers.userId),
+    )
+    .where(eq(mealRoomMembers.roomId, roomId))
+    .orderBy(asc(mealRoomMembers.joinedAt), asc(mealRoomMembers.id));
+
+  return rows.map((row) => ({
+    userId: row.userId,
+    name: row.name,
+    targetKcal: row.targetKcal ?? null,
+  }));
 }

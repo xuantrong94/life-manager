@@ -1,13 +1,17 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { getMyRoom } from "@/features/meals/access";
 import { ShoppingListsView } from "@/features/meals/components/ShoppingListsView";
 import {
   listApprovedPlanItemsInRange,
   listShoppingLists,
 } from "@/features/meals/queries";
+import { parseMealScope } from "@/features/meals/schema";
 import { requireUser } from "@/lib/auth";
 import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function ShoppingListsSkeleton() {
   return (
@@ -28,26 +32,42 @@ function ShoppingListsSkeleton() {
   );
 }
 
-async function ShoppingListsContent() {
-  const user = await requireUser();
+async function ShoppingListsContent({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const [raw, user] = await Promise.all([searchParams, requireUser()]);
   const today = toLocalDate(new Date());
+  const requestedScope = parseMealScope(raw);
+  const room = await getMyRoom(user.id);
+  const requestedRoomMissing = requestedScope === "room" && room === null;
+  const effectiveScope = requestedScope === "room" && room ? "room" : "private";
+
   const [lists, rangeInfo] = await Promise.all([
-    listShoppingLists(user.id),
-    listApprovedPlanItemsInRange(user.id, today, today),
+    listShoppingLists(user.id, effectiveScope),
+    listApprovedPlanItemsInRange(user.id, today, today, effectiveScope),
   ]);
   return (
     <ShoppingListsView
       lists={lists}
       hasAnyApprovedPlan={rangeInfo.hasAnyApprovedPlan}
       today={today}
+      scope={effectiveScope}
+      room={room}
+      requestedRoomMissing={requestedRoomMissing}
     />
   );
 }
 
-export default function ShoppingListsPage() {
+export default function ShoppingListsPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
     <Suspense fallback={<ShoppingListsSkeleton />}>
-      <ShoppingListsContent />
+      <ShoppingListsContent searchParams={searchParams} />
     </Suspense>
   );
 }

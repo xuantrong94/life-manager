@@ -324,7 +324,7 @@ Là người dùng, tôi thấy thói quen hôm nay và hạn bài tập ở To-
 - 5.7, 5.11: giới hạn lượt gọi AI mỗi người và chi phí (5.10 đã chốt 10 lượt mỗi 24 giờ, Gemini trả phí).
 - 5.8: bảng dinh dưỡng và bảng đổi đơn vị.
 - 5.9: quy định bảo vệ dữ liệu cá nhân (5.10 đã chốt không gửi hồ sơ sức khỏe cho AI).
-- 5.12: quyền cụ thể của chủ phòng (mời, xóa thành viên, xóa phòng, chuyển quyền); thành viên rời phòng còn giữ Thực đơn không.
+- 5.12 *(đã chốt 2026-12-02)*: mỗi người tối đa 1 Phòng, tối đa 8 thành viên, mã mời 8 ký tự 7 ngày; chủ phòng mời/đổi mã, xóa thành viên, chuyển quyền, xóa Phòng (gõ tên); rời/bị xóa mất quyền ngay và dữ liệu ở lại Phòng.
 
 ### Story 5.1 — Công thức *(FR-34)*
 Là người dùng, tôi tự nhập Công thức vào thư viện chung để mình và người khác dùng lại. *Bảng/migration: `meal_recipes`.*
@@ -392,10 +392,11 @@ Là người dùng, tôi nhận bản nháp thực đơn tuần từ các Công 
 - **Cho** kết quả AI, **khi** có món ngoài danh sách, sai vai trò, sai Bận/Rảnh hoặc sai định dạng, **thì** code bỏ bữa sai kèm lý do (dưới 50% hợp lệ thì báo lỗi, không lưu).
 
 ### Story 5.12 — Nấu cùng nhau *(FR-48)*
-Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi chợ.
-- **Cho** một Phòng, **khi** thành viên xem hoặc sửa Thực đơn và Danh sách đi chợ, **thì** mọi thành viên làm được như nhau; chủ phòng quản lý Phòng.
-- **Cho** một mục đi chợ, **khi** bấm "Để mình mua" (kể cả đồng thời), **thì** chỉ một người nhận được và tên người đó hiện ra trước bước "Đã mua".
-- **Cho** người ngoài Phòng, **khi** đoán id, **thì** không đọc, ghi được; chỉ mức calo khuyến nghị của thành viên được chia sẻ.
+Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi chợ. *Bảng/migration: `meal_rooms`, `meal_room_members`, `meal_plans.room_id`, `meal_shopping_lists.room_id`, `meal_shopping_items.claimed_by` (0024).*
+- **Cho** trang `/meals/room`, **khi** tạo Phòng hoặc nhập mã mời 8 ký tự (7 ngày, tối đa 8 người, mỗi người 1 Phòng), **thì** vào Phòng; mã sai/hết hạn/đủ người báo chung một lỗi không lộ mã tồn tại; chủ phòng đổi mã, xóa người, chuyển quyền, xóa Phòng (gõ tên) và không rời được trước khi chuyển quyền.
+- **Cho** Thực đơn tuần và Danh sách đi chợ, **khi** gạt công tắc `Riêng tư | Phòng`, **thì** mọi thành viên xem/sửa dữ liệu Phòng như nhau, số người ăn mặc định bằng số thành viên; rời hoặc bị xóa mất quyền ngay và dữ liệu ở lại Phòng.
+- **Cho** một mục đi chợ của Phòng, **khi** bấm "Để mình mua" (kể cả đồng thời), **thì** chỉ một người nhận được nguyên tử, hiện chip tên người nhận; chỉ người nhận mới tick "Đã mua" hoặc "Bỏ nhận"; chủ phòng bỏ nhận thay được.
+- **Cho** người ngoài Phòng, người đã rời hoặc bị xóa, **khi** đoán id, **thì** không đọc, ghi được; thẻ calo thành viên chỉ chia sẻ tên hiển thị và `target_kcal`.
 
 ---
 

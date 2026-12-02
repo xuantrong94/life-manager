@@ -1,0 +1,1 @@
+Story 5.12 — Nấu cùng nhau (FR-48): người nấu chung lập Phòng, cùng xem và sửa Thực đơn tuần và Danh sách đi chợ, nhận mua từng mục, thấy mức calo khuyến nghị của nhau. Yêu cầu thô: "đã hoàn thành và commit, task tiếp theo" (sau feat-0054; story cuối của chuỗi Thực đơn).

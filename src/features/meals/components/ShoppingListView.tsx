@@ -25,15 +25,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { MyRoom } from "@/features/meals/access";
 import {
+  claimShoppingItemAction,
   deleteShoppingItemAction,
   refreshShoppingListAction,
+  releaseShoppingItemAction,
   toggleShoppingItemAction,
 } from "@/features/meals/actions";
 import type {
   ShoppingItemRecord,
   ShoppingListDetail,
 } from "@/features/meals/queries";
+import {
+  canClaimItem,
+  canReleaseClaim,
+  canToggleBought,
+} from "@/features/meals/room";
+import { shoppingPageHref } from "@/features/meals/schema";
 import {
   formatShoppingQty,
   SHOPPING_GROUPS,
@@ -70,6 +79,8 @@ type Props = {
   list: ShoppingListDetail;
   initialDeletedMealCount: number;
   initialUnapprovedMealCount: number;
+  currentUserId: string;
+  room: MyRoom | null;
 };
 
 /** Chi tiết Danh sách đi chợ: nhóm Cần mua có icon SVG theo token, nhóm Đã mua gập được, Cập nhật & Sao chép. */
@@ -77,7 +88,11 @@ export function ShoppingListView({
   list,
   initialDeletedMealCount,
   initialUnapprovedMealCount,
+  currentUserId,
+  room,
 }: Props) {
+  const isRoomList = list.roomId !== null;
+  const isRoomOwner = Boolean(room?.isOwner);
   const router = useRouter();
   const online = useOnline();
   const [pending, startTransition] = useTransition();
@@ -123,6 +138,14 @@ export function ShoppingListView({
   const pct = totalCount > 0 ? Math.round((boughtCount / totalCount) * 100) : 0;
 
   function handleToggle(item: ShoppingItemRecord) {
+    if (isRoomList && !canToggleBought(item.claimedBy, currentUserId, isRoomOwner)) {
+      notifyInfo(
+        item.claimedBy && item.claimedByName
+          ? t("meals.room.claimedByOther").replace("{name}", item.claimedByName)
+          : t("meals.room.onlyClaimerCanTick"),
+      );
+      return;
+    }
     startTransition(async () => {
       const res = await toggleShoppingItemAction({
         itemId: item.id,
@@ -132,6 +155,36 @@ export function ShoppingListView({
         notifyError(res.error.message);
         return;
       }
+      router.refresh();
+    });
+  }
+
+  function handleClaim(item: ShoppingItemRecord) {
+    startTransition(async () => {
+      const res = await claimShoppingItemAction({ itemId: item.id });
+      if (!res.ok) {
+        notifyError(res.error.message);
+        router.refresh();
+        return;
+      }
+      notifyInfo(
+        t("meals.room.toasts.claimed").replace("{name}", item.name),
+      );
+      router.refresh();
+    });
+  }
+
+  function handleRelease(item: ShoppingItemRecord) {
+    startTransition(async () => {
+      const res = await releaseShoppingItemAction({ itemId: item.id });
+      if (!res.ok) {
+        notifyError(res.error.message);
+        router.refresh();
+        return;
+      }
+      notifyInfo(
+        t("meals.room.toasts.released").replace("{name}", item.name),
+      );
       router.refresh();
     });
   }
@@ -218,6 +271,30 @@ export function ShoppingListView({
       item.qty > item.boughtQty
         ? item.qty - item.boughtQty
         : null;
+    const canTick =
+      !isRoomList || canToggleBought(item.claimedBy, currentUserId, isRoomOwner);
+    const isClaimedByMe = item.claimedBy === currentUserId;
+    const showClaimBtn = isRoomList && !item.bought && canClaimItem(item.claimedBy);
+    const showReleaseBtn =
+      isRoomList &&
+      !item.bought &&
+      canReleaseClaim(item.claimedBy, currentUserId, isRoomOwner);
+    const claimChipText =
+      isRoomList && item.claimedBy
+        ? item.bought
+          ? isClaimedByMe
+            ? t("meals.room.myBoughtChip")
+            : t("meals.room.boughtByChip").replace(
+                "{name}",
+                item.claimedByName ?? "",
+              )
+          : isClaimedByMe
+            ? t("meals.room.myClaimChip")
+            : t("meals.room.claimingChip").replace(
+                "{name}",
+                item.claimedByName ?? "",
+              )
+        : null;
 
     return (
       <li
@@ -229,10 +306,12 @@ export function ShoppingListView({
           role="checkbox"
           aria-checked={item.bought}
           aria-label={item.name}
+          aria-disabled={!canTick || !online || pending}
           disabled={!online || pending}
           onClick={() => handleToggle(item)}
           className={cn(
             "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full disabled:opacity-50",
+            !canTick && "opacity-45",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -267,6 +346,19 @@ export function ShoppingListView({
                 {t("meals.shopping.manualTag")}
               </Badge>
             ) : null}
+            {claimChipText ? (
+              <Badge
+                variant="outline"
+                className={cn(
+                  "text-xs",
+                  isClaimedByMe
+                    ? "border-accent/50 bg-accent-soft text-accent"
+                    : "border-field text-ink-secondary",
+                )}
+              >
+                {claimChipText}
+              </Badge>
+            ) : null}
           </div>
 
           {item.bought && item.boughtQty !== null ? (
@@ -289,6 +381,37 @@ export function ShoppingListView({
                 formatShoppingQty(shortfall, item.unit),
               )}
             </span>
+          ) : null}
+
+          {showClaimBtn || showReleaseBtn ? (
+            <div className="mt-1.5 flex flex-wrap items-center gap-2">
+              {showClaimBtn ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  requiresOnline
+                  disabled={pending}
+                  onClick={() => handleClaim(item)}
+                  className="min-h-11 rounded-pill px-3 text-xs"
+                >
+                  {t("meals.room.claimAction")}
+                </Button>
+              ) : null}
+              {showReleaseBtn ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  requiresOnline
+                  disabled={pending}
+                  onClick={() => handleRelease(item)}
+                  className="min-h-11 rounded-pill px-3 text-xs"
+                >
+                  {isClaimedByMe
+                    ? t("meals.room.releaseAction")
+                    : t("meals.room.ownerReleaseAction")}
+                </Button>
+              ) : null}
+            </div>
           ) : null}
         </div>
 
@@ -332,7 +455,7 @@ export function ShoppingListView({
   return (
     <div className="ShoppingListView mx-auto flex w-full max-w-[640px] flex-col gap-3">
       <Link
-        href="/meals/shopping"
+        href={shoppingPageHref(isRoomList ? "room" : "private")}
         className={cn(
           "inline-flex min-h-11 items-center gap-1 self-start text-[0.9375rem] text-ink-primary hover:underline",
           FOCUS_RING_OFFSET,
@@ -342,9 +465,19 @@ export function ShoppingListView({
         <span>{t("meals.shopping.backLists")}</span>
       </Link>
 
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
-        {list.name}
-      </h1>
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
+          {list.name}
+        </h1>
+        {isRoomList && room ? (
+          <Badge
+            variant="outline"
+            className="border-accent/40 bg-accent-soft text-accent"
+          >
+            {room.name}
+          </Badge>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-[0.8125rem] text-ink-secondary tabular-nums">

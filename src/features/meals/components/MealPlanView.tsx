@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Trash2,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { buildWeekDays } from "@/features/calendar/logic";
+import type { MealScope, MyRoom } from "@/features/meals/access";
 import {
   addPlanItemAction,
   deletePlanAction,
@@ -48,8 +50,14 @@ import type {
   MealPlanRecord,
   PlanItemRecord,
   PlanRecipeOption,
+  RoomMemberKcalRecord,
 } from "@/features/meals/queries";
-import { planPageHref, type PlanViewMode } from "@/features/meals/schema";
+import { roomKcalCards } from "@/features/meals/room";
+import {
+  planPageHref,
+  type PlanViewMode,
+  shoppingPageHref,
+} from "@/features/meals/schema";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import {
@@ -65,6 +73,7 @@ import { AiDraftSheet } from "./AiDraftSheet";
 import { PlanCreateSheet } from "./PlanCreateSheet";
 import { PlanRecipePicker } from "./PlanRecipePicker";
 import { PlanWeekGrid } from "./PlanWeekGrid";
+import { ScopeSwitch } from "./ScopeSwitch";
 
 const KCAL_FMT = new Intl.NumberFormat("vi-VN");
 
@@ -88,6 +97,10 @@ type Props = {
   weekStart: string;
   today: string;
   view: PlanViewMode;
+  scope: MealScope;
+  room: MyRoom | null;
+  requestedRoomMissing: boolean;
+  memberKcal: readonly RoomMemberKcalRecord[];
 };
 
 /** Trang Thực đơn tuần: thanh chuyển tuần, tab Cả tuần / Hôm nay, lưới bữa, duyệt và chỉnh sửa. */
@@ -100,6 +113,10 @@ export function MealPlanView({
   weekStart,
   today,
   view,
+  scope,
+  room,
+  requestedRoomMissing,
+  memberKcal,
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -368,9 +385,15 @@ export function MealPlanView({
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
-            <Link href="/meals/shopping">
+            <Link href={shoppingPageHref(scope)}>
               <ShoppingBasket aria-hidden="true" className="size-4" />
               <span>{t("meals.shopping.entry")}</span>
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+            <Link href="/meals/room">
+              <Users aria-hidden="true" className="size-4" />
+              <span>{room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}</span>
             </Link>
           </Button>
           {plan ? (
@@ -389,12 +412,39 @@ export function MealPlanView({
         </div>
       </div>
 
+      <ScopeSwitch
+        scope={scope}
+        hasRoom={Boolean(room)}
+        roomName={room?.name}
+        privateHref={planPageHref({ week: weekStart, view, scope: "private" }, today)}
+        roomHref={planPageHref({ week: weekStart, view, scope: "room" }, today)}
+      />
+
+      {requestedRoomMissing ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-field bg-surface-subtle px-4 py-3"
+        >
+          <div className="flex flex-col gap-0.5">
+            <p className="text-sm font-semibold text-ink-primary">
+              {t("meals.room.noRoomBannerTitle")}
+            </p>
+            <p className="text-xs text-ink-secondary">
+              {t("meals.room.noRoomBannerBody")}
+            </p>
+          </div>
+          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+            <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
+          </Button>
+        </div>
+      ) : null}
+
       {/* Thanh chuyển tuần theo mẫu CalendarToolbar */}
       <div className="flex flex-wrap items-center gap-2">
         {view === "week" ? (
           <div className="flex items-center gap-1.5">
             <Link
-              href={planPageHref({ week: prevWeek, view: "week" }, today)}
+              href={planPageHref({ week: prevWeek, view: "week", scope }, today)}
               scroll={false}
               aria-label={t("meals.plan.prevWeek")}
               className={arrowClass}
@@ -410,7 +460,7 @@ export function MealPlanView({
               </span>
             ) : (
               <Link
-                href={planPageHref({ week: currentMonday, view: "week" }, today)}
+                href={planPageHref({ week: currentMonday, view: "week", scope }, today)}
                 scroll={false}
                 className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
               >
@@ -418,7 +468,7 @@ export function MealPlanView({
               </Link>
             )}
             <Link
-              href={planPageHref({ week: nextWeek, view: "week" }, today)}
+              href={planPageHref({ week: nextWeek, view: "week", scope }, today)}
               scroll={false}
               aria-label={t("meals.plan.nextWeek")}
               className={arrowClass}
@@ -443,13 +493,13 @@ export function MealPlanView({
             key: "week",
             label: t("meals.plan.viewWeek"),
             icon: <CalendarRange aria-hidden="true" strokeWidth={1.75} />,
-            href: planPageHref({ week: weekStart, view: "week" }, today),
+            href: planPageHref({ week: weekStart, view: "week", scope }, today),
           },
           {
             key: "today",
             label: t("meals.plan.viewToday"),
             icon: <CalendarDays aria-hidden="true" strokeWidth={1.75} />,
-            href: planPageHref({ week: currentMonday, view: "today" }, today),
+            href: planPageHref({ week: currentMonday, view: "today", scope }, today),
           },
         ]}
       />
@@ -635,6 +685,56 @@ export function MealPlanView({
                       ),
                     )}
           </p>
+
+          {scope === "room" && memberKcal.length > 0 ? (
+            <section className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-3.5">
+              <div className="flex flex-col gap-0.5">
+                <h2 className="text-sm font-semibold text-ink-primary">
+                  {t("meals.room.kcalTitle")}
+                </h2>
+                <p className="text-xs text-ink-secondary">
+                  {t("meals.room.kcalNote")}
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {roomKcalCards(memberKcal, todayKcalSummary.totalKcal).map(
+                  (card) => (
+                    <div
+                      key={card.userId}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2"
+                    >
+                      <span className="truncate text-sm font-medium text-ink-primary">
+                        {card.name}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
+                        {card.targetKcal === null ? (
+                          <span className="text-ink-secondary">
+                            {t("meals.room.kcalUnset")}
+                          </span>
+                        ) : todayKcalSummary.totalKcal !== null ? (
+                          <span className="font-medium text-ink-primary">
+                            {t("meals.room.kcalDayCompare")
+                              .replace(
+                                "{day}",
+                                KCAL_FMT.format(todayKcalSummary.totalKcal),
+                              )
+                              .replace(
+                                "{target}",
+                                KCAL_FMT.format(card.targetKcal),
+                              )}
+                          </span>
+                        ) : (
+                          <span className="font-medium text-ink-primary">
+                            {KCAL_FMT.format(card.targetKcal)} kcal
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ),
+                )}
+              </div>
+            </section>
+          ) : null}
         </div>
       ) : (
         /* Tab Cả tuần */
@@ -737,11 +837,12 @@ export function MealPlanView({
         open={sheet.open}
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         purpose={sheet.purpose}
+        scope={scope}
         weekStart={weekStart}
         planId={plan?.id}
         initialMode={plan?.mode ?? "simple_dinner"}
         initialWeekendComplex={plan?.weekendComplex ?? true}
-        initialPeople={plan?.people ?? 2}
+        initialPeople={plan?.people ?? (scope === "room" && room ? room.memberCount : 2)}
         initialBusyDays={plan?.busyDays}
         onCompleted={refresh}
       />
@@ -751,11 +852,12 @@ export function MealPlanView({
         key={aiSheet.key}
         open={aiSheet.open}
         onOpenChange={(open) => setAiSheet((s) => ({ ...s, open }))}
+        scope={scope}
         weekStart={weekStart}
         recipes={recipes}
         initialMode={plan?.mode ?? "simple_dinner"}
         initialWeekendComplex={plan?.weekendComplex ?? true}
-        initialPeople={plan?.people ?? 2}
+        initialPeople={plan?.people ?? (scope === "room" && room ? room.memberCount : 2)}
         initialBusyDays={plan?.busyDays ?? DEFAULT_BUSY_DAYS}
         existingItemCount={plan?.items.length ?? 0}
         existingStatus={plan?.status ?? null}

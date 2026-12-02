@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { getMyRoom } from "@/features/meals/access";
 import { isAiEnabled } from "@/features/meals/ai";
 import { MealPlanView } from "@/features/meals/components/MealPlanView";
 import {
@@ -7,6 +8,7 @@ import {
   getPlanForWeek,
   getTargetKcal,
   listPlanRecipes,
+  listRoomMemberKcal,
 } from "@/features/meals/queries";
 import { parsePlanView } from "@/features/meals/schema";
 import { requireUser } from "@/lib/auth";
@@ -42,14 +44,21 @@ function PlanSkeleton() {
 async function PlanContent({ searchParams }: { searchParams: SearchParams }) {
   const [raw, user] = await Promise.all([searchParams, requireUser()]);
   const today = toLocalDate(new Date());
-  const { week, view } = parsePlanView(raw, today);
+  const { week, view, scope: requestedScope } = parsePlanView(raw, today);
   const targetWeek = view === "today" ? startOfWeek(today) : week;
 
-  const [plan, recipes, targetKcal, aiRemaining] = await Promise.all([
-    getPlanForWeek(user.id, targetWeek),
+  const room = await getMyRoom(user.id);
+  const requestedRoomMissing = requestedScope === "room" && room === null;
+  const effectiveScope = requestedScope === "room" && room ? "room" : "private";
+
+  const [plan, recipes, targetKcal, aiRemaining, memberKcal] = await Promise.all([
+    getPlanForWeek(user.id, targetWeek, effectiveScope),
     listPlanRecipes(),
     getTargetKcal(user.id),
     getAiQuota(user.id),
+    effectiveScope === "room" && room
+      ? listRoomMemberKcal(user.id, room.roomId)
+      : Promise.resolve([]),
   ]);
 
   return (
@@ -62,6 +71,10 @@ async function PlanContent({ searchParams }: { searchParams: SearchParams }) {
       weekStart={targetWeek}
       today={today}
       view={view}
+      scope={effectiveScope}
+      room={room}
+      requestedRoomMissing={requestedRoomMissing}
+      memberKcal={memberKcal}
     />
   );
 }

@@ -117,7 +117,7 @@ Người dùng chỉ đọc/ghi được dữ liệu của chính mình, trừ h
 **Hệ quả:**
 - Với hai tài khoản A và B không cùng phòng, không truy vấn hay đường dẫn nào của A trả về bản ghi riêng tư hoặc của phòng của B (kể cả khi đoán id).
 - B không sửa, xóa được Công thức do A tạo.
-- Người đã rời phòng hoặc ngoài phòng không đọc, ghi được dữ liệu của phòng (việc thành viên rời phòng còn giữ Thực đơn hay không là điểm chờ quyết ở FR-48).
+- Người đã rời phòng hoặc bị xóa khỏi phòng mất quyền đọc/ghi dữ liệu của phòng ngay lập tức; toàn bộ dữ liệu của phòng ở lại trong phòng (đã chốt ở FR-48).
 - Dữ liệu sức khỏe (chiều cao, cân nặng, tuổi, giới tính, mức vận động, dị ứng, kiêng ăn) không chia sẻ với ai trong app.
 
 #### FR-3: Hồ sơ và cài đặt
@@ -322,13 +322,14 @@ AI đề xuất bản nháp Thực đơn tuần chỉ từ Công thức đã lư
 - **Quyết định (2026-12-02):** chọn tay 3–60 Công thức ngay trong `/meals/plan`; dùng chung bộ đếm 10 lượt/24 giờ với FR-46; bữa sai luật bị bỏ kèm lý do, dưới 50% hợp lệ thì báo lỗi và không lưu; xem trước có nhãn "AI đề xuất", Áp dụng có Hoàn tác 6 giây.
 
 #### FR-48: Nấu cùng nhau
-Người dùng chia sẻ Thực đơn qua Phòng. Chủ phòng quản lý Phòng; Thực đơn thuộc về các thành viên, gắn với hồ sơ người dùng của từng người.
+Người dùng chia sẻ Thực đơn qua Phòng. Chủ phòng quản lý Phòng; Thực đơn và Danh sách đi chợ của Phòng thuộc phạm vi Phòng, tách biệt với bản Riêng tư qua công tắc `Riêng tư | Phòng`.
 
 **Hệ quả:**
-- Mọi thành viên xem, sửa Thực đơn và đi chợ như nhau.
-- "Để mình mua" hiện tên người nhận trước bước "Đã mua".
+- Mọi thành viên xem, sửa Thực đơn và đi chợ của Phòng như nhau; số người ăn mặc định bằng số thành viên (sửa được).
+- "Để mình mua" là thao tác nguyên tử, hiện chip tên người nhận; chỉ người nhận mới tick "Đã mua" hoặc "Bỏ nhận"; chủ phòng có thể bỏ nhận thay khi chưa mua.
+- Thẻ calo thành viên chỉ chia sẻ tên hiển thị và `target_kcal` (so với calo ngày), tuyệt đối không lộ số đo sức khỏe cá nhân.
 - Mất mạng vẫn chặn ghi.
-- Chờ quyết: quyền cụ thể của chủ phòng; thành viên rời phòng còn giữ Thực đơn không.
+- **Quyết định (2026-12-02):** mỗi người thuộc tối đa một Phòng; tối đa 8 thành viên một Phòng; chủ phòng tạo và đổi mã mời 8 ký tự (hiệu lực 7 ngày), xóa thành viên, chuyển quyền chủ phòng, xóa Phòng (phải gõ đúng tên Phòng để xác nhận) và không thể rời Phòng trước khi chuyển quyền; thành viên rời hoặc bị xóa mất quyền ngay, dữ liệu Phòng ở lại trong Phòng.
 
 ### 4.8 Ghi chú
 **Mô tả:** Ghi chú markdown và Câu nói hay. Thực hiện UJ-6.
