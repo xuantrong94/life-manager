@@ -1820,6 +1820,15 @@ export const vi = {
         openAction: "Mở Thực đơn",
       },
     },
+    todo: {
+      title: "To-do hôm nay",
+      emptyMessage: "Chưa có việc nào hôm nay.",
+      addFirstLink: "Thêm việc đầu tiên",
+      viewAll: "Xem tất cả",
+      viewAllMore: "Xem tất cả (còn {n} việc)",
+      mergedSourceBill: "Việc gộp: Hóa đơn",
+      allDay: "Cả ngày",
+    },
   },
 } as const;
 

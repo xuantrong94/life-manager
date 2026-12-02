@@ -417,9 +417,10 @@ Là người dùng, tôi thấy tóm tắt từng khu vực ngay ở trang chủ
 - **Thu hẹp tạm thời (2026-12-02):** thẻ Ghi chú (`fn:getSummary@notes`) và dòng Sách của thẻ Thói quen bổ sung bằng task phụ sau khi làm xong Story 4.6 và 5.4–5.6.
 
 ### Story 6.3 — To-do hôm nay trên Dashboard *(FR-6)*
-Là người dùng, tôi tick việc ngay tại trang chủ. *Phủ: UX-DR11.*
-- **Cho** khối To-do, **khi** xem, **thì** hiện Việc hôm nay (cả Việc gộp) và "x/y việc đã xong".
-- **Cho** một Việc, **khi** tick ngay tại Dashboard, **thì** tiến độ đổi ngay (như Story 2.2).
+Là người dùng, tôi tick việc ngay tại trang chủ. *Phủ: UX-DR11. Hằng/hàm/component: `DASHBOARD_TODO_LIMIT = 8`, `limitTodos`, `TodoTodayBlock`.*
+- **Cho** khối To-do, **khi** xem, **thì** hiện tối đa 8 Việc hôm nay (kể cả Việc gộp), "x/y việc đã xong" với thanh tiến độ `role="progressbar"`, và liên kết "Xem tất cả" (còn `n` việc) sang `/todo`; khi rỗng hiện lời mời thêm Việc đầu tiên.
+- **Cho** một Việc, **khi** tick ngay tại Dashboard, **thì** tiến độ đổi lạc quan ngay (≤ 100ms) qua `toggleTodoDoneAction`.
+- **Cho** khối đang tải hoặc lỗi, **thì** có `DashboardBlockSkeleton` và `DashboardBlockBoundary` kèm "Thử lại" độc lập.
 
 ### Story 6.4 — Lịch tháng trên Dashboard *(FR-7)*
 Là người dùng, tôi xem lịch tháng thu gọn ở trang chủ.

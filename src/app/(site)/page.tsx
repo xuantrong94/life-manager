@@ -1,8 +1,16 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import {
+  DashboardBlockBoundary,
+  DashboardBlockSkeleton,
+} from "@/features/dashboard/components/DashboardBlockError";
 import { DashboardGreeting } from "@/features/dashboard/components/DashboardGreeting";
 import { SummaryCards } from "@/features/dashboard/components/SummaryCards";
+import { TodoTodayBlock } from "@/features/dashboard/components/TodoTodayBlock";
 import { localHour } from "@/features/dashboard/logic";
+import { listTodoItems as listBillTodoItems } from "@/features/finance/queries";
+import { listTodosByDate } from "@/features/todo/queries";
+import type { TodoItem } from "@/lib/aggregate-types";
 import { requireUser } from "@/lib/auth";
 import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
@@ -20,6 +28,29 @@ function DashboardSkeleton() {
         <Skeleton className="h-5 w-48 max-w-full rounded-md" />
       </div>
     </div>
+  );
+}
+
+async function TodoTodaySection({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
+  const todos = await listTodosByDate(userId, today);
+  let billItems: TodoItem[] = [];
+  try {
+    billItems = await listBillTodoItems(userId, today);
+  } catch (error) {
+    console.error(error);
+  }
+  return (
+    <TodoTodayBlock
+      todos={todos}
+      aggregatedItems={billItems}
+      today={today}
+    />
   );
 }
 
@@ -53,9 +84,21 @@ async function DashboardContent() {
         />
         <div
           data-dashboard-slot="todo"
-          aria-label={t("dashboard.sections.todo")}
-          className="order-1 min-w-0 empty:hidden md:order-3"
-        />
+          className="order-1 min-w-0 md:order-3"
+        >
+          <DashboardBlockBoundary
+            blockLabel={t("dashboard.todo.title")}
+            heading={t("dashboard.todo.title")}
+          >
+            <Suspense
+              fallback={
+                <DashboardBlockSkeleton blockLabel={t("dashboard.todo.title")} />
+              }
+            >
+              <TodoTodaySection userId={user.id} today={today} />
+            </Suspense>
+          </DashboardBlockBoundary>
+        </div>
       </div>
     </div>
   );

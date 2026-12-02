@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { formatGreeting, greetingForHour, localHour } from "./logic";
+import {
+  DASHBOARD_TODO_LIMIT,
+  formatGreeting,
+  greetingForHour,
+  limitTodos,
+  localHour,
+} from "./logic";
 
 describe("dashboard/logic — lời chào theo giờ và múi giờ", () => {
   it("phân đúng 5 mốc giờ và mọi điểm biên", () => {
@@ -48,5 +54,22 @@ describe("dashboard/logic — lời chào theo giờ và múi giờ", () => {
     expect(localHour(utcMoment, "UTC")).toBe(1);
     expect(greetingForHour(localHour(utcMoment, "Asia/Ho_Chi_Minh"))).toBe("morning");
     expect(greetingForHour(localHour(utcMoment, "UTC"))).toBe("lateNight");
+  });
+
+  it("limitTodos cắt tối đa 8 Việc mặc định và trả đúng số còn lại", () => {
+    expect(DASHBOARD_TODO_LIMIT).toBe(8);
+    expect(limitTodos([])).toEqual({ visible: [], remaining: 0 });
+    expect(limitTodos([1, 2, 3])).toEqual({ visible: [1, 2, 3], remaining: 0 });
+    const eight = Array.from({ length: 8 }, (_, i) => i + 1);
+    expect(limitTodos(eight)).toEqual({ visible: eight, remaining: 0 });
+    const twelve = Array.from({ length: 12 }, (_, i) => i + 1);
+    expect(limitTodos(twelve)).toEqual({
+      visible: [1, 2, 3, 4, 5, 6, 7, 8],
+      remaining: 4,
+    });
+    expect(limitTodos(twelve, 3)).toEqual({
+      visible: [1, 2, 3],
+      remaining: 9,
+    });
   });
 });

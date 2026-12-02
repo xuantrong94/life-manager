@@ -142,7 +142,7 @@ Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:
 - **Thu hẹp tạm thời (2026-12-02, feat-0057):** hiện hiển thị 3 thẻ Thu chi, Thói quen (Học tập), Thực đơn; thẻ Ghi chú và dòng Sách trong thẻ Thói quen sẽ được bổ sung bằng task phụ ngay khi hoàn thành các story tương ứng.
 
 #### FR-6: Khối To-do hôm nay trên Dashboard
-Hiển thị Việc của hôm nay (kể cả Việc gộp), tiến độ "x/y việc đã xong", cho phép tick ngay tại Dashboard.
+Hiển thị tối đa 8 Việc của hôm nay (kể cả Việc gộp), tiến độ "x/y việc đã xong" kèm thanh tiến độ `role="progressbar"`, cho phép tick lạc quan ngay tại Dashboard (≤ 100ms), phần còn lại liên kết "Xem tất cả" sang `/todo`; khi rỗng mời thêm Việc đầu tiên.
 
 #### FR-7: Khối Lịch tháng trên Dashboard
 Hiển thị lịch tháng hiện tại với dấu các Mục lịch; chạm một ngày mở Lịch ở ngày đó.

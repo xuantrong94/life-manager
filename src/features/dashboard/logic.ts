@@ -31,6 +31,21 @@ export function greetingForHour(hour: number): GreetingPeriod {
   return "lateNight";
 }
 
+export const DASHBOARD_TODO_LIMIT = 8;
+
+/** Cắt danh sách Việc hiển thị trên Dashboard tối đa `limit` mục (mặc định 8) và trả số Việc còn lại. */
+export function limitTodos<T>(
+  items: readonly T[],
+  limit: number = DASHBOARD_TODO_LIMIT,
+): { visible: T[]; remaining: number } {
+  const safeLimit = Math.max(0, Math.floor(limit));
+  const visible = items.slice(0, safeLimit);
+  return {
+    visible,
+    remaining: Math.max(0, items.length - visible.length),
+  };
+}
+
 /** Ghép lời chào theo giờ kèm tên người dùng (ví dụ "Chào buổi sáng, Lan"). */
 export function formatGreeting(name: string, hour: number): string {
   const period = greetingForHour(hour);

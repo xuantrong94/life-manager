@@ -296,7 +296,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0058](epic-6-dashboard-va-hoan-thien/story-6.3-to-do-hom-nay-tren-dashboard/feat-0058-dashboard-khoi-to-do-hom-nay-toi-da-8-viec-tien-do.md) | feat | ready | 0/6 | FR-6 | Dashboard: khối To-do hôm nay tối đa 8 Việc, tiến độ và tick lạc quan |
+| [feat-0058](epic-6-dashboard-va-hoan-thien/story-6.3-to-do-hom-nay-tren-dashboard/feat-0058-dashboard-khoi-to-do-hom-nay-toi-da-8-viec-tien-do.md) | feat | done | 6/6 | FR-6 | Dashboard: khối To-do hôm nay tối đa 8 Việc, tiến độ và tick lạc quan |
 
 ### Story 6.4 — Lịch tháng trên Dashboard
 
