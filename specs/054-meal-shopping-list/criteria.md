@@ -1,0 +1,10 @@
+- Khoảng ngày tối đa 14, chỉ bữa thuộc tuần đã duyệt; bữa của tuần chưa duyệt bị bỏ và báo; khoảng không có bữa thì báo, không tạo (FR-002).
+- Chỉ nguyên liệu chính; nhân theo suất; món dùng chung tính một lần; Công thức đã xóa bị bỏ và báo (FR-003).
+- Gộp đúng g/kg, ml/l; đơn vị đếm làm tròn lên; "vừa đủ" bị nuốt khi cùng tên có số; đơn vị khác nhóm không gộp; Vitest bảng ca (FR-004, FR-005).
+- Mỗi dòng có nhóm và icon kèm chữ; Cần mua sắp theo nhóm; dòng thêm tay chọn nhóm (FR-006).
+- Tick, thêm, sửa, xóa dòng; nhãn Thêm tay; Sao chép đúng văn bản (FR-007, FR-009).
+- Cập nhật giữ mục tay và đã mua; hiện Còn thiếu khi lượng tăng; hỏi trước khi xóa dòng không còn (FR-008, SC-002).
+- Trang danh sách tối đa 10, đổi tên, xóa có Hoàn tác (FR-001).
+- Rỗng, tải, lỗi, cảnh báo đúng mockup (FR-010).
+- A không xem, sửa được danh sách của B (FR-011, SC-003).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-012).

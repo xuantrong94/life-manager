@@ -342,10 +342,10 @@ Là người dùng, tôi xếp bữa trong tuần từ Công thức đã lưu đ
 - **Cho** bản nháp, **khi** duyệt, **thì** lưu trạng thái đã duyệt; xem được hôm nay và cả tuần.
 
 ### Story 5.3 — Danh sách đi chợ *(FR-36, FR-11)*
-Là người dùng, tôi có danh sách đi chợ tự sinh từ Thực đơn đã duyệt. *Phủ: AR8. Bảng/migration: `meal_shopping_items`.*
-- **Cho** Thực đơn đã duyệt, **khi** sinh danh sách, **thì** chỉ gồm nguyên liệu chính, nhân theo số suất, gộp theo (tên chuẩn hóa, đơn vị), làm tròn lên đơn vị đếm, "vừa đủ" không có số; bằng hàm thuần có Vitest.
-- **Cho** danh sách, **khi** sửa tay, thêm, xóa hoặc tick đã mua, **thì** mục thêm tay và đã mua không bị ghi đè khi duyệt lại; lượng tăng thì hiện phần còn thiếu.
-- **Cho** Buổi đi chợ, **khi** xem Lịch, **thì** hiện như Mục lịch chỉ đọc (qua `listCalendarItems`).
+Là người dùng, tôi có danh sách đi chợ tự sinh từ các bữa đã duyệt trong khoảng ngày chọn (tối đa 14 ngày, tối đa 10 danh sách). *Phủ: AR8. Bảng/migration: `meal_shopping_lists`, `meal_shopping_items` (0023).*
+- **Cho** các bữa thuộc tuần đã duyệt trong khoảng ngày chọn, **khi** sinh danh sách, **thì** chỉ gồm nguyên liệu chính, nhân theo số suất, tính một lần cho cặp dùng chung, gộp theo (tên bỏ dấu, đơn vị; đổi g↔kg và ml↔l), làm tròn lên đơn vị đếm, "vừa đủ" không có số, phân 6 nhóm có icon SVG; bằng hàm thuần có Vitest.
+- **Cho** danh sách, **khi** sửa tay, thêm, xóa, tick đã mua, sao chép hoặc bấm "Cập nhật từ thực đơn", **thì** mục thêm tay và đã mua không bị ghi đè; lượng tăng hiện "Còn thiếu"; dòng không còn trong thực đơn hỏi trước khi xóa.
+- **Ghi chú FR-11 (2026-12-02):** Người dùng chọn bỏ ngày Buổi đi chợ ở v1; phần hiển thị Buổi đi chợ trên Lịch (`listCalendarItems@meals`) hoãn sang `deferred-work.md`.
 
 ### Story 5.4 — Soạn Ghi chú *(FR-37)*
 Là người dùng, tôi viết ghi chú markdown mà không lo mất. *Phủ: UX-DR11. Bảng/migration: `notes`.*

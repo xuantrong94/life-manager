@@ -6,6 +6,7 @@ import {
   ChefHat,
   ChevronLeft,
   ChevronRight,
+  ShoppingBasket,
   SlidersHorizontal,
   Sparkles,
   Trash2,
@@ -365,19 +366,27 @@ export function MealPlanView({
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("meals.plan.title")}
         </h1>
-        {plan ? (
-          <Badge
-            variant="outline"
-            className={cn(
-              "rounded-pill px-3 py-1 text-[0.8125rem]",
-              plan.status === "approved"
-                ? "border-accent text-accent"
-                : "border-hairline text-ink-secondary",
-            )}
-          >
-            {t(`meals.plan.status.${plan.status}` as const)}
-          </Badge>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+            <Link href="/meals/shopping">
+              <ShoppingBasket aria-hidden="true" className="size-4" />
+              <span>{t("meals.shopping.entry")}</span>
+            </Link>
+          </Button>
+          {plan ? (
+            <Badge
+              variant="outline"
+              className={cn(
+                "rounded-pill px-3 py-1 text-[0.8125rem]",
+                plan.status === "approved"
+                  ? "border-accent text-accent"
+                  : "border-hairline text-ink-secondary",
+              )}
+            >
+              {t(`meals.plan.status.${plan.status}` as const)}
+            </Badge>
+          ) : null}
+        </div>
       </div>
 
       {/* Thanh chuyển tuần theo mẫu CalendarToolbar */}

@@ -1,6 +1,13 @@
 "use client";
 
-import { CalendarRange, ChefHat, Plus, SearchX, Sparkles } from "lucide-react";
+import {
+  CalendarRange,
+  ChefHat,
+  Plus,
+  SearchX,
+  ShoppingBasket,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -171,6 +178,12 @@ export function RecipeLibrary({
         <Link href="/meals/plan">
           <CalendarRange aria-hidden="true" />
           {t("meals.plan.entry")}
+        </Link>
+      </Button>
+      <Button asChild variant="outline" className="w-full justify-center">
+        <Link href="/meals/shopping">
+          <ShoppingBasket aria-hidden="true" />
+          {t("meals.shopping.entry")}
         </Link>
       </Button>
       <Button asChild variant="outline" className="w-full justify-center">

@@ -26,6 +26,7 @@ import {
   PLAN_STATUSES,
   PLAN_TEMPLATES,
 } from "./plan";
+import { SHOPPING_GROUPS, SHOPPING_MAX_DAYS } from "./shopping";
 
 export const RECIPE_NAME_MAX = 80;
 export const RECIPE_INGREDIENTS_MAX = 50;
@@ -465,3 +466,90 @@ export function planPageHref(
   const qs = sp.toString();
   return qs ? `/meals/plan?${qs}` : "/meals/plan";
 }
+
+function diffIsoDays(from: string, to: string): number {
+  const [y1, m1, d1] = from.split("-").map(Number);
+  const [y2, m2, d2] = to.split("-").map(Number);
+  return Math.round(
+    (Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000,
+  );
+}
+
+export const createShoppingListSchema = z
+  .object({
+    name: z
+      .string()
+      .transform(normalizeRecipeText)
+      .refine((v) => chars(v) <= RECIPE_NAME_MAX, msg("meals.shopping.errors.name"))
+      .default(""),
+    dateFrom: isoDate,
+    dateTo: isoDate,
+  })
+  .refine(
+    (v) => {
+      const diff = diffIsoDays(v.dateFrom, v.dateTo);
+      return diff >= 0 && diff < SHOPPING_MAX_DAYS;
+    },
+    msg("meals.shopping.errors.dateRange"),
+  );
+
+export const refreshShoppingListSchema = z.object({
+  listId: idSchema,
+  removeStale: z.boolean().default(false),
+});
+
+export const renameShoppingListSchema = z.object({
+  listId: idSchema,
+  name: text(RECIPE_NAME_MAX, "meals.shopping.errors.name"),
+});
+
+export const deleteShoppingListSchema = z.object({
+  listId: idSchema,
+});
+
+const restoreItemSchema = z.object({
+  name: text(RECIPE_NAME_MAX, "meals.shopping.errors.name"),
+  nameKey: z.string().min(1).max(160),
+  qty: z.number().positive().max(RECIPE_QTY_MAX).nullable(),
+  unit: z.string().max(RECIPE_UNIT_MAX),
+  group: z.enum(SHOPPING_GROUPS),
+  source: z.enum(["auto", "manual"]),
+  bought: z.boolean(),
+  boughtQty: z.number().positive().max(RECIPE_QTY_MAX).nullable(),
+  position: z.number().int().min(0).max(500),
+});
+
+export const restoreShoppingListSchema = z.object({
+  name: text(RECIPE_NAME_MAX, "meals.shopping.errors.name"),
+  dateFrom: isoDate,
+  dateTo: isoDate,
+  items: z.array(restoreItemSchema).max(300),
+});
+
+export const toggleShoppingItemSchema = z.object({
+  itemId: idSchema,
+  bought: z.boolean(),
+});
+
+export const saveShoppingItemSchema = z.object({
+  listId: idSchema,
+  itemId: idSchema.optional(),
+  name: text(RECIPE_NAME_MAX, "meals.shopping.errors.name"),
+  qty: z
+    .number(msg("meals.shopping.errors.qty"))
+    .positive(msg("meals.shopping.errors.qty"))
+    .max(RECIPE_QTY_MAX, msg("meals.shopping.errors.qty"))
+    .nullable(),
+  unit: z
+    .string(msg("meals.shopping.errors.unit"))
+    .transform(normalizeRecipeText)
+    .refine(
+      (v) => chars(v) <= RECIPE_UNIT_MAX,
+      msg("meals.shopping.errors.unit"),
+    ),
+  group: z.enum(SHOPPING_GROUPS, msg("meals.shopping.errors.group")),
+});
+
+export const deleteShoppingItemSchema = z.object({
+  itemId: idSchema,
+});

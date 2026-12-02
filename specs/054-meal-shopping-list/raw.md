@@ -1,0 +1,1 @@
+Story 5.3 — Danh sách đi chợ (FR-36): người dùng có danh sách đi chợ tự sinh từ các bữa đã duyệt trong một khoảng ngày chọn; nhân theo số suất, gộp theo tên và đơn vị, sửa tay, tick đã mua, cập nhật khi thực đơn đổi. Yêu cầu thô: "đã hoàn thành và commit, task tiếp theo" (sau feat-0053; thứ tự Epic 5: 5.11 → 5.3 → 5.12).

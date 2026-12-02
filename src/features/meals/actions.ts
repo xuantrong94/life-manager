@@ -21,6 +21,8 @@ import {
   mealPlanItems,
   mealPlans,
   mealRecipes,
+  mealShoppingItems,
+  mealShoppingLists,
 } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
 import { addDays, startOfWeek, toLocalDate } from "@/lib/dates";
@@ -58,8 +60,17 @@ import {
   planWeek,
   validateAiPlan,
 } from "./plan";
-import { getImportQuota } from "./queries";
+import {
+  getImportQuota,
+  listApprovedPlanItemsInRange,
+} from "./queries";
 import { draftPlan, isAiEnabled, suggestDishes } from "./ai";
+import {
+  buildShoppingItems,
+  diffShoppingItems,
+  SHOPPING_MAX_LISTS,
+  type ShoppingGroup,
+} from "./shopping";
 import {
   MAX_AI_ASKS_PER_DAY,
   type SuggestData,
@@ -69,7 +80,10 @@ import {
   addPlanItemSchema,
   applyAiDraftSchema,
   createPlanSchema,
+  createShoppingListSchema,
   deletePlanSchema,
+  deleteShoppingItemSchema,
+  deleteShoppingListSchema,
   draftPlanSchema,
   healthProfileSchema,
   importRecipeSchema,
@@ -78,12 +92,17 @@ import {
   movePlanItemSchema,
   recipeIdSchema,
   recipeSchema,
+  refreshShoppingListSchema,
   removePlanItemSchema,
+  renameShoppingListSchema,
   replacePlanItemSchema,
   restorePlanItemsSchema,
+  restoreShoppingListSchema,
   savePlanOptionsSchema,
+  saveShoppingItemSchema,
   setPlanServingsSchema,
   setPlanStatusSchema,
+  toggleShoppingItemSchema,
   updateRecipeSchema,
 } from "./schema";
 
@@ -1698,6 +1717,537 @@ export async function restorePlanItemsAction(
       return result;
     } catch {
       return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+function revalidateShoppingPages() {
+  try {
+    revalidatePath("/meals/shopping");
+    revalidatePath("/(site)/meals/shopping/[id]", "page");
+  } catch {
+    // Bỏ qua khi chạy ngoài phạm vi request của Next.js (test:db).
+  }
+}
+
+function defaultShoppingListName(dateFrom: string, dateTo: string): string {
+  const [, m1, d1] = dateFrom.split("-").map(Number);
+  const [, m2, d2] = dateTo.split("-").map(Number);
+  if (dateFrom === dateTo) return `${d1}/${m1}`;
+  return `${d1}/${m1} – ${d2}/${m2}`;
+}
+
+export type CreateShoppingListData = {
+  listId: string;
+  itemCount: number;
+  deletedMealCount: number;
+  unapprovedMealCount: number;
+};
+
+/** Tạo Danh sách đi chợ từ các bữa thuộc tuần ĐÃ DUYỆT trong khoảng ngày (tối đa 14 ngày, tối đa 10 danh sách). */
+export async function createShoppingListAction(
+  input: unknown,
+): Promise<ActionResult<CreateShoppingListData>> {
+  return safeAction<CreateShoppingListData>(async (user) => {
+    const parsed = createShoppingListSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const { planItems, recipesById, unapprovedMealCount } =
+        await listApprovedPlanItemsInRange(user.id, data.dateFrom, data.dateTo);
+      if (planItems.length === 0) {
+        return fail(t("meals.shopping.errors.noApprovedMeals"));
+      }
+
+      const { items, deletedMealCount } = buildShoppingItems(
+        planItems,
+        recipesById,
+      );
+
+      const listName =
+        data.name || defaultShoppingListName(data.dateFrom, data.dateTo);
+
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:shopping-lists`);
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(mealShoppingLists)
+          .where(ownedBy(mealShoppingLists, user.id));
+        if (total >= SHOPPING_MAX_LISTS) {
+          return fail(t("meals.shopping.errors.limitReached"));
+        }
+
+        const [created] = await tx
+          .insert(mealShoppingLists)
+          .values({
+            userId: user.id,
+            name: listName,
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+          })
+          .returning({ id: mealShoppingLists.id });
+
+        if (items.length > 0) {
+          await tx.insert(mealShoppingItems).values(
+            items.map((item, idx) => ({
+              userId: user.id,
+              listId: created.id,
+              name: item.name,
+              nameKey: item.nameKey,
+              qty: item.qty,
+              unit: item.unit,
+              group: item.group,
+              source: "auto",
+              bought: false,
+              boughtQty: null,
+              position: idx,
+            })),
+          );
+        }
+
+        return ok({
+          listId: created.id,
+          itemCount: items.length,
+          deletedMealCount,
+          unapprovedMealCount,
+        });
+      });
+
+      if (result.ok) revalidateShoppingPages();
+      return result;
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+export type RefreshShoppingListData = {
+  insertedCount: number;
+  updatedCount: number;
+  removedCount: number;
+  staleItems: { id: string; name: string }[];
+  deletedMealCount: number;
+  unapprovedMealCount: number;
+};
+
+/** Cập nhật Danh sách đi chợ từ Thực đơn đã duyệt: giữ mục tay & đã mua, tính phần còn thiếu, hỏi trước khi xóa dòng thừa. */
+export async function refreshShoppingListAction(
+  input: unknown,
+): Promise<ActionResult<RefreshShoppingListData>> {
+  return safeAction<RefreshShoppingListData>(async (user) => {
+    const parsed = refreshShoppingListSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+
+    try {
+      const [list] = await db
+        .select({
+          id: mealShoppingLists.id,
+          dateFrom: mealShoppingLists.dateFrom,
+          dateTo: mealShoppingLists.dateTo,
+        })
+        .from(mealShoppingLists)
+        .where(ownedById(mealShoppingLists, user.id, data.listId));
+      if (!list) return fail(t("common.errors.notFound"));
+
+      const { planItems, recipesById, unapprovedMealCount } =
+        await listApprovedPlanItemsInRange(user.id, list.dateFrom, list.dateTo);
+      const { items: fresh, deletedMealCount } = buildShoppingItems(
+        planItems,
+        recipesById,
+      );
+
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:shopping-list:${list.id}`);
+        const existingRows = await tx
+          .select({
+            id: mealShoppingItems.id,
+            name: mealShoppingItems.name,
+            nameKey: mealShoppingItems.nameKey,
+            qty: mealShoppingItems.qty,
+            unit: mealShoppingItems.unit,
+            group: mealShoppingItems.group,
+            source: mealShoppingItems.source,
+            bought: mealShoppingItems.bought,
+            boughtQty: mealShoppingItems.boughtQty,
+            position: mealShoppingItems.position,
+          })
+          .from(mealShoppingItems)
+          .where(
+            and(
+              ownedBy(mealShoppingItems, user.id),
+              eq(mealShoppingItems.listId, list.id),
+            ),
+          );
+
+        const existing = existingRows.map((r) => ({
+          ...r,
+          group: r.group as ShoppingGroup,
+          source: r.source as "auto" | "manual",
+        }));
+
+        const diff = diffShoppingItems(existing, fresh);
+
+        for (const upd of diff.toUpdate) {
+          await tx
+            .update(mealShoppingItems)
+            .set({
+              qty: upd.qty,
+              unit: upd.unit,
+              boughtQty: upd.boughtQty,
+            })
+            .where(ownedById(mealShoppingItems, user.id, upd.id));
+        }
+
+        let nextPos =
+          existingRows.reduce((m, r) => Math.max(m, r.position), -1) + 1;
+        if (diff.toInsert.length > 0) {
+          await tx.insert(mealShoppingItems).values(
+            diff.toInsert.map((item) => ({
+              userId: user.id,
+              listId: list.id,
+              name: item.name,
+              nameKey: item.nameKey,
+              qty: item.qty,
+              unit: item.unit,
+              group: item.group,
+              source: "auto",
+              bought: false,
+              boughtQty: null,
+              position: nextPos++,
+            })),
+          );
+        }
+
+        let removedCount = 0;
+        if (data.removeStale && diff.staleItems.length > 0) {
+          const staleIds = diff.staleItems.map((s) => s.id);
+          const deleted = await tx
+            .delete(mealShoppingItems)
+            .where(
+              and(
+                ownedBy(mealShoppingItems, user.id),
+                inArray(mealShoppingItems.id, staleIds),
+              ),
+            )
+            .returning({ id: mealShoppingItems.id });
+          removedCount = deleted.length;
+        }
+
+        await tx
+          .update(mealShoppingLists)
+          .set({ updatedAt: new Date() })
+          .where(ownedById(mealShoppingLists, user.id, list.id));
+
+        return ok({
+          insertedCount: diff.toInsert.length,
+          updatedCount: diff.toUpdate.length,
+          removedCount,
+          staleItems: data.removeStale
+            ? []
+            : diff.staleItems.map((s) => ({ id: s.id, name: s.name })),
+          deletedMealCount,
+          unapprovedMealCount,
+        });
+      });
+
+      if (result.ok) revalidateShoppingPages();
+      return result;
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+/** Đổi tên Danh sách đi chợ của chính người dùng. */
+export async function renameShoppingListAction(
+  input: unknown,
+): Promise<ActionResult<{ listId: string; name: string }>> {
+  return safeAction(async (user) => {
+    const parsed = renameShoppingListSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const [updated] = await db
+        .update(mealShoppingLists)
+        .set({ name: data.name, updatedAt: new Date() })
+        .where(ownedById(mealShoppingLists, user.id, data.listId))
+        .returning({ id: mealShoppingLists.id, name: mealShoppingLists.name });
+      if (!updated) return fail(t("common.errors.notFound"));
+      revalidateShoppingPages();
+      return ok({ listId: updated.id, name: updated.name });
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+export type DeletedShoppingListSnapshot = {
+  name: string;
+  dateFrom: string;
+  dateTo: string;
+  items: {
+    name: string;
+    nameKey: string;
+    qty: number | null;
+    unit: string;
+    group: ShoppingGroup;
+    source: "auto" | "manual";
+    bought: boolean;
+    boughtQty: number | null;
+    position: number;
+  }[];
+};
+
+/** Xóa Danh sách đi chợ và trả snapshot để Hoàn tác trong 6 giây. */
+export async function deleteShoppingListAction(
+  input: unknown,
+): Promise<ActionResult<{ snapshot: DeletedShoppingListSnapshot }>> {
+  return safeAction(async (user) => {
+    const parsed = deleteShoppingListSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    try {
+      const result = await db.transaction(async (tx) => {
+        const [list] = await tx
+          .select({
+            id: mealShoppingLists.id,
+            name: mealShoppingLists.name,
+            dateFrom: mealShoppingLists.dateFrom,
+            dateTo: mealShoppingLists.dateTo,
+          })
+          .from(mealShoppingLists)
+          .where(ownedById(mealShoppingLists, user.id, parsed.data.listId));
+        if (!list) return fail(t("common.errors.notFound"));
+
+        const items = await tx
+          .select({
+            name: mealShoppingItems.name,
+            nameKey: mealShoppingItems.nameKey,
+            qty: mealShoppingItems.qty,
+            unit: mealShoppingItems.unit,
+            group: mealShoppingItems.group,
+            source: mealShoppingItems.source,
+            bought: mealShoppingItems.bought,
+            boughtQty: mealShoppingItems.boughtQty,
+            position: mealShoppingItems.position,
+          })
+          .from(mealShoppingItems)
+          .where(
+            and(
+              ownedBy(mealShoppingItems, user.id),
+              eq(mealShoppingItems.listId, list.id),
+            ),
+          );
+
+        await tx
+          .delete(mealShoppingLists)
+          .where(ownedById(mealShoppingLists, user.id, list.id));
+
+        return ok({
+          snapshot: {
+            name: list.name,
+            dateFrom: list.dateFrom,
+            dateTo: list.dateTo,
+            items: items.map((i) => ({
+              ...i,
+              group: i.group as ShoppingGroup,
+              source: i.source as "auto" | "manual",
+            })),
+          },
+        });
+      });
+      if (result.ok) revalidateShoppingPages();
+      return result;
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+/** Hoàn tác xóa Danh sách đi chợ từ snapshot. */
+export async function restoreShoppingListAction(
+  input: unknown,
+): Promise<ActionResult<{ listId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = restoreShoppingListSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:shopping-lists`);
+        const [{ total }] = await tx
+          .select({ total: count() })
+          .from(mealShoppingLists)
+          .where(ownedBy(mealShoppingLists, user.id));
+        if (total >= SHOPPING_MAX_LISTS) {
+          return fail(t("meals.shopping.errors.limitReached"));
+        }
+
+        const [created] = await tx
+          .insert(mealShoppingLists)
+          .values({
+            userId: user.id,
+            name: data.name,
+            dateFrom: data.dateFrom,
+            dateTo: data.dateTo,
+          })
+          .returning({ id: mealShoppingLists.id });
+
+        if (data.items.length > 0) {
+          await tx.insert(mealShoppingItems).values(
+            data.items.map((item) => ({
+              userId: user.id,
+              listId: created.id,
+              name: item.name,
+              nameKey: item.nameKey,
+              qty: item.qty,
+              unit: item.unit,
+              group: item.group,
+              source: item.source,
+              bought: item.bought,
+              boughtQty: item.boughtQty,
+              position: item.position,
+            })),
+          );
+        }
+
+        return ok({ listId: created.id });
+      });
+      if (result.ok) revalidateShoppingPages();
+      return result;
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+/** Tick / bỏ tick Đã mua cho một mục đi chợ (lưu `boughtQty` khi đánh dấu đã mua). */
+export async function toggleShoppingItemAction(
+  input: unknown,
+): Promise<ActionResult<{ itemId: string; bought: boolean }>> {
+  return safeAction(async (user) => {
+    const parsed = toggleShoppingItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const [item] = await db
+        .select({
+          id: mealShoppingItems.id,
+          qty: mealShoppingItems.qty,
+        })
+        .from(mealShoppingItems)
+        .where(ownedById(mealShoppingItems, user.id, data.itemId));
+      if (!item) return fail(t("common.errors.notFound"));
+
+      await db
+        .update(mealShoppingItems)
+        .set({
+          bought: data.bought,
+          boughtQty: data.bought ? item.qty : null,
+        })
+        .where(ownedById(mealShoppingItems, user.id, item.id));
+      revalidateShoppingPages();
+      return ok({ itemId: item.id, bought: data.bought });
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+/** Thêm mục mới (`source = "manual"`) hoặc sửa mục hiện có trong Danh sách đi chợ. */
+export async function saveShoppingItemAction(
+  input: unknown,
+): Promise<ActionResult<{ itemId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = saveShoppingItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    try {
+      const [list] = await db
+        .select({ id: mealShoppingLists.id })
+        .from(mealShoppingLists)
+        .where(ownedById(mealShoppingLists, user.id, data.listId));
+      if (!list) return fail(t("common.errors.notFound"));
+
+      const nameKey = toRecipeSearchKey(data.name);
+
+      if (data.itemId) {
+        const [updated] = await db
+          .update(mealShoppingItems)
+          .set({
+            name: data.name,
+            nameKey,
+            qty: data.qty,
+            unit: data.qty === null ? "" : data.unit,
+            group: data.group,
+          })
+          .where(
+            and(
+              ownedById(mealShoppingItems, user.id, data.itemId),
+              eq(mealShoppingItems.listId, list.id),
+            ),
+          )
+          .returning({ id: mealShoppingItems.id });
+        if (!updated) return fail(t("common.errors.notFound"));
+        revalidateShoppingPages();
+        return ok({ itemId: updated.id });
+      }
+
+      const [{ maxPos }] = await db
+        .select({
+          maxPos: sql<number>`coalesce(max(${mealShoppingItems.position}), -1)`,
+        })
+        .from(mealShoppingItems)
+        .where(
+          and(
+            ownedBy(mealShoppingItems, user.id),
+            eq(mealShoppingItems.listId, list.id),
+          ),
+        );
+
+      const [created] = await db
+        .insert(mealShoppingItems)
+        .values({
+          userId: user.id,
+          listId: list.id,
+          name: data.name,
+          nameKey,
+          qty: data.qty,
+          unit: data.qty === null ? "" : data.unit,
+          group: data.group,
+          source: "manual",
+          bought: false,
+          boughtQty: null,
+          position: Number(maxPos) + 1,
+        })
+        .returning({ id: mealShoppingItems.id });
+
+      revalidateShoppingPages();
+      return ok({ itemId: created.id });
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
+    }
+  });
+}
+
+/** Xóa một mục khỏi Danh sách đi chợ của chính người dùng. */
+export async function deleteShoppingItemAction(
+  input: unknown,
+): Promise<ActionResult<{ itemId: string }>> {
+  return safeAction(async (user) => {
+    const parsed = deleteShoppingItemSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    try {
+      const [deleted] = await db
+        .delete(mealShoppingItems)
+        .where(ownedById(mealShoppingItems, user.id, parsed.data.itemId))
+        .returning({ id: mealShoppingItems.id });
+      if (!deleted) return fail(t("common.errors.notFound"));
+      revalidateShoppingPages();
+      return ok({ itemId: deleted.id });
+    } catch {
+      return fail(t("meals.shopping.errors.failed"));
     }
   });
 }

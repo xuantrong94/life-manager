@@ -162,6 +162,13 @@
       "when": 1796197738221,
       "tag": "0022_meal_ai_attempts_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796201540862,
+      "tag": "0023_meal_shopping_lists",
+      "breakpoints": true
     }
   ]
 }

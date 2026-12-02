@@ -1,0 +1,10 @@
+- [ ] Phần thuần shopping.ts: build, merge, round, format, group, diff, toText; Vitest bảng ca
+- [ ] Bảng meal_shopping_lists, meal_shopping_items và migration 0023
+- [ ] Queries và Server Action; test:db: cách ly, tối đa 10, đồng thời, cập nhật giữ mục tay, chỉ tuần đã duyệt
+- [ ] Trang /meals/shopping và chi tiết, khung chờ và lỗi, trạng thái rỗng
+- [ ] Sheet tạo danh sách, sheet thêm/sửa dòng, tick, xóa, Hoàn tác xóa danh sách
+- [ ] Nhóm, icon (chép 6 SVG từ design/icons vào public/icons/shopping), cảnh báo, Còn thiếu, Sao chép
+- [ ] Lối vào ở Thực đơn tuần và trang Thực đơn; chuỗi vi.ts
+- [ ] Sửa PRD FR-36 và FR-11, epics 5.3, data-model, deferred-work (Buổi đi chợ trên Lịch)
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

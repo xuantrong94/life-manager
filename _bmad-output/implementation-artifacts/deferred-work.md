@@ -121,3 +121,8 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 ## Từ feat-0053 (Story 5.11, AI lập bản nháp Thực đơn)
 - Bộ 10 mẫu thật (`scripts/meals/try-ai-plan.sample.ts`) cần người dùng chạy thủ công bằng `GEMINI_API_KEY` thật và chấm tỉ lệ đạt ≥ 8/10 mẫu.
 - Người dùng cần chạy `db:migrate` (migration 0022) trên mọi cơ sở dữ liệu trước khi dùng luồng AI lập nháp.
+
+## Từ feat-0054 (Story 5.3, Danh sách đi chợ)
+- Buổi đi chợ trên Lịch (`fn:listCalendarItems@meals` và phần FR-11 của Thực đơn) hoãn vì người dùng chọn danh sách theo khoảng ngày, không gắn ngày đi chợ ở v1.
+- Chia sẻ danh sách đi chợ và cột `claimed_by` ("Để mình mua") làm ở Story 5.12 (Phòng Nấu cùng nhau).
+- Người dùng cần chạy `db:migrate` (migration 0023) trên mọi cơ sở dữ liệu trước khi dùng `/meals/shopping`.

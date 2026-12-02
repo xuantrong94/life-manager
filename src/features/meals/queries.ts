@@ -4,9 +4,11 @@ import {
   count,
   desc,
   eq,
+  gte,
   gt,
   isNull,
   like,
+  lte,
   type SQL,
   sql,
 } from "drizzle-orm";
@@ -17,6 +19,8 @@ import {
   mealPlanItems,
   mealPlans,
   mealRecipes,
+  mealShoppingItems,
+  mealShoppingLists,
 } from "@/db/schema";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -36,6 +40,7 @@ import {
   toRecipeSearchKey,
 } from "./logic";
 import type { PlanMode, PlanSlot, PlanStatus } from "./plan";
+import type { ShoppingGroup, ShoppingPlanItemInput, ShoppingRecipeInput } from "./shopping";
 import {
   MAX_IMPORTS_PER_DAY,
   RECIPE_PAGE_SIZE,
@@ -376,4 +381,204 @@ export async function listPlanRecipes(): Promise<PlanRecipeOption[]> {
       kcalPerServing,
     };
   });
+}
+
+export type ShoppingListSummary = {
+  id: string;
+  name: string;
+  dateFrom: string;
+  dateTo: string;
+  totalItems: number;
+  boughtItems: number;
+};
+
+export type ShoppingItemRecord = {
+  id: string;
+  listId: string;
+  name: string;
+  nameKey: string;
+  qty: number | null;
+  unit: string;
+  group: ShoppingGroup;
+  source: "auto" | "manual";
+  bought: boolean;
+  boughtQty: number | null;
+  position: number;
+};
+
+export type ShoppingListDetail = {
+  id: string;
+  name: string;
+  dateFrom: string;
+  dateTo: string;
+  items: ShoppingItemRecord[];
+};
+
+/** Liệt kê tối đa 10 Danh sách đi chợ riêng tư của người dùng kèm đếm tiến độ đã mua. */
+export async function listShoppingLists(
+  userId: string,
+): Promise<ShoppingListSummary[]> {
+  const lists = await db
+    .select({
+      id: mealShoppingLists.id,
+      name: mealShoppingLists.name,
+      dateFrom: mealShoppingLists.dateFrom,
+      dateTo: mealShoppingLists.dateTo,
+    })
+    .from(mealShoppingLists)
+    .where(ownedBy(mealShoppingLists, userId))
+    .orderBy(desc(mealShoppingLists.createdAt), desc(mealShoppingLists.id));
+
+  if (lists.length === 0) return [];
+
+  const counts = await db
+    .select({
+      listId: mealShoppingItems.listId,
+      total: count(),
+      bought: sql<number>`count(*) filter (where ${mealShoppingItems.bought})`,
+    })
+    .from(mealShoppingItems)
+    .where(ownedBy(mealShoppingItems, userId))
+    .groupBy(mealShoppingItems.listId);
+
+  const countMap = new Map(
+    counts.map((c) => [c.listId, { total: Number(c.total), bought: Number(c.bought) }]),
+  );
+
+  return lists.map((list) => {
+    const stat = countMap.get(list.id) ?? { total: 0, bought: 0 };
+    return {
+      ...list,
+      totalItems: stat.total,
+      boughtItems: stat.bought,
+    };
+  });
+}
+
+/** Chi tiết một Danh sách đi chợ riêng tư của chính người dùng; id hỏng hoặc của người khác trả null. */
+export async function getShoppingList(
+  userId: string,
+  id: string,
+): Promise<ShoppingListDetail | null> {
+  if (!idSchema.safeParse(id).success) return null;
+  const [list] = await db
+    .select({
+      id: mealShoppingLists.id,
+      name: mealShoppingLists.name,
+      dateFrom: mealShoppingLists.dateFrom,
+      dateTo: mealShoppingLists.dateTo,
+    })
+    .from(mealShoppingLists)
+    .where(
+      and(ownedBy(mealShoppingLists, userId), eq(mealShoppingLists.id, id)),
+    );
+  if (!list) return null;
+
+  const rows = await db
+    .select({
+      id: mealShoppingItems.id,
+      listId: mealShoppingItems.listId,
+      name: mealShoppingItems.name,
+      nameKey: mealShoppingItems.nameKey,
+      qty: mealShoppingItems.qty,
+      unit: mealShoppingItems.unit,
+      group: mealShoppingItems.group,
+      source: mealShoppingItems.source,
+      bought: mealShoppingItems.bought,
+      boughtQty: mealShoppingItems.boughtQty,
+      position: mealShoppingItems.position,
+    })
+    .from(mealShoppingItems)
+    .where(
+      and(
+        ownedBy(mealShoppingItems, userId),
+        eq(mealShoppingItems.listId, list.id),
+      ),
+    )
+    .orderBy(asc(mealShoppingItems.position), asc(mealShoppingItems.id));
+
+  return {
+    ...list,
+    items: rows.map((row) => ({
+      ...row,
+      group: row.group as ShoppingGroup,
+      source: row.source as "auto" | "manual",
+    })),
+  };
+}
+
+/**
+ * Lấy tất cả các bữa thuộc tuần ĐÃ DUYỆT của chính người dùng trong khoảng `[dateFrom, dateTo]`,
+ * kèm bản đồ Công thức (kể cả đã xóa mềm) và số bữa bị bỏ qua do thuộc tuần chưa duyệt.
+ */
+export async function listApprovedPlanItemsInRange(
+  userId: string,
+  dateFrom: string,
+  dateTo: string,
+): Promise<{
+  planItems: ShoppingPlanItemInput[];
+  recipesById: Map<string, ShoppingRecipeInput>;
+  unapprovedMealCount: number;
+  hasAnyApprovedPlan: boolean;
+}> {
+  const [rows, [{ approvedPlans }]] = await Promise.all([
+    db
+      .select({
+        planStatus: mealPlans.status,
+        recipeId: mealPlanItems.recipeId,
+        servings: mealPlanItems.servings,
+        cookGroup: mealPlanItems.cookGroup,
+        recipeServings: mealRecipes.servings,
+        ingredients: mealRecipes.ingredients,
+        deletedAt: mealRecipes.deletedAt,
+      })
+      .from(mealPlanItems)
+      .innerJoin(mealPlans, eq(mealPlanItems.planId, mealPlans.id))
+      .innerJoin(mealRecipes, eq(mealPlanItems.recipeId, mealRecipes.id))
+      .where(
+        and(
+          ownedBy(mealPlanItems, userId),
+          ownedBy(mealPlans, userId),
+          gte(mealPlanItems.date, dateFrom),
+          lte(mealPlanItems.date, dateTo),
+        ),
+      ),
+    db
+      .select({ approvedPlans: count() })
+      .from(mealPlans)
+      .where(
+        and(ownedBy(mealPlans, userId), eq(mealPlans.status, "approved")),
+      ),
+  ]);
+
+  const planItems: ShoppingPlanItemInput[] = [];
+  const recipesById = new Map<string, ShoppingRecipeInput>();
+  let unapprovedMealCount = 0;
+
+  for (const row of rows) {
+    if (row.planStatus !== "approved") {
+      unapprovedMealCount += 1;
+      continue;
+    }
+    planItems.push({
+      recipeId: row.recipeId,
+      servings: row.servings,
+      cookGroup: row.cookGroup,
+    });
+    if (!recipesById.has(row.recipeId)) {
+      recipesById.set(row.recipeId, {
+        id: row.recipeId,
+        servings: row.recipeServings,
+        ingredients: row.ingredients,
+        deleted: row.deletedAt !== null,
+      });
+    }
+  }
+
+  return {
+    planItems,
+    recipesById,
+    unapprovedMealCount,
+    hasAnyApprovedPlan: approvedPlans > 0,
+  };
 }

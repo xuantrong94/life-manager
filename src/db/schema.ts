@@ -643,3 +643,67 @@ export const mealPlanItems = pgTable(
     ),
   ],
 );
+
+/** Danh sách đi chợ riêng tư của người dùng sinh theo khoảng ngày (tối đa 14 ngày, tối đa 10 danh sách). */
+export const mealShoppingLists = pgTable(
+  "meal_shopping_lists",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    dateFrom: date("date_from").notNull(),
+    dateTo: date("date_to").notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    index("meal_shopping_lists_user_created_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+    check(
+      "meal_shopping_lists_name_length",
+      sql`char_length(${table.name}) between 1 and 80`,
+    ),
+    check(
+      "meal_shopping_lists_date_range",
+      sql`${table.dateTo} >= ${table.dateFrom} and (${table.dateTo} - ${table.dateFrom}) < 14`,
+    ),
+  ],
+);
+
+/** Từng mục cần mua trong Danh sách đi chợ (tự sinh từ thực đơn đã duyệt hoặc thêm tay). */
+export const mealShoppingItems = pgTable(
+  "meal_shopping_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    listId: uuid("list_id")
+      .notNull()
+      .references(() => mealShoppingLists.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    nameKey: text("name_key").notNull(),
+    qty: numeric("qty", { mode: "number" }),
+    unit: text("unit").notNull().default(""),
+    group: text("group").notNull().default("other"),
+    source: text("source").notNull().default("auto"),
+    bought: boolean("bought").notNull().default(false),
+    boughtQty: numeric("bought_qty", { mode: "number" }),
+    position: smallint("position").notNull().default(0),
+  },
+  (table) => [
+    index("meal_shopping_items_list_idx").on(table.listId, table.position),
+    index("meal_shopping_items_user_idx").on(table.userId),
+    check(
+      "meal_shopping_items_group_valid",
+      sql`${table.group} in ('vegetable', 'meat', 'seafood', 'egg_dairy', 'staple', 'other')`,
+    ),
+    check(
+      "meal_shopping_items_source_valid",
+      sql`${table.source} in ('auto', 'manual')`,
+    ),
+  ],
+);

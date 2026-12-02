@@ -1,0 +1,11 @@
+# Tasks
+- [ ] T001 Phần thuần shopping.ts và Vitest bảng ca
+- [ ] T002 Bảng meal_shopping_lists, meal_shopping_items và migration 0023
+- [ ] T003 Queries, Server Action và test:db
+- [ ] T004 Trang /meals/shopping, chi tiết, khung chờ và lỗi
+- [ ] T005 Sheet tạo danh sách, sheet dòng, tick, xóa, Hoàn tác
+- [ ] T006 Nhóm và icon, cảnh báo, Còn thiếu, Sao chép, lối vào
+- [ ] T007 Sửa PRD FR-36 và FR-11, epics 5.3, data-model, deferred-work
+- [ ] T008 Kiểm trình duyệt, ảnh 390/768/1280 sáng tối
+- [ ] T009 vitest, test:db, tsc, eslint, build; registry và validate.py
+- Phụ thuộc: feat-0044 (Công thức), feat-0051 (Thực đơn tuần đã duyệt). Icon đã có ở design/icons.

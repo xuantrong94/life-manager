@@ -161,6 +161,7 @@ Sự kiện có thể lặp: không / hằng ngày / tuần / tháng / năm, có
 
 #### FR-11: Mục lịch từ Khu vực khác
 Lịch hiển thị Hóa đơn đến hạn, Hạn bài tập, Buổi đi chợ như Mục lịch chỉ đọc; chạm để mở Khu vực gốc.
+- **Ghi chú (2026-12-02, feat-0054):** Danh sách đi chợ sinh theo khoảng ngày không gắn ngày Buổi đi chợ ở v1; phần Buổi đi chợ trên Lịch (`listCalendarItems@meals`) hoãn sang việc để sau.
 
 #### FR-12: Lọc theo loại
 Người dùng bật/tắt từng loại Mục lịch bằng chip lọc; lựa chọn được giữ khi chuyển tháng.
@@ -274,6 +275,7 @@ Sinh từ Thực đơn đã duyệt: nhân lượng theo (số suất cần nấ
 - Chỉ tự sinh nguyên liệu chính; gia vị không vào danh sách (vẫn thêm tay được).
 - Nguyên liệu chính "vừa đủ" hiện tên, không có số. Đơn vị đếm làm tròn lên. Khác đơn vị mà không đổi được thì để riêng.
 - Sửa Thực đơn sau khi duyệt thì duyệt lại; mục đã mua và thêm tay được giữ, phần còn thiếu được hiện.
+- **Quyết định (2026-12-02, feat-0054):** sinh danh sách theo khoảng ngày chọn (tối đa 14 ngày, tối đa 10 danh sách) chỉ từ các tuần đã duyệt; gộp g↔kg, ml↔l và tên bỏ dấu; phân 6 nhóm thực phẩm có icon SVG; không có ngày Buổi đi chợ trên Lịch ở v1; cập nhật bằng nút "Cập nhật từ thực đơn" và hỏi trước khi xóa dòng không còn; có nút Sao chép dạng chữ.
 
 #### FR-43: Lấy Công thức từ link hoặc tệp
 Người dùng dán link; app lấy thông tin thành bản nháp Công thức. Link lỗi thì nhận ảnh, HTML, Markdown hoặc văn bản.

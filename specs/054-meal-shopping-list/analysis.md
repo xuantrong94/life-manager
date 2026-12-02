@@ -1,0 +1,5 @@
+- Lệch epic có chủ ý: epic 5.3 viết "Thực đơn đã duyệt" và "Buổi đi chợ" xem trên Lịch; người dùng chọn danh sách theo khoảng ngày và bỏ ngày. Cần sửa epics.md story 5.3 và PRD FR-36/FR-11, ghi phần Buổi đi chợ vào deferred-work (mục `fn:listCalendarItems@meals` giữ trạng thái planned).
+- Đối chiếu AD-1…10: truy vấn qua `queries.ts`/`actions.ts` theo `user_id` (AD-1); gộp, nhân, đổi đơn vị, phân nhóm là hàm thuần có Vitest (AD-5/6); ngày không chạm múi giờ (khoảng ngày là chuỗi YYYY-MM-DD, AD-3); chuỗi ở `vi.ts` (AD-8); màu bằng token (AD-7); migration thêm hai bảng (AD-9).
+- Rủi ro chính xác của gộp: tên nguyên liệu người dùng nhập tự do (ví dụ "thịt ba chỉ", "ba rọi") sẽ không gộp; chấp nhận, người dùng sửa tay. Đơn vị đếm khác nhau cho cùng tên ("1 củ", "200 g") không gộp.
+- Phân nhóm bằng từ khóa sẽ có sai lệch; nhóm Khác là chỗ rơi và người dùng sửa được.
+- Icon đã được người dùng cung cấp (6 SVG, có đường nét phức tạp nên kích thước tệp 5–12 KB mỗi tệp); cần xem kỹ ở 24px sáng/tối khi làm.

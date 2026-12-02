@@ -235,6 +235,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0051](epic-5-thuc-don-va-ghi-chu/story-5.2-thuc-don-tuan/feat-0051-thuc-don-lap-chinh-duyet-thuc-don-tuan-tu-cong-thu.md) | feat | done | 9/9 | FR-35 | Thực đơn: lập, chỉnh, duyệt Thực đơn tuần từ Công thức đã lưu |
 
+### Story 5.3 — Danh sách đi chợ
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0054](epic-5-thuc-don-va-ghi-chu/story-5.3-danh-sach-di-cho/feat-0054-thuc-don-danh-sach-di-cho-sinh-tu-cac-bua-da-duyet.md) | feat | done | 10/10 | FR-36 | Thực đơn: Danh sách đi chợ sinh từ các bữa đã duyệt trong khoảng ngày chọn |
+
 ### Story 5.7 — Lấy Công thức từ link hoặc tệp
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

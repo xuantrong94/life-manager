@@ -1,0 +1,305 @@
+"use client";
+
+import { ChevronLeft, MoreVertical, ShoppingBasket } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { useOnline } from "@/components/shared/OnlineProvider";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  deleteShoppingListAction,
+  renameShoppingListAction,
+  restoreShoppingListAction,
+} from "@/features/meals/actions";
+import type { ShoppingListSummary } from "@/features/meals/queries";
+import { SHOPPING_MAX_LISTS } from "@/features/meals/shopping";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
+import { t } from "@/lib/i18n/vi";
+import { notifyError, notifyInfo, notifyUndo } from "@/lib/notify";
+import { ShoppingListSheet } from "./ShoppingListSheet";
+
+function shortRange(from: string, to: string): string {
+  const [, m1, d1] = from.split("-").map(Number);
+  const [, m2, d2] = to.split("-").map(Number);
+  if (from === to) return `${d1}/${m1}`;
+  return `${d1}/${m1} – ${d2}/${m2}`;
+}
+
+type Props = {
+  lists: readonly ShoppingListSummary[];
+  hasAnyApprovedPlan: boolean;
+  today: string;
+};
+
+/** Trang /meals/shopping: liệt kê các Danh sách đi chợ (tối đa 10), tạo mới, đổi tên, xóa có Hoàn tác 6 giây. */
+export function ShoppingListsView({ lists, hasAnyApprovedPlan, today }: Props) {
+  const router = useRouter();
+  const online = useOnline();
+  const [pending, startTransition] = useTransition();
+  const [createSheet, setCreateSheet] = useState({ open: false, key: 0 });
+  const [renameTarget, setRenameTarget] = useState<ShoppingListSummary | null>(
+    null,
+  );
+  const [renameText, setRenameText] = useState("");
+
+  function handleRename() {
+    if (!renameTarget) return;
+    const target = renameTarget;
+    setRenameTarget(null);
+    startTransition(async () => {
+      const res = await renameShoppingListAction({
+        listId: target.id,
+        name: renameText,
+      });
+      if (!res.ok) {
+        notifyError(res.error.message);
+        return;
+      }
+      notifyInfo(t("meals.shopping.toasts.renamed"));
+      router.refresh();
+    });
+  }
+
+  function handleDelete(list: ShoppingListSummary) {
+    startTransition(async () => {
+      const res = await deleteShoppingListAction({ listId: list.id });
+      if (!res.ok) {
+        notifyError(res.error.message);
+        return;
+      }
+      const snapshot = res.data.snapshot;
+      router.refresh();
+      notifyUndo(
+        t("meals.shopping.toasts.deletedList").replace("{name}", list.name),
+        () => {
+          startTransition(async () => {
+            const undoRes = await restoreShoppingListAction(snapshot);
+            if (!undoRes.ok) {
+              notifyError(undoRes.error.message);
+              return;
+            }
+            notifyInfo(t("meals.shopping.toasts.restoredList"));
+            router.refresh();
+          });
+        },
+      );
+    });
+  }
+
+  return (
+    <div className="ShoppingListsView mx-auto flex w-full max-w-[640px] flex-col gap-3">
+      <Link
+        href="/meals"
+        className={cn(
+          "inline-flex min-h-11 items-center gap-1 self-start text-[0.9375rem] text-ink-primary hover:underline",
+          FOCUS_RING_OFFSET,
+        )}
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+        <span>{t("meals.shopping.backMeals")}</span>
+      </Link>
+
+      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
+        {t("meals.shopping.title")}
+      </h1>
+
+      {lists.length === 0 ? (
+        !hasAnyApprovedPlan ? (
+          <EmptyState
+            icon={ShoppingBasket}
+            title={t("meals.shopping.empty.noApprovedTitle")}
+            message={t("meals.shopping.empty.noApprovedMessage")}
+            titleAs="h2"
+            action={
+              <Button asChild>
+                <Link href="/meals/plan">
+                  {t("meals.shopping.empty.openPlan")}
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={ShoppingBasket}
+            title={t("meals.shopping.empty.noListsTitle")}
+            message={t("meals.shopping.empty.noListsMessage")}
+            titleAs="h2"
+            action={
+              <Button
+                type="button"
+                requiresOnline
+                onClick={() =>
+                  setCreateSheet((s) => ({ open: true, key: s.key + 1 }))
+                }
+              >
+                {t("meals.shopping.createButton")}
+              </Button>
+            }
+          />
+        )
+      ) : (
+        <>
+          <ul className="flex flex-col gap-2.5">
+            {lists.map((list) => {
+              const pct =
+                list.totalItems > 0
+                  ? Math.round((list.boughtItems / list.totalItems) * 100)
+                  : 0;
+              return (
+                <li
+                  key={list.id}
+                  className="flex items-start justify-between gap-2 rounded-card border border-hairline bg-surface-base p-3.5"
+                >
+                  <Link
+                    href={`/meals/shopping/${list.id}`}
+                    className={cn(
+                      "flex min-w-0 flex-1 flex-col gap-1.5",
+                      FOCUS_RING_OFFSET,
+                    )}
+                  >
+                    <span className="font-semibold wrap-anywhere text-ink-primary">
+                      {list.name}
+                    </span>
+                    <span className="text-[0.8125rem] text-ink-secondary">
+                      {t("meals.shopping.listMeta")
+                        .replace("{range}", shortRange(list.dateFrom, list.dateTo))
+                        .replace("{count}", String(list.totalItems))}
+                    </span>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
+                      <div
+                        className="h-full rounded-full bg-accent transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className="text-[0.8125rem] text-ink-secondary tabular-nums">
+                      {t("meals.shopping.progress")
+                        .replace("{bought}", String(list.boughtItems))
+                        .replace("{total}", String(list.totalItems))}
+                    </span>
+                  </Link>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={t("meals.shopping.listMenu").replace(
+                          "{name}",
+                          list.name,
+                        )}
+                        disabled={!online || pending}
+                        className={cn(
+                          "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                          FOCUS_RING_OFFSET,
+                        )}
+                      >
+                        <MoreVertical aria-hidden="true" className="size-4" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem
+                        onSelect={() => {
+                          setRenameTarget(list);
+                          setRenameText(list.name);
+                        }}
+                      >
+                        {t("meals.shopping.rename")}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        variant="danger"
+                        onSelect={() => handleDelete(list)}
+                      >
+                        {t("meals.shopping.deleteList")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </li>
+              );
+            })}
+          </ul>
+
+          <Button
+            type="button"
+            requiresOnline
+            disabled={lists.length >= SHOPPING_MAX_LISTS || !hasAnyApprovedPlan}
+            onClick={() =>
+              setCreateSheet((s) => ({ open: true, key: s.key + 1 }))
+            }
+            className="w-full"
+          >
+            {t("meals.shopping.createButton")}
+          </Button>
+          {lists.length >= SHOPPING_MAX_LISTS ? (
+            <p className="text-[0.8125rem] text-ink-secondary">
+              {t("meals.shopping.errors.limitReached")}
+            </p>
+          ) : null}
+        </>
+      )}
+
+      <ShoppingListSheet
+        key={createSheet.key}
+        open={createSheet.open}
+        onOpenChange={(open) => setCreateSheet((s) => ({ ...s, open }))}
+        today={today}
+      />
+
+      <Dialog
+        open={renameTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRenameTarget(null);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>{t("meals.shopping.renameDialog.title")}</DialogTitle>
+          <DialogDescription>{renameTarget?.name}</DialogDescription>
+          <div className="flex flex-col gap-1.5 py-2">
+            <Label htmlFor="rename-shopping-list">
+              {t("meals.shopping.renameDialog.label")}
+            </Label>
+            <Input
+              id="rename-shopping-list"
+              type="text"
+              value={renameText}
+              maxLength={80}
+              onChange={(e) => setRenameText(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setRenameTarget(null)}
+            >
+              {t("meals.shopping.renameDialog.cancel")}
+            </Button>
+            <Button
+              type="button"
+              requiresOnline
+              className="flex-1"
+              onClick={handleRename}
+            >
+              {t("meals.shopping.renameDialog.save")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
