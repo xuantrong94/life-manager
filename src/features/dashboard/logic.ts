@@ -1,4 +1,5 @@
 import { TZDate } from "@date-fns/tz";
+import type { CalendarItem, CalendarItemSource } from "@/lib/aggregate-types";
 import { DEFAULT_TIMEZONE } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
@@ -52,4 +53,34 @@ export function formatGreeting(name: string, hour: number): string {
   const phrase = t(`dashboard.greeting.${period}` as const);
   const trimmed = name.trim();
   return trimmed ? `${phrase}, ${trimmed}` : phrase;
+}
+
+const DOT_SOURCE_ORDER: readonly CalendarItemSource[] = [
+  "calendar",
+  "finance",
+  "habits",
+  "meals",
+];
+
+/**
+ * Gom Mục lịch theo ngày (`YYYY-MM-DD`) thành danh sách loại không trùng theo thứ tự cố định
+ * để hiển thị chấm màu trên lưới Lịch tháng thu gọn (FR-7).
+ */
+export function calendarDots(
+  items: readonly Pick<CalendarItem, "date" | "source">[],
+): Record<string, CalendarItemSource[]> {
+  const map = new Map<string, Set<CalendarItemSource>>();
+  for (const item of items) {
+    let set = map.get(item.date);
+    if (!set) {
+      set = new Set();
+      map.set(item.date, set);
+    }
+    set.add(item.source);
+  }
+  const result: Record<string, CalendarItemSource[]> = {};
+  for (const [date, set] of map.entries()) {
+    result[date] = DOT_SOURCE_ORDER.filter((source) => set.has(source));
+  }
+  return result;
 }

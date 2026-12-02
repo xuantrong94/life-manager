@@ -423,9 +423,10 @@ Là người dùng, tôi tick việc ngay tại trang chủ. *Phủ: UX-DR11. H�
 - **Cho** khối đang tải hoặc lỗi, **thì** có `DashboardBlockSkeleton` và `DashboardBlockBoundary` kèm "Thử lại" độc lập.
 
 ### Story 6.4 — Lịch tháng trên Dashboard *(FR-7)*
-Là người dùng, tôi xem lịch tháng thu gọn ở trang chủ.
-- **Cho** khối Lịch, **khi** xem, **thì** hiện tháng hiện tại với dấu các Mục lịch.
-- **Cho** một ngày, **khi** chạm, **thì** mở Lịch ở ngày đó.
+Là người dùng, tôi xem lịch tháng thu gọn ở trang chủ. *Hàm/component: `calendarDots`, `CalendarMonthBlock`.*
+- **Cho** khối Lịch, **khi** xem, **thì** hiện lưới 42 ô tháng hiện tại với chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn) và ô hôm nay được nhấn; không chuyển tháng tại đây.
+- **Cho** một ngày, **khi** chạm, **thì** mở `/calendar?date=YYYY-MM-DD` ở ngày đó.
+- **Cho** khối đang tải hoặc lỗi, **thì** có `DashboardBlockSkeleton` và `DashboardBlockBoundary` kèm "Thử lại" độc lập.
 
 ### Story 6.5 — Thêm nhanh *(FR-40)*
 Là người dùng, tôi thêm nhanh từ bất kỳ trang mà không rời trang. *Phủ: UX-DR3, UX-DR11.*

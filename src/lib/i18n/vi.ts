@@ -1829,6 +1829,14 @@ export const vi = {
       mergedSourceBill: "Việc gộp: Hóa đơn",
       allDay: "Cả ngày",
     },
+    calendar: {
+      openCalendar: "Mở Lịch",
+      hint: "Chạm một ngày để mở Lịch ở ngày đó",
+      legendEvent: "Sự kiện",
+      legendBill: "Hóa đơn",
+      dayLabel: "Mở Lịch ngày {date}",
+      dayLabelWithItems: "Mở Lịch ngày {date}, có Mục lịch",
+    },
   },
 } as const;
 

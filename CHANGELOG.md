@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Hoàn thành Story 6.4 Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn), ô hôm nay nhấn và chạm ngày mở /calendar. (feat-0059)
 - Hoàn thành Story 6.3 Dashboard: khối To-do hôm nay tối đa 8 Việc kể cả Việc gộp, thanh tiến độ role=progressbar, tick lạc quan ≤100ms và Xem tất cả. (feat-0058)
 - Hoàn thành Story 6.2 Dashboard: 3 thẻ tổng quan pastel Thu chi, Thói quen (Học tập), Thực đơn gọi getSummary song song kèm Suspense và khung lỗi độc lập. (feat-0057)
 - Hoàn thành Story 6.1 Dashboard: lời chào theo 5 mốc giờ và múi giờ, ngày đầy đủ tiếng Việt, khung bố cục 3 cỡ màn, khung chờ và khối lỗi theo khối. (feat-0056)

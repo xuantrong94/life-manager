@@ -302,7 +302,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0059](epic-6-dashboard-va-hoan-thien/story-6.4-lich-thang-tren-dashboard/feat-0059-dashboard-khoi-lich-thang-thu-gon-42-o-cham-mau-th.md) | feat | ready | 0/6 | FR-7 | Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại, chạm ngày mở Lịch |
+| [feat-0059](epic-6-dashboard-va-hoan-thien/story-6.4-lich-thang-tren-dashboard/feat-0059-dashboard-khoi-lich-thang-thu-gon-42-o-cham-mau-th.md) | feat | done | 6/6 | FR-7 | Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại, chạm ngày mở Lịch |
 
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt
 

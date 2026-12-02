@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calendarDots,
   DASHBOARD_TODO_LIMIT,
   formatGreeting,
   greetingForHour,
@@ -70,6 +71,21 @@ describe("dashboard/logic — lời chào theo giờ và múi giờ", () => {
     expect(limitTodos(twelve, 3)).toEqual({
       visible: [1, 2, 3],
       remaining: 9,
+    });
+  });
+
+  it("calendarDots gom Mục lịch theo ngày, khử trùng loại và giữ thứ tự ổn định", () => {
+    expect(calendarDots([])).toEqual({});
+    expect(
+      calendarDots([
+        { date: "2026-12-02", source: "finance" },
+        { date: "2026-12-02", source: "calendar" },
+        { date: "2026-12-02", source: "calendar" },
+        { date: "2026-12-05", source: "finance" },
+      ]),
+    ).toEqual({
+      "2026-12-02": ["calendar", "finance"],
+      "2026-12-05": ["finance"],
     });
   });
 });

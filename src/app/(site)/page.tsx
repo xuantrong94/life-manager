@@ -1,16 +1,25 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import {
+  buildMonthGrid,
+  groupEventsByDate,
+} from "@/features/calendar/logic";
+import { listEventsInRange } from "@/features/calendar/queries";
+import { CalendarMonthBlock } from "@/features/dashboard/components/CalendarMonthBlock";
+import {
   DashboardBlockBoundary,
   DashboardBlockSkeleton,
 } from "@/features/dashboard/components/DashboardBlockError";
 import { DashboardGreeting } from "@/features/dashboard/components/DashboardGreeting";
 import { SummaryCards } from "@/features/dashboard/components/SummaryCards";
 import { TodoTodayBlock } from "@/features/dashboard/components/TodoTodayBlock";
-import { localHour } from "@/features/dashboard/logic";
-import { listTodoItems as listBillTodoItems } from "@/features/finance/queries";
+import { calendarDots, localHour } from "@/features/dashboard/logic";
+import {
+  listCalendarItems as listBillCalendarItems,
+  listTodoItems as listBillTodoItems,
+} from "@/features/finance/queries";
 import { listTodosByDate } from "@/features/todo/queries";
-import type { TodoItem } from "@/lib/aggregate-types";
+import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
 import { requireUser } from "@/lib/auth";
 import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
@@ -54,6 +63,41 @@ async function TodoTodaySection({
   );
 }
 
+async function CalendarMonthSection({
+  userId,
+  today,
+}: {
+  userId: string;
+  today: string;
+}) {
+  const cells = buildMonthGrid(today);
+  const rangeFrom = cells[0]?.date ?? today;
+  const rangeTo = cells[cells.length - 1]?.date ?? today;
+
+  const events = await listEventsInRange(userId, rangeFrom, rangeTo);
+  const grouped = groupEventsByDate(events, rangeFrom, rangeTo);
+  const dotItems: Pick<CalendarItem, "date" | "source">[] = [];
+  for (const [date, list] of Object.entries(grouped)) {
+    if (list.length > 0) dotItems.push({ date, source: "calendar" });
+  }
+
+  try {
+    const bills = await listBillCalendarItems(userId, {
+      from: rangeFrom,
+      to: rangeTo,
+    });
+    for (const bill of bills) {
+      dotItems.push({ date: bill.date, source: bill.source });
+    }
+  } catch (error) {
+    console.error(error);
+  }
+
+  return (
+    <CalendarMonthBlock today={today} dotsByDate={calendarDots(dotItems)} />
+  );
+}
+
 async function DashboardContent() {
   const user = await requireUser();
   const now = new Date();
@@ -79,9 +123,24 @@ async function DashboardContent() {
         </div>
         <div
           data-dashboard-slot="calendar"
-          aria-label={t("dashboard.sections.calendar")}
-          className="order-3 min-w-0 empty:hidden md:order-2"
-        />
+          className="order-3 min-w-0 md:order-2"
+        >
+          <DashboardBlockBoundary
+            blockLabel={t("dashboard.sections.calendar")}
+            heading={t("dashboard.sections.calendar")}
+          >
+            <Suspense
+              fallback={
+                <DashboardBlockSkeleton
+                  blockLabel={t("dashboard.sections.calendar")}
+                  heightClass="h-60"
+                />
+              }
+            >
+              <CalendarMonthSection userId={user.id} today={today} />
+            </Suspense>
+          </DashboardBlockBoundary>
+        </div>
         <div
           data-dashboard-slot="todo"
           className="order-1 min-w-0 md:order-3"

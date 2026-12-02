@@ -145,7 +145,7 @@ Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:
 Hiển thị tối đa 8 Việc của hôm nay (kể cả Việc gộp), tiến độ "x/y việc đã xong" kèm thanh tiến độ `role="progressbar"`, cho phép tick lạc quan ngay tại Dashboard (≤ 100ms), phần còn lại liên kết "Xem tất cả" sang `/todo`; khi rỗng mời thêm Việc đầu tiên.
 
 #### FR-7: Khối Lịch tháng trên Dashboard
-Hiển thị lịch tháng hiện tại với dấu các Mục lịch; chạm một ngày mở Lịch ở ngày đó.
+Hiển thị lưới lịch tháng hiện tại thu gọn 42 ô với chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn), ô hôm nay được nhấn; chạm một ngày mở `/calendar?date=YYYY-MM-DD` (không chuyển tháng tại Dashboard). Khối có khung chờ và khung lỗi độc lập kèm nút "Thử lại".
 
 ### 4.3 Lịch
 **Mô tả:** Lịch tháng/tuần, tổng hợp Sự kiện và Mục lịch của các Khu vực khác.
