@@ -183,12 +183,58 @@ const DRAFT_LIMITS = {
   minutes: 1440,
 };
 
+/** Các cách viết cỡ thìa/muỗng quy về cỡ chuẩn ("cà phê" = 5 ml, "canh" = 15 ml). Nguồn chung cho tách dòng và tính calo. */
+export const SPOON_SIZE_SPELLINGS = {
+  "cà phê": [
+    "cà phê",
+    "ca phe",
+    "cà fê",
+    "cafe",
+    "café",
+    "cafê",
+    "cfe",
+    "cf",
+  ],
+  canh: ["canh", "súp"],
+} as const;
+
+const SPOON_SIZE_TO_CANONICAL = new Map<string, "cà phê" | "canh">(
+  (
+    Object.entries(SPOON_SIZE_SPELLINGS) as [
+      "cà phê" | "canh",
+      readonly string[],
+    ][]
+  ).flatMap(([canonical, spellings]) =>
+    spellings.map((s) => [s, canonical] as const),
+  ),
+);
+
+/** Đưa đơn vị thìa/muỗng về dạng chuẩn ("thìa|muỗng cà phê|canh"); không phải cỡ thìa/muỗng thì trả null. */
+export function canonicalSpoonUnit(unit: string): string | null {
+  const normalized = normalizeRecipeText(unit).toLocaleLowerCase("vi-VN");
+  let prefix: "thìa" | "muỗng" | null = null;
+  let rest = "";
+  if (normalized.startsWith("thìa ")) {
+    prefix = "thìa";
+    rest = normalized.slice("thìa ".length);
+  } else if (normalized.startsWith("muỗng ")) {
+    prefix = "muỗng";
+    rest = normalized.slice("muỗng ".length);
+  } else {
+    return null;
+  }
+  const canonical = SPOON_SIZE_TO_CANONICAL.get(rest);
+  return canonical ? `${prefix} ${canonical}` : null;
+}
+
+const SPOON_UNITS = Object.values(SPOON_SIZE_SPELLINGS)
+  .flat()
+  .sort((a, b) => b.length - a.length)
+  .flatMap((size) => [`muỗng ${size}`, `thìa ${size}`]);
+
 /** Đơn vị hay gặp; cụm dài đứng trước để "muỗng canh" không bị cắt thành "muỗng". */
 const UNIT_PATTERN = [
-  "muỗng canh",
-  "muỗng cà phê",
-  "thìa canh",
-  "thìa cà phê",
+  ...SPOON_UNITS,
   "muỗng",
   "thìa",
   "gram",
@@ -292,10 +338,11 @@ export function parseIngredientLine(line: string): DraftIngredient {
       !/^[-–~]/.test(found.name) &&
       !/[-–~]\s*$/.test(found.name)
     ) {
+      const rawUnit = found.unit.toLocaleLowerCase("vi-VN");
       return item({
         name: cut(found.name, DRAFT_LIMITS.name),
         qty,
-        unit: found.unit.toLocaleLowerCase("vi-VN"),
+        unit: canonicalSpoonUnit(rawUnit) ?? rawUnit,
       });
     }
   }

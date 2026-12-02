@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { findRecipeJsonLd, parseIngredientLine, robotsAllows } from "./logic";
+import {
+  canonicalSpoonUnit,
+  findRecipeJsonLd,
+  parseIngredientLine,
+  robotsAllows,
+  SPOON_SIZE_SPELLINGS,
+} from "./logic";
 
 const AGENT = "LifeManagerRecipeBot/1.0";
 const page = (data: unknown) =>
@@ -24,6 +30,38 @@ describe("parseIngredientLine", () => {
     ok("Thịt ba chỉ: 600 g", 600, "g", "Thịt ba chỉ");
     ok("Trứng cút 20 quả", 20, "quả", "Trứng cút");
     ok("2 lá chanh", 2, "lá", "chanh");
+  });
+  it("nhận đủ cách viết thìa/muỗng cà phê và canh, ghi về dạng chuẩn", () => {
+    for (const prefix of ["thìa", "muỗng"] as const) {
+      for (const spelling of SPOON_SIZE_SPELLINGS["cà phê"]) {
+        ok(`2 ${prefix} ${spelling} đường`, 2, `${prefix} cà phê`, "đường");
+        ok(
+          `Đường 2 ${prefix} ${spelling.toUpperCase()}`,
+          2,
+          `${prefix} cà phê`,
+          "Đường",
+        );
+      }
+      for (const spelling of SPOON_SIZE_SPELLINGS.canh) {
+        ok(`1 ${prefix} ${spelling} dầu ăn`, 1, `${prefix} canh`, "dầu ăn");
+        ok(
+          `Dầu ăn: 1 ${prefix} ${spelling.toUpperCase()}`,
+          1,
+          `${prefix} canh`,
+          "Dầu ăn",
+        );
+      }
+    }
+    // Dòng đứng một mình không có tên sau cụm đơn vị vẫn tách như cũ
+    ok("1 muỗng cafe", 1, "muỗng", "cafe");
+    // "muỗng", "thìa" đứng một mình và "thìa cfx" không thành thìa cà phê
+    ok("2 muỗng đường", 2, "muỗng", "đường");
+    ok("2 thìa đường", 2, "thìa", "đường");
+    ok("2 thìa cfx đường", 2, "thìa", "cfx đường");
+    expect(canonicalSpoonUnit("muỗng")).toBeNull();
+    expect(canonicalSpoonUnit("thìa")).toBeNull();
+    expect(canonicalSpoonUnit("thìa cfx")).toBeNull();
+    expect(canonicalSpoonUnit("g")).toBeNull();
   });
   it("vừa đủ", () => {
     for (const line of ["Muối: vừa đủ", "Tiêu vừa ăn", "Dầu ăn (vừa đủ)"]) {

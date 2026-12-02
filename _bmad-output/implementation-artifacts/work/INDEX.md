@@ -245,7 +245,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [bug-0052](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/bug-0052-thuc-don-nhan-dung-don-vi-thia-muong-ca-phe-va-can.md) | bug | ready | 0/6 | FR-44 | Thực đơn: nhận đúng đơn vị thìa, muỗng cà phê và canh |
+| [bug-0052](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/bug-0052-thuc-don-nhan-dung-don-vi-thia-muong-ca-phe-va-can.md) | bug | done | 6/6 | FR-44 | Thực đơn: nhận đúng đơn vị thìa, muỗng cà phê và canh |
 | [feat-0047](epic-5-thuc-don-va-ghi-chu/story-5.8-uoc-tinh-calo/feat-0047-thuc-don-uoc-tinh-calo-cua-cong-thuc.md) | feat | done | 8/8 | FR-44 | Thực đơn: ước tính calo của Công thức |
 
 ### Story 5.9 — Hồ sơ sức khỏe và mức calo khuyến nghị

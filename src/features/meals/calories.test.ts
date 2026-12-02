@@ -5,7 +5,7 @@ import {
   gramsForIngredient,
   matchFood,
 } from "./calories";
-import type { RecipeIngredient } from "./logic";
+import { SPOON_SIZE_SPELLINGS, type RecipeIngredient } from "./logic";
 import { NUTRITION_FOODS } from "./nutrition-data";
 import { recipeSchema } from "./schema";
 
@@ -120,6 +120,33 @@ describe("gramsForIngredient", () => {
     expect(gramsForIngredient(line("x", 1, "constructor"), egg)).toBeNull();
     expect(gramsForIngredient(line("x", null, ""), egg)).toBeNull();
     expect(gramsForIngredient(line("x", Number.NaN, "g"), egg)).toBeNull();
+  });
+
+  it("đổi đủ 8 cách viết cỡ cà phê (5 ml) và 2 cách viết cỡ canh (15 ml), không sửa đơn vị gốc", () => {
+    expect(SPOON_SIZE_SPELLINGS["cà phê"]).toHaveLength(8);
+    expect(SPOON_SIZE_SPELLINGS.canh).toHaveLength(2);
+    for (const prefix of ["thìa", "muỗng"] as const) {
+      for (const spelling of SPOON_SIZE_SPELLINGS["cà phê"]) {
+        const input = line("Đường", 2, `${prefix} ${spelling.toUpperCase()}`);
+        expect(gramsForIngredient(input, egg), input.unit).toEqual({
+          grams: 10,
+          source: "volume",
+          estimated: true,
+        });
+        expect(input.unit).toBe(`${prefix} ${spelling.toUpperCase()}`);
+      }
+      for (const spelling of SPOON_SIZE_SPELLINGS.canh) {
+        const input = line("Nước", 2, `${prefix} ${spelling.toUpperCase()}`);
+        expect(gramsForIngredient(input, egg), input.unit).toEqual({
+          grams: 30,
+          source: "volume",
+          estimated: true,
+        });
+      }
+    }
+    expect(gramsForIngredient(line("Đường", 1, "muỗng"), egg)).toBeNull();
+    expect(gramsForIngredient(line("Đường", 1, "thìa"), egg)).toBeNull();
+    expect(gramsForIngredient(line("Đường", 1, "thìa cfx"), egg)).toBeNull();
   });
 });
 

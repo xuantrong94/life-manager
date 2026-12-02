@@ -1,7 +1,11 @@
 // Ước tính calo của Công thức (Story 5.8, FR-44). Logic thuần (AD-6): không chạm DB, có Vitest.
 // Số tính lúc hiển thị, không lưu; số liệu và phần ước lượng xem đầu file nutrition-data.ts.
 
-import { normalizeRecipeText, type RecipeIngredient } from "./logic";
+import {
+  canonicalSpoonUnit,
+  normalizeRecipeText,
+  type RecipeIngredient,
+} from "./logic";
 import { NUTRITION_FOODS, type NutritionFood } from "./nutrition-data";
 
 export const INGREDIENT_GRAMS_MAX = 100_000;
@@ -73,7 +77,8 @@ export function gramsForIngredient(
   }
   const qty = item.qty;
   if (qty === null || !(qty > 0)) return null;
-  const unit = key(item.unit);
+  const rawUnit = key(item.unit);
+  const unit = canonicalSpoonUnit(rawUnit) ?? rawUnit;
   if (Object.hasOwn(MASS_UNITS, unit)) {
     return { grams: qty * MASS_UNITS[unit], source: "mass" };
   }
