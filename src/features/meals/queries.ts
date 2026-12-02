@@ -142,7 +142,7 @@ export async function getImportQuota(userId: string): Promise<number> {
   return Math.max(0, MAX_IMPORTS_PER_DAY - used);
 }
 
-/** Số lượt hỏi AI gợi ý món còn lại trong 24 giờ gần nhất của chính người dùng (Story 5.10). */
+/** Số lượt hỏi AI còn lại trong 24 giờ gần nhất của chính người dùng (dùng chung Story 5.10 gợi ý món và 5.11 lập nháp). */
 export async function getAiQuota(userId: string): Promise<number> {
   const [{ used }] = await db
     .select({ used: count() })
@@ -230,6 +230,9 @@ export type PlanRecipeOption = {
   effort: Effort;
   keeps: Keeps;
   servings: number;
+  tags: string[];
+  totalMinutes: number | null;
+  activeMinutes: number | null;
   kcalPerServing: number | null;
 };
 
@@ -345,6 +348,9 @@ export async function listPlanRecipes(): Promise<PlanRecipeOption[]> {
       effort: mealRecipes.effort,
       keeps: mealRecipes.keeps,
       servings: mealRecipes.servings,
+      tags: mealRecipes.tags,
+      totalMinutes: mealRecipes.totalMinutes,
+      activeMinutes: mealRecipes.activeMinutes,
       ingredients: mealRecipes.ingredients,
     })
     .from(mealRecipes)
@@ -364,6 +370,9 @@ export async function listPlanRecipes(): Promise<PlanRecipeOption[]> {
       effort: row.effort as Effort,
       keeps: row.keeps as Keeps,
       servings: row.servings,
+      tags: row.tags,
+      totalMinutes: row.totalMinutes,
+      activeMinutes: row.activeMinutes,
       kcalPerServing,
     };
   });

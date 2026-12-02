@@ -260,6 +260,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0050](epic-5-thuc-don-va-ghi-chu/story-5.10-ai-goi-y-ten-mon/feat-0050-thuc-don-ai-goi-y-ten-mon-theo-muc-tieu-va-nguyen-.md) | feat | done | 10/10 | FR-46 | Thực đơn: AI gợi ý tên món theo mục tiêu và nguyên liệu |
 
+### Story 5.11 — AI lập bản nháp thực đơn
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0053](epic-5-thuc-don-va-ghi-chu/story-5.11-ai-lap-ban-nhap-thuc-don/feat-0053-thuc-don-ai-lap-ban-nhap-thuc-don-tuan-tu-cong-thu.md) | feat | done | 9/9 | FR-47 | Thực đơn: AI lập bản nháp Thực đơn tuần từ Công thức đã chọn, xem trước rồi áp dụng |
+
 ## Epic 6 — Dashboard và Hoàn thiện
 
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt

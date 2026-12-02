@@ -317,6 +317,7 @@ AI đề xuất bản nháp Thực đơn tuần chỉ từ Công thức đã lư
 **Hệ quả:**
 - Code loại mọi món không có trong danh sách Công thức được gửi; người dùng chỉnh rồi mới duyệt.
 - Cùng quy tắc dữ liệu gửi đi như FR-46 (mục tiêu nhập tay, không hồ sơ sức khỏe); dị ứng và kiêng ăn không tính, giống FR-46.
+- **Quyết định (2026-12-02):** chọn tay 3–60 Công thức ngay trong `/meals/plan`; dùng chung bộ đếm 10 lượt/24 giờ với FR-46; bữa sai luật bị bỏ kèm lý do, dưới 50% hợp lệ thì báo lỗi và không lưu; xem trước có nhãn "AI đề xuất", Áp dụng có Hoàn tác 6 giây.
 
 #### FR-48: Nấu cùng nhau
 Người dùng chia sẻ Thực đơn qua Phòng. Chủ phòng quản lý Phòng; Thực đơn thuộc về các thành viên, gắn với hồ sơ người dùng của từng người.

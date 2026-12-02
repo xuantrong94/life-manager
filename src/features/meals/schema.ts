@@ -17,6 +17,8 @@ import {
   normalizeSourceUrl,
 } from "./logic";
 import {
+  AI_PLAN_MAX_RECIPES,
+  AI_PLAN_MIN_RECIPES,
   PLAN_MODES,
   PLAN_PEOPLE_MAX,
   PLAN_SERVINGS_MAX,
@@ -375,6 +377,59 @@ export const setPlanStatusSchema = z.object({
 
 export const deletePlanSchema = z.object({
   planId: idSchema,
+});
+
+export const draftPlanSchema = z.object({
+  weekStart: isoDate.transform((v) => startOfWeek(v)),
+  mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
+  weekendComplex: z.boolean().default(true),
+  people: planPeople,
+  busyDays: busyDays.default([1, 2, 3, 4, 5]),
+  defaultTemplate: z.enum(PLAN_TEMPLATES).default("full"),
+  recipeIds: z
+    .array(idSchema)
+    .transform((ids) => [...new Set(ids)])
+    .refine(
+      (ids) => ids.length >= AI_PLAN_MIN_RECIPES,
+      msg("meals.plan.ai.errors.minRecipes"),
+    )
+    .refine(
+      (ids) => ids.length <= AI_PLAN_MAX_RECIPES,
+      msg("meals.plan.ai.errors.maxRecipes"),
+    ),
+});
+
+const aiAppliedItemSchema = z.object({
+  date: isoDate,
+  slot: z.enum(PLAN_SLOTS, msg("meals.plan.errors.slot")),
+  recipeId: idSchema,
+  servings: planServings,
+  cookGroup: z.string().max(40).nullable(),
+  position: z.number().int().min(0).max(500),
+});
+
+export const applyAiDraftSchema = z.object({
+  weekStart: isoDate.transform((v) => startOfWeek(v)),
+  mode: z.enum(PLAN_MODES, msg("meals.plan.errors.mode")),
+  weekendComplex: z.boolean().default(true),
+  people: planPeople,
+  busyDays: busyDays.default([1, 2, 3, 4, 5]),
+  items: z.array(aiAppliedItemSchema).max(200),
+  overwrite: z.boolean().default(false),
+});
+
+export const restorePlanItemsSchema = z.object({
+  weekStart: isoDate.transform((v) => startOfWeek(v)),
+  previousPlan: z
+    .object({
+      mode: z.enum(PLAN_MODES),
+      weekendComplex: z.boolean(),
+      people: planPeople,
+      busyDays,
+      status: z.enum(PLAN_STATUSES),
+    })
+    .nullable(),
+  previousItems: z.array(aiAppliedItemSchema).max(200),
 });
 
 export type PlanViewMode = "week" | "today";

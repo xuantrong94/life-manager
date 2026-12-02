@@ -25,7 +25,62 @@ export const PLAN_PEOPLE_MAX = 20;
 export const PLAN_SERVINGS_MAX = 100;
 export const PLAN_WEEKS_AHEAD_MAX = 8;
 
+export const AI_PLAN_MIN_RECIPES = 3;
+export const AI_PLAN_MAX_RECIPES = 60;
+export const AI_PLAN_MIN_VALID_RATIO = 0.5;
+
 export const DEFAULT_BUSY_DAYS: readonly number[] = [1, 2, 3, 4, 5];
+
+export type PlanDishRole = "starch" | "savory" | "soup_or_veg" | "one_bowl";
+
+export type PlanSkeletonSlot = {
+  date: string;
+  slot: "lunch" | "dinner";
+  template: PlanTemplate;
+  requiredRoles: readonly PlanDishRole[];
+  busy: boolean;
+  pairedTarget: { date: string; slot: "lunch" | "dinner" } | null;
+};
+
+export type PlanSkeleton = {
+  weekStart: string;
+  people: number;
+  slots: PlanSkeletonSlot[];
+};
+
+export type AiSlotPick = {
+  date: string;
+  slot: "lunch" | "dinner";
+  recipeIds: string[];
+};
+
+export type AiDropReason =
+  | "missing"
+  | "unknown_recipe"
+  | "busy_effort"
+  | "wrong_role"
+  | "duplicate_in_slot";
+
+export type AiDroppedSlot = {
+  date: string;
+  slot: "lunch" | "dinner";
+  reason: AiDropReason;
+  recipeId?: string;
+};
+
+export type ValidAiSlot = {
+  slot: PlanSkeletonSlot;
+  recipes: PlanRecipeCandidate[];
+};
+
+export type AiPlanValidation = {
+  validSlots: ValidAiSlot[];
+  droppedSlots: AiDroppedSlot[];
+  items: PlannedMealItem[];
+  validCount: number;
+  totalSlots: number;
+  validRatio: number;
+};
 
 export type PlanRecipeCandidate = {
   id: string;
@@ -100,6 +155,262 @@ function clampServings(n: number): number {
   return Math.max(1, Math.min(PLAN_SERVINGS_MAX, Math.round(n)));
 }
 
+function rolesForTemplate(template: PlanTemplate): readonly PlanDishRole[] {
+  return template === "single"
+    ? ["one_bowl"]
+    : ["starch", "savory", "soup_or_veg"];
+}
+
+function dishTypeToRole(dishType: DishType): PlanDishRole | null {
+  switch (dishType) {
+    case "starch":
+      return "starch";
+    case "savory":
+      return "savory";
+    case "soup":
+    case "vegetable":
+      return "soup_or_veg";
+    case "one_bowl":
+      return "one_bowl";
+    default:
+      return null;
+  }
+}
+
+/**
+ * Dựng khung các bữa cần nấu trong tuần (Trưa/Tối 7 ngày, không có bữa sáng, không tự xếp bữa phụ).
+ * Dùng chung cho cả `planWeek` (luật) và luồng AI lập bản nháp (Story 5.11).
+ */
+export function buildPlanSkeleton(options: PlanWeekOptions): PlanSkeleton {
+  const weekStart = startOfWeek(options.weekStart);
+  const days = buildWeekDays(weekStart).map((c) => c.date);
+  const busySet = new Set(options.busyDays);
+  const people = Math.max(
+    1,
+    Math.min(PLAN_PEOPLE_MAX, Math.round(options.people)),
+  );
+  const defaultTemplate: PlanTemplate = options.defaultTemplate ?? "full";
+  const slotTemplates = options.slotTemplates ?? {};
+
+  const templateOf = (date: string, slot: "lunch" | "dinner"): PlanTemplate =>
+    slotTemplates[`${date}:${slot}`] ?? defaultTemplate;
+
+  const isComplexDay = (date: string): boolean => {
+    if (options.mode === "complex") return true;
+    if (!options.weekendComplex) return false;
+    const wd = isoWeekday(date);
+    return wd === 6 || wd === 7;
+  };
+
+  const slots: PlanSkeletonSlot[] = [];
+
+  const pushSlot = (
+    date: string,
+    slot: "lunch" | "dinner",
+    pairedTarget: { date: string; slot: "lunch" | "dinner" } | null,
+  ) => {
+    const template = templateOf(date, slot);
+    slots.push({
+      date,
+      slot,
+      template,
+      requiredRoles: rolesForTemplate(template),
+      busy: busySet.has(isoWeekday(date)),
+      pairedTarget,
+    });
+  };
+
+  for (let i = 0; i < days.length; i += 1) {
+    const date = days[i];
+    const nextDate = i + 1 < days.length ? days[i + 1] : null;
+
+    if (isComplexDay(date)) {
+      pushSlot(date, "lunch", null);
+      pushSlot(date, "dinner", null);
+      continue;
+    }
+
+    if (options.mode === "simple_morning") {
+      pushSlot(date, "lunch", { date, slot: "dinner" });
+      continue;
+    }
+
+    // simple_dinner: trưa Thứ Hai tự nấu; tối D nối sang trưa D+1 khi D+1 không phải Phức tạp.
+    if (i === 0) {
+      pushSlot(date, "lunch", null);
+    }
+    const pairNextLunch =
+      nextDate !== null && !isComplexDay(nextDate)
+        ? { date: nextDate, slot: "lunch" as const }
+        : null;
+    pushSlot(date, "dinner", pairNextLunch);
+  }
+
+  return { weekStart, people, slots };
+}
+
+/**
+ * Mở rộng danh sách bữa hợp lệ thành các dòng món đầy đủ (gồm cả bữa dùng chung `keeps` và số suất × 2).
+ */
+export function expandAiPlan(
+  skeleton: PlanSkeleton,
+  validSlots: readonly ValidAiSlot[],
+): PlannedMealItem[] {
+  const items: PlannedMealItem[] = [];
+  for (const { slot, recipes } of validSlots) {
+    const cookGroupKey = slot.pairedTarget ? `${slot.date}:${slot.slot}` : null;
+    let cookPos = 0;
+    let pairedPos = 0;
+
+    for (const chosen of recipes) {
+      const sharesWithPair =
+        slot.pairedTarget !== null && chosen.keeps === "keeps";
+      const servings = clampServings(
+        sharesWithPair ? skeleton.people * 2 : skeleton.people,
+      );
+      const group = sharesWithPair ? cookGroupKey : null;
+
+      items.push({
+        date: slot.date,
+        slot: slot.slot,
+        recipeId: chosen.id,
+        servings,
+        cookGroup: group,
+        position: cookPos,
+      });
+      cookPos += 1;
+
+      if (sharesWithPair && slot.pairedTarget) {
+        items.push({
+          date: slot.pairedTarget.date,
+          slot: slot.pairedTarget.slot,
+          recipeId: chosen.id,
+          servings,
+          cookGroup: group,
+          position: pairedPos,
+        });
+        pairedPos += 1;
+      }
+    }
+  }
+
+  const slotRank = { lunch: 0, dinner: 1 } as const;
+  items.sort((a, b) => {
+    if (a.date !== b.date) return a.date.localeCompare(b.date);
+    if (a.slot !== b.slot) return slotRank[a.slot] - slotRank[b.slot];
+    return a.position - b.position;
+  });
+  return items;
+}
+
+/**
+ * Kiểm luật từng bữa AI đề xuất theo khung của Story 5.2:
+ * - Mọi `recipeId` phải thuộc danh sách Công thức người dùng đã chọn.
+ * - Không trùng `recipeId` trong cùng một bữa.
+ * - Ngày Bận chỉ nhận món `effort === "quick"`.
+ * - Mỗi món phải khớp vai trò của khuôn bữa và không lặp vai trò trong cùng một bữa.
+ * Bữa sai bị bỏ kèm lý do; phần đúng được mở rộng thành `items` qua `expandAiPlan`.
+ */
+export function validateAiPlan(
+  skeleton: PlanSkeleton,
+  recipes: readonly PlanRecipeCandidate[],
+  picks: readonly AiSlotPick[],
+): AiPlanValidation {
+  const recipeById = new Map(recipes.map((r) => [r.id, r]));
+  const pickByKey = new Map<string, AiSlotPick>();
+  for (const pick of picks) {
+    const k = `${pick.date}:${pick.slot}`;
+    if (!pickByKey.has(k)) pickByKey.set(k, pick);
+  }
+
+  const validSlots: ValidAiSlot[] = [];
+  const droppedSlots: AiDroppedSlot[] = [];
+
+  for (const skelSlot of skeleton.slots) {
+    const pick = pickByKey.get(`${skelSlot.date}:${skelSlot.slot}`);
+    if (!pick || pick.recipeIds.length === 0) {
+      droppedSlots.push({
+        date: skelSlot.date,
+        slot: skelSlot.slot,
+        reason: "missing",
+      });
+      continue;
+    }
+
+    const seenIds = new Set<string>();
+    const seenRoles = new Set<PlanDishRole>();
+    const allowedRoles = new Set(skelSlot.requiredRoles);
+    const chosen: PlanRecipeCandidate[] = [];
+    let drop: AiDroppedSlot | null = null;
+
+    for (const id of pick.recipeIds) {
+      const recipe = recipeById.get(id);
+      if (!recipe) {
+        drop = {
+          date: skelSlot.date,
+          slot: skelSlot.slot,
+          reason: "unknown_recipe",
+          recipeId: id,
+        };
+        break;
+      }
+      if (seenIds.has(id)) {
+        drop = {
+          date: skelSlot.date,
+          slot: skelSlot.slot,
+          reason: "duplicate_in_slot",
+          recipeId: id,
+        };
+        break;
+      }
+      seenIds.add(id);
+
+      if (skelSlot.busy && recipe.effort !== "quick") {
+        drop = {
+          date: skelSlot.date,
+          slot: skelSlot.slot,
+          reason: "busy_effort",
+          recipeId: id,
+        };
+        break;
+      }
+
+      const role = dishTypeToRole(recipe.dishType);
+      if (!role || !allowedRoles.has(role) || seenRoles.has(role)) {
+        drop = {
+          date: skelSlot.date,
+          slot: skelSlot.slot,
+          reason: "wrong_role",
+          recipeId: id,
+        };
+        break;
+      }
+      seenRoles.add(role);
+      chosen.push(recipe);
+    }
+
+    if (drop) {
+      droppedSlots.push(drop);
+    } else {
+      validSlots.push({ slot: skelSlot, recipes: chosen });
+    }
+  }
+
+  const totalSlots = skeleton.slots.length;
+  const validCount = validSlots.length;
+  const validRatio = totalSlots === 0 ? 0 : validCount / totalSlots;
+  const items = expandAiPlan(skeleton, validSlots);
+
+  return {
+    validSlots,
+    droppedSlots,
+    items,
+    validCount,
+    totalSlots,
+    validRatio,
+  };
+}
+
 /**
  * Đề xuất bản nháp Thực đơn tuần (Trưa/Tối 7 ngày, không có bữa sáng, không tự xếp bữa phụ).
  * - Ngày Bận chỉ chọn món `effort === "quick"`; ngày Rảnh nhận mọi mức.
@@ -114,12 +425,7 @@ export function planWeek(
   options: PlanWeekOptions,
   seed: number,
 ): PlanWeekResult {
-  const weekStart = startOfWeek(options.weekStart);
-  const days = buildWeekDays(weekStart).map((c) => c.date);
-  const busySet = new Set(options.busyDays);
-  const people = Math.max(1, Math.min(PLAN_PEOPLE_MAX, Math.round(options.people)));
-  const defaultTemplate: PlanTemplate = options.defaultTemplate ?? "full";
-  const slotTemplates = options.slotTemplates ?? {};
+  const skeleton = buildPlanSkeleton(options);
   const rng = createRng(seed);
 
   // Xáo trộn cố định theo seed để chọn đa dạng khi người dùng bấm "Lập lại".
@@ -130,18 +436,8 @@ export function planWeek(
   }
 
   const usedCount = new Map<string, number>();
-  const items: PlannedMealItem[] = [];
+  const validSlots: ValidAiSlot[] = [];
   const missingSlots: MissingPlanSlot[] = [];
-
-  const templateOf = (date: string, slot: "lunch" | "dinner"): PlanTemplate =>
-    slotTemplates[`${date}:${slot}`] ?? defaultTemplate;
-
-  const isComplexDay = (date: string): boolean => {
-    if (options.mode === "complex") return true;
-    if (!options.weekendComplex) return false;
-    const wd = isoWeekday(date);
-    return wd === 6 || wd === 7;
-  };
 
   function pickOne(
     types: readonly DishType[],
@@ -172,132 +468,71 @@ export function planWeek(
     function score(r: PlanRecipeCandidate): number {
       const count = usedCount.get(r.id) ?? 0;
       const keepsPenalty = preferKeeps && r.keeps !== "keeps" ? 1 : 0;
-      // Ưu tiên món để dành được cho bữa nấu chung, đồng thời tránh lặp trong tuần.
       return keepsPenalty * 1000 + count * 10;
     }
   }
 
-  function cookMeal(
-    date: string,
-    slot: "lunch" | "dinner",
-    pairedTarget: { date: string; slot: "lunch" | "dinner" } | null,
-  ) {
-    const template = templateOf(date, slot);
-    const busy = busySet.has(isoWeekday(date));
-    const preferKeeps = pairedTarget !== null;
-    const cookGroupKey = pairedTarget ? `${date}:${slot}` : null;
+  for (const skelSlot of skeleton.slots) {
+    const preferKeeps = skelSlot.pairedTarget !== null;
     const pickedInMeal = new Set<string>();
+    const chosen: PlanRecipeCandidate[] = [];
     const missingRoles: MissingPlanSlot["missingRoles"] = [];
 
-    const roles: {
-      role: MissingPlanSlot["missingRoles"][number];
-      types: readonly DishType[];
-    }[] =
-      template === "single"
-        ? [{ role: "one_bowl", types: ["one_bowl"] }]
-        : [
-            { role: "starch", types: ["starch"] },
-            { role: "savory", types: ["savory"] },
-            { role: "soup_or_veg", types: ["soup", "vegetable"] },
-          ];
+    const roleTypes: Record<PlanDishRole, readonly DishType[]> = {
+      starch: ["starch"],
+      savory: ["savory"],
+      soup_or_veg: ["soup", "vegetable"],
+      one_bowl: ["one_bowl"],
+    };
 
-    let cookPos = 0;
-    let pairedPos = 0;
-
-    for (const { role, types } of roles) {
-      const chosen = pickOne(types, busy, preferKeeps, pickedInMeal);
-      if (!chosen) {
+    let pairedCount = 0;
+    for (const role of skelSlot.requiredRoles) {
+      const recipe = pickOne(
+        roleTypes[role],
+        skelSlot.busy,
+        preferKeeps,
+        pickedInMeal,
+      );
+      if (!recipe) {
         missingRoles.push(role);
         continue;
       }
-      pickedInMeal.add(chosen.id);
-      if (chosen.dishType !== "starch") {
-        usedCount.set(chosen.id, (usedCount.get(chosen.id) ?? 0) + 1);
+      pickedInMeal.add(recipe.id);
+      if (recipe.dishType !== "starch") {
+        usedCount.set(recipe.id, (usedCount.get(recipe.id) ?? 0) + 1);
       }
-
-      const sharesWithPair = pairedTarget !== null && chosen.keeps === "keeps";
-      const servings = clampServings(sharesWithPair ? people * 2 : people);
-      const group = sharesWithPair ? cookGroupKey : null;
-
-      items.push({
-        date,
-        slot,
-        recipeId: chosen.id,
-        servings,
-        cookGroup: group,
-        position: cookPos,
-      });
-      cookPos += 1;
-
-      if (sharesWithPair && pairedTarget) {
-        items.push({
-          date: pairedTarget.date,
-          slot: pairedTarget.slot,
-          recipeId: chosen.id,
-          servings,
-          cookGroup: group,
-          position: pairedPos,
-        });
-        pairedPos += 1;
+      chosen.push(recipe);
+      if (skelSlot.pairedTarget && recipe.keeps === "keeps") {
+        pairedCount += 1;
       }
     }
 
+    if (chosen.length > 0) {
+      validSlots.push({ slot: skelSlot, recipes: chosen });
+    }
     if (missingRoles.length > 0) {
-      missingSlots.push({ date, slot, template, missingRoles });
-    }
-    if (pairedTarget && pairedPos === 0) {
       missingSlots.push({
-        date: pairedTarget.date,
-        slot: pairedTarget.slot,
-        template,
-        missingRoles:
-          template === "single"
-            ? ["one_bowl"]
-            : ["starch", "savory", "soup_or_veg"],
+        date: skelSlot.date,
+        slot: skelSlot.slot,
+        template: skelSlot.template,
+        missingRoles,
+      });
+    }
+    if (skelSlot.pairedTarget && pairedCount === 0) {
+      missingSlots.push({
+        date: skelSlot.pairedTarget.date,
+        slot: skelSlot.pairedTarget.slot,
+        template: skelSlot.template,
+        missingRoles: [...skelSlot.requiredRoles],
       });
     }
   }
 
-  for (let i = 0; i < days.length; i += 1) {
-    const date = days[i];
-    const nextDate = i + 1 < days.length ? days[i + 1] : null;
-
-    if (isComplexDay(date)) {
-      cookMeal(date, "lunch", null);
-      cookMeal(date, "dinner", null);
-      continue;
-    }
-
-    if (options.mode === "simple_morning") {
-      // Trưa nấu, tối cùng ngày dùng chung các món để dành được.
-      cookMeal(date, "lunch", { date, slot: "dinner" });
-      continue;
-    }
-
-    // simple_dinner:
-    // - Trưa Thứ Hai tự nấu (không nối tuần trước).
-    // - Trưa các ngày khác nhận phần dùng chung từ tối hôm trước (đã xếp ở lượt i - 1).
-    if (i === 0) {
-      cookMeal(date, "lunch", null);
-    }
-
-    // Tối D nối sang trưa D+1 khi D+1 nằm trong tuần và D+1 không phải ngày Phức tạp.
-    const pairNextLunch =
-      nextDate !== null && !isComplexDay(nextDate)
-        ? { date: nextDate, slot: "lunch" as const }
-        : null;
-    cookMeal(date, "dinner", pairNextLunch);
-  }
-
-  // Sắp xếp ổn định theo ngày → bữa → thứ tự món.
-  const slotRank = { lunch: 0, dinner: 1 } as const;
-  items.sort((a, b) => {
-    if (a.date !== b.date) return a.date.localeCompare(b.date);
-    if (a.slot !== b.slot) return slotRank[a.slot] - slotRank[b.slot];
-    return a.position - b.position;
-  });
-
-  return { weekStart, items, missingSlots };
+  return {
+    weekStart: skeleton.weekStart,
+    items: expandAiPlan(skeleton, validSlots),
+    missingSlots,
+  };
 }
 
 /**

@@ -1,0 +1,5 @@
+- Đối chiếu AD-1…10: mọi truy vấn qua `queries.ts`/`actions.ts` theo `user_id` (AD-1); logic dựng khung, kiểm luật, mở rộng bữa chung là hàm thuần có Vitest (AD-5/6); chuỗi ở `vi.ts` (AD-8); màu bằng token (AD-7); migration thêm cột (AD-9); AD-11 (Gemini trả phí, 10 lượt/24 giờ) giữ nguyên.
+- Rủi ro chất lượng: AI có thể trả món trùng hoặc sai vai trò; đã chặn bằng kiểm luật từng bữa và ngưỡng 50%.
+- Rủi ro chi phí: một lượt 5.11 gửi tối đa 60 Công thức (~2–3 nghìn token) cộng khung 14 bữa; dùng chung 10 lượt nên trần chi phí không đổi.
+- Rủi ro riêng tư: chỉ gửi trường công thức (dữ liệu dùng chung), không gửi dữ liệu cá nhân; ghi chú hiển thị trước khi gửi.
+- Chưa kiểm: Google có lưu prompt gói trả phí hay không (đã ghi deferred-work ở 5.10).

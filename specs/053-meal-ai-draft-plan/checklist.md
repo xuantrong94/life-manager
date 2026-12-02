@@ -1,0 +1,9 @@
+- [ ] Phần thuần: buildPlanSkeleton, validateAiPlan, expandAiPlan, hằng; planWeek không đổi hành vi; Vitest
+- [ ] Prompt, lược đồ JSON, draftPlan và Vitest với client giả (ok, blocked, truncated, badFormat, failed, missingKey)
+- [ ] Migration 0022 cột kind; getAiQuota đếm chung; test:db chung hạn mức và đồng thời
+- [ ] draftPlanAction, applyAiDraftAction, restorePlanItemsAction; test:db cách ly, ghi đè, Hoàn tác, món đã xóa
+- [ ] AiDraftSheet hai bước, nút ở MealPlanView, chuỗi vi.ts
+- [ ] Skeleton, lỗi, hết lượt, Thử lại, Xếp tay; hộp xác nhận ghi đè
+- [ ] Script 10 mẫu thật và hướng dẫn chạy; sửa PRD FR-47, epics 5.11, data-model, deferred-work
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

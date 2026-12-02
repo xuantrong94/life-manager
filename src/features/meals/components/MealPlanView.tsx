@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -35,6 +36,7 @@ import {
   setPlanStatusAction,
 } from "@/features/meals/actions";
 import {
+  DEFAULT_BUSY_DAYS,
   isWeekEditable,
   PLAN_SERVINGS_MAX,
   PLAN_SLOTS,
@@ -58,6 +60,7 @@ import {
 } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyUndo } from "@/lib/notify";
+import { AiDraftSheet } from "./AiDraftSheet";
 import { PlanCreateSheet } from "./PlanCreateSheet";
 import { PlanRecipePicker } from "./PlanRecipePicker";
 import { PlanWeekGrid } from "./PlanWeekGrid";
@@ -79,6 +82,8 @@ type Props = {
   plan: MealPlanRecord | null;
   recipes: readonly PlanRecipeOption[];
   targetKcal: number | null;
+  aiEnabled: boolean;
+  aiRemaining: number;
   weekStart: string;
   today: string;
   view: PlanViewMode;
@@ -89,6 +94,8 @@ export function MealPlanView({
   plan,
   recipes,
   targetKcal,
+  aiEnabled,
+  aiRemaining,
   weekStart,
   today,
   view,
@@ -100,6 +107,7 @@ export function MealPlanView({
     purpose: "create",
     key: 0,
   });
+  const [aiSheet, setAiSheet] = useState({ open: false, key: 0 });
   const [picker, setPicker] = useState<PickerState>({ open: false });
   const [servingsTarget, setServingsTarget] = useState<PlanItemRecord | null>(
     null,
@@ -475,13 +483,36 @@ export function MealPlanView({
             titleAs="h2"
             action={
               editable ? (
-                <Button
-                  type="button"
-                  requiresOnline
-                  onClick={() => openSheet("create")}
-                >
-                  {t("meals.plan.empty.createButton")}
-                </Button>
+                <div className="flex flex-col items-center gap-2">
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button
+                      type="button"
+                      requiresOnline
+                      onClick={() => openSheet("create")}
+                    >
+                      {t("meals.plan.empty.createButton")}
+                    </Button>
+                    {recipes.length > 0 ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        requiresOnline
+                        disabled={!aiEnabled}
+                        onClick={() =>
+                          setAiSheet((s) => ({ open: true, key: s.key + 1 }))
+                        }
+                      >
+                        <Sparkles aria-hidden="true" className="size-4" />
+                        <span>{t("meals.plan.ai.entry")}</span>
+                      </Button>
+                    ) : null}
+                  </div>
+                  {!aiEnabled && recipes.length > 0 ? (
+                    <p className="text-[0.8125rem] text-ink-secondary">
+                      {t("meals.plan.ai.disabledHint")}
+                    </p>
+                  ) : null}
+                </div>
               ) : undefined
             }
           />
@@ -620,50 +651,72 @@ export function MealPlanView({
           />
 
           {editable ? (
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <Button
-                type="button"
-                requiresOnline
-                disabled={pending}
-                variant={plan.status === "approved" ? "outline" : "default"}
-                onClick={handleToggleStatus}
-                className="flex-1 sm:flex-none"
-              >
-                {plan.status === "approved"
-                  ? t("meals.plan.actions.backToDraft")
-                  : t("meals.plan.actions.approve")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                requiresOnline
-                disabled={pending}
-                onClick={() => setConfirmRegenerate(true)}
-                className="flex-1 sm:flex-none"
-              >
-                {t("meals.plan.actions.regenerate")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                requiresOnline
-                disabled={pending}
-                onClick={() => openSheet("options")}
-              >
-                <SlidersHorizontal aria-hidden="true" className="size-4" />
-                <span>{t("meals.plan.actions.options")}</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                requiresOnline
-                disabled={pending}
-                onClick={() => setConfirmDelete(true)}
-                className="border-danger text-danger hover:bg-card-pink"
-              >
-                <Trash2 aria-hidden="true" className="size-4" />
-                <span>{t("meals.plan.actions.deletePlan")}</span>
-              </Button>
+            <div className="flex flex-col gap-2 pt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  requiresOnline
+                  disabled={pending}
+                  variant={plan.status === "approved" ? "outline" : "default"}
+                  onClick={handleToggleStatus}
+                  className="flex-1 sm:flex-none"
+                >
+                  {plan.status === "approved"
+                    ? t("meals.plan.actions.backToDraft")
+                    : t("meals.plan.actions.approve")}
+                </Button>
+                {recipes.length > 0 ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    requiresOnline
+                    disabled={pending || !aiEnabled}
+                    onClick={() =>
+                      setAiSheet((s) => ({ open: true, key: s.key + 1 }))
+                    }
+                    className="flex-1 sm:flex-none"
+                  >
+                    <Sparkles aria-hidden="true" className="size-4" />
+                    <span>{t("meals.plan.ai.entry")}</span>
+                  </Button>
+                ) : null}
+                <Button
+                  type="button"
+                  variant="outline"
+                  requiresOnline
+                  disabled={pending}
+                  onClick={() => setConfirmRegenerate(true)}
+                  className="flex-1 sm:flex-none"
+                >
+                  {t("meals.plan.actions.regenerate")}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  requiresOnline
+                  disabled={pending}
+                  onClick={() => openSheet("options")}
+                >
+                  <SlidersHorizontal aria-hidden="true" className="size-4" />
+                  <span>{t("meals.plan.actions.options")}</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  requiresOnline
+                  disabled={pending}
+                  onClick={() => setConfirmDelete(true)}
+                  className="border-danger text-danger hover:bg-card-pink"
+                >
+                  <Trash2 aria-hidden="true" className="size-4" />
+                  <span>{t("meals.plan.actions.deletePlan")}</span>
+                </Button>
+              </div>
+              {!aiEnabled && recipes.length > 0 ? (
+                <p className="text-[0.8125rem] text-ink-secondary">
+                  {t("meals.plan.ai.disabledHint")}
+                </p>
+              ) : null}
             </div>
           ) : null}
         </>
@@ -682,6 +735,24 @@ export function MealPlanView({
         initialPeople={plan?.people ?? 2}
         initialBusyDays={plan?.busyDays}
         onCompleted={refresh}
+      />
+
+      {/* Sheet AI lập bản nháp hai bước */}
+      <AiDraftSheet
+        key={aiSheet.key}
+        open={aiSheet.open}
+        onOpenChange={(open) => setAiSheet((s) => ({ ...s, open }))}
+        weekStart={weekStart}
+        recipes={recipes}
+        initialMode={plan?.mode ?? "simple_dinner"}
+        initialWeekendComplex={plan?.weekendComplex ?? true}
+        initialPeople={plan?.people ?? 2}
+        initialBusyDays={plan?.busyDays ?? DEFAULT_BUSY_DAYS}
+        existingItemCount={plan?.items.length ?? 0}
+        existingStatus={plan?.status ?? null}
+        initialRemaining={aiRemaining}
+        onApplied={refresh}
+        onFallbackManual={() => openSheet(plan ? "regenerate" : "create")}
       />
 
       {/* Sheet chọn công thức */}

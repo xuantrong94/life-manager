@@ -496,7 +496,7 @@ export const mealImportAttempts = pgTable(
   ],
 );
 
-/** Một lượt hỏi AI gợi ý món (Story 5.10): chỉ lưu thời điểm để đếm hạn mức, không lưu nội dung. */
+/** Một lượt hỏi AI khu vực Thực đơn (5.10 gợi ý món, 5.11 lập nháp): chỉ lưu loại và thời điểm để đếm hạn mức chung 10 lượt/24 giờ. */
 export const mealAiAttempts = pgTable(
   "meal_ai_attempts",
   {
@@ -504,6 +504,7 @@ export const mealAiAttempts = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("suggest"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -512,6 +513,10 @@ export const mealAiAttempts = pgTable(
     index("meal_ai_attempts_user_created_idx").on(
       table.userId,
       table.createdAt,
+    ),
+    check(
+      "meal_ai_attempts_kind_valid",
+      sql`${table.kind} in ('suggest', 'plan')`,
     ),
   ],
 );

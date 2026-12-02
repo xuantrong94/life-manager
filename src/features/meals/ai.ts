@@ -1,6 +1,14 @@
 // Lớp gọi Gemini cho gợi ý tên món (chỉ chạy ở máy chủ, Story 5.10). Không ghi log nội dung hay khóa.
 
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import type { AiSlotPick, PlanSkeleton } from "./plan";
+import {
+  type AiPlanRecipeSummary,
+  buildDraftPrompt,
+  DRAFT_PLAN_JSON_SCHEMA,
+  DRAFT_PLAN_SYSTEM_PROMPT,
+  parseDraftPlanResult,
+} from "./plan-ai";
 import {
   buildSuggestPrompt,
   parseAiResult,
@@ -78,6 +86,44 @@ export async function suggestDishes(
     return parsed.dishes.length
       ? { kind: "ok", dishes: parsed.dishes }
       : { kind: "none" };
+  } catch {
+    return { kind: "failed" };
+  }
+}
+
+export type DraftPlanOutcome =
+  | { kind: "ok"; slots: AiSlotPick[] }
+  | { kind: "missingKey" | "blocked" | "truncated" | "badFormat" | "failed" };
+
+/** Hỏi Gemini lập bản nháp Thực đơn tuần một lần (tối đa 30 giây, không log nội dung). */
+export async function draftPlan(
+  skeleton: PlanSkeleton,
+  recipes: readonly AiPlanRecipeSummary[],
+  makeClient: (apiKey: string) => AiClient = createClient,
+): Promise<DraftPlanOutcome> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return { kind: "missingKey" };
+  try {
+    const response = await makeClient(apiKey).models.generateContent({
+      model: AI_MODEL,
+      contents: buildDraftPrompt(skeleton, recipes),
+      config: {
+        systemInstruction: DRAFT_PLAN_SYSTEM_PROMPT,
+        responseMimeType: "application/json",
+        responseJsonSchema: DRAFT_PLAN_JSON_SCHEMA,
+        maxOutputTokens: AI_MAX_OUTPUT_TOKENS,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
+    });
+    if (response.promptFeedback?.blockReason) return { kind: "blocked" };
+    const finish = response.candidates?.[0]?.finishReason;
+    if (finish === "MAX_TOKENS") return { kind: "truncated" };
+    if (finish && finish !== "STOP") return { kind: "blocked" };
+    const raw = response.text?.trim();
+    if (!raw) return { kind: "blocked" };
+    const parsed = parseDraftPlanResult(raw);
+    if (!parsed.ok) return { kind: "badFormat" };
+    return { kind: "ok", slots: parsed.slots };
   } catch {
     return { kind: "failed" };
   }

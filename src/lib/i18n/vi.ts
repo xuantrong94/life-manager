@@ -1481,6 +1481,74 @@ export const vi = {
         noRecipes: "Chưa có công thức nào trong thư viện.",
         failed: "Không lưu được. Thử lại",
       },
+      ai: {
+        entry: "Nhờ AI lập nháp",
+        disabledHint:
+          "AI chưa được bật trên máy chủ này. Bạn vẫn lập tuần bằng luật.",
+        step1Title: "Bước 1/2 · Nhờ AI lập nháp",
+        stepLoadingTitle: "Bước 1/2 · Đang nhờ AI…",
+        step2Title: "Bước 2/2 · Xem trước (chưa lưu)",
+        recipesHeading: "Công thức dùng ({selected}/{total})",
+        selectAll: "Chọn tất cả (tối đa 60)",
+        clearSelection: "Bỏ chọn hết",
+        minRecipesHint: "Chọn từ 3 đến 60 Công thức để gửi cho AI.",
+        sendBoxTitle: "Dữ liệu gửi cho AI",
+        sendBoxItem1:
+          "Tên món, thẻ, loại món, mức công sức, bảo quản, thời gian nấu của các Công thức đã tick",
+        sendBoxItem2: "Khung bữa của tuần (ngày, Trưa/Tối, Bận/Rảnh)",
+        sendBoxPrivacy:
+          "Không gửi tên, email, hồ sơ sức khỏe, nguyên liệu, cách làm. App không lọc dị ứng hay kiêng ăn: hãy tự kiểm tra từng món.",
+        quotaLine: "Còn {n}/{max} lượt hôm nay (dùng chung với Gợi ý món).",
+        submit: "Gửi AI",
+        cancel: "Hủy",
+        loadingNote:
+          "Thường mất 10–30 giây. Các Công thức đã tick được giữ nguyên.",
+        badge: "AI đề xuất",
+        droppedHeading: "{day} · {slot}: bị bỏ",
+        dropReasons: {
+          missing: "AI chưa xếp món cho bữa này.",
+          unknown_recipe: "AI đề xuất món ngoài danh sách đã chọn.",
+          busy_effort:
+            "AI đề xuất “{name}” nhưng ngày Bận chỉ nhận món Nhanh.",
+          wrong_role: "Món AI đề xuất không đúng khuôn bữa.",
+          duplicate_in_slot: "AI đề xuất trùng món trong cùng một bữa.",
+        },
+        previewSummary:
+          "Hợp lệ {valid}/{total} bữa. {dropped} bữa để trống, thêm tay sau khi áp dụng.",
+        previewAllValid: "Hợp lệ {valid}/{total} bữa.",
+        regenerate: "Lập lại (còn {n} lượt)",
+        apply: "Áp dụng",
+        applying: "Đang áp dụng…",
+        confirmOverwriteTitle: "Thay {n} món hiện có?",
+        confirmOverwriteBodyApproved:
+          "Tuần này đã có thực đơn Đã duyệt. Áp dụng sẽ thay toàn bộ và đưa về Bản nháp. Bạn có 6 giây để Hoàn tác sau đó.",
+        confirmOverwriteBodyDraft:
+          "Tuần này đã có thực đơn Bản nháp. Áp dụng sẽ thay toàn bộ món đang xếp. Bạn có 6 giây để Hoàn tác sau đó.",
+        keepOld: "Giữ thực đơn cũ",
+        replaceAll: "Thay hết",
+        keptSelection: "{n} Công thức đã tick vẫn được giữ.",
+        retry: "Thử lại",
+        fallbackManual: "Xếp tay (luật)",
+        errors: {
+          minRecipes: "Chọn ít nhất 3 Công thức.",
+          maxRecipes: "Chỉ chọn tối đa 60 Công thức.",
+          lowQualityTitle: "AI chưa trả được bản nháp dùng được.",
+          lowQualityBody:
+            "Chỉ {valid}/{total} bữa hợp lệ (dưới 50%). Nháp này không được lưu.",
+          quotaTitle: "Hết 10 lượt trong 24 giờ.",
+          quotaBody: "Bạn vẫn lập tuần bằng luật.",
+          blocked: "Yêu cầu bị bộ lọc an toàn chặn. Hãy thử lại hoặc xếp tay.",
+          truncated: "Phản hồi AI bị cắt giữa chừng. Hãy thử lại với ít món hơn.",
+          badFormat: "AI trả sai định dạng. Hãy thử lại hoặc xếp tay.",
+          failed: "Không kết nối được AI hoặc quá thời gian. Hãy thử lại.",
+        },
+        toasts: {
+          applied: "Đã áp dụng nháp AI ({valid}/{total} bữa)",
+          appliedWithDropped:
+            "Đã áp dụng nháp AI ({valid}/{total} bữa; bỏ {deleted} món đã xóa)",
+          undone: "Đã hoàn tác áp dụng nháp AI",
+        },
+      },
     },
   },
 } as const;

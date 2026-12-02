@@ -1,0 +1,1 @@
+Story 5.11 — AI lập bản nháp thực đơn (FR-47): người dùng nhận bản nháp Thực đơn tuần do AI xếp từ các Công thức đã lưu, xem trước rồi mới áp dụng; code kiểm luật của Story 5.2. Yêu cầu thô: "5.11 AI lập nháp thực đơn" (chọn làm story tiếp theo sau feat-0051 và bug-0052).

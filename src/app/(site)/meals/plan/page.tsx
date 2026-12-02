@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { isAiEnabled } from "@/features/meals/ai";
 import { MealPlanView } from "@/features/meals/components/MealPlanView";
 import {
+  getAiQuota,
   getPlanForWeek,
   getTargetKcal,
   listPlanRecipes,
@@ -43,10 +45,11 @@ async function PlanContent({ searchParams }: { searchParams: SearchParams }) {
   const { week, view } = parsePlanView(raw, today);
   const targetWeek = view === "today" ? startOfWeek(today) : week;
 
-  const [plan, recipes, targetKcal] = await Promise.all([
+  const [plan, recipes, targetKcal, aiRemaining] = await Promise.all([
     getPlanForWeek(user.id, targetWeek),
     listPlanRecipes(),
     getTargetKcal(user.id),
+    getAiQuota(user.id),
   ]);
 
   return (
@@ -54,6 +57,8 @@ async function PlanContent({ searchParams }: { searchParams: SearchParams }) {
       plan={plan}
       recipes={recipes}
       targetKcal={targetKcal}
+      aiEnabled={isAiEnabled()}
+      aiRemaining={aiRemaining}
       weekStart={targetWeek}
       today={today}
       view={view}

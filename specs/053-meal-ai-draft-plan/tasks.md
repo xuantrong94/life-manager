@@ -1,0 +1,11 @@
+# Tasks
+- [ ] T001 Phần thuần buildPlanSkeleton, validateAiPlan, expandAiPlan và Vitest
+- [ ] T002 Prompt, lược đồ, draftPlan và Vitest client giả
+- [ ] T003 Migration 0022, getAiQuota chung, test:db hạn mức
+- [ ] T004 draftPlanAction, applyAiDraftAction, restorePlanItemsAction và test:db
+- [ ] T005 AiDraftSheet, nút trong MealPlanView, vi.ts
+- [ ] T006 Skeleton, lỗi, xác nhận ghi đè, Hoàn tác
+- [ ] T007 Script 10 mẫu, PRD FR-47, epics 5.11, data-model, deferred-work
+- [ ] T008 Kiểm trình duyệt, ảnh 390/768/1280 sáng tối
+- [ ] T009 vitest, test:db, tsc, eslint, build; registry và validate.py
+- Phụ thuộc: feat-0050 (AI gợi ý, hạn mức, máy khách), feat-0051 (Thực đơn tuần). 5.3 và 5.12 xây tiếp trên thực đơn.

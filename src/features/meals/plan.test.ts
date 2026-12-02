@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  AI_PLAN_MAX_RECIPES,
+  AI_PLAN_MIN_RECIPES,
+  AI_PLAN_MIN_VALID_RATIO,
+  buildPlanSkeleton,
+  expandAiPlan,
   findRepeatedRecipes,
   isWeekEditable,
   PLAN_MODES,
@@ -8,6 +13,7 @@ import {
   planDayKcal,
   planWeek,
   type PlanRecipeCandidate,
+  validateAiPlan,
 } from "./plan";
 
 const WEEK_START = "2026-11-30"; // Thứ Hai 30/11/2026
@@ -342,5 +348,101 @@ describe("isWeekEditable", () => {
     expect(isWeekEditable("2026-11-30", today)).toBe(true);
     expect(isWeekEditable("2027-01-25", today)).toBe(true); // +8 tuần
     expect(isWeekEditable("2027-02-01", today)).toBe(false); // +9 tuần
+  });
+});
+
+describe("buildPlanSkeleton, validateAiPlan và expandAiPlan", () => {
+  it("hằng AI khớp đặc tả và dựng đúng số bữa cần nấu theo phương án", () => {
+    expect(AI_PLAN_MIN_RECIPES).toBe(3);
+    expect(AI_PLAN_MAX_RECIPES).toBe(60);
+    expect(AI_PLAN_MIN_VALID_RATIO).toBe(0.5);
+
+    // simple_dinner + weekendComplex: T2 trưa + T2..T6 tối (6) + T7/CN trưa+tối (4) = 10 bữa nấu
+    const skelDinner = buildPlanSkeleton({
+      weekStart: WEEK_START,
+      mode: "simple_dinner",
+      weekendComplex: true,
+      people: 2,
+      busyDays: [1, 2, 3, 4, 5],
+    });
+    expect(skelDinner.slots).toHaveLength(10);
+    expect(skelDinner.slots[0]).toMatchObject({
+      date: "2026-11-30",
+      slot: "lunch",
+      pairedTarget: null,
+      busy: true,
+    });
+    expect(skelDinner.slots[1]).toMatchObject({
+      date: "2026-11-30",
+      slot: "dinner",
+      pairedTarget: { date: "2026-12-01", slot: "lunch" },
+    });
+
+    // complex: 14 bữa nấu độc lập
+    const skelComplex = buildPlanSkeleton({
+      weekStart: WEEK_START,
+      mode: "complex",
+      weekendComplex: true,
+      people: 3,
+      busyDays: [],
+    });
+    expect(skelComplex.slots).toHaveLength(14);
+  });
+
+  it("validateAiPlan bỏ bữa sai luật kèm lý do và giữ bữa đúng; mở rộng bữa dùng chung", () => {
+    const recipes: PlanRecipeCandidate[] = [
+      { id: "st-q", dishType: "starch", effort: "quick", keeps: "keeps" },
+      { id: "sav-q", dishType: "savory", effort: "quick", keeps: "keeps" },
+      { id: "sav-el", dishType: "savory", effort: "elaborate", keeps: "keeps" },
+      { id: "soup-f", dishType: "soup", effort: "quick", keeps: "eat_fresh" },
+      { id: "bowl-q", dishType: "one_bowl", effort: "quick", keeps: "keeps" },
+    ];
+    const skel = buildPlanSkeleton({
+      weekStart: WEEK_START,
+      mode: "simple_dinner",
+      weekendComplex: true,
+      people: 2,
+      busyDays: [1, 2, 3, 4, 5],
+    });
+
+    const validation = validateAiPlan(skel, recipes, [
+      // T2 trưa: hợp lệ
+      { date: "2026-11-30", slot: "lunch", recipeIds: ["st-q", "sav-q"] },
+      // T2 tối (nối T3 trưa): hợp lệ, gồm 1 món keeps và 1 món eat_fresh
+      { date: "2026-11-30", slot: "dinner", recipeIds: ["sav-q", "soup-f"] },
+      // T3 tối (Bận): món elaborate → bỏ (busy_effort)
+      { date: "2026-12-01", slot: "dinner", recipeIds: ["sav-el"] },
+      // T4 tối: id ngoài danh sách → bỏ (unknown_recipe)
+      { date: "2026-12-02", slot: "dinner", recipeIds: ["khong-ton-tai"] },
+      // T5 tối: one_bowl trong khuôn full → bỏ (wrong_role)
+      { date: "2026-12-03", slot: "dinner", recipeIds: ["bowl-q"] },
+      // T6 tối: trùng món trong bữa → bỏ (duplicate_in_slot)
+      { date: "2026-12-04", slot: "dinner", recipeIds: ["sav-q", "sav-q"] },
+    ]);
+
+    expect(validation.validCount).toBe(2);
+    expect(validation.totalSlots).toBe(10);
+    expect(validation.validRatio).toBeCloseTo(0.2);
+    expect(validation.droppedSlots).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ date: "2026-12-01", slot: "dinner", reason: "busy_effort" }),
+        expect.objectContaining({ date: "2026-12-02", slot: "dinner", reason: "unknown_recipe" }),
+        expect.objectContaining({ date: "2026-12-03", slot: "dinner", reason: "wrong_role" }),
+        expect.objectContaining({ date: "2026-12-04", slot: "dinner", reason: "duplicate_in_slot" }),
+        expect.objectContaining({ date: "2026-12-05", slot: "lunch", reason: "missing" }),
+      ]),
+    );
+
+    // Mở rộng T2 tối: sav-q (keeps) nhân đôi suất và có ở T3 trưa; soup-f (eat_fresh) chỉ ở T2 tối
+    const expanded = expandAiPlan(skel, validation.validSlots);
+    const tueLunch = expanded.filter(
+      (i) => i.date === "2026-12-01" && i.slot === "lunch",
+    );
+    expect(tueLunch).toHaveLength(1);
+    expect(tueLunch[0]).toMatchObject({
+      recipeId: "sav-q",
+      servings: 4,
+      cookGroup: "2026-11-30:dinner",
+    });
   });
 });

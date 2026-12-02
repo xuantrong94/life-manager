@@ -1,0 +1,17 @@
+~ tbl:meal_ai_attempts
+~ mod:meals-plan
++ const:AI_PLAN_MIN_RECIPES
++ const:AI_PLAN_MAX_RECIPES
++ const:AI_PLAN_MIN_VALID_RATIO
++ fn:buildPlanSkeleton
++ fn:validateAiPlan
++ fn:expandAiPlan
++ fn:buildDraftPrompt
++ fn:draftPlan
++ act:draftPlanAction
++ act:applyAiDraftAction
++ act:restorePlanItemsAction
++ cmp:AiDraftSheet
+~ fn:getAiQuota
+~ cmp:MealPlanView
+~ mod:meals

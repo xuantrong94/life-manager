@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn tuần (/meals/plan): thêm luồng AI lập bản nháp hai bước (AiDraftSheet), kiểm luật Story 5.2, xem trước với nhãn AI đề xuất, Áp dụng có Hoàn tác 6 giây và dùng chung 10 lượt/24 giờ (migration 0022) (feat-0053)
 - Thực đơn tuần (/meals/plan): đề xuất bản nháp 7 ngày Trưa/Tối theo phương án Đơn giản/Phức tạp, ngày Bận/Rảnh, chỉnh, kéo thả, duyệt và xem Hôm nay/Cả tuần (feat-0051)
 - Thực đơn: AI gợi ý tên món theo mục tiêu và nguyên liệu (Gemini trả phí, trang /meals/suggest, 10 lượt mỗi 24 giờ, bảng meal_ai_attempts, migration 0020) (feat-0050)
 - Thực đơn: thêm trang hồ sơ sức khỏe riêng tư /meals/health để tính mức calo khuyến nghị theo Mifflin–St Jeor hoặc tự nhập, không gợi ý cho nhóm loại trừ, xóa hẳn được. (feat-0048)

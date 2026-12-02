@@ -117,3 +117,7 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Chia sẻ Thực đơn tuần qua Phòng Nấu cùng nhau làm ở Story 5.12 (`room_id` trên `meal_plans`).
 - Sinh Danh sách đi chợ từ Thực đơn đã duyệt làm ở Story 5.3; thẻ Thực đơn trên Dashboard làm ở Epic 6.
 - Người dùng cần chạy `db:migrate` (migration 0021) trên mọi cơ sở dữ liệu trước khi dùng `/meals/plan`.
+
+## Từ feat-0053 (Story 5.11, AI lập bản nháp Thực đơn)
+- Bộ 10 mẫu thật (`scripts/meals/try-ai-plan.sample.ts`) cần người dùng chạy thủ công bằng `GEMINI_API_KEY` thật và chấm tỉ lệ đạt ≥ 8/10 mẫu.
+- Người dùng cần chạy `db:migrate` (migration 0022) trên mọi cơ sở dữ liệu trước khi dùng luồng AI lập nháp.

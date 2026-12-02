@@ -5,6 +5,7 @@ import {
   count,
   eq,
   gt,
+  inArray,
   isNotNull,
   isNull,
   lt,
@@ -45,13 +46,20 @@ import {
   toRecipeSearchKey,
 } from "./logic";
 import {
+  AI_PLAN_MIN_RECIPES,
+  AI_PLAN_MIN_VALID_RATIO,
+  type AiDroppedSlot,
+  buildPlanSkeleton,
   PLAN_WEEKS_AHEAD_MAX,
+  type PlannedMealItem,
+  type PlanMode,
   type PlanSlot,
   type PlanStatus,
   planWeek,
+  validateAiPlan,
 } from "./plan";
 import { getImportQuota } from "./queries";
-import { isAiEnabled, suggestDishes } from "./ai";
+import { draftPlan, isAiEnabled, suggestDishes } from "./ai";
 import {
   MAX_AI_ASKS_PER_DAY,
   type SuggestData,
@@ -59,8 +67,10 @@ import {
 } from "./suggest";
 import {
   addPlanItemSchema,
+  applyAiDraftSchema,
   createPlanSchema,
   deletePlanSchema,
+  draftPlanSchema,
   healthProfileSchema,
   importRecipeSchema,
   MAX_IMPORTS_PER_DAY,
@@ -70,6 +80,7 @@ import {
   recipeSchema,
   removePlanItemSchema,
   replacePlanItemSchema,
+  restorePlanItemsSchema,
   savePlanOptionsSchema,
   setPlanServingsSchema,
   setPlanStatusSchema,
@@ -530,7 +541,10 @@ export async function deleteHealthProfileAction(): Promise<
 }
 
 /** Giữ một lượt hỏi AI (khóa theo người dùng để gọi đồng thời không vượt mốc); null khi đã hết. */
-async function takeAiSlot(userId: string): Promise<number | null> {
+async function takeAiSlot(
+  userId: string,
+  kind: "suggest" | "plan" = "suggest",
+): Promise<number | null> {
   return db.transaction(async (tx) => {
     await lock(tx, `${userId}:ai-suggest`);
     const since = sql`now() - interval '24 hours'`;
@@ -552,7 +566,7 @@ async function takeAiSlot(userId: string): Promise<number | null> {
         ),
       );
     if (used >= MAX_AI_ASKS_PER_DAY) return null;
-    await tx.insert(mealAiAttempts).values({ userId });
+    await tx.insert(mealAiAttempts).values({ userId, kind });
     return MAX_AI_ASKS_PER_DAY - used - 1;
   });
 }
@@ -1246,6 +1260,442 @@ export async function deletePlanAction(
         .where(ownedById(mealPlans, user.id, plan.id));
       revalidatePlanPage();
       return ok({ planId: plan.id });
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+export type DraftPlanData =
+  | { status: "disabled" }
+  | { status: "quota"; remaining: 0 }
+  | {
+      status: "error";
+      reason: "blocked" | "truncated" | "badFormat" | "failed";
+      remaining: number;
+    }
+  | {
+      status: "lowQuality";
+      validCount: number;
+      totalSlots: number;
+      droppedSlots: AiDroppedSlot[];
+      remaining: number;
+    }
+  | {
+      status: "ok";
+      items: PlannedMealItem[];
+      droppedSlots: AiDroppedSlot[];
+      validCount: number;
+      totalSlots: number;
+      remaining: number;
+    };
+
+/**
+ * Nhờ AI lập bản nháp Thực đơn tuần (Story 5.11, FR-47): chỉ trả bản xem trước, chưa lưu vào DB.
+ * Dùng chung bộ đếm 10 lượt/24 giờ với Story 5.10 (`kind = "plan"`). Thiếu khóa không trừ lượt.
+ */
+export async function draftPlanAction(
+  input: unknown,
+): Promise<ActionResult<DraftPlanData>> {
+  return safeAction<DraftPlanData>(async (user) => {
+    const parsed = draftPlanSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    const boundError = checkWeekBounds(data.weekStart);
+    if (boundError) return fail(boundError);
+
+    try {
+      if (!isAiEnabled()) return ok({ status: "disabled" as const });
+
+      const recipes = await db
+        .select({
+          id: mealRecipes.id,
+          name: mealRecipes.name,
+          dishType: mealRecipes.dishType,
+          effort: mealRecipes.effort,
+          keeps: mealRecipes.keeps,
+          tags: mealRecipes.tags,
+          totalMinutes: mealRecipes.totalMinutes,
+          activeMinutes: mealRecipes.activeMinutes,
+        })
+        .from(mealRecipes)
+        .where(
+          and(
+            inArray(mealRecipes.id, data.recipeIds),
+            isNull(mealRecipes.deletedAt),
+          ),
+        );
+
+      if (recipes.length < AI_PLAN_MIN_RECIPES) {
+        return fail(t("meals.plan.ai.errors.minRecipes"));
+      }
+
+      const remaining = await takeAiSlot(user.id, "plan");
+      if (remaining === null) {
+        return ok({ status: "quota" as const, remaining: 0 as const });
+      }
+
+      const skeleton = buildPlanSkeleton({
+        weekStart: data.weekStart,
+        mode: data.mode,
+        weekendComplex: data.weekendComplex,
+        people: data.people,
+        busyDays: data.busyDays,
+        defaultTemplate: data.defaultTemplate,
+      });
+
+      const summaries = recipes.map((r) => ({
+        id: r.id,
+        name: r.name,
+        dishType: r.dishType as DishType,
+        effort: r.effort as Effort,
+        keeps: r.keeps as Keeps,
+        tags: r.tags,
+        totalMinutes: r.totalMinutes,
+        activeMinutes: r.activeMinutes,
+      }));
+
+      const outcome = await draftPlan(skeleton, summaries);
+      if (outcome.kind === "missingKey") {
+        return ok({ status: "disabled" as const });
+      }
+      if (outcome.kind !== "ok") {
+        return ok({
+          status: "error" as const,
+          reason: outcome.kind,
+          remaining,
+        });
+      }
+
+      const validation = validateAiPlan(skeleton, summaries, outcome.slots);
+      if (validation.validRatio < AI_PLAN_MIN_VALID_RATIO) {
+        return ok({
+          status: "lowQuality" as const,
+          validCount: validation.validCount,
+          totalSlots: validation.totalSlots,
+          droppedSlots: validation.droppedSlots,
+          remaining,
+        });
+      }
+
+      return ok({
+        status: "ok" as const,
+        items: validation.items,
+        droppedSlots: validation.droppedSlots,
+        validCount: validation.validCount,
+        totalSlots: validation.totalSlots,
+        remaining,
+      });
+    } catch {
+      return fail(t("meals.plan.ai.errors.failed"));
+    }
+  });
+}
+
+export type PlanUndoSnapshot = {
+  weekStart: string;
+  previousPlan: {
+    mode: PlanMode;
+    weekendComplex: boolean;
+    people: number;
+    busyDays: number[];
+    status: PlanStatus;
+  } | null;
+  previousItems: {
+    date: string;
+    slot: PlanSlot;
+    recipeId: string;
+    servings: number;
+    cookGroup: string | null;
+    position: number;
+  }[];
+};
+
+export type ApplyAiDraftData = {
+  planId: string;
+  appliedCount: number;
+  droppedDeletedCount: number;
+  snapshot: PlanUndoSnapshot;
+};
+
+/**
+ * Áp dụng bản nháp AI vào tuần (trong transaction có khóa tuần):
+ * kiểm lại Công thức chưa xóa (bỏ món đã xóa, báo số lượng), đưa tuần về `draft`, trả snapshot Hoàn tác 6 giây.
+ */
+export async function applyAiDraftAction(
+  input: unknown,
+): Promise<ActionResult<ApplyAiDraftData>> {
+  return safeAction<ApplyAiDraftData>(async (user) => {
+    const parsed = applyAiDraftSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    const boundError = checkWeekBounds(data.weekStart);
+    if (boundError) return fail(boundError);
+
+    for (const item of data.items) {
+      if (!isDateInWeek(item.date, data.weekStart)) {
+        return fail(t("meals.plan.errors.dateOutOfWeek"));
+      }
+    }
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const [existing] = await tx
+          .select({
+            id: mealPlans.id,
+            mode: mealPlans.mode,
+            weekendComplex: mealPlans.weekendComplex,
+            people: mealPlans.people,
+            busyDays: mealPlans.busyDays,
+            status: mealPlans.status,
+          })
+          .from(mealPlans)
+          .where(
+            and(
+              ownedBy(mealPlans, user.id),
+              eq(mealPlans.weekStart, data.weekStart),
+            ),
+          );
+
+        const prevItems = existing
+          ? await tx
+              .select({
+                date: mealPlanItems.date,
+                slot: mealPlanItems.slot,
+                recipeId: mealPlanItems.recipeId,
+                servings: mealPlanItems.servings,
+                cookGroup: mealPlanItems.cookGroup,
+                position: mealPlanItems.position,
+              })
+              .from(mealPlanItems)
+              .where(
+                and(
+                  ownedBy(mealPlanItems, user.id),
+                  eq(mealPlanItems.planId, existing.id),
+                ),
+              )
+          : [];
+
+        if (existing && prevItems.length > 0 && !data.overwrite) {
+          return fail(t("meals.plan.errors.alreadyExists"));
+        }
+
+        // Kiểm lại các công thức còn tồn tại (chưa bị xóa mềm) trước khi ghi.
+        const uniqueRecipeIds = [...new Set(data.items.map((i) => i.recipeId))];
+        const aliveRows =
+          uniqueRecipeIds.length > 0
+            ? await tx
+                .select({ id: mealRecipes.id })
+                .from(mealRecipes)
+                .where(
+                  and(
+                    inArray(mealRecipes.id, uniqueRecipeIds),
+                    isNull(mealRecipes.deletedAt),
+                  ),
+                )
+            : [];
+        const aliveSet = new Set(aliveRows.map((r) => r.id));
+        const surviving = data.items.filter((i) => aliveSet.has(i.recipeId));
+        const droppedDeletedCount = data.items.length - surviving.length;
+
+        let planId: string;
+        if (existing) {
+          planId = existing.id;
+          await tx
+            .update(mealPlans)
+            .set({
+              mode: data.mode,
+              weekendComplex: data.weekendComplex,
+              people: data.people,
+              busyDays: data.busyDays,
+              status: "draft",
+              updatedAt: new Date(),
+            })
+            .where(ownedById(mealPlans, user.id, existing.id));
+          await tx
+            .delete(mealPlanItems)
+            .where(
+              and(
+                ownedBy(mealPlanItems, user.id),
+                eq(mealPlanItems.planId, existing.id),
+              ),
+            );
+        } else {
+          const [created] = await tx
+            .insert(mealPlans)
+            .values({
+              userId: user.id,
+              weekStart: data.weekStart,
+              mode: data.mode,
+              weekendComplex: data.weekendComplex,
+              people: data.people,
+              busyDays: data.busyDays,
+              status: "draft",
+            })
+            .returning({ id: mealPlans.id });
+          planId = created.id;
+        }
+
+        if (surviving.length > 0) {
+          await tx.insert(mealPlanItems).values(
+            surviving.map((item) => ({
+              userId: user.id,
+              planId,
+              date: item.date,
+              slot: item.slot,
+              recipeId: item.recipeId,
+              servings: item.servings,
+              cookGroup: item.cookGroup,
+              position: item.position,
+            })),
+          );
+        }
+
+        const snapshot: PlanUndoSnapshot = {
+          weekStart: data.weekStart,
+          previousPlan: existing
+            ? {
+                mode: existing.mode as PlanMode,
+                weekendComplex: existing.weekendComplex,
+                people: existing.people,
+                busyDays: [...existing.busyDays],
+                status: existing.status as PlanStatus,
+              }
+            : null,
+          previousItems: prevItems.map((i) => ({
+            ...i,
+            slot: i.slot as PlanSlot,
+          })),
+        };
+
+        return ok({
+          planId,
+          appliedCount: surviving.length,
+          droppedDeletedCount,
+          snapshot,
+        });
+      });
+
+      if (result.ok) revalidatePlanPage();
+      return result;
+    } catch {
+      return fail(t("meals.plan.errors.failed"));
+    }
+  });
+}
+
+/** Hoàn tác sau khi Áp dụng nháp AI: khôi phục thực đơn và các món cũ (bỏ qua công thức đã xóa). */
+export async function restorePlanItemsAction(
+  input: unknown,
+): Promise<ActionResult<{ restoredCount: number }>> {
+  return safeAction<{ restoredCount: number }>(async (user) => {
+    const parsed = restorePlanItemsSchema.safeParse(input);
+    if (!parsed.success) return inputError(parsed.error.issues);
+    const data = parsed.data;
+    const boundError = checkWeekBounds(data.weekStart);
+    if (boundError) return fail(boundError);
+
+    try {
+      const result = await db.transaction(async (tx) => {
+        await lock(tx, `${user.id}:plan:${data.weekStart}`);
+        const [existing] = await tx
+          .select({ id: mealPlans.id })
+          .from(mealPlans)
+          .where(
+            and(
+              ownedBy(mealPlans, user.id),
+              eq(mealPlans.weekStart, data.weekStart),
+            ),
+          );
+
+        if (data.previousPlan === null) {
+          if (existing) {
+            await tx
+              .delete(mealPlans)
+              .where(ownedById(mealPlans, user.id, existing.id));
+          }
+          return ok({ restoredCount: 0 });
+        }
+
+        let planId: string;
+        if (existing) {
+          planId = existing.id;
+          await tx
+            .update(mealPlans)
+            .set({
+              mode: data.previousPlan.mode,
+              weekendComplex: data.previousPlan.weekendComplex,
+              people: data.previousPlan.people,
+              busyDays: data.previousPlan.busyDays,
+              status: data.previousPlan.status,
+              updatedAt: new Date(),
+            })
+            .where(ownedById(mealPlans, user.id, existing.id));
+          await tx
+            .delete(mealPlanItems)
+            .where(
+              and(
+                ownedBy(mealPlanItems, user.id),
+                eq(mealPlanItems.planId, existing.id),
+              ),
+            );
+        } else {
+          const [created] = await tx
+            .insert(mealPlans)
+            .values({
+              userId: user.id,
+              weekStart: data.weekStart,
+              mode: data.previousPlan.mode,
+              weekendComplex: data.previousPlan.weekendComplex,
+              people: data.previousPlan.people,
+              busyDays: data.previousPlan.busyDays,
+              status: data.previousPlan.status,
+            })
+            .returning({ id: mealPlans.id });
+          planId = created.id;
+        }
+
+        const uniqueIds = [
+          ...new Set(data.previousItems.map((i) => i.recipeId)),
+        ];
+        const aliveRows =
+          uniqueIds.length > 0
+            ? await tx
+                .select({ id: mealRecipes.id })
+                .from(mealRecipes)
+                .where(
+                  and(
+                    inArray(mealRecipes.id, uniqueIds),
+                    isNull(mealRecipes.deletedAt),
+                  ),
+                )
+            : [];
+        const aliveSet = new Set(aliveRows.map((r) => r.id));
+        const toRestore = data.previousItems.filter(
+          (i) => aliveSet.has(i.recipeId) && isDateInWeek(i.date, data.weekStart),
+        );
+
+        if (toRestore.length > 0) {
+          await tx.insert(mealPlanItems).values(
+            toRestore.map((item) => ({
+              userId: user.id,
+              planId,
+              date: item.date,
+              slot: item.slot,
+              recipeId: item.recipeId,
+              servings: item.servings,
+              cookGroup: item.cookGroup,
+              position: item.position,
+            })),
+          );
+        }
+
+        return ok({ restoredCount: toRestore.length });
+      });
+
+      if (result.ok) revalidatePlanPage();
+      return result;
     } catch {
       return fail(t("meals.plan.errors.failed"));
     }

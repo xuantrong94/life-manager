@@ -1,0 +1,2 @@
+ALTER TABLE "meal_ai_attempts" ADD COLUMN "kind" text DEFAULT 'suggest' NOT NULL;--> statement-breakpoint
+ALTER TABLE "meal_ai_attempts" ADD CONSTRAINT "meal_ai_attempts_kind_valid" CHECK ("meal_ai_attempts"."kind" in ('suggest', 'plan'));

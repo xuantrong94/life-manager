@@ -387,9 +387,9 @@ Là người dùng, tôi được gợi ý tên món theo mục tiêu và nguyê
 - **Cho** AI lỗi, quá lâu hoặc hết lượt, **khi** xảy ra, **thì** giữ dữ liệu đã nhập và cho thử lại hoặc nhập tay.
 
 ### Story 5.11 — AI lập bản nháp thực đơn *(FR-47)*
-Là người dùng, tôi nhận bản nháp thực đơn tuần từ các Công thức đã lưu.
-- **Cho** các Công thức đã chọn và ràng buộc của Story 5.2, **khi** nhờ AI, **thì** nhận bản nháp để chỉnh rồi mới duyệt; tuần đã có món thì hỏi trước khi ghi đè.
-- **Cho** kết quả AI, **khi** có món ngoài danh sách hoặc sai định dạng, **thì** code loại bỏ hoặc báo lỗi, không lưu.
+Là người dùng, tôi nhận bản nháp thực đơn tuần từ các Công thức đã lưu. *Cột/migration: `meal_ai_attempts.kind` (0022).*
+- **Cho** các Công thức đã chọn (3–60 món) và ràng buộc của Story 5.2, **khi** nhờ AI (chung 10 lượt/24 giờ với 5.10), **thì** nhận bản xem trước gắn nhãn "AI đề xuất" để xem rồi mới Áp dụng (Hoàn tác 6 giây); tuần đã có món thì hỏi trước khi ghi đè.
+- **Cho** kết quả AI, **khi** có món ngoài danh sách, sai vai trò, sai Bận/Rảnh hoặc sai định dạng, **thì** code bỏ bữa sai kèm lý do (dưới 50% hợp lệ thì báo lỗi, không lưu).
 
 ### Story 5.12 — Nấu cùng nhau *(FR-48)*
 Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi chợ.

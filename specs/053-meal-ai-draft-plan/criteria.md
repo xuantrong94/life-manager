@@ -1,0 +1,10 @@
+- Nút chỉ hiện khi tuần sửa được; thiếu khóa Gemini thì báo chưa bật và không trừ lượt (FR-001).
+- Tick tối thiểu 3, tối đa 60 gửi; hiện số lượt còn lại và khung ghi chú dữ liệu gửi (FR-002, FR-003).
+- Gửi trừ đúng một lượt trong bộ đếm chung 10/24 giờ, kể cả gọi đồng thời (FR-004, SC-004).
+- Món AI trả về ngoài danh sách, sai vai trò, sai Bận/Rảnh bị bỏ kèm lý do; hợp lệ dưới 50% thì báo lỗi, không lưu (FR-005, FR-006).
+- Xem trước có nhãn chữ "AI đề xuất" và chưa lưu; Hủy không để lại gì (FR-007).
+- Áp dụng kiểm lại Công thức, bỏ món đã xóa; tuần có món thì hỏi; tuần về Bản nháp; Hoàn tác 6 giây khôi phục (FR-008).
+- Lỗi, quá hạn, bị chặn, bị cắt, sai định dạng, hết lượt đều giữ lựa chọn, có Thử lại và Xếp tay (FR-009).
+- Không lưu nội dung AI; A không thấy, sửa được dữ liệu của B (FR-010, SC-003).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-011).
+- Bộ 10 mẫu thật: ít nhất 8/10 hợp lệ từ 50% (FR-012; người dùng chạy và chấm).
