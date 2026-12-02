@@ -1,0 +1,11 @@
+# Tasks
+- [ ] T001 Phần thuần dashboard/logic.ts và Vitest
+- [ ] T002 getSummary Thu chi, Thói quen, Thực đơn và test:db
+- [ ] T003 Trang chủ, lời chào, ba thẻ, khung chờ và lỗi theo khối
+- [ ] T004 Khối To-do hôm nay (tối đa 8, tick lạc quan)
+- [ ] T005 Khối Lịch tháng thu gọn
+- [ ] T006 Sửa PRD FR-4–7, epics 6.1–6.4, deferred-work, project-state
+- [ ] T007 Kiểm trình duyệt, ảnh 390/768/1280 sáng tối
+- [ ] T008 vitest, test:db, tsc, eslint, build; registry và validate.py
+- Phụ thuộc: Epic 1–4 (Thu chi, Thói quen, To-do, Lịch) và 5.1–5.12 (Thực đơn, Phòng) đã xong. Chưa phụ thuộc Ghi chú.
+- Chia task theo story: 6.1 (T001, T003 phần trang và lời chào), 6.2 (T002 và thẻ), 6.3 (T004), 6.4 (T005); tài liệu và kiểm chứng ở từng task theo phần của mình.

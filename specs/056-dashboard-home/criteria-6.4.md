@@ -1,0 +1,4 @@
+- Lịch tháng hiện tại 42 ô, chấm màu theo loại Mục lịch (Sự kiện, Hóa đơn), ô hôm nay nhấn (FR-007).
+- Chạm một ngày mở /calendar ở ngày đó; không chuyển tháng tại đây (FR-007).
+- Khung chờ và khối lỗi riêng có Thử lại (FR-008).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-010).

@@ -1,0 +1,5 @@
+- Ba thẻ Thu chi, Thói quen (Học tập), Thực đơn đúng số liệu; không có thẻ Ghi chú; cả thẻ là liên kết (FR-003, FR-005).
+- Thẻ Thực đơn dùng dữ liệu Phòng nếu có, không thì riêng tư (FR-005).
+- Thẻ rỗng hiện "Chưa có dữ liệu" kèm liên kết mở khu vực, không hiện "0" (FR-004).
+- getSummary cách ly hai tài khoản; Phòng chỉ cho thành viên (FR-009, SC-003).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-010).

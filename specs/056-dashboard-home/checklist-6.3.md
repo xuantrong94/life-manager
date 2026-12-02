@@ -1,0 +1,6 @@
+- [ ] limitTodos, DASHBOARD_TODO_LIMIT và Vitest
+- [ ] TodoTodayBlock: danh sách, tiến độ, tick lạc quan, Xem tất cả
+- [ ] Rỗng, skeleton, lỗi; chuỗi vi.ts
+- [ ] Sửa PRD FR-6, epics 6.3
+- [ ] Kiểm trình duyệt; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

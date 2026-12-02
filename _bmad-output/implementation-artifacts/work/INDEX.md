@@ -280,6 +280,30 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 ## Epic 6 — Dashboard và Hoàn thiện
 
+### Story 6.1 — Dashboard: khung và lời chào
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0056](epic-6-dashboard-va-hoan-thien/story-6.1-dashboard-khung-va-loi-chao/feat-0056-dashboard-trang-chu-co-loi-chao-theo-gio-ngay-day-.md) | feat | done | 6/6 | FR-4 | Dashboard: trang chủ có lời chào theo giờ, ngày đầy đủ, khung bố cục và khối lỗi theo khối |
+
+### Story 6.2 — Thẻ tổng quan
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0057](epic-6-dashboard-va-hoan-thien/story-6.2-the-tong-quan/feat-0057-dashboard-ba-the-tong-quan-thu-chi-thoi-quen-hoc-t.md) | feat | ready | 0/6 | FR-5 | Dashboard: ba thẻ tổng quan Thu chi, Thói quen (Học tập), Thực đơn qua getSummary |
+
+### Story 6.3 — To-do hôm nay trên Dashboard
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0058](epic-6-dashboard-va-hoan-thien/story-6.3-to-do-hom-nay-tren-dashboard/feat-0058-dashboard-khoi-to-do-hom-nay-toi-da-8-viec-tien-do.md) | feat | ready | 0/6 | FR-6 | Dashboard: khối To-do hôm nay tối đa 8 Việc, tiến độ và tick lạc quan |
+
+### Story 6.4 — Lịch tháng trên Dashboard
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0059](epic-6-dashboard-va-hoan-thien/story-6.4-lich-thang-tren-dashboard/feat-0059-dashboard-khoi-lich-thang-thu-gon-42-o-cham-mau-th.md) | feat | ready | 0/6 | FR-7 | Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại, chạm ngày mở Lịch |
+
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

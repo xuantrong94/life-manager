@@ -1,0 +1,6 @@
+- [ ] getSummary của Thu chi, Thói quen, Thực đơn; test:db cách ly và Phòng
+- [ ] SummaryCards ba thẻ trên Card, Suspense và khung lỗi theo khối
+- [ ] Trạng thái rỗng, skeleton, lỗi; chuỗi vi.ts
+- [ ] Sửa PRD FR-5 (ghi thu hẹp), epics 6.2, deferred-work (thẻ Ghi chú, dòng Sách)
+- [ ] Kiểm trình duyệt; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

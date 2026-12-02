@@ -1,0 +1,6 @@
+- [ ] calendarDots và Vitest
+- [ ] CalendarMonthBlock: lưới thu gọn, chấm màu, liên kết theo ngày
+- [ ] Rỗng, skeleton, lỗi; chuỗi vi.ts
+- [ ] Sửa PRD FR-7, epics 6.4
+- [ ] Kiểm trình duyệt; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

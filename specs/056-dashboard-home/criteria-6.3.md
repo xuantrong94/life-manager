@@ -1,0 +1,4 @@
+- To-do hôm nay tối đa 8 Việc (kể cả Việc gộp), "x/y việc đã xong", "Xem tất cả" sang /todo (FR-006).
+- Tick tại chỗ cập nhật tiến độ ngay (≤ 100ms) và lưu; thanh tiến độ role=progressbar (FR-006, SC-002).
+- Khung chờ và khối lỗi riêng có Thử lại; To-do rỗng mời thêm Việc (FR-008).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-010).

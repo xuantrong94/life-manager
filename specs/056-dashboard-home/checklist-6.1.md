@@ -1,0 +1,6 @@
+- [ ] Phần thuần greetingForHour, formatGreeting và Vitest
+- [ ] Trang `/` thay placeholder, DashboardGreeting, khung bố cục ba cỡ màn
+- [ ] DashboardBlockError và khung chờ dùng chung; chuỗi vi.ts
+- [ ] Sửa PRD FR-4, epics 6.1, project-state (mod:dashboard active)
+- [ ] Kiểm trình duyệt, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

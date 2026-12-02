@@ -1,0 +1,6 @@
+- Epic 6 vốn phụ thuộc Epic 1–5; người dùng chọn làm trước Ghi chú (5.4–5.6) và Sách (4.6). Hệ quả: chưa có thẻ Ghi chú và dòng "sách đã đọc/mục tiêu năm" của thẻ Thói quen; sửa FR-5 ghi chú thu hẹp tạm thời, bổ sung bằng task phụ về sau.
+- Đối chiếu AD-1…10: truy vấn qua `queries.ts` theo `user_id` (AD-1); `getSummary` là điểm tổng hợp duy nhất của mỗi feature (AD-5, AR7); múi giờ qua `toLocalDate` (AD-3/4); hàm lời chào thuần có Vitest (AD-6); chuỗi ở `vi.ts` (AD-8); màu bằng token (AD-7).
+- Rủi ro hiệu năng: Dashboard gọi nhiều truy vấn song song; dùng Suspense theo khối để LCP không phụ thuộc khối chậm nhất. Kiểm chứng chính thức ở 6.8.
+- Rủi ro cách ly: `getSummary@meals` có nhánh Phòng; chỉ trả cho thành viên hiện tại (dùng `getMyRoom`).
+- Chưa quyết (agent chọn mặc định): "Thu nhập tháng" lấy tổng thu của tháng; thẻ Thói quen khi có nhiều Thói quen Học tập thì dùng Thói quen Học tập đầu tiên.
+- Quy trình chỉ cho một task gắn một story: hồ sơ này dùng chung cho 4 task (6.1 khung và lời chào, 6.2 thẻ, 6.3 To-do, 6.4 Lịch); mỗi task có criteria, checklist, registry-changes riêng (`*-6.x.md`) và script `new-task-6.x.sh`. Thứ tự: 6.1 trước (trang, lời chào, khối lỗi), 6.2–6.4 sau và độc lập nhau.

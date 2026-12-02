@@ -404,9 +404,10 @@ Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi c
 **Mục tiêu:** trang chủ tổng hợp, các chức năng toàn cục, rồi kiểm chứng chất lượng và triển khai. **Phụ thuộc:** Epic 1–5.
 
 ### Story 6.1 — Dashboard: khung và lời chào *(FR-4)*
-Là người dùng, tôi mở trang chủ và được chào theo giờ cùng ngày hôm nay. *Phủ: UX-DR13, UX-DR14.*
-- **Cho** trang chủ, **khi** mở, **thì** hiện lời chào theo giờ trong ngày và ngày đầy đủ tiếng Việt ("Chủ nhật, 22 tháng 11, 2026").
-- **Cho** điện thoại, **khi** xem, **thì** thứ tự là lời chào → To-do → Thẻ → Lịch.
+Là người dùng, tôi mở trang chủ và được chào theo giờ cùng ngày hôm nay. *Phủ: UX-DR13, UX-DR14. Module: `mod:dashboard` (`src/features/dashboard/`).*
+- **Cho** trang chủ `/`, **khi** mở, **thì** hiện lời chào theo 5 mốc giờ (sáng 5–11, trưa 11–14, chiều 14–18, tối 18–22, khuya còn lại) theo múi giờ người dùng kèm tên hiển thị và ngày đầy đủ tiếng Việt ("Chủ nhật, 22 tháng 11, 2026").
+- **Cho** điện thoại/tablet/desktop, **khi** xem, **thì** điện thoại xếp dọc lời chào → To-do → Thẻ → Lịch; tablet Thẻ rồi hai cột; desktop Thẻ rồi Lịch trái + To-do phải.
+- **Cho** từng khối trên trang chủ, **khi** đang tải hoặc gặp lỗi, **thì** lời chào vẫn hiện ngay và mỗi khối có khung chờ (`DashboardBlockSkeleton`) và khung lỗi độc lập (`DashboardBlockError` / `DashboardBlockBoundary`) kèm nút "Thử lại".
 
 ### Story 6.2 — Thẻ tổng quan *(FR-5)*
 Là người dùng, tôi thấy tóm tắt từng khu vực ngay ở trang chủ. *Phủ: AR7, UX-DR10, UX-DR13.*

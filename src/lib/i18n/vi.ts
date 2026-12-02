@@ -1778,6 +1778,26 @@ export const vi = {
       },
     },
   },
+  dashboard: {
+    greeting: {
+      morning: "Chào buổi sáng",
+      noon: "Chào buổi trưa",
+      afternoon: "Chào buổi chiều",
+      evening: "Chào buổi tối",
+      lateNight: "Chào buổi khuya",
+    },
+    sections: {
+      summary: "Tổng quan khu vực",
+      todo: "To-do hôm nay",
+      calendar: "Lịch tháng",
+    },
+    error: {
+      title: "Chưa tải được {block}.",
+      message: "Kiểm tra mạng rồi thử lại.",
+      retry: "Thử lại",
+    },
+    loadingBlock: "Đang tải {block}",
+  },
 } as const;
 
 type Path<T, P extends string = ""> = {

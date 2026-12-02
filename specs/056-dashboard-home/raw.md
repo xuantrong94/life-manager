@@ -1,0 +1,1 @@
+Epic 6 — Dashboard (Story 6.1–6.4, FR-4–7): trang chủ có lời chào theo giờ và ngày, thẻ tổng quan, To-do hôm nay và Lịch tháng thu gọn. Yêu cầu thô: "làm epic trang chủ trước" (làm trước Ghi chú 5.4–5.6); người dùng chốt: "chỉ hiện thông tin đã có, tính năng nào chưa có thì chưa hiển thị ở dashboard, giai đoạn sau mỗi tính năng sẽ bổ sung task phụ để cập nhật dashboard".

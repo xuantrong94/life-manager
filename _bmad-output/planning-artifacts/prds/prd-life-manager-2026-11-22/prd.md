@@ -127,7 +127,7 @@ Người dùng có thể đổi tên hiển thị, múi giờ (mặc định Asi
 **Mô tả:** Trang chủ gồm lời chào, các Thẻ tổng quan, khối To-do hôm nay và khối Lịch tháng. Thực hiện UJ-1.
 
 #### FR-4: Lời chào và ngày
-Hiển thị lời chào theo giờ trong ngày và ngày đầy đủ bằng tiếng Việt ("Chủ nhật, 22 tháng 11, 2026").
+Hiển thị lời chào theo giờ trong ngày kèm tên người dùng ("Chào buổi sáng, Lan" — 5 mốc giờ: 5–11 sáng, 11–14 trưa, 14–18 chiều, 18–22 tối, còn lại khuya, theo múi giờ người dùng) và ngày đầy đủ bằng tiếng Việt ("Chủ nhật, 22 tháng 11, 2026"). Khung trang chủ hỗ trợ 3 cỡ màn (điện thoại xếp dọc, tablet 2 cột, desktop Lịch trái + To-do phải) cùng khung chờ và khối lỗi độc lập có "Thử lại" cho từng khối.
 
 #### FR-5: Thẻ tổng quan
 Mỗi Khu vực (trừ Lịch, To-do) có một Thẻ tổng quan:

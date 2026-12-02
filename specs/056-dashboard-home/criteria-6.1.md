@@ -1,0 +1,4 @@
+- Lời chào theo mốc giờ (sáng, trưa, chiều, tối, khuya) và múi giờ người dùng, kèm tên và ngày đầy đủ; Vitest các mốc và biên (FR-001).
+- Khung bố cục: điện thoại xếp dọc lời chào → To-do → Thẻ → Lịch; tablet thẻ rồi hai cột; desktop thẻ rồi Lịch trái + To-do phải (FR-002).
+- Khung chờ và khối lỗi theo khối có Thử lại sẵn dùng cho các khối sau; lời chào hiện ngay (FR-008).
+- Khớp mockup ở 390/768/1280 sáng tối, chữ 200%, bàn phím (FR-010).
