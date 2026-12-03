@@ -97,7 +97,7 @@ components:
     height: 64px
   button-primary:
     rounded: '{rounded.pill}'
-    minHeight: 44px
+    minHeight: 36px (< 640px) / 44px (>= 640px)
 ---
 
 ## Brand & Style
@@ -147,9 +147,9 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 
 - **Card (Thẻ tổng quan):** nền pastel theo khu vực (Thu chi `card-green`, Việc hôm nay `card-blue`, Học tập `card-purple`, Đọc sách & Nhắc `card-orange`), tiêu đề bên trái + biểu tượng màu `ink-*` bên phải, số liệu chính `number` (`tabular-nums`), thanh tiến độ 6px kèm nhãn chữ (`ink-primary`, vượt ngân sách đổi `danger` và đậm). Toàn thẻ là vùng chạm; trên Dashboard, thẻ rỗng trong hàng 4 thẻ chỉ số được ẩn sau khi tải xong.
 - **Nhóm chọn một:** theo mục "Nhóm chọn một".
-- **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 44px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
+- **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 36px dưới 640px, 44px từ 640px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
 - **Progress bar:** cao 6px, nền `border-hairline`, phần đã đạt màu `ink-*`; chuyển `danger` khi vượt ngân sách.
-- **Checkbox Việc:** hộp 24px dựng trên shadcn `checkbox` trong vùng chạm 44px; trên Dashboard nhãn giờ, thời lượng, thẻ ("30 phút", "17:30", "Routine", "Cả ngày") nằm bên phải; dòng hóa đơn dùng biểu tượng `Receipt` + nhãn `Hóa đơn · Chưa trả` / `Hóa đơn · Đã trả` mở `/finance?tab=bills`.
+- **Checkbox Việc:** hộp 24px dựng trên shadcn `checkbox` trong vùng chạm 36px dưới 640px / 44px từ 640px; trên Dashboard nhãn giờ, thời lượng, thẻ ("30 phút", "17:30", "Routine", "Cả ngày") nằm bên phải; dòng hóa đơn dùng biểu tượng `Receipt` + nhãn `Hóa đơn · Chưa trả` / `Hóa đơn · Đã trả` mở `/finance?tab=bills`.
 - **Ô lịch:** ô vuông trong lưới 7 cột; ngày hôm nay có nền `accent`; ngày ngoài tháng (`!inMonth`) làm nhạt với nền `surface-subtle` và chữ `ink-secondary`; Sự kiện là chấm tròn (`ink-blue`), Hóa đơn là chấm vuông (`ink-orange`) để phân biệt ngoài màu sắc.
 - **Tab bar dưới:** 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) + nút "+" tròn nổi nằm giữa/cạnh; mục đang chọn tô `accent` và có vạch chỉ báo (xem "Trạng thái active").
 - **Bottom sheet:** biểu mẫu thêm/sửa trượt từ dưới lên, có tay nắm kéo, nút chính dính đáy.
@@ -177,7 +177,7 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 
 - **Màn dưới 768px:** từ 5 mục là **dropdown có nhãn**; 2–4 mục vừa một hàng là **tabs**, tràn thì **lưới có icon**.
 - **Từ 768px:** vừa một hàng thì tabs với mọi số mục, không vừa thì theo quy tắc trên.
-- **Tabs (theo Tabs của shadcn):** khung `surface-subtle` viền `border-hairline`; khung và mục **bo tròn hẳn** như nút (khung dùng bán kính `1.75rem`, nên khi xuống dòng ở chữ to thì thành khung bo lớn); mục cao ≥ 44px, không viền riêng. Tabs có nội dung riêng dùng `components/ui/tabs.tsx`. Mục chọn nền `accent` đặc, chữ `on-accent`; không ✓, không đổi độ đậm.
+- **Tabs (theo Tabs của shadcn):** khung `surface-subtle` viền `border-hairline`; khung và mục **bo tròn hẳn** như nút (khung dùng bán kính `1.375rem` dưới 640px / `1.75rem` từ 640px, nên khi xuống dòng ở chữ to thì thành khung bo lớn); mục cao ≥ 36px dưới 640px / ≥ 44px từ 640px, không viền riêng. Tabs có nội dung riêng dùng `components/ui/tabs.tsx`. Mục chọn nền `accent` đặc, chữ `on-accent`; không ✓, không đổi độ đậm.
 - **Lưới:** cùng màu; khung bo 14px, ô bo 10px (không bo tròn hẳn); icon Lucide trên, nhãn dưới (được xuống dòng); 3 mục dùng 3 cột khi đủ chỗ, còn lại 2 cột; quá hẹp thì 1 cột.
 - **Dropdown:** nút cao ≥ 48px hiện icon và giá trị đang chọn, luôn có nhãn nhìn thấy; trong danh sách mục đang chọn có dấu ✓.
 - Mỗi mục phải khai icon Lucide hợp nghĩa. Lỗi: viền `danger` quanh khung hoặc nút, kèm câu lỗi bên dưới.

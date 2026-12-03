@@ -27,8 +27,8 @@ function ShoppingDetailSkeleton() {
           <Skeleton className="h-8 w-64 max-w-full rounded-md" />
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-11 w-40 rounded-pill" />
-          <Skeleton className="h-11 w-32 rounded-pill" />
+          <Skeleton className="h-control w-40 rounded-pill" />
+          <Skeleton className="h-control w-32 rounded-pill" />
         </div>
       </div>
       <Skeleton className="h-20 w-full rounded-card" />

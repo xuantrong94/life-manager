@@ -142,7 +142,7 @@ export function TransactionList({
                               type="button"
                               variant="ghost"
                               onClick={() => setEditing(item)}
-                              className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer justify-between gap-2 rounded-control px-2 py-1.5 text-left font-normal hover:bg-surface-subtle"
+                              className="h-auto min-h-control min-w-0 flex-1 cursor-pointer justify-between gap-2 rounded-control px-2 py-1.5 text-left font-normal hover:bg-surface-subtle"
                             >
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-[0.9375rem] font-medium text-ink-primary">
@@ -193,7 +193,7 @@ export function TransactionList({
             variant="outline"
             requiresOnline
             onClick={() => setAddOpen(true)}
-            className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+            className="h-control-lg w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
           >
             <Plus aria-hidden="true" strokeWidth={2} />
             <span>{t("finance.transactions.addButton")}</span>

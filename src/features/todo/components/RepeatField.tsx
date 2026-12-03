@@ -162,7 +162,7 @@ export function RepeatField<T extends string = TodoRepeat>({
                   key={wd.day}
                   selected={selected}
                   onSelect={() => toggleWeekday(wd.day)}
-                  className="h-11 min-w-10 flex-[1_0_auto] justify-center px-1 text-[0.9375rem] before:inset-0"
+                  className="h-control min-w-10 flex-[1_0_auto] justify-center px-1 text-[0.9375rem] before:inset-0"
                 >
                   <span>{t(wd.labelKey)}</span>
                 </Chip>

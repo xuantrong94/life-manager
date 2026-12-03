@@ -79,7 +79,7 @@ export function ProfileForm({ initialName, email }: Props) {
           onChange={(e) => setName(e.target.value)}
           aria-invalid={Boolean(state.fieldError) || undefined}
           aria-describedby={state.fieldError ? errorId : undefined}
-          className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`h-control-lg w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             state.fieldError ? "border-danger" : "border-field"
           }`}
         />

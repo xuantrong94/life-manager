@@ -128,7 +128,7 @@ export function WalletList({ wallets }: Props) {
           type="button"
           variant="ghost"
           onClick={() => setEditing(wallet)}
-          className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start justify-center gap-0 rounded-control px-2 py-1 text-left font-normal hover:bg-surface-subtle"
+          className="h-auto min-h-control min-w-0 flex-1 cursor-pointer flex-col items-start justify-center gap-0 rounded-control px-2 py-1 text-left font-normal hover:bg-surface-subtle"
         >
           <span
             className={cn(
@@ -153,7 +153,7 @@ export function WalletList({ wallets }: Props) {
                 "{name}",
                 wallet.name,
               )}
-              className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+              className="size-control shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
             >
               <EllipsisVertical
                 aria-hidden="true"
@@ -263,7 +263,7 @@ export function WalletList({ wallets }: Props) {
           variant="outline"
           requiresOnline
           onClick={() => setAddOpen(true)}
-          className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+          className="h-control-lg w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
         >
           <Plus aria-hidden="true" strokeWidth={2} />
           <span>{t("finance.wallets.addButton")}</span>

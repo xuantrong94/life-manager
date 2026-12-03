@@ -75,6 +75,10 @@
 }
 
 :root {
+  --control-height: 2.25rem;
+  --control-lg-height: 2.25rem;
+  --tab-bar-height: 3.5rem;
+  --fab-size: 3rem;
   --dark-background: #1b1b1a;
   --dark-foreground: #f1efeb;
   --dark-surface-base: #1b1b1a;
@@ -122,6 +126,15 @@
   --ink-yellow: var(--dark-ink-yellow);
 }
 
+@media (min-width: 640px) {
+  :root {
+    --control-height: 2.75rem;
+    --control-lg-height: 3rem;
+    --tab-bar-height: 4rem;
+    --fab-size: 3.5rem;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -164,6 +177,11 @@
   --color-chart-5: var(--chart-5);
   --font-sans: var(--font-be-vietnam-pro);
 
+  /* Cỡ control responsive: 36px dưới 640px, 44px/48px từ 640px; tab bar 56px / 64px (feat-0077). */
+  --spacing-control: var(--control-height);
+  --spacing-control-lg: var(--control-lg-height);
+  --spacing-tab-bar: var(--tab-bar-height);
+
   /* Bo góc theo DESIGN.md (tên riêng để không đổi rounded-* mặc định của Tailwind). */
   --radius-control: 8px;
   --radius-card: 16px;
@@ -201,11 +219,13 @@ body {
   }
 }
 
-/* Toast: điện thoại nổi trên tab bar và nút "+" (64px + khoảng cách + 56px + safe-area); từ 768px ở dưới giữa. */
+/* Toast: điện thoại nổi trên tab bar và nút "+" (56px + 48px + khoảng cách dưới 640px; 64px + 56px từ 640px); từ 768px ở dưới giữa. */
 [data-sonner-toaster] {
-  --offset-bottom: calc(9.25rem + env(safe-area-inset-bottom)) !important;
+  --offset-bottom: calc(
+    var(--tab-bar-height) + var(--fab-size) + 1.5rem + env(safe-area-inset-bottom)
+  ) !important;
   --mobile-offset-bottom: calc(
-    9.25rem + env(safe-area-inset-bottom)
+    var(--tab-bar-height) + var(--fab-size) + 1.5rem + env(safe-area-inset-bottom)
   ) !important;
 }
 @media (min-width: 768px) {

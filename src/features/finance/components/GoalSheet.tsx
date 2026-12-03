@@ -312,7 +312,7 @@ export function GoalSheet({
           requiresOnline
           disabled={isPending}
           data-goal-submit=""
-          className="mt-1 h-12 w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
+          className="mt-1 h-control-lg w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
         >
           {isPending
             ? t("finance.savings.sheet.saving")

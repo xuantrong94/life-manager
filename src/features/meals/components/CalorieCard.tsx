@@ -133,7 +133,7 @@ export function CalorieCard({ estimate, servings, amountText }: Props) {
           <details className="group">
             <summary
               className={cn(
-                "flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 rounded-control bg-surface-subtle px-3.5 text-[0.9375rem] font-medium text-accent transition-colors hover:bg-hairline [&::-webkit-details-marker]:hidden",
+                "flex min-h-control w-full cursor-pointer list-none items-center justify-between gap-2 rounded-control bg-surface-subtle px-3.5 text-[0.9375rem] font-medium text-accent transition-colors hover:bg-hairline [&::-webkit-details-marker]:hidden",
                 FOCUS_RING_OFFSET,
               )}
             >

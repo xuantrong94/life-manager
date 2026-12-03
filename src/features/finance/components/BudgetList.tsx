@@ -120,7 +120,7 @@ function BudgetItemMenu({
           size="icon"
           aria-label={t("finance.menu.optionsFor").replace("{name}", row.name)}
           data-budget-menu={row.categoryId ?? "total"}
-          className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+          className="size-control shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
         >
           <EllipsisVertical
             aria-hidden="true"
@@ -397,7 +397,7 @@ export function BudgetList({
               requiresOnline
               data-budget-set-btn=""
               onClick={() => setSetOpen(true)}
-              className="h-12 cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
+              className="h-control-lg cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
             >
               <Plus aria-hidden="true" strokeWidth={2} />
               <span>{t("finance.budgets.setButton")}</span>
@@ -411,7 +411,7 @@ export function BudgetList({
                 disabled={isCopying}
                 data-budget-copy-btn=""
                 onClick={handleCopyFromPrev}
-                className="h-12 cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
+                className="h-control-lg cursor-pointer rounded-pill border-field px-[clamp(0.375rem,calc(40px-1rem),1.5rem)] text-[0.9375rem] font-semibold sm:flex-[1_0_auto]"
               >
                 <Copy aria-hidden="true" strokeWidth={1.75} />
                 <span>{t("finance.budgets.copyFromPrevButton")}</span>

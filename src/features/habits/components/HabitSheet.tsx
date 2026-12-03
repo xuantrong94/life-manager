@@ -414,7 +414,7 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
             <Chip
               selected={fromStudy}
               onSelect={toggleStudy}
-              className="h-11 px-4 text-[0.9375rem] before:inset-0"
+              className="h-control px-4 text-[0.9375rem] before:inset-0"
             >
               {t("habits.study.chip")}
             </Chip>

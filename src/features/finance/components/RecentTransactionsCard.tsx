@@ -97,7 +97,7 @@ export function RecentTransactionsCard({
             onClick={handleAdd}
             data-recent-add-tx=""
             className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control px-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-accent transition-colors hover:bg-card-green/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+              "inline-flex min-h-control cursor-pointer items-center gap-1 rounded-control px-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-accent transition-colors hover:bg-card-green/50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -124,7 +124,7 @@ export function RecentTransactionsCard({
               <Link
                 href={clearHref}
                 className={cn(
-                  "mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-control px-3 text-[0.9375rem] font-medium text-accent hover:bg-card-green/50",
+                  "mt-1 inline-flex min-h-control items-center gap-1.5 rounded-control px-3 text-[0.9375rem] font-medium text-accent hover:bg-card-green/50",
                   FOCUS_RING_OFFSET,
                 )}
               >
@@ -202,7 +202,7 @@ export function RecentTransactionsCard({
             href={allHref}
             data-recent-view-all=""
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 rounded-control px-1 text-[0.9375rem] font-medium text-accent hover:underline",
+              "inline-flex min-h-control items-center gap-1 rounded-control px-1 text-[0.9375rem] font-medium text-accent hover:underline",
               FOCUS_RING_OFFSET,
             )}
           >

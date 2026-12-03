@@ -80,7 +80,7 @@ export function Card({
           </p>
         ) : null}
         {actionLabel ? (
-          <span className="mt-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold whitespace-nowrap text-ink-primary">
+          <span className="mt-auto inline-flex min-h-control items-center gap-1 text-sm font-semibold whitespace-nowrap text-ink-primary">
             <span>{actionLabel}</span>
             <span aria-hidden="true" className="text-base leading-none">
               ›
@@ -153,7 +153,7 @@ export function Card({
         <div className="mt-1.5 flex flex-1 flex-col justify-between gap-2">
           <p className="text-sm text-ink-primary">{t("common.noData")}</p>
           {emptyActionLabel ? (
-            <span className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent">
+            <span className="inline-flex min-h-control items-center gap-1 text-sm font-semibold text-accent">
               <span>{emptyActionLabel}</span>
               <span aria-hidden="true" className="text-base leading-none">
                 ›

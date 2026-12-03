@@ -58,11 +58,11 @@ export function FinanceMonthNav({
   });
 
   const navBtnClass = cn(
-    "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-primary transition-colors hover:bg-card-green/40",
+    "inline-flex size-control shrink-0 items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-primary transition-colors hover:bg-card-green/40",
     FOCUS_RING_OFFSET,
   );
   const disabledBtnClass =
-    "inline-flex size-11 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-tertiary opacity-50";
+    "inline-flex size-control shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-tertiary opacity-50";
 
   return (
     <div
@@ -144,7 +144,7 @@ export function FinanceMonthNav({
         href={todayHref}
         data-finance-month-today=""
         className={cn(
-          "inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-card-green/40",
+          "inline-flex h-control shrink-0 items-center justify-center rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-card-green/40",
           FOCUS_RING_OFFSET,
         )}
       >

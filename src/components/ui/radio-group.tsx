@@ -28,7 +28,7 @@ function RadioGroupItem({
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "grid size-11 shrink-0 cursor-pointer place-items-center text-ink-primary disabled:cursor-not-allowed disabled:opacity-50",
+        "grid size-control shrink-0 cursor-pointer place-items-center text-ink-primary disabled:cursor-not-allowed disabled:opacity-50",
         FOCUS_RING_OFFSET,
         className,
       )}

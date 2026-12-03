@@ -123,7 +123,7 @@ function ItemActionMenu({
             "relative grid shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
             compact
               ? "size-6 before:absolute before:-inset-2 before:content-['']"
-              : "size-11",
+              : "size-control",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -607,7 +607,7 @@ export function PlanWeekGrid({
                     variant="outline"
                     requiresOnline
                     onClick={() => onAdd(activeDate, slot)}
-                    className="min-h-11 cursor-pointer rounded-pill px-3.5 text-sm"
+                    className="min-h-control cursor-pointer rounded-pill px-3.5 text-sm"
                   >
                     {t("meals.plan.addDish")}
                   </Button>

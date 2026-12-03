@@ -108,7 +108,7 @@ export function TodoRow({
           )}
           aria-disabled={blocked || undefined}
           {...gripListeners}
-          className={`hidden h-11 w-9 shrink-0 place-items-center rounded-lg text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent md:grid ${
+          className={`hidden h-control w-9 shrink-0 place-items-center rounded-lg text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent md:grid ${
             blocked
               ? "cursor-not-allowed opacity-50"
               : "cursor-grab active:cursor-grabbing"

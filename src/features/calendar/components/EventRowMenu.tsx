@@ -76,7 +76,7 @@ export function EventRowMenu({ event, onEdit }: Props) {
             "{title}",
             event.title,
           )}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+          className="grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
         >
           <EllipsisVertical
             aria-hidden="true"

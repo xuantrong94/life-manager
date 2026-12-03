@@ -88,7 +88,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
           <Link
             href="/todo"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent hover:underline",
+              "inline-flex min-h-control items-center gap-1 text-sm font-semibold text-accent hover:underline",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -108,7 +108,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
           <Link
             href="/todo"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent hover:underline",
+              "inline-flex min-h-control items-center gap-1 text-sm font-semibold text-accent hover:underline",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -174,7 +174,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
                 >
                   <span
                     aria-hidden="true"
-                    className="-ml-2 grid size-11 shrink-0 place-items-center text-ink-secondary"
+                    className="-ml-2 grid size-control shrink-0 place-items-center text-ink-secondary"
                   >
                     <Receipt className="size-5" strokeWidth={1.75} />
                   </span>
@@ -209,7 +209,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
               <Link
                 href="/todo"
                 className={cn(
-                  "inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-sm font-medium text-ink-primary hover:bg-surface-subtle",
+                  "inline-flex min-h-control items-center rounded-pill border border-field bg-surface-base px-4 text-sm font-medium text-ink-primary hover:bg-surface-subtle",
                   FOCUS_RING_OFFSET,
                 )}
               >

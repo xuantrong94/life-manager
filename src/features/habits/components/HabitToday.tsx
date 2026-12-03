@@ -40,7 +40,7 @@ type Row = HabitTodayRow & { saving?: boolean };
 
 // Nút một dòng; chỉ khi rộng hơn cả hàng (đơn vị dài, chữ phóng to) mới xuống dòng.
 const ACTION_CLASS =
-  "min-h-11 cursor-pointer px-4 text-[0.9375rem] font-normal";
+  "min-h-control cursor-pointer px-4 text-[0.9375rem] font-normal";
 const WRAPPING_CLASS = "h-auto max-w-full py-1.5 whitespace-normal";
 
 const fill = (template: string, values: Record<string, string>) =>
@@ -288,7 +288,7 @@ export function HabitToday({ habits, today }: Props) {
 
   return (
     <div className="HabitToday mx-auto w-full max-w-[640px]">
-      <div className="mb-3 flex min-h-12 flex-wrap items-center">
+      <div className="mb-3 flex min-h-control-lg flex-wrap items-center">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("habits.title")}
         </h1>
@@ -335,14 +335,14 @@ export function HabitToday({ habits, today }: Props) {
                     <Link
                       href={habitDetailHref(habit.id, "today")}
                       className={cn(
-                        "flex min-h-11 min-w-[min(100%,12rem)] flex-1 items-center gap-3 rounded-md hover:underline",
+                        "flex min-h-control min-w-[min(100%,12rem)] flex-1 items-center gap-3 rounded-md hover:underline",
                         FOCUS_RING_OFFSET,
                       )}
                     >
                       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
                         <span
                           className={cn(
-                            "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
+                            "grid size-control shrink-0 place-items-center rounded-full text-ink-primary",
                             CARD_COLORS[habit.color],
                           )}
                         >

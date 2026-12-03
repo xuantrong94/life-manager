@@ -105,7 +105,7 @@ export function TodoRowMenu({
           type="button"
           data-todo-menu-trigger={todo.id}
           aria-label={t("todo.menu.optionsFor").replace("{title}", todo.title)}
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+          className="grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
         >
           <EllipsisVertical
             aria-hidden="true"

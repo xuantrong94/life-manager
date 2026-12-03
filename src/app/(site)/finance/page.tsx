@@ -76,7 +76,7 @@ function FinancePageSkeleton() {
           <Skeleton className="h-8 w-32 rounded-lg" />
           <Skeleton className="mt-1.5 h-4 w-64 rounded-md" />
         </div>
-        <Skeleton className="h-13 w-full max-w-[360px] rounded-[1.75rem]" />
+        <Skeleton className="h-11 w-full max-w-[360px] rounded-[1.375rem] sm:h-13 sm:rounded-[1.75rem]" />
       </div>
 
       <Skeleton className="h-[76px] w-full rounded-card" />

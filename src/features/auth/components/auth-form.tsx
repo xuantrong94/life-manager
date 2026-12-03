@@ -136,7 +136,7 @@ export function AuthForm({
           type="submit"
           variant="outline"
           requiresOnline
-          className="mt-2 min-h-11 px-4 text-sm"
+          className="mt-2 min-h-control px-4 text-sm"
         >
           {t("auth.errors.retry")}
         </Button>

@@ -179,7 +179,7 @@ export function RoomView({ overview }: Props) {
           <Link
             href="/meals"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -219,7 +219,7 @@ export function RoomView({ overview }: Props) {
             <Button
               asChild
               variant="outline"
-              className="min-h-11 rounded-pill px-4 text-sm"
+              className="min-h-control rounded-pill px-4 text-sm"
             >
               <Link href="/meals/plan?scope=room">
                 <CalendarDays
@@ -233,7 +233,7 @@ export function RoomView({ overview }: Props) {
             <Button
               asChild
               variant="outline"
-              className="min-h-11 rounded-pill px-4 text-sm"
+              className="min-h-control rounded-pill px-4 text-sm"
             >
               <Link href="/meals/shopping?scope=room">
                 <ShoppingBasket
@@ -425,7 +425,7 @@ export function RoomView({ overview }: Props) {
                       setModalError(null);
                       setDangerModal({ kind: "delete" });
                     }}
-                    className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                    className="min-h-control cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
                   >
                     <Trash2
                       aria-hidden="true"
@@ -450,7 +450,7 @@ export function RoomView({ overview }: Props) {
                       setModalError(null);
                       setDangerModal({ kind: "leave" });
                     }}
-                    className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                    className="min-h-control cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
                   >
                     <LogOut
                       aria-hidden="true"
@@ -513,7 +513,7 @@ export function RoomView({ overview }: Props) {
                           setModalError(null);
                           setDangerModal({ kind: "transfer", member });
                         }}
-                        className="min-h-11 cursor-pointer px-3.5 text-sm"
+                        className="min-h-control cursor-pointer px-3.5 text-sm"
                       >
                         <Crown
                           aria-hidden="true"
@@ -530,7 +530,7 @@ export function RoomView({ overview }: Props) {
                           setModalError(null);
                           setDangerModal({ kind: "remove", member });
                         }}
-                        className="min-h-11 cursor-pointer border-danger/40 px-3.5 text-sm text-danger hover:bg-card-pink"
+                        className="min-h-control cursor-pointer border-danger/40 px-3.5 text-sm text-danger hover:bg-card-pink"
                       >
                         <UserMinus
                           aria-hidden="true"

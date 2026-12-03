@@ -458,7 +458,7 @@ export function TransactionSheet({
                   key={cat.id}
                   value={cat.id}
                   className={cn(
-                    "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
+                    "inline-flex h-auto min-h-control w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
                     pillStateClass(selected),
                   )}
                 >
@@ -503,7 +503,7 @@ export function TransactionSheet({
             variant="ghost"
             aria-expanded={detailsOpen}
             onClick={() => setDetailsOpen((prev) => !prev)}
-            className="h-auto min-h-11 w-full cursor-pointer justify-start gap-1.5 rounded-control px-1 text-left text-sm font-normal text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+            className="h-auto min-h-control w-full cursor-pointer justify-start gap-1.5 rounded-control px-1 text-left text-sm font-normal text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
           >
             <ChevronDown
               aria-hidden="true"
@@ -552,7 +552,7 @@ export function TransactionSheet({
                         key={w.id}
                         value={w.id}
                         className={cn(
-                          "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
+                          "inline-flex h-auto min-h-control w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
                           pillStateClass(selected),
                         )}
                       >
@@ -631,7 +631,7 @@ export function TransactionSheet({
                       aria-invalid={Boolean(errors.time) || undefined}
                       aria-describedby={errors.time ? errId("time") : undefined}
                       className={cn(
-                        "h-12 rounded-lg tabular-nums",
+                        "h-control-lg rounded-lg tabular-nums",
                         time && "pr-11",
                       )}
                     />
@@ -648,7 +648,7 @@ export function TransactionSheet({
                             setErrors((prev) => ({ ...prev, time: undefined }));
                           }
                         }}
-                        className="absolute right-0.5 size-11 cursor-pointer rounded-control text-ink-secondary hover:bg-transparent hover:text-ink-primary"
+                        className="absolute right-0.5 size-control cursor-pointer rounded-control text-ink-secondary hover:bg-transparent hover:text-ink-primary"
                       >
                         <X
                           aria-hidden="true"
@@ -687,7 +687,7 @@ export function TransactionSheet({
                   placeholder={t("finance.transactions.placeholders.note")}
                   aria-invalid={Boolean(errors.note) || undefined}
                   aria-describedby={errors.note ? errId("note") : undefined}
-                  className="h-11 rounded-xl"
+                  className="h-control rounded-xl"
                 />
                 {errors.note ? (
                   <p

@@ -24,13 +24,13 @@ function HealthSkeleton() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <Skeleton className="h-44 rounded-card lg:col-span-4" />
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-8">
-          <Skeleton className="h-12 w-72 max-w-full rounded-pill" />
+          <Skeleton className="h-control-lg w-72 max-w-full rounded-pill" />
           <Skeleton className="h-28 w-full rounded-control" />
           <div className="grid grid-cols-2 gap-3">
             <Skeleton className="h-16 rounded-control" />
             <Skeleton className="h-16 rounded-control" />
           </div>
-          <Skeleton className="h-12 w-36 self-end rounded-pill" />
+          <Skeleton className="h-control-lg w-36 self-end rounded-pill" />
         </div>
       </div>
     </div>

@@ -170,7 +170,7 @@ export function BudgetSheet({
                 disabled={isEditing}
                 data-budget-target-option="total"
                 className={cn(
-                  "inline-flex h-11 w-auto items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default disabled:opacity-100",
+                  "inline-flex h-control w-auto items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default disabled:opacity-100",
                   pillStateClass(targetKey === TOTAL_TARGET_KEY),
                 )}
               >
@@ -190,7 +190,7 @@ export function BudgetSheet({
                     disabled={isEditing}
                     data-budget-target-option={cat.id}
                     className={cn(
-                      "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:cursor-default disabled:opacity-100",
+                      "inline-flex h-auto min-h-control w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:cursor-default disabled:opacity-100",
                       pillStateClass(selected),
                     )}
                   >
@@ -213,7 +213,7 @@ export function BudgetSheet({
                 disabled
                 data-budget-target-option={editingArchivedCategory.id}
                 className={cn(
-                  "inline-flex h-auto min-h-11 w-auto max-w-full cursor-default items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:opacity-100",
+                  "inline-flex h-auto min-h-control w-auto max-w-full cursor-default items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:opacity-100",
                   pillStateClass(true),
                 )}
               >
@@ -264,7 +264,7 @@ export function BudgetSheet({
           requiresOnline
           disabled={isPending}
           data-budget-submit=""
-          className="mt-1 h-12 w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
+          className="mt-1 h-control-lg w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
         >
           {isPending ? t("finance.budgets.sheet.saving") : t("common.save")}
         </Button>

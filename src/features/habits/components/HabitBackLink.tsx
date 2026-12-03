@@ -11,7 +11,7 @@ export function HabitBackLink({ tab }: { tab: HabitTab }) {
     <Link
       href={habitTabHref(tab)}
       className={cn(
-        "HabitBackLink inline-flex min-h-11 items-center gap-1 self-start rounded-md pr-2 text-[0.9375rem] whitespace-nowrap text-ink-primary hover:underline",
+        "HabitBackLink inline-flex min-h-control items-center gap-1 self-start rounded-md pr-2 text-[0.9375rem] whitespace-nowrap text-ink-primary hover:underline",
         FOCUS_RING_OFFSET,
       )}
     >

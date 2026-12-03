@@ -319,7 +319,7 @@ export function EventSheet({
             placeholder={t("calendar.placeholders.title")}
             aria-invalid={Boolean(errors.title) || undefined}
             aria-describedby={errors.title ? errId("title") : undefined}
-            className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`h-control w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               errors.title ? "border-danger" : "border-field"
             }`}
           />
@@ -333,7 +333,7 @@ export function EventSheet({
           ) : null}
         </div>
 
-        <div className="flex min-h-11 items-center justify-between">
+        <div className="flex min-h-control items-center justify-between">
           <span
             id={allDayLabelId}
             className="text-[0.9375rem] font-medium text-ink-primary"
@@ -358,7 +358,7 @@ export function EventSheet({
                 }));
               }
             }}
-            className="inline-flex min-h-11 min-w-13 cursor-pointer items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-pill"
+            className="inline-flex min-h-control min-w-13 cursor-pointer items-center justify-end outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-pill"
           >
             <span
               className={`relative inline-block h-8 w-13 rounded-pill border transition-colors ${
@@ -429,7 +429,7 @@ export function EventSheet({
                   aria-describedby={
                     errors.startTime ? errId("startTime") : undefined
                   }
-                  className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`h-control w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     errors.startTime ? "border-danger" : "border-field"
                   }`}
                 />
@@ -493,7 +493,7 @@ export function EventSheet({
                   aria-describedby={
                     errors.endTime ? errId("endTime") : undefined
                   }
-                  className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`h-control w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     errors.endTime ? "border-danger" : "border-field"
                   }`}
                 />
@@ -590,7 +590,7 @@ export function EventSheet({
                   key={colorKey}
                   selected={selected}
                   onSelect={() => setColor(colorKey)}
-                  className="h-11 pr-3 pl-2.5 text-sm before:inset-0"
+                  className="h-control pr-3 pl-2.5 text-sm before:inset-0"
                 >
                   <span
                     aria-hidden="true"
@@ -619,7 +619,7 @@ export function EventSheet({
             placeholder={t("calendar.placeholders.note")}
             aria-invalid={Boolean(errors.note) || undefined}
             aria-describedby={errors.note ? errId("note") : undefined}
-            className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`h-control w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               errors.note ? "border-danger" : "border-field"
             }`}
           />

@@ -9,7 +9,7 @@ type Props = Omit<ComponentProps<"button">, "onSelect"> & {
   onSelect?: () => void;
 };
 
-/** Chip lọc: cao 32px, vùng chạm mở rộng 44px, đang chọn nền accent đặc + chữ on-accent + aria-pressed. */
+/** Chip lọc: cao 32px, vùng chạm mở rộng 36px dưới 640px / 44px từ 640px, đang chọn nền accent đặc + chữ on-accent + aria-pressed. */
 export function Chip({
   selected = false,
   dot,
@@ -28,7 +28,7 @@ export function Chip({
         onSelect?.();
       }}
       className={cn(
-        "Chip relative inline-flex h-8 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-pill px-3 text-sm before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] disabled:cursor-default",
+        "Chip relative inline-flex h-8 shrink-0 snap-start cursor-pointer items-center gap-1.5 rounded-pill px-3 text-sm before:absolute before:inset-x-0 before:-inset-y-0.5 sm:before:-inset-y-1.5 before:content-[''] disabled:cursor-default",
         pillStateClass(selected),
         className,
       )}

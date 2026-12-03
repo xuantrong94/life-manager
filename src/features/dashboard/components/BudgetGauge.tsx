@@ -28,7 +28,7 @@ export function BudgetGauge({ budgetLimitVnd, spentVnd }: Props) {
           <Link
             href="/finance?tab=budgets"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 rounded-pill px-3 text-sm font-semibold text-accent hover:underline",
+              "inline-flex min-h-control items-center gap-1 rounded-pill px-3 text-sm font-semibold text-accent hover:underline",
               FOCUS_RING_OFFSET,
             )}
           >

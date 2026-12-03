@@ -33,8 +33,8 @@ function PlanSkeleton() {
           </h1>
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-11 w-36 rounded-pill" />
-          <Skeleton className="h-11 w-36 rounded-pill" />
+          <Skeleton className="h-control w-36 rounded-pill" />
+          <Skeleton className="h-control w-36 rounded-pill" />
         </div>
       </div>
       <Skeleton className="h-20 w-full rounded-card" />

@@ -77,7 +77,7 @@ export function PlanRecipePicker({
             placeholder={t("meals.plan.picker.searchPlaceholder")}
             autoComplete="off"
             data-autofocus=""
-            className="min-h-11 bg-surface-subtle pl-11"
+            className="min-h-control bg-surface-subtle pl-11"
           />
         </div>
 
@@ -85,7 +85,7 @@ export function PlanRecipePicker({
           <Chip
             selected={dishType === "all"}
             onSelect={() => setDishType("all")}
-            className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+            className="h-control px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
           >
             {t("meals.plan.picker.allTypes")}
           </Chip>
@@ -94,7 +94,7 @@ export function PlanRecipePicker({
               key={type}
               selected={dishType === type}
               onSelect={() => setDishType(type)}
-              className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+              className="h-control px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
             >
               {t(`meals.dishTypes.${type}` as const)}
             </Chip>

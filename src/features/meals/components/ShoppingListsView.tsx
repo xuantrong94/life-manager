@@ -131,7 +131,7 @@ export function ShoppingListsView({
           <Link
             href="/meals"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -147,7 +147,7 @@ export function ShoppingListsView({
           <Button
             asChild
             variant="outline"
-            className="min-h-11 rounded-pill px-4 text-sm"
+            className="min-h-control rounded-pill px-4 text-sm"
           >
             <Link href="/meals/room">
               <Users aria-hidden="true" className="size-4" />
@@ -203,7 +203,7 @@ export function ShoppingListsView({
           <Button
             asChild
             variant="outline"
-            className="min-h-11 rounded-pill px-4 text-sm"
+            className="min-h-control rounded-pill px-4 text-sm"
           >
             <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
           </Button>
@@ -293,7 +293,7 @@ export function ShoppingListsView({
                             )}
                             disabled={!online || pending}
                             className={cn(
-                              "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                              "grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
                               FOCUS_RING_OFFSET,
                             )}
                           >

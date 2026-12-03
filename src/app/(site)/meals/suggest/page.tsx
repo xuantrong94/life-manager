@@ -28,13 +28,13 @@ function SuggestSkeleton() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-5">
           <div className="flex flex-wrap gap-2">
-            <Skeleton className="h-11 w-24 rounded-pill" />
-            <Skeleton className="h-11 w-24 rounded-pill" />
-            <Skeleton className="h-11 w-28 rounded-pill" />
+            <Skeleton className="h-control w-24 rounded-pill" />
+            <Skeleton className="h-control w-24 rounded-pill" />
+            <Skeleton className="h-control w-28 rounded-pill" />
           </div>
           <Skeleton className="h-20 w-full rounded-control" />
           <Skeleton className="h-20 w-full rounded-control" />
-          <Skeleton className="h-12 w-full rounded-pill" />
+          <Skeleton className="h-control-lg w-full rounded-pill" />
         </div>
         <div className="flex flex-col gap-3 lg:col-span-7">
           <Skeleton className="h-36 w-full rounded-card" />

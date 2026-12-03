@@ -101,7 +101,7 @@ export function DatePicker({
             data-date-picker-trigger=""
             {...rest}
             className={cn(
-              "h-12 w-full cursor-pointer justify-start gap-2.5 rounded-lg border border-field bg-surface-subtle px-3.5 text-left text-base font-normal tabular-nums text-ink-primary hover:bg-surface-base aria-invalid:border-danger",
+              "h-control-lg min-h-control-lg w-full cursor-pointer justify-start gap-2.5 rounded-lg border border-field bg-surface-subtle px-3.5 text-left text-base font-normal tabular-nums text-ink-primary hover:bg-surface-base aria-invalid:border-danger",
               !displayText && "text-ink-secondary",
               FOCUS_RING_OFFSET,
             )}
@@ -147,7 +147,7 @@ export function DatePicker({
                   onChange("");
                   setOpen(false);
                 }}
-                className="h-10 min-h-10 cursor-pointer rounded-lg px-3 text-sm font-medium text-accent hover:bg-card-green/50"
+                className="h-control min-h-control cursor-pointer rounded-lg px-3 text-sm font-medium text-accent hover:bg-card-green/50"
               >
                 {t("common.clearDate")}
               </Button>

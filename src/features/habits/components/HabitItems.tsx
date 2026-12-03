@@ -210,7 +210,7 @@ export function HabitItems({ habitId, items, today }: Props) {
                 aria-label={t("habits.items.statusFor")
                   .replace("{title}", item.title)
                   .replace("{status}", statusText)}
-                className="min-h-11 cursor-pointer gap-1.5 px-4 text-[0.9375rem] font-normal [&_svg]:size-4"
+                className="min-h-control cursor-pointer gap-1.5 px-4 text-[0.9375rem] font-normal [&_svg]:size-4"
               >
                 {statusText}
                 <ChevronDown aria-hidden="true" strokeWidth={1.75} />
@@ -239,7 +239,7 @@ export function HabitItems({ habitId, items, today }: Props) {
                 "{title}",
                 item.title,
               )}
-              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+              className="grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
             >
               <EllipsisVertical
                 aria-hidden="true"
@@ -280,7 +280,7 @@ export function HabitItems({ habitId, items, today }: Props) {
       ref={rootRef}
       className="HabitItems flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-[clamp(0.25rem,calc(30px-1rem),0.875rem)]"
     >
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-control-lg flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold text-ink-primary">
           {t("habits.items.title")}
         </h2>

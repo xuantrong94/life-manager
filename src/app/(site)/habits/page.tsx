@@ -21,7 +21,7 @@ function TodaySkeletonRows() {
         {[0, 1, 2].map((i) => (
           <div key={i} className={`${CARD} flex-col gap-2.5`}>
             <div className="flex items-center gap-3">
-              <Skeleton className="size-11 shrink-0 rounded-full" />
+              <Skeleton className="size-control shrink-0 rounded-full" />
               <Skeleton className="h-4 w-1/2 rounded-md" />
               <Skeleton className="ml-auto size-5 shrink-0 rounded-md" />
             </div>
@@ -30,8 +30,8 @@ function TodaySkeletonRows() {
               <Skeleton className="my-0.5 h-[0.9375rem] w-2/5 rounded-md" />
             </div>
             <div className="flex flex-wrap justify-between gap-2">
-              <Skeleton className="h-11 w-24 rounded-pill" />
-              <Skeleton className="h-11 w-24 rounded-pill" />
+              <Skeleton className="h-control w-24 rounded-pill" />
+              <Skeleton className="h-control w-24 rounded-pill" />
             </div>
           </div>
         ))}
@@ -45,7 +45,7 @@ function ListSkeletonRows() {
     <div className="ListSkeletonRows flex flex-col gap-2.5">
       {[0, 1, 2, 3].map((i) => (
         <div key={i} className={`${CARD} flex-wrap items-center gap-3`}>
-          <Skeleton className="size-11 shrink-0 rounded-full" />
+          <Skeleton className="size-control shrink-0 rounded-full" />
           <div className="min-w-[8rem] flex-1">
             <Skeleton className="h-4 w-3/5 rounded-md" />
             <Skeleton className="mt-2 h-3 w-2/5 rounded-md" />
@@ -67,12 +67,12 @@ function HabitsPageSkeleton({ tab }: { tab?: HabitTab }) {
       className="HabitsPageSkeleton mx-auto w-full max-w-[640px]"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <div className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-control-lg flex-wrap items-center justify-between gap-2">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("habits.title")}
         </h1>
         {tab === "list" ? (
-          <Skeleton className="h-12 w-[12.375rem] rounded-pill" />
+          <Skeleton className="h-control-lg w-[12.375rem] rounded-pill" />
         ) : null}
       </div>
       {tab ? (

@@ -31,15 +31,15 @@ import { type SegmentLayout, segmentLayout } from "@/lib/segmented";
 // Phần dùng chung của SegmentedNav và SegmentedField: đo chỗ trống, lớp của từng dạng, nút mở dropdown.
 
 const SEGMENT_TAB =
-  "rounded-full inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 px-3.5 text-[0.9375rem] [&_svg]:size-[18px] [&_svg]:shrink-0";
+  "rounded-full inline-flex min-h-control min-w-control cursor-pointer items-center justify-center gap-1.5 px-3 sm:px-3.5 text-sm sm:text-[0.9375rem] [&_svg]:size-[18px] [&_svg]:shrink-0";
 
 const SEGMENT_CELL =
-  "rounded-[10px] flex min-h-[4.75rem] min-w-0 cursor-pointer flex-col items-center justify-center gap-1.5 px-1.5 py-2 text-center text-sm leading-snug wrap-anywhere [&_svg]:size-[22px] [&_svg]:shrink-0";
+  "rounded-[10px] flex min-h-[3.5rem] sm:min-h-[4.75rem] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 sm:gap-1.5 px-1.5 py-1.5 sm:py-2 text-center text-sm leading-snug wrap-anywhere [&_svg]:size-5 sm:[&_svg]:size-[22px] [&_svg]:shrink-0";
 
 /** 3 mục: 3 cột nếu đủ chỗ, không thì 2; 4 mục: 2 cột. Quá hẹp (chữ to) thì 1 cột. */
 function segmentGridClass(count: number): string {
   return cn(
-    "grid w-full rounded-[14px]",
+    "grid w-full rounded-[12px] sm:rounded-[14px]",
     SEGMENT_TRACK,
     count === 3
       ? "grid-cols-[repeat(auto-fit,minmax(min(100%,max(6.5rem,calc(33.333%_-_0.25rem))),1fr))]"
@@ -135,7 +135,7 @@ function SegmentDropdownButton({
     <button
       type="button"
       className={cn(
-        "flex min-h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-field bg-surface-base px-3.5 text-left text-base text-ink-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-70 [&_svg]:size-5 [&_svg]:shrink-0",
+        "flex min-h-control-lg w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-field bg-surface-base px-3.5 text-left text-sm sm:text-base text-ink-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-70 [&_svg]:size-[18px] sm:[&_svg]:size-5 [&_svg]:shrink-0",
         invalid && "border-danger",
         FOCUS_RING_OFFSET,
         className,
@@ -266,7 +266,7 @@ export function SegmentedNav({
                     "flex w-fit max-w-full",
                     !measured && "flex-wrap",
                     SEGMENT_TRACK,
-                    "rounded-[1.75rem]",
+                    "rounded-[1.375rem] sm:rounded-[1.75rem]",
                   )
             }
           >
@@ -363,7 +363,7 @@ export function SegmentedField<T extends string>({
       tabIndex={id ? -1 : undefined}
       data-layout={layout}
       className={cn(
-        "SegmentedField relative flex w-full min-w-0 flex-col rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
+        "SegmentedField relative flex w-full min-w-0 flex-col rounded-[12px] sm:rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-accent",
         className,
       )}
     >
@@ -421,7 +421,7 @@ export function SegmentedField<T extends string>({
                   "flex w-fit max-w-full",
                   !measured && "flex-wrap",
                   SEGMENT_TRACK,
-                  "rounded-[1.75rem]",
+                  "rounded-[1.375rem] sm:rounded-[1.75rem]",
                 ),
             invalid && "border-danger",
           )}

@@ -29,11 +29,11 @@ function ShoppingListsSkeleton() {
           </h1>
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-11 w-36 rounded-pill" />
-          <Skeleton className="h-12 w-44 rounded-pill" />
+          <Skeleton className="h-control w-36 rounded-pill" />
+          <Skeleton className="h-control-lg w-44 rounded-pill" />
         </div>
       </div>
-      <Skeleton className="h-12 w-64 max-w-full rounded-pill" />
+      <Skeleton className="h-control-lg w-64 max-w-full rounded-pill" />
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         <Skeleton className="h-32 w-full rounded-card" />
         <Skeleton className="h-32 w-full rounded-card" />

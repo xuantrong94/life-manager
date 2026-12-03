@@ -31,7 +31,7 @@ function TabsList({
         "flex w-fit max-w-full flex-wrap",
         SEGMENT_TRACK,
         // Một hàng thì tròn như viên thuốc; xuống dòng (chữ to) thì thành khung bo lớn, không méo.
-        "rounded-[1.75rem]",
+        "rounded-[1.375rem] sm:rounded-[1.75rem]",
         className,
       )}
       {...props}
@@ -47,7 +47,7 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "inline-flex min-h-11 min-w-11 cursor-pointer rounded-full items-center justify-center px-4 text-[0.9375rem] whitespace-nowrap disabled:cursor-default",
+        "inline-flex min-h-control min-w-control cursor-pointer rounded-full items-center justify-center px-3 sm:px-4 text-sm sm:text-[0.9375rem] whitespace-nowrap disabled:cursor-default",
         className,
       )}
       {...props}

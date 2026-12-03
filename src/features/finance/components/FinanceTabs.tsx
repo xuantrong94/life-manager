@@ -73,7 +73,7 @@ export function FinanceTabs({
       aria-label={t("finance.tabs.groupLabel")}
       data-finance-tabs=""
       className={cn(
-        "FinanceTabs inline-flex max-w-full flex-wrap items-center rounded-[1.75rem]",
+        "FinanceTabs inline-flex max-w-full flex-wrap items-center rounded-[1.375rem] sm:rounded-[1.75rem]",
         SEGMENT_TRACK,
         className,
       )}
@@ -87,7 +87,7 @@ export function FinanceTabs({
             aria-current={active ? "page" : undefined}
             data-finance-tab={key}
             className={cn(
-              "inline-flex min-h-11 flex-1 items-center justify-center rounded-pill px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors sm:flex-initial",
+              "inline-flex min-h-control flex-1 items-center justify-center rounded-pill px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors sm:flex-initial",
               segmentStateClass(active),
             )}
           >
@@ -103,7 +103,7 @@ export function FinanceTabs({
             data-finance-tabs-more=""
             aria-label={t("finance.tabs.menuLabel")}
             className={cn(
-              "inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors sm:flex-initial",
+              "inline-flex min-h-control flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem] whitespace-nowrap transition-colors sm:flex-initial",
               segmentStateClass(Boolean(activeMore)),
             )}
           >
@@ -126,7 +126,7 @@ export function FinanceTabs({
                   href={hrefFor(key)}
                   aria-current={active ? "page" : undefined}
                   data-finance-tab={key}
-                  className="flex min-h-11 items-center justify-between gap-2"
+                  className="flex min-h-control items-center justify-between gap-2"
                 >
                   <span className="flex items-center gap-2.5">
                     <Icon

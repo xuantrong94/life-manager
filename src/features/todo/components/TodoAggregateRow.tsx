@@ -41,7 +41,7 @@ export function TodoAggregateRow({ item, onToggle }: Props) {
         aria-label={[item.tag, item.title, item.subtitle]
           .filter(Boolean)
           .join(", ")}
-        className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-control py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="flex min-h-control min-w-0 flex-1 flex-col justify-center rounded-control py-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span

@@ -23,7 +23,7 @@ function LibrarySkeleton() {
           </h1>
           <Skeleton className="mt-1.5 h-4 w-72 max-w-full rounded-md" />
         </div>
-        <Skeleton className="h-12 w-44 rounded-pill" />
+        <Skeleton className="h-control-lg w-44 rounded-pill" />
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[0, 1, 2, 3, 4].map((i) => (

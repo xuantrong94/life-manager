@@ -267,7 +267,7 @@ export function PlanCreateSheet({
           </div>
 
           {mode !== "complex" ? (
-            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
+            <label className="flex min-h-control cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
               <input
                 type="checkbox"
                 checked={weekendComplex}
@@ -294,7 +294,7 @@ export function PlanCreateSheet({
                       key={day}
                       selected={isBusy}
                       onSelect={() => toggleBusyDay(day)}
-                      className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                      className="h-control px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
                     >
                       {chipText}
                     </Chip>

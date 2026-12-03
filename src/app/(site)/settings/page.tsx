@@ -15,7 +15,7 @@ function SettingsSkeleton() {
       <span className="sr-only">{t("common.loading")}</span>
       <div className="flex flex-col gap-2.5 rounded-card border border-hairline p-4">
         <Skeleton className="h-4 w-3/10" />
-        <Skeleton className="h-12 w-full rounded-xl" />
+        <Skeleton className="h-control-lg w-full rounded-xl" />
         <Skeleton className="h-3.5 w-1/2" />
       </div>
       <div className="flex flex-col gap-2.5 rounded-card border border-hairline p-4">

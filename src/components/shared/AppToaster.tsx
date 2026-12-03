@@ -21,7 +21,7 @@ export function AppToaster() {
           content: "flex-1",
           icon: "flex shrink-0 items-center",
           actionButton:
-            "inline-flex min-h-11 cursor-pointer items-center px-3.5 font-bold whitespace-nowrap underline outline-none focus-visible:ring-2 focus-visible:ring-surface-base",
+            "inline-flex min-h-control cursor-pointer items-center px-3.5 font-bold whitespace-nowrap underline outline-none focus-visible:ring-2 focus-visible:ring-surface-base",
         },
       }}
     />

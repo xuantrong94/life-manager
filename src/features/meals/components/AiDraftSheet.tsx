@@ -714,7 +714,7 @@ export function AiDraftSheet({
                 </div>
 
                 {mode !== "complex" ? (
-                  <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
+                  <label className="flex min-h-control cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
                     <input
                       type="checkbox"
                       checked={weekendComplex}
@@ -738,7 +738,7 @@ export function AiDraftSheet({
                             key={day}
                             selected={isBusy}
                             onSelect={() => toggleBusyDay(day)}
-                            className="h-11 px-3 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                            className="h-control px-3 text-[0.9375rem] whitespace-nowrap before:inset-0"
                           >
                             {isBusy
                               ? t("meals.plan.sheet.dayBusyChip").replace(
@@ -775,14 +775,14 @@ export function AiDraftSheet({
                             .map((r) => r.id),
                         )
                       }
-                      className="min-h-11 cursor-pointer text-meta font-semibold text-accent hover:underline"
+                      className="min-h-control cursor-pointer text-meta font-semibold text-accent hover:underline"
                     >
                       {t("meals.plan.ai.selectAll")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedIds([])}
-                      className="min-h-11 cursor-pointer text-meta text-ink-secondary hover:underline"
+                      className="min-h-control cursor-pointer text-meta text-ink-secondary hover:underline"
                     >
                       {t("meals.plan.ai.clearSelection")}
                     </button>
@@ -808,7 +808,7 @@ export function AiDraftSheet({
                       .join(" · ");
                     return (
                       <li key={recipe.id}>
-                        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control px-2.5 py-2 transition-colors hover:bg-surface-base">
+                        <label className="flex min-h-control cursor-pointer items-start gap-2.5 rounded-control px-2.5 py-2 transition-colors hover:bg-surface-base">
                           <input
                             type="checkbox"
                             checked={checked}

@@ -93,12 +93,12 @@ export function ThemeToggle({
         aria-disabled={blocked || undefined}
         onClick={handleToggle}
         className={cn(
-          "ThemeToggle inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-primary hover:bg-card-green/60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
+          "ThemeToggle inline-flex size-control shrink-0 cursor-pointer items-center justify-center rounded-xl text-ink-primary hover:bg-card-green/60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
           FOCUS_RING_OFFSET,
           className,
         )}
       >
-        <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        <Icon aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
       </button>
     );
   }

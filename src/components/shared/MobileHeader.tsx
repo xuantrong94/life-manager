@@ -64,11 +64,11 @@ export function MobileHeader({
           href="/search"
           aria-label={t("nav.search")}
           className={cn(
-            "inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-primary hover:bg-card-green/60",
+            "inline-flex size-control shrink-0 items-center justify-center rounded-xl text-ink-primary hover:bg-card-green/60",
             FOCUS_RING_OFFSET,
           )}
         >
-          <Search aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <Search aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
         </Link>
 
         <ThemeToggle variant="icon" />
@@ -81,13 +81,13 @@ export function MobileHeader({
           aria-expanded={drawerOpen}
           onClick={() => setDrawerOpen(true)}
           className={cn(
-            "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-xl hover:bg-card-green/60",
+            "inline-flex size-control shrink-0 cursor-pointer items-center justify-center rounded-xl hover:bg-card-green/60",
             FOCUS_RING_OFFSET,
           )}
         >
           <span
             aria-hidden="true"
-            className="grid size-9 place-items-center rounded-full bg-card-green text-sm font-semibold text-ink-primary"
+            className="grid size-8 sm:size-9 place-items-center rounded-full bg-card-green text-sm font-semibold text-ink-primary"
           >
             {user ? initialLetter(user.name) : "…"}
           </span>

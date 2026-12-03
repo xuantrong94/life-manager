@@ -163,7 +163,7 @@ export function FinanceFilters({
           href={clearHref}
           data-finance-filter-clear=""
           className={cn(
-            "col-span-2 inline-flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-control border border-field bg-surface-subtle px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-card-green/40 lg:col-span-1",
+            "col-span-2 inline-flex h-control shrink-0 items-center justify-center gap-1.5 rounded-control border border-field bg-surface-subtle px-3.5 text-[0.875rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-card-green/40 lg:col-span-1",
             FOCUS_RING_OFFSET,
           )}
         >

@@ -159,9 +159,9 @@ export function Sheet({
               type="button"
               aria-label={t("common.close")}
               onClick={requestClose}
-              className="-mr-2 flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+              className="-mr-2 flex size-control cursor-pointer items-center justify-center rounded-full text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              <X aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
             </button>
           </div>
           {description ? (

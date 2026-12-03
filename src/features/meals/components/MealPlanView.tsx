@@ -358,7 +358,7 @@ export function MealPlanView({
   );
 
   const arrowClass =
-    "grid size-11 shrink-0 place-items-center rounded-pill border border-hairline bg-surface-subtle text-ink-primary outline-none transition-colors hover:border-accent hover:bg-surface-base focus-visible:ring-2 focus-visible:ring-accent";
+    "grid size-control shrink-0 place-items-center rounded-pill border border-hairline bg-surface-subtle text-ink-primary outline-none transition-colors hover:border-accent hover:bg-surface-base focus-visible:ring-2 focus-visible:ring-accent";
 
   const pickerTitle = picker.open
     ? picker.mode === "add"
@@ -377,7 +377,7 @@ export function MealPlanView({
           <Link
             href="/meals"
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -410,7 +410,7 @@ export function MealPlanView({
           <Button
             asChild
             variant="outline"
-            className="min-h-11 rounded-pill px-4 text-sm"
+            className="min-h-control rounded-pill px-4 text-sm"
           >
             <Link href={shoppingPageHref(scope)}>
               <ShoppingBasket aria-hidden="true" className="size-4" />
@@ -420,7 +420,7 @@ export function MealPlanView({
           <Button
             asChild
             variant="outline"
-            className="min-h-11 rounded-pill px-4 text-sm"
+            className="min-h-control rounded-pill px-4 text-sm"
           >
             <Link href="/meals/room">
               <Users aria-hidden="true" className="size-4" />
@@ -468,7 +468,7 @@ export function MealPlanView({
               {isCurrentWeek ? (
                 <span
                   aria-current="date"
-                  className="inline-flex min-h-11 items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-secondary"
+                  className="inline-flex min-h-control items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-secondary"
                 >
                   {t("meals.plan.thisWeek")}
                 </span>
@@ -479,7 +479,7 @@ export function MealPlanView({
                     today,
                   )}
                   scroll={false}
-                  className="inline-flex min-h-11 items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-primary outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex min-h-control items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-primary outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {t("meals.plan.thisWeek")}
                 </Link>
@@ -553,7 +553,7 @@ export function MealPlanView({
           <Button
             asChild
             variant="outline"
-            className="min-h-11 rounded-pill px-4 text-sm"
+            className="min-h-control rounded-pill px-4 text-sm"
           >
             <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
           </Button>
@@ -670,7 +670,7 @@ export function MealPlanView({
                             slot,
                           })
                         }
-                        className="min-h-11 cursor-pointer rounded-pill px-3.5 text-sm"
+                        className="min-h-control cursor-pointer rounded-pill px-3.5 text-sm"
                       >
                         {t("meals.plan.addDish")}
                       </Button>
@@ -704,7 +704,7 @@ export function MealPlanView({
                                       item,
                                     })
                                   }
-                                  className="min-h-11 cursor-pointer px-3 text-sm"
+                                  className="min-h-control cursor-pointer px-3 text-sm"
                                 >
                                   {t("meals.plan.replaceDish")}
                                 </Button>
@@ -846,7 +846,7 @@ export function MealPlanView({
                     disabled={pending}
                     variant={plan.status === "approved" ? "outline" : "default"}
                     onClick={handleToggleStatus}
-                    className="min-h-11 cursor-pointer px-4 text-sm"
+                    className="min-h-control cursor-pointer px-4 text-sm"
                   >
                     {pending ? (
                       <Loader2
@@ -869,7 +869,7 @@ export function MealPlanView({
                       onClick={() =>
                         setAiSheet((s) => ({ open: true, key: s.key + 1 }))
                       }
-                      className="min-h-11 cursor-pointer px-4 text-sm"
+                      className="min-h-control cursor-pointer px-4 text-sm"
                     >
                       <Sparkles aria-hidden="true" className="size-4" />
                       <span>{t("meals.plan.ai.entry")}</span>
@@ -881,7 +881,7 @@ export function MealPlanView({
                     requiresOnline
                     disabled={pending}
                     onClick={() => setConfirmRegenerate(true)}
-                    className="min-h-11 cursor-pointer px-4 text-sm"
+                    className="min-h-control cursor-pointer px-4 text-sm"
                   >
                     <RotateCcw aria-hidden="true" className="size-4" />
                     <span>{t("meals.plan.actions.regenerate")}</span>
@@ -892,7 +892,7 @@ export function MealPlanView({
                     requiresOnline
                     disabled={pending}
                     onClick={() => openSheet("options")}
-                    className="min-h-11 cursor-pointer px-4 text-sm"
+                    className="min-h-control cursor-pointer px-4 text-sm"
                   >
                     <SlidersHorizontal aria-hidden="true" className="size-4" />
                     <span>{t("meals.plan.actions.options")}</span>
@@ -905,7 +905,7 @@ export function MealPlanView({
                   requiresOnline
                   disabled={pending}
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                  className="min-h-control cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
                 >
                   <Trash2 aria-hidden="true" className="size-4" />
                   <span>{t("meals.plan.actions.deletePlan")}</span>
@@ -1066,7 +1066,7 @@ export function MealPlanView({
                         onClick={() =>
                           moveTarget && handleMove(moveTarget, date, slot)
                         }
-                        className="min-h-11 flex-1 cursor-pointer px-3 text-sm"
+                        className="min-h-control flex-1 cursor-pointer px-3 text-sm"
                       >
                         {t(`meals.plan.slots.${slot}` as const)}
                       </Button>

@@ -242,7 +242,7 @@ export function TodoSheet({
             placeholder={t("todo.placeholders.title")}
             aria-invalid={Boolean(errors.title) || undefined}
             aria-describedby={errors.title ? errId("title") : undefined}
-            className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`h-control-lg w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               errors.title ? "border-danger" : "border-field"
             }`}
           />
@@ -299,7 +299,7 @@ export function TodoSheet({
               onChange={(e) => setDueTime(e.target.value)}
               aria-invalid={Boolean(errors.dueTime) || undefined}
               aria-describedby={errors.dueTime ? errId("dueTime") : undefined}
-              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`h-control-lg w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 errors.dueTime ? "border-danger" : "border-field"
               }`}
             />
@@ -367,7 +367,7 @@ export function TodoSheet({
               aria-describedby={
                 errors.durationMin ? errId("durationMin") : undefined
               }
-              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`h-control-lg w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 errors.durationMin ? "border-danger" : "border-field"
               }`}
             />
@@ -397,7 +397,7 @@ export function TodoSheet({
               placeholder={t("todo.placeholders.tag")}
               aria-invalid={Boolean(errors.tag) || undefined}
               aria-describedby={errors.tag ? errId("tag") : undefined}
-              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`h-control-lg w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 errors.tag ? "border-danger" : "border-field"
               }`}
             />

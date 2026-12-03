@@ -198,7 +198,7 @@ export function RecipeLibrary({
     </Button>
   );
 
-  const chip = "h-11 px-4 text-[0.9375rem] whitespace-nowrap before:inset-0";
+  const chip = "h-control px-4 text-[0.9375rem] whitespace-nowrap before:inset-0";
   // Thẻ đang lọc luôn có chip để bỏ được, kể cả khi không nằm trong 20 thẻ đầu.
   const sameTag = (a: string, b: string) =>
     a.toLocaleLowerCase("vi-VN") === b.toLocaleLowerCase("vi-VN");
@@ -272,7 +272,7 @@ export function RecipeLibrary({
               key={item.href}
               href={item.href}
               className={cn(
-                "flex min-h-11 min-w-0 items-center justify-between gap-3 rounded-card border border-hairline bg-surface-base p-3.5 transition-colors hover:border-accent lg:flex-col lg:items-start lg:justify-between lg:p-4",
+                "flex min-h-control min-w-0 items-center justify-between gap-3 rounded-card border border-hairline bg-surface-base p-3.5 transition-colors hover:border-accent lg:flex-col lg:items-start lg:justify-between lg:p-4",
                 isLast && "col-span-2 sm:col-span-1",
                 FOCUS_RING_OFFSET,
               )}
@@ -345,7 +345,7 @@ export function RecipeLibrary({
                 autoComplete="off"
                 placeholder={t("meals.searchPlaceholder")}
                 onChange={(e) => search(e.target.value)}
-                className="min-h-11 bg-surface-subtle pl-11"
+                className="min-h-control bg-surface-subtle pl-11"
               />
             </form>
 

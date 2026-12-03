@@ -113,7 +113,7 @@ function BillItemMenu({
           size="icon"
           aria-label={t("finance.menu.optionsFor").replace("{name}", bill.name)}
           data-bill-menu={bill.id}
-          className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+          className="size-control shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
         >
           <EllipsisVertical
             aria-hidden="true"
@@ -219,7 +219,7 @@ function BillGroupRows({
                 variant="ghost"
                 onClick={() => onEdit(bill)}
                 aria-label={desc.ariaLabel}
-                className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer justify-between gap-2 rounded-control px-2 py-1.5 text-left font-normal hover:bg-surface-subtle"
+                className="h-auto min-h-control min-w-0 flex-1 cursor-pointer justify-between gap-2 rounded-control px-2 py-1.5 text-left font-normal hover:bg-surface-subtle"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[0.9375rem] font-medium text-ink-primary">
@@ -258,7 +258,7 @@ function BillGroupRows({
                   aria-label={payLabel}
                   data-bill-pay-btn={bill.id}
                   onClick={() => onPay(bill)}
-                  className="min-h-11 cursor-pointer gap-1.5 rounded-pill border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary hover:bg-card-green"
+                  className="min-h-control cursor-pointer gap-1.5 rounded-pill border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary hover:bg-card-green"
                 >
                   <Check
                     aria-hidden="true"
@@ -468,7 +468,7 @@ export function BillList({
             requiresOnline
             data-bill-add-btn=""
             onClick={() => setAddOpen(true)}
-            className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+            className="h-control-lg w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
           >
             <Plus aria-hidden="true" strokeWidth={2} />
             <span>{t("finance.bills.addButton")}</span>

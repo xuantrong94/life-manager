@@ -36,7 +36,7 @@ export function HabitList({ habits }: Props) {
 
   return (
     <div className="HabitList mx-auto w-full max-w-[640px]">
-      <div className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex min-h-control-lg flex-wrap items-center justify-between gap-2">
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("habits.title")}
         </h1>
@@ -67,7 +67,7 @@ export function HabitList({ habits }: Props) {
                 >
                   <span
                     className={cn(
-                      "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
+                      "grid size-control shrink-0 place-items-center rounded-full text-ink-primary",
                       CARD_COLORS[habit.color],
                     )}
                   >

@@ -36,7 +36,7 @@ export function TodoCheckbox({
   return (
     <label
       htmlFor={id}
-      className={`TodoCheckbox -ml-2 grid size-11 shrink-0 place-items-center select-none ${
+      className={`TodoCheckbox -ml-2 grid size-control shrink-0 place-items-center select-none ${
         readOnly ? "cursor-default" : "cursor-pointer"
       }`}
       onClick={(e) => {

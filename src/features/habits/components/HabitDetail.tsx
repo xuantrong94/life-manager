@@ -43,7 +43,7 @@ export function HabitDetail({ detail, habits, from, itemsSlot }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <span
           className={cn(
-            "grid size-11 shrink-0 place-items-center rounded-full text-ink-primary",
+            "grid size-control shrink-0 place-items-center rounded-full text-ink-primary",
             CARD_COLORS[habit.color],
           )}
         >
@@ -64,7 +64,7 @@ export function HabitDetail({ detail, habits, from, itemsSlot }: Props) {
         requiresOnline
         aria-label={t("habits.editAction")}
         onClick={() => setEditOpen(true)}
-        className="min-h-11 cursor-pointer self-start px-4 text-[0.9375rem] font-normal"
+        className="min-h-control cursor-pointer self-start px-4 text-[0.9375rem] font-normal"
       >
         {t("habits.detail.edit")}
       </Button>

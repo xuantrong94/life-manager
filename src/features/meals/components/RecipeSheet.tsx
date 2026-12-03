@@ -1145,7 +1145,7 @@ export function RecipeSheet({
                       aria-selected={active}
                       onClick={() => setSectionTab(key)}
                       className={cn(
-                        "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
+                        "inline-flex min-h-control shrink-0 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm font-medium whitespace-nowrap transition-colors",
                         pillStateClass(active),
                       )}
                     >
@@ -1187,7 +1187,7 @@ export function RecipeSheet({
                           <button
                             type="button"
                             onClick={() => set("thumbnail", null)}
-                            className="inline-flex min-h-11 cursor-pointer items-center rounded-control px-1 text-sm font-semibold text-accent underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                            className="inline-flex min-h-control cursor-pointer items-center rounded-control px-1 text-sm font-semibold text-accent underline underline-offset-3 outline-none focus-visible:ring-2 focus-visible:ring-accent"
                           >
                             {t("meals.sheet.removeThumbnail")}
                           </button>
@@ -1277,7 +1277,7 @@ export function RecipeSheet({
                               "meals.sheet.removeIngredient",
                             ).replace("{n}", String(index + 1))}
                             onClick={() => removeRow(row.key)}
-                            className="mt-7 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-base hover:text-danger focus-visible:ring-2 focus-visible:ring-accent"
+                            className="mt-7 grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-base hover:text-danger focus-visible:ring-2 focus-visible:ring-accent"
                           >
                             <X
                               aria-hidden="true"
@@ -1325,7 +1325,7 @@ export function RecipeSheet({
                         ) : null}
 
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] text-ink-primary">
+                          <label className="flex min-h-control cursor-pointer items-center gap-2 text-[0.9375rem] text-ink-primary">
                             <input
                               type="checkbox"
                               checked={row.toTaste}
@@ -1441,7 +1441,7 @@ export function RecipeSheet({
                                     stepNum,
                                   )}
                                   onClick={() => moveStep(i, -1)}
-                                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:border-hairline disabled:text-ink-disabled"
+                                  className="inline-flex size-control cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:border-hairline disabled:text-ink-disabled"
                                 >
                                   <ChevronUp
                                     aria-hidden="true"
@@ -1456,7 +1456,7 @@ export function RecipeSheet({
                                     "meals.sheet.moveStepDown",
                                   ).replace("{n}", stepNum)}
                                   onClick={() => moveStep(i, 1)}
-                                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:border-hairline disabled:text-ink-disabled"
+                                  className="inline-flex size-control cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-default disabled:border-hairline disabled:text-ink-disabled"
                                 >
                                   <ChevronDown
                                     aria-hidden="true"
@@ -1471,7 +1471,7 @@ export function RecipeSheet({
                                     stepNum,
                                   )}
                                   onClick={() => removeStep(i)}
-                                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:border-danger hover:text-danger focus-visible:ring-2 focus-visible:ring-accent"
+                                  className="inline-flex size-control cursor-pointer items-center justify-center rounded-control border border-field bg-surface-base text-ink-primary outline-none transition-colors hover:border-danger hover:text-danger focus-visible:ring-2 focus-visible:ring-accent"
                                 >
                                   <Trash2
                                     aria-hidden="true"
@@ -1553,7 +1553,7 @@ export function RecipeSheet({
                                           onClick={() =>
                                             removeStepImage(step.key, imgIdx)
                                           }
-                                          className="absolute -top-3.5 -right-3.5 flex size-11 cursor-pointer items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                          className="absolute -top-3.5 -right-3.5 flex size-control cursor-pointer items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                         >
                                           <span className="inline-flex size-6 items-center justify-center rounded-full border border-field bg-surface-base text-ink-primary shadow-sm">
                                             <X
@@ -1695,7 +1695,7 @@ export function RecipeSheet({
                                     form.tags.filter((x) => x !== tag),
                                   )
                                 }
-                                className="inline-flex min-h-11 max-w-full cursor-pointer items-center gap-1 rounded-pill border border-field px-3 text-sm wrap-anywhere text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                className="inline-flex min-h-control max-w-full cursor-pointer items-center gap-1 rounded-pill border border-field px-3 text-sm wrap-anywhere text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent"
                               >
                                 {tag}
                                 <X
@@ -1717,7 +1717,7 @@ export function RecipeSheet({
                               <Chip
                                 key={tag}
                                 onSelect={() => addTag(tag)}
-                                className="h-11 px-4 text-[0.9375rem] before:inset-0"
+                                className="h-control px-4 text-[0.9375rem] before:inset-0"
                               >
                                 {tag}
                               </Chip>
@@ -1762,7 +1762,7 @@ export function RecipeSheet({
                           <button
                             type="button"
                             onClick={() => setLeaving(duplicate.id)}
-                            className="min-h-11 cursor-pointer text-[0.9375rem] font-medium text-accent underline underline-offset-2"
+                            className="min-h-control cursor-pointer text-[0.9375rem] font-medium text-accent underline underline-offset-2"
                           >
                             {t("meals.sheet.openExisting")}
                           </button>

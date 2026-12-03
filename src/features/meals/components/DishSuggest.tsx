@@ -189,7 +189,7 @@ export function DishSuggest({
   );
 
   const cardActionLink = cn(
-    "inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium transition-colors hover:bg-surface-subtle",
+    "inline-flex min-h-control items-center gap-1.5 rounded-control px-2 text-sm font-medium transition-colors hover:bg-surface-subtle",
     FOCUS_RING_OFFSET,
   );
 
@@ -199,7 +199,7 @@ export function DishSuggest({
         <Link
           href="/meals"
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+            "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -249,7 +249,7 @@ export function DishSuggest({
                     selected={goals.includes(goal)}
                     onSelect={() => toggle(goal)}
                     disabled={pending}
-                    className="h-11 px-4 text-[0.9375rem] before:inset-0"
+                    className="h-control px-4 text-[0.9375rem] before:inset-0"
                   >
                     {goals.includes(goal) ? (
                       <span aria-hidden="true">✓</span>

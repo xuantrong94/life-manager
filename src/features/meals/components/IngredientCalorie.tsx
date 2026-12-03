@@ -139,7 +139,7 @@ export function IngredientCalorie({
       <summary
         aria-label={`${status}. ${t("meals.calories.changeLabel").replace("{n}", String(index))}`}
         className={cn(
-          "flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 rounded-control [&::-webkit-details-marker]:hidden",
+          "flex min-h-control cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 rounded-control [&::-webkit-details-marker]:hidden",
           FOCUS_RING_OFFSET,
         )}
       >
@@ -169,7 +169,7 @@ export function IngredientCalorie({
                   e.target.value === "" ? undefined : Number(e.target.value),
                 )
               }
-              className="h-11 w-full min-w-0 rounded-control border border-field bg-surface-subtle px-3 text-sm text-ink-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent"
+              className="h-control w-full min-w-0 rounded-control border border-field bg-surface-subtle px-3 text-sm text-ink-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent"
             >
               <option value="">{t("meals.calories.auto")}</option>
               <option value={0}>{t("meals.calories.exclude")}</option>
@@ -201,7 +201,7 @@ export function IngredientCalorie({
                     .filter(Boolean)
                     .join(" ") || undefined
                 }
-                className="h-11 bg-surface-subtle text-sm"
+                className="h-control bg-surface-subtle text-sm"
               />
               {hint ? (
                 <p id={hintId} className="mt-1 text-ink-secondary">

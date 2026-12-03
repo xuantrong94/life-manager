@@ -313,7 +313,7 @@ export function ShoppingListView({
           disabled={!online || pending}
           onClick={() => handleToggle(item)}
           className={cn(
-            "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full disabled:opacity-50",
+            "grid size-control shrink-0 cursor-pointer place-items-center rounded-full disabled:opacity-50",
             !canTick && "opacity-45",
             FOCUS_RING_OFFSET,
           )}
@@ -394,7 +394,7 @@ export function ShoppingListView({
                   requiresOnline
                   disabled={pending}
                   onClick={() => handleClaim(item)}
-                  className="min-h-11 cursor-pointer rounded-pill border-accent/40 bg-card-green px-3.5 text-xs text-ink-green hover:opacity-90"
+                  className="min-h-control cursor-pointer rounded-pill border-accent/40 bg-card-green px-3.5 text-xs text-ink-green hover:opacity-90"
                 >
                   {t("meals.room.claimAction")}
                 </Button>
@@ -406,7 +406,7 @@ export function ShoppingListView({
                   requiresOnline
                   disabled={pending}
                   onClick={() => handleRelease(item)}
-                  className="min-h-11 cursor-pointer rounded-pill px-3.5 text-xs"
+                  className="min-h-control cursor-pointer rounded-pill px-3.5 text-xs"
                 >
                   {isClaimedByMe
                     ? t("meals.room.releaseAction")
@@ -427,7 +427,7 @@ export function ShoppingListView({
               )}
               disabled={!online || pending}
               className={cn(
-                "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                "grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
                 FOCUS_RING_OFFSET,
               )}
             >
@@ -461,7 +461,7 @@ export function ShoppingListView({
           <Link
             href={shoppingPageHref(isRoomList ? "room" : "private")}
             className={cn(
-              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -487,7 +487,7 @@ export function ShoppingListView({
             requiresOnline
             disabled={pending}
             onClick={() => handleRefresh(false)}
-            className="min-h-11 cursor-pointer px-4 text-sm"
+            className="min-h-control cursor-pointer px-4 text-sm"
           >
             <RefreshCw
               aria-hidden="true"
@@ -506,7 +506,7 @@ export function ShoppingListView({
             type="button"
             variant="outline"
             onClick={handleCopy}
-            className="min-h-11 cursor-pointer px-4 text-sm"
+            className="min-h-control cursor-pointer px-4 text-sm"
           >
             <Copy aria-hidden="true" className="size-4" />
             <span>{t("meals.shopping.copy")}</span>
@@ -590,7 +590,7 @@ export function ShoppingListView({
             >
               <summary
                 className={cn(
-                  "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-control font-semibold text-ink-primary [&::-webkit-details-marker]:hidden",
+                  "flex min-h-control cursor-pointer list-none items-center justify-between gap-2 rounded-control font-semibold text-ink-primary [&::-webkit-details-marker]:hidden",
                   FOCUS_RING_OFFSET,
                 )}
               >

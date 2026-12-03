@@ -90,7 +90,7 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 ## Accessibility Floor
 
 - Tương phản chữ ≥ 4.5:1 (AA) ở cả hai chế độ sáng/tối; trạng thái không chỉ biểu thị bằng màu.
-- Vùng chạm ≥ 44×44px; khoảng cách giữa các vùng chạm ≥ 8px (ngoại lệ: các mục trong tabs và lưới của nhóm chọn một cách nhau 4px, xem DESIGN.md "Nhóm chọn một").
+- Vùng chạm ≥ 36×36px dưới 640px và ≥ 44×44px từ 640px (quy ước `feat-0077`); khoảng cách giữa các vùng chạm ≥ 8px (ngoại lệ: các mục trong tabs và lưới của nhóm chọn một cách nhau 4px, xem DESIGN.md "Nhóm chọn một").
 - Mọi chức năng dùng được bằng bàn phím: lưới lịch di chuyển bằng phím mũi tên, Enter mở ngày; hộp kiểm bằng Space.
 - Nhãn `aria-label` cho nút chỉ có biểu tượng; thanh tiến độ có `role="progressbar"` + giá trị.
 - Tôn trọng `prefers-reduced-motion` (tắt toàn bộ fade, stagger, vạch trượt `layoutId` và vẽ biểu đồ/đồng hồ) và cỡ chữ hệ thống; bố cục không vỡ khi chữ to 200%.

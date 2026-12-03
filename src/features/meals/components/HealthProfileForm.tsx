@@ -400,7 +400,7 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
         <Link
           href="/meals"
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+            "inline-flex min-h-control items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -539,12 +539,12 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
                       return (
                         <div
                           key={item.value}
-                          className="flex min-h-11 items-center gap-2"
+                          className="flex min-h-control items-center gap-2"
                         >
                           <RadioGroupItem
                             id={radioId}
                             value={item.value}
-                            className="size-11 rounded-full"
+                            className="size-control rounded-full"
                           >
                             <span
                               aria-hidden="true"

@@ -52,7 +52,7 @@ export function PasswordField({
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className="pr-12"
+          className="pr-10 sm:pr-12"
         />
         <button
           type="button"
@@ -61,12 +61,12 @@ export function PasswordField({
             visible ? t("common.hidePassword") : t("common.showPassword")
           }
           aria-pressed={visible}
-          className="absolute top-0 right-0 flex h-12 w-12 items-center justify-center rounded-lg text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+          className="absolute top-0 right-0 flex h-control-lg w-control-lg items-center justify-center rounded-lg text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
         >
           {visible ? (
-            <EyeOff aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <EyeOff aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
           ) : (
-            <Eye aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <Eye aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
           )}
         </button>
       </div>

@@ -344,7 +344,7 @@ export function BillPaySheet({
                   value={cat.id}
                   data-bill-pay-category={cat.id}
                   className={cn(
-                    "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal",
+                    "inline-flex h-auto min-h-control w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal",
                     pillStateClass(selected),
                   )}
                 >
@@ -389,7 +389,7 @@ export function BillPaySheet({
                 data-bill-pay-wallet=""
                 aria-invalid={Boolean(errors.accountId) || undefined}
                 aria-describedby={errors.accountId ? walletErrorId : undefined}
-                className="h-12 w-full bg-surface-subtle"
+                className="h-control-lg w-full bg-surface-subtle"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -448,7 +448,7 @@ export function BillPaySheet({
             requiresOnline
             disabled={isPending}
             data-bill-pay-record=""
-            className="h-12 w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
+            className="h-control-lg w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
           >
             {isPending
               ? t("finance.bills.pay.saving")
@@ -461,7 +461,7 @@ export function BillPaySheet({
             disabled={isPending}
             data-bill-pay-skip=""
             onClick={handleSkipExpense}
-            className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+            className="h-control-lg w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
           >
             {t("finance.bills.pay.skipButton")}
           </Button>

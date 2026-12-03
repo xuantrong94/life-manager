@@ -202,7 +202,7 @@ export function ShoppingItemSheet({
                       setGroup(g);
                       setGroupTouched(true);
                     }}
-                    className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                    className="h-control px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
                   >
                     {t(`meals.shopping.groups.${g}` as const)}
                   </Chip>

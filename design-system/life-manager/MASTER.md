@@ -96,14 +96,14 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 | Component | Spec |
 |-----------|------|
 | **Card (area summary)** | `card-*` bg, radius-md, padding 16px; icon + `title`; tagline `meta` in `ink-*`; one `number`; optional progress bar; whole card is the tap target |
-| **Chip / filter pill** | height 32px, tap target expanded to 44px; color dot + label; active = solid `accent` fill and border, `on-accent` text; no ✓, no weight or size change; dot gets a non-layout `on-accent` ring |
+| **Chip / filter pill** | height 32px, tap target expanded to 36px (<640px) / 44px (>=640px); color dot + label; active = solid `accent` fill and border, `on-accent` text; no ✓, no weight or size change; dot gets a non-layout `on-accent` ring |
 | **Progress bar** | height 6px, pill; track `border-hairline`, fill `ink-*`; turns `danger` when over budget |
-| **Primary button** | pill, min-height 44px, `accent` fill, `on-accent` text; one primary action per screen |
-| **Todo checkbox** | 24px box inside a 44px target; right side chips: duration ("30 phút"), time + tag ("13:30 · Routine") |
+| **Primary button** | pill, min-height 36px (<640px) / 44–48px (>=640px), `accent` fill, `on-accent` text; one primary action per screen |
+| **Todo checkbox** | 24px box inside a 36px (<640px) / 44px (>=640px) target; right side chips: duration ("30 phút"), time + tag ("13:30 · Routine") |
 | **Calendar cell** | square in 7-col grid; today = `today` circle; items = colored dots on phone, text labels on desktop; "+N" on overflow |
 | **Tab bar** | height 64px + safe-area; 5 items (Trang chủ, Lịch, To-do, Thu chi, Thêm) + floating round "+"; selected = text and icon in `accent` plus a short non-layout `accent` indicator bar on the top edge, same font weight |
 | **Bottom sheet** | forms slide from bottom, drag handle, primary button sticky at bottom; money field uses numeric keypad; input font ≥ 16px |
-| **Inputs** | radius-sm, 1px `border-hairline`, height ≥ 44px, visible focus ring in `accent` |
+| **Inputs** | radius-sm, 1px `border-hairline`, height 36px (<640px) / 48px (>=640px), visible focus ring in `accent` |
 | **Empty state** | small icon + one friendly sentence + primary action |
 | **Loading** | skeleton built from the loaded layout (EXPERIENCE.md, "Skeleton") |
 
@@ -135,7 +135,7 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 ## Pre-Delivery Checklist
 
 - [ ] Designed at 375px first; then 640 / 1024 / 1440 verified
-- [ ] Touch targets ≥ 44×44px, gaps ≥ 8px; no hover dependence
+- [ ] Touch targets ≥ 36×36px (<640px) / ≥ 44×44px (>=640px), gaps ≥ 8px; no hover dependence
 - [ ] Contrast ≥ 4.5:1 in light **and** dark
 - [ ] Visible keyboard focus; labels on all controls
 - [ ] `prefers-reduced-motion` respected (MotionProvider `reducedMotion="user"`, CSS `no-preference`, Recharts disabled); motion ≤ 250ms (4-card stagger < 300ms); text scales to 200% without breakage

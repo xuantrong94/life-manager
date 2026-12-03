@@ -5,7 +5,7 @@ epic: "7"
 story: "7.15"
 title: "Cỡ control gọn 36px trên điện thoại"
 description: "Dưới 640px hạ nút, tab, ô nhập, nút tròn, hàng menu xuống 36px, tab bar 56px và co bo góc khung; từ 640px giữ nguyên."
-status: ready
+status: done
 interview_done: true
 confirmed_by_user: true
 registry_checked: true
@@ -17,8 +17,8 @@ related: []
 fr: []
 phu: [AR9, AR10, UX-DR2, UX-DR12]
 created: 2026-12-03 21:51
-closed:
-closed_by:
+closed: 2026-12-03 22:08
+closed_by: agent
 speckit_dir: specs/075-ui-compact-controls
 ---
 
@@ -110,20 +110,20 @@ Duyệt 59c33927 — nguyên văn người dùng: «duyệt 59c33927» (2026-12-
 - Phạm vi loại trừ: không đổi hành vi, dữ liệu, màu, chuỗi giao diện, ảnh; không chuyển thêm component viết tay sang shadcn.
 
 ## 9. Checklist
-- [ ] Commit xong phần thay đổi đang dang dở trước khi bắt đầu
-- [ ] Thêm token cỡ control và tab bar trong globals.css; khai token cho cn, có test đơn vị
-- [ ] Component nền trong components/ui: chiều cao, chữ, icon theo token
-- [ ] Segmented, tabs: mục 36px và khung co bán kính dưới 640px
-- [ ] Khung điều hướng: tab bar 56px, nút "+" 48px, chỗ chừa đáy và toast khớp
-- [ ] Chip, checkbox: giữ phần nhìn, vùng chạm 36px dưới 640px
-- [ ] Rà class viết tay trong features và app; giữ các ngoại lệ đã chốt
-- [ ] Skeleton, khối lỗi, trạng thái rỗng khớp cỡ mới
-- [ ] Sửa UX-DR12, DESIGN.md, EXPERIENCE.md, MASTER.md theo quy ước mới
-- [ ] Test Playwright đo chiều cao ở 390px và 768px
-- [ ] Kiểm chữ 200% và không tràn ngang ở 390px
-- [ ] Ảnh thật 390/768/1280 sáng và tối vào design/<id>/screens/
-- [ ] tsc, lint, Vitest, build xanh
-- [ ] Cập nhật registry (cmp:Chip, cmp:TabBar, fn:cn) và registry.py check xanh
+- [x] Commit xong phần thay đổi đang dang dở trước khi bắt đầu
+- [x] Thêm token cỡ control và tab bar trong globals.css; khai token cho cn, có test đơn vị
+- [x] Component nền trong components/ui: chiều cao, chữ, icon theo token
+- [x] Segmented, tabs: mục 36px và khung co bán kính dưới 640px
+- [x] Khung điều hướng: tab bar 56px, nút "+" 48px, chỗ chừa đáy và toast khớp
+- [x] Chip, checkbox: giữ phần nhìn, vùng chạm 36px dưới 640px
+- [x] Rà class viết tay trong features và app; giữ các ngoại lệ đã chốt
+- [x] Skeleton, khối lỗi, trạng thái rỗng khớp cỡ mới
+- [x] Sửa UX-DR12, DESIGN.md, EXPERIENCE.md, MASTER.md theo quy ước mới
+- [x] Test Playwright đo chiều cao ở 390px và 768px
+- [x] Kiểm chữ 200% và không tràn ngang ở 390px
+- [x] Ảnh thật 390/768/1280 sáng và tối vào design/<id>/screens/
+- [x] tsc, lint, Vitest, build xanh
+- [x] Cập nhật registry (cmp:Chip, cmp:TabBar, fn:cn) và registry.py check xanh
 
 ## 10. Thay đổi registry
 > Khai báo mục registry sẽ thêm/sửa/gỡ (`+ fn:… / ~ … / - …`) hoặc `none: <lý do>`. Chỉ ghi bằng `scripts/work/registry.py` khi task đang in-progress.
@@ -134,9 +134,13 @@ Duyệt 59c33927 — nguyên văn người dùng: «duyệt 59c33927» (2026-12-
 
 ## 11. Nhật ký task
 - 2026-12-03 21:51 · created · Tạo task sau khi Spec Kit phỏng vấn, đối chiếu registry và người dùng xác nhận.
+- 2026-12-03 21:55 · started · ready → in-progress
+- 2026-12-03 22:07 · review · in-progress → review
+- 2026-12-03 22:08 · done · Giao diện điện thoại: hạ cỡ nút, ô nhập, tab, nút tròn, hàng menu xuống 36px, tab bar 56px, nút '+' 48px và co bán kính khung dưới 640px; từ 640px giữ nguyên
 
 ## 12. Kết quả và Report
-_Chưa hoàn thành. Điền khi đóng task: đã làm gì, kiểm thử, lệch so với kế hoạch, việc còn lại._
+Triển khai cỡ control gọn 36px dưới 640px và giữ nguyên 44/48px từ 640px (feat-0077): thêm token spacing control/control-lg/tab-bar và biến CSS responsive trong globals.css; mở rộng fn:cn bằng extendTailwindMerge (kèm tests/unit/cn.test.ts); cập nhật 8 component nền trong components/ui/, 14 component dùng chung & khung điều hướng (TabBar 56px, FAB 48px, Chip 32px nhìn/36px chạm, Segmented/Tabs co bán kính khung, AppShell & AppToaster dùng biến chiều cao), 71 file trong features/ & app/ (giữ nguyên ô lịch, biểu đồ nhiệt, hàng 2 dòng, ô số tiền lớn); cập nhật quy ước UX-DR12, DESIGN.md, EXPERIENCE.md, MASTER.md. Kiểm thử: tsc (0 lỗi), eslint (0 lỗi), vitest (37/37 file pass), next build --webpack (25/25 route), Playwright compact-controls.spec.ts (3/3 pass đo chính xác 36px/56px/48px ở 390px và 48px ở 768px); ảnh chụp thực tế 390/768/1280 sáng/tối không tràn ngang lưu tại design/feat-0077/screens/. Không lệch kế hoạch.
 
 ### Kết quả code-review
-_Chưa review._
+Xanh (0 phát hiện mở). Đủ tiêu chí chấp nhận, không đổi hành vi/màu/dữ liệu/chữ, đo Playwright khớp chính xác 36px (<640px) và 44/48px (>=640px), ảnh chụp design/feat-0077/screens/ sạch.
+

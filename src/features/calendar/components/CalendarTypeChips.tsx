@@ -58,7 +58,7 @@ export function CalendarTypeChips({ view, date, today, types }: Props) {
               key={item.key}
               selected={selected}
               onSelect={() => handleToggle(item.key)}
-              className="h-11 px-4 text-[0.9375rem] before:inset-0"
+              className="h-control px-4 text-[0.9375rem] before:inset-0"
             >
               <span>{t(item.labelKey)}</span>
             </Chip>

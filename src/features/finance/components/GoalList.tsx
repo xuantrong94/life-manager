@@ -100,7 +100,7 @@ function GoalItemMenu({
           size="icon"
           aria-label={t("finance.menu.optionsFor").replace("{name}", goal.name)}
           data-goal-menu={goal.id}
-          className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+          className="size-control shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
         >
           <EllipsisVertical
             aria-hidden="true"
@@ -178,7 +178,7 @@ function GoalGroupRows({
                   type="button"
                   variant="ghost"
                   onClick={() => onEdit(goal)}
-                  className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer justify-start rounded-control px-1 py-1 text-left text-base font-semibold text-ink-primary hover:bg-surface-subtle"
+                  className="h-auto min-h-control min-w-0 flex-1 cursor-pointer justify-start rounded-control px-1 py-1 text-left text-base font-semibold text-ink-primary hover:bg-surface-subtle"
                 >
                   <span className="block truncate">{goal.name}</span>
                 </Button>
@@ -232,7 +232,7 @@ function GoalGroupRows({
                   aria-label={contributeLabel}
                   data-goal-contribute-btn={goal.id}
                   onClick={() => onContribute(goal)}
-                  className="min-h-11 cursor-pointer gap-1.5 rounded-pill border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary hover:bg-card-green"
+                  className="min-h-control cursor-pointer gap-1.5 rounded-pill border-accent bg-surface-base px-4 text-[0.9375rem] font-semibold text-ink-primary hover:bg-card-green"
                 >
                   <Plus
                     aria-hidden="true"
@@ -346,7 +346,7 @@ export function GoalList({ goals, today }: Props) {
             requiresOnline
             data-goal-add-btn=""
             onClick={() => setAddOpen(true)}
-            className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+            className="h-control-lg w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
           >
             <Plus aria-hidden="true" strokeWidth={2} />
             <span>{t("finance.savings.addButton")}</span>

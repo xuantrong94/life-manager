@@ -30,7 +30,7 @@ function HeatmapSkeleton() {
         <Skeleton className="my-1 h-3 rounded-md" />
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: 84 }, (_, i) => (
-            <Skeleton key={i} className="h-11 rounded-control" />
+            <Skeleton key={i} className="h-control rounded-control" />
           ))}
         </div>
       </div>
@@ -51,9 +51,9 @@ function HabitItemsSkeleton() {
       className={`HabitItemsSkeleton ${SURFACE} flex flex-col gap-2.5`}
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <div className="flex min-h-12 items-center justify-between gap-2">
+      <div className="flex min-h-control-lg items-center justify-between gap-2">
         <Skeleton className="h-4 w-1/4 rounded-md" />
-        <Skeleton className="h-12 w-40 rounded-pill" />
+        <Skeleton className="h-control-lg w-40 rounded-pill" />
       </div>
       {[0, 1, 2].map((i) => (
         <div
@@ -62,7 +62,7 @@ function HabitItemsSkeleton() {
         >
           <Skeleton className="my-1 h-4 w-3/5 rounded-md" />
           <Skeleton className="my-0.5 h-3 w-1/4 rounded-md" />
-          <Skeleton className="h-11 w-28 rounded-pill" />
+          <Skeleton className="h-control w-28 rounded-pill" />
         </div>
       ))}
     </div>
@@ -94,12 +94,12 @@ function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
       {from ? (
         <HabitBackLink tab={from} />
       ) : (
-        <div className="flex h-11 items-center">
+        <div className="flex h-control items-center">
           <Skeleton className="h-4 w-24 rounded-md" />
         </div>
       )}
       <div className="flex items-center gap-3">
-        <Skeleton className="size-11 shrink-0 rounded-full" />
+        <Skeleton className="size-control shrink-0 rounded-full" />
         <div className="flex-1">
           <div className="flex h-[2.275rem] items-center">
             <Skeleton className="h-6 w-3/5 rounded-md" />
@@ -109,7 +109,7 @@ function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
           </div>
         </div>
       </div>
-      <Skeleton className="h-11 w-[4.5rem] rounded-pill" />
+      <Skeleton className="h-control w-[4.5rem] rounded-pill" />
       <div className={`${SURFACE} flex flex-col gap-2.5`}>
         <div className="flex h-7 items-center">
           <Skeleton className="h-4 w-1/4 rounded-md" />

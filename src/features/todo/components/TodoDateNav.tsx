@@ -30,12 +30,12 @@ export function TodoDateNav({ date, today, disabled = false }: Props) {
   const nextDate = addDays(date, 1);
 
   const arrowBase =
-    "inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-ink-primary outline-none md:rounded-none md:border-0 md:px-4";
+    "inline-flex h-control min-w-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-ink-primary outline-none md:rounded-none md:border-0 md:px-4";
   const arrowInteractive = `${arrowBase} hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset`;
   const arrowDisabled = `${arrowBase} cursor-not-allowed text-ink-disabled`;
 
   const todayBase =
-    "inline-flex h-11 min-w-11 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-sm whitespace-nowrap md:rounded-none md:border-0 md:border-l md:border-hairline md:px-4";
+    "inline-flex h-control min-w-11 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-sm whitespace-nowrap md:rounded-none md:border-0 md:border-l md:border-hairline md:px-4";
 
   return (
     <div

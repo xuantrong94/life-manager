@@ -151,7 +151,7 @@ export function MonthBudgetCard({
                   <Link
                     href={targetHref}
                     className={cn(
-                      "flex min-h-11 flex-col justify-center gap-1.5 rounded-control px-2 py-1.5 transition-colors hover:bg-surface-subtle",
+                      "flex min-h-control flex-col justify-center gap-1.5 rounded-control px-2 py-1.5 transition-colors hover:bg-surface-subtle",
                       FOCUS_RING_OFFSET,
                     )}
                   >
@@ -208,7 +208,7 @@ export function MonthBudgetCard({
           href={budgetsHref}
           data-month-budget-link=""
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 rounded-control px-1 text-[0.9375rem] font-medium text-accent hover:underline",
+            "inline-flex min-h-control items-center gap-1 rounded-control px-1 text-[0.9375rem] font-medium text-accent hover:underline",
             FOCUS_RING_OFFSET,
           )}
         >

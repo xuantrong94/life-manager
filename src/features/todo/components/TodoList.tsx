@@ -260,7 +260,7 @@ export function TodoList({
               type="button"
               requiresOnline
               onClick={() => setAddOpen(true)}
-              className="h-11 cursor-pointer rounded-pill bg-accent px-5 text-sm font-semibold text-on-accent"
+              className="h-control cursor-pointer rounded-pill bg-accent px-5 text-sm font-semibold text-on-accent"
             >
               <Plus aria-hidden="true" className="size-5" strokeWidth={2} />
               <span>{t("todo.addButton")}</span>
@@ -269,7 +269,7 @@ export function TodoList({
               <Button
                 asChild
                 variant="outline"
-                className="h-11 rounded-pill px-5 text-sm font-semibold"
+                className="h-control rounded-pill px-5 text-sm font-semibold"
               >
                 <Link href="/todo">{t("todo.viewTodayButton")}</Link>
               </Button>

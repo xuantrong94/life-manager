@@ -41,7 +41,7 @@ export function CalendarMonthBlock({ today, dotsByDate }: Props) {
         <Link
           href="/calendar"
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent hover:underline",
+            "inline-flex min-h-control items-center gap-1 text-sm font-semibold text-accent hover:underline",
             FOCUS_RING_OFFSET,
           )}
         >

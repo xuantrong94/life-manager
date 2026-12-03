@@ -174,11 +174,11 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
 
   return (
     <article className="RecipeDetail flex w-full flex-col gap-5">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-control flex-wrap items-center justify-between gap-2">
         <Link
           href="/meals"
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 rounded-control pr-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-surface-subtle",
+            "inline-flex min-h-control items-center gap-1 rounded-control pr-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-surface-subtle",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -198,7 +198,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                 variant="outline"
                 disabled={pending}
                 onClick={() => openSheet(false)}
-                className="min-h-11 cursor-pointer px-4 text-sm"
+                className="min-h-control cursor-pointer px-4 text-sm"
               >
                 <Pencil aria-hidden="true" className="size-4" />
                 <span>{t("meals.detail.edit")}</span>
@@ -208,7 +208,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                 variant="outline"
                 disabled={pending}
                 onClick={() => openSheet(true)}
-                className="min-h-11 cursor-pointer px-4 text-sm"
+                className="min-h-control cursor-pointer px-4 text-sm"
               >
                 <Copy aria-hidden="true" className="size-4" />
                 <span>{t("meals.detail.copy")}</span>
@@ -219,7 +219,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                 requiresOnline
                 disabled={pending}
                 onClick={remove}
-                className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                className="min-h-control cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
               >
                 {pending ? (
                   <Loader2
@@ -241,7 +241,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                     type="button"
                     disabled={pending}
                     aria-label={t("meals.detail.options")}
-                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+                    className="grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <EllipsisVertical
                       aria-hidden="true"
@@ -448,7 +448,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-control font-medium text-accent underline underline-offset-2",
+                    "inline-flex min-h-control max-w-full items-center gap-1.5 rounded-control font-medium text-accent underline underline-offset-2",
                     FOCUS_RING_OFFSET,
                   )}
                 >

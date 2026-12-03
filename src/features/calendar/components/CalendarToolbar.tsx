@@ -72,9 +72,9 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
       : t("calendar.toolbar.nextWeek");
 
   const arrowClass =
-    "grid size-11 shrink-0 place-items-center rounded-pill border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
+    "grid size-control shrink-0 place-items-center rounded-pill border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
   const disabledArrowClass =
-    "grid size-11 shrink-0 cursor-not-allowed place-items-center rounded-pill border border-field bg-surface-base text-ink-disabled opacity-60";
+    "grid size-control shrink-0 cursor-not-allowed place-items-center rounded-pill border border-field bg-surface-base text-ink-disabled opacity-60";
 
   return (
     <div
@@ -112,7 +112,7 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
       {isToday ? (
         <span
           aria-current="date"
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-secondary"
+          className="inline-flex min-h-control items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-secondary"
         >
           {t("calendar.toolbar.today")}
         </span>
@@ -120,7 +120,7 @@ export function CalendarToolbar({ view, date, today, types }: Props) {
         <Link
           href={buildCalendarHref({ view, date: today, today, types })}
           scroll={false}
-          className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-control items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
         >
           {t("calendar.toolbar.today")}
         </Link>

@@ -30,7 +30,7 @@ type Props = {
 };
 
 const ROW_CLASS = cn(
-  "flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-[0.9375rem] text-ink-primary hover:bg-card-green/60",
+  "flex min-h-control-lg w-full items-center gap-3 rounded-control px-3 text-sm sm:text-[0.9375rem] text-ink-primary hover:bg-card-green/60",
   FOCUS_RING_OFFSET,
 );
 

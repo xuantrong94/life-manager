@@ -413,4 +413,4 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
-| [feat-0077](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.15-co-control-gon-tren-dien-thoai/feat-0077-co-control-gon-36px-tren-dien-thoai.md) | feat | ready | 0/14 | AR9, AR10, UX-DR2, UX-DR12 | Cỡ control gọn 36px trên điện thoại |
+| [feat-0077](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.15-co-control-gon-tren-dien-thoai/feat-0077-co-control-gon-36px-tren-dien-thoai.md) | feat | done | 14/14 | AR9, AR10, UX-DR2, UX-DR12 | Cỡ control gọn 36px trên điện thoại |

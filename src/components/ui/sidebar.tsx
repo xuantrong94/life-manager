@@ -268,7 +268,7 @@ function SidebarTrigger({
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       className={cn(
-        "inline-flex size-11 cursor-pointer items-center justify-center rounded-xl text-ink-secondary outline-none hover:bg-card-green/60 hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-subtle",
+        "inline-flex size-control cursor-pointer items-center justify-center rounded-xl text-ink-secondary outline-none hover:bg-card-green/60 hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface-subtle",
         className
       )}
       onClick={(event) => {

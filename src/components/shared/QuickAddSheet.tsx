@@ -121,11 +121,11 @@ export function QuickAddSheet({
                     }
                     notifyInfo(t("common.comingSoonToast"));
                   })}
-                  className="flex min-h-14 w-full cursor-pointer items-center gap-3.5 px-4 text-left text-base outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
+                  className="flex min-h-control sm:min-h-14 w-full cursor-pointer items-center gap-3 sm:gap-3.5 px-4 text-left text-sm sm:text-base outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-70"
                 >
                   <Icon
                     aria-hidden="true"
-                    className="size-[22px] text-ink-secondary"
+                    className="size-[18px] sm:size-[22px] text-ink-secondary"
                     strokeWidth={1.75}
                   />
                   <span className="flex-1">{t(item.label)}</span>

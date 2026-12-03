@@ -75,7 +75,7 @@ export function TransactionRowMenu({ transaction, onEdit }: Props) {
               "{name}",
               transaction.categoryName,
             )}
-            className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
+            className="size-control shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
           >
             <EllipsisVertical
               aria-hidden="true"

@@ -22,8 +22,8 @@ function RoomSkeleton() {
           <Skeleton className="h-4 w-72 max-w-full rounded-md" />
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-11 w-40 rounded-pill" />
-          <Skeleton className="h-11 w-40 rounded-pill" />
+          <Skeleton className="h-control w-40 rounded-pill" />
+          <Skeleton className="h-control w-40 rounded-pill" />
         </div>
       </div>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">

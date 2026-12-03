@@ -170,7 +170,7 @@ export function UserGuide({ className }: { className?: string }) {
                     <Link
                       href={nav.href}
                       className={cn(
-                        "mt-1 inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-semibold text-accent hover:underline",
+                        "mt-1 inline-flex min-h-control items-center gap-1 rounded-md text-sm font-semibold text-accent hover:underline",
                         FOCUS_RING_OFFSET,
                       )}
                     >

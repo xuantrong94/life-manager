@@ -123,7 +123,7 @@ export function EventList({
               >
                 <span
                   aria-hidden="true"
-                  className={`mr-1 h-11 w-3.5 shrink-0 rounded-[7px] border border-field ${COLOR_SWATCH_CLASSES[item.color]}`}
+                  className={`mr-1 h-control w-3.5 shrink-0 rounded-[7px] border border-field ${COLOR_SWATCH_CLASSES[item.color]}`}
                 />
                 <button
                   type="button"

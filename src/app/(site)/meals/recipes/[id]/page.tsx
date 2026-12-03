@@ -17,12 +17,12 @@ function DetailSkeleton() {
       className="DetailSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <div className="flex min-h-11 items-center justify-between gap-2">
+      <div className="flex min-h-control items-center justify-between gap-2">
         <Skeleton className="h-5 w-32 rounded-md" />
         <div className="hidden gap-2 sm:flex">
-          <Skeleton className="h-11 w-20 rounded-pill" />
-          <Skeleton className="h-11 w-28 rounded-pill" />
-          <Skeleton className="h-11 w-20 rounded-pill" />
+          <Skeleton className="h-control w-20 rounded-pill" />
+          <Skeleton className="h-control w-28 rounded-pill" />
+          <Skeleton className="h-control w-20 rounded-pill" />
         </div>
       </div>
       <div className="flex flex-col gap-2">

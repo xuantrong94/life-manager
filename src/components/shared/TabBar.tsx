@@ -13,7 +13,7 @@ import { SlidingIndicator } from "./SlidingIndicator";
 const ACTIVE_TAB =
   "text-accent forced-colors:forced-color-adjust-none forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]";
 
-/** Tab bar dưới (điện thoại, dưới 768px): 4 mục + Thêm, cao 64px + safe-area iPhone. */
+/** Tab bar dưới (điện thoại, dưới 768px): 4 mục + Thêm, cao 56px dưới 640px / 64px từ 640px + safe-area iPhone. */
 export function TabBar() {
   return (
     <Suspense fallback={<TabBarView pathname={null} />}>
@@ -34,7 +34,7 @@ function TabBarView({ pathname }: { pathname: string | null }) {
       aria-label={t("nav.mainLabel")}
       className="TabBarView TabBar fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-surface-base pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="flex h-16 px-1">
+      <ul className="flex h-tab-bar px-1">
         {items.map((item) => {
           const active = pathname !== null && isActive(pathname, item);
           const Icon = item.icon;
@@ -44,7 +44,7 @@ function TabBarView({ pathname }: { pathname: string | null }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative mx-1 my-1 flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1 text-center text-[0.8125rem] leading-tight break-words",
+                  "relative mx-1 my-1 flex min-h-12 sm:min-h-14 min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1 text-center text-[0.75rem] sm:text-[0.8125rem] leading-tight break-words",
                   FOCUS_RING_OFFSET,
                   active ? ACTIVE_TAB : "text-ink-secondary",
                 )}

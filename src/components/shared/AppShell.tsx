@@ -134,7 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 px-4 pt-5 pb-[calc(9.5rem+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-28 lg:px-8 lg:pb-10"
+          className="flex-1 px-4 pt-5 pb-[calc(var(--tab-bar-height)+var(--fab-size)+2rem+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-28 lg:px-8 lg:pb-10"
         >
           {children}
         </main>

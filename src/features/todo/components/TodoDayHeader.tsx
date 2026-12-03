@@ -29,7 +29,7 @@ export function TodoDayHeader({ date, today, filter = null, children }: Props) {
       className="TodoDayHeader flex flex-col gap-2 md:flex-row md:items-start md:justify-between"
     >
       <div className="min-w-0 flex-1">
-        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 md:block md:min-h-0">
+        <div className="flex min-h-control flex-wrap items-center justify-between gap-2 md:block md:min-h-0">
           <span className="text-xs font-bold tracking-[0.08em] uppercase text-ink-secondary md:text-ink-green">
             {t("todo.eyebrow")}
           </span>

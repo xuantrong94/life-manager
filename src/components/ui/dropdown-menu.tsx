@@ -53,7 +53,7 @@ export function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 text-[0.9375rem] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-70",
+        "relative flex min-h-control cursor-pointer items-center gap-2.5 rounded-control px-3 text-sm sm:text-[0.9375rem] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-70",
         variant === "danger"
           ? "text-danger focus:bg-card-pink data-[highlighted]:bg-card-pink"
           : "text-ink-primary focus:bg-card-green data-[highlighted]:bg-card-green",
@@ -85,7 +85,7 @@ export function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       className={cn(
-        "relative flex min-h-11 cursor-pointer items-center justify-between gap-2.5 rounded-control px-3 text-[0.9375rem] text-ink-primary outline-none select-none focus:bg-card-green data-[highlighted]:bg-card-green data-[state=checked]:font-semibold",
+        "relative flex min-h-control cursor-pointer items-center justify-between gap-2.5 rounded-control px-3 text-sm sm:text-[0.9375rem] text-ink-primary outline-none select-none focus:bg-card-green data-[highlighted]:bg-card-green data-[state=checked]:font-semibold",
         className,
       )}
       {...props}
