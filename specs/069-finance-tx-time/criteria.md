@@ -1,0 +1,4 @@
+- Hai giao dịch cùng ngày thêm theo thứ tự bất kỳ đều hiện theo giờ, mới nhất ở trên.
+- Khoản không giờ nằm cuối ngày và không hiện giờ.
+- Giao dịch cũ không đổi dữ liệu; sửa và hoàn tác giữ đúng giờ.
+- Loại trừ: giờ cho hóa đơn hoặc mục tiêu, lọc theo giờ, sửa thứ tự bằng tay.

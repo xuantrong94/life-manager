@@ -106,9 +106,13 @@ export function TransactionList({
                         const bgClass =
                           CATEGORY_COLOR_BG_CLASSES[item.categoryColor] ??
                           "bg-card-green";
-                        const subline = item.note
-                          ? `${item.note} · ${item.accountName}`
-                          : item.accountName;
+                        const subline = [
+                          item.time,
+                          item.note,
+                          item.accountName,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ");
                         const amountLabel = signedAmount(
                           item.kind,
                           item.amountVnd,

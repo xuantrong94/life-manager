@@ -372,6 +372,7 @@ describe("Story 3.2 (FR-18): formatAmountInput, signedAmount, groupTransactionsB
         categoryId: catId,
         accountId: accId,
         date: "2026-11-24",
+        time: null,
         note: "Bún bò",
       },
     });
@@ -448,6 +449,7 @@ describe("Story 3.2 (FR-18): formatAmountInput, signedAmount, groupTransactionsB
         categoryId: catId,
         accountId: accId,
         date: "2026-11-23",
+        time: null,
         note: null,
       },
     });
@@ -1504,5 +1506,56 @@ describe("Hóa đơn trên Lịch và To-do (Story 3.8)", () => {
     expect(noBudget.limitVnd).toBeNull();
     expect(noBudget.overLimit).toBe(false);
     expect(noBudget.points).toHaveLength(31);
+  });
+
+  it("groupTransactionsByDate xếp trong cùng ngày theo giờ giảm dần (không có giờ xếp cuối), rồi createdAt giảm dần", () => {
+    const groups = groupTransactionsByDate([
+      {
+        id: "no-time-new",
+        date: "2026-12-03",
+        time: null,
+        createdAt: new Date("2026-12-03T12:00:00Z"),
+      },
+      {
+        id: "morning",
+        date: "2026-12-03",
+        time: "08:00",
+        createdAt: new Date("2026-12-03T11:00:00Z"),
+      },
+      {
+        id: "evening",
+        date: "2026-12-03",
+        time: "19:05",
+        createdAt: new Date("2026-12-03T01:00:00Z"),
+      },
+      {
+        id: "noon-older",
+        date: "2026-12-03",
+        time: "14:30",
+        createdAt: new Date("2026-12-03T05:00:00Z"),
+      },
+      {
+        id: "noon-newer",
+        date: "2026-12-03",
+        time: "14:30",
+        createdAt: new Date("2026-12-03T06:00:00Z"),
+      },
+      {
+        id: "no-time-old",
+        date: "2026-12-03",
+        time: null,
+        createdAt: new Date("2026-12-03T02:00:00Z"),
+      },
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].items.map((x) => x.id)).toEqual([
+      "evening",
+      "noon-newer",
+      "noon-older",
+      "morning",
+      "no-time-new",
+      "no-time-old",
+    ]);
   });
 });

@@ -1,0 +1,10 @@
+- [ ] Thêm shadcn popover, calendar
+- [ ] DatePicker dùng chung; đổi chuỗi ngày qua lại kèm Vitest
+- [ ] Thay 4 ô Thu chi
+- [ ] Thay ô ở Lịch, To-do, RepeatField
+- [ ] Thay ô ở Thói quen và Đi chợ
+- [ ] Kiểm tay từng ô: giới hạn, xoá ngày, lỗi, bỏ thay đổi, điện thoại và desktop
+- [ ] Chuỗi giao diện ở vi.ts; chỉ dùng token màu; sáng và tối đạt tương phản 4,5:1
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

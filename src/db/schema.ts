@@ -209,6 +209,7 @@ export const finTransactions = pgTable(
     kind: text("kind").notNull(),
     amountVnd: bigint("amount_vnd", { mode: "number" }).notNull(),
     date: date("date").notNull(),
+    time: time("time"),
     note: text("note"),
     billPaymentId: uuid("bill_payment_id").references(
       (): AnyPgColumn => finBillPayments.id,

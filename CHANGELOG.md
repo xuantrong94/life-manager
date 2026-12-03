@@ -5,6 +5,8 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thu chi: thêm cột giờ giao dịch tùy chọn (migration 0025), ô giờ trong TransactionSheet và sắp xếp trong ngày theo giờ giảm dần (không giờ xếp cuối) (feat-0071)
+- Tạo DatePicker dùng chung (shadcn Popover + Calendar) và thay toàn bộ 11 ô input ngày gốc trên toàn app (feat-0070)
 - Thu chi: chuyển 4 mục Hóa đơn, Tiết kiệm, Ví, Danh mục cùng 6 sheet sang component shadcn (Card, Button, Input, Label, RadioGroup, Select) (feat-0069)
 - Thu chi: chuyển tab Giao dịch, Ngân sách cùng TransactionSheet và BudgetSheet sang component shadcn (Card, Button, Input, Label, RadioGroup) (feat-0068)
 - Thu chi: khung trang rộng mới, 3 tab chính + menu Khác, thẻ công cụ tháng/bộ lọc bằng shadcn Select, Tổng quan 3 thẻ + RecentTransactionsCard + MonthBudgetCard, nâng cấp ProgressBar trên shadcn Progress và formatVndFit (feat-0067)

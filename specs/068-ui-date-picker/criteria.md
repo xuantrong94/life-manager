@@ -1,0 +1,4 @@
+- Không còn `type="date"` trong `src/` (ngoài `components/ui/`).
+- Ngày chọn trên lịch lưu đúng ngày đó; ngày ngoài giới hạn không chọn được.
+- Mở lịch trong sheet ở điện thoại và hộp thoại desktop: chọn, đóng, Esc, tiêu điểm đúng.
+- Loại trừ: ô giờ, chọn khoảng ngày, gõ tay ngày, điều hướng tháng/ngày trên trang.

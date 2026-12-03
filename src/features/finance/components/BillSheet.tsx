@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -280,23 +281,21 @@ export function BillSheet({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={dueId}>{t("finance.bills.fields.nextDue")}</Label>
-            <Input
+            <DatePicker
               id={dueId}
               name="nextDue"
-              type="date"
               min="2000-01-01"
               max="2100-12-31"
               data-bill-due-input=""
               value={nextDue}
-              onChange={(e) => {
-                setNextDue(e.target.value);
+              onChange={(nextVal) => {
+                setNextDue(nextVal);
                 if (errors.nextDue) {
                   setErrors((prev) => ({ ...prev, nextDue: undefined }));
                 }
               }}
               aria-invalid={Boolean(errors.nextDue) || undefined}
               aria-describedby={errors.nextDue ? dueErrorId : undefined}
-              className="rounded-control tabular-nums"
             />
             {errors.nextDue ? (
               <p

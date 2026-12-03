@@ -6,9 +6,11 @@ import {
   ChevronDown,
   type LucideIcon,
   Sparkles,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
@@ -55,7 +57,7 @@ type Props = {
 
 type FieldErrors = Partial<
   Record<
-    "kind" | "amountVnd" | "categoryId" | "accountId" | "date" | "note",
+    "kind" | "amountVnd" | "categoryId" | "accountId" | "date" | "time" | "note",
     string
   >
 >;
@@ -86,6 +88,14 @@ function saveLastUsedWalletId(walletId: string) {
   }
 }
 
+function currentLocalTime(): string {
+  if (typeof window === "undefined") return "";
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
 function buildInitialState(
   transaction: TransactionRecord | null | undefined,
   defaultDate: string | undefined,
@@ -101,6 +111,7 @@ function buildInitialState(
       categoryId: transaction.categoryId,
       accountId: transaction.accountId,
       date: transaction.date,
+      time: transaction.time ?? "",
       note: transaction.note ?? "",
     };
   }
@@ -111,6 +122,7 @@ function buildInitialState(
     categoryId: "",
     accountId: pickDefaultWalletId(wallets, lastWalletId),
     date: today,
+    time: currentLocalTime(),
     note: "",
   };
 }
@@ -139,6 +151,7 @@ export function TransactionSheet({
   const [categoryId, setCategoryId] = useState(init.categoryId);
   const [accountId, setAccountId] = useState(init.accountId);
   const [date, setDate] = useState(init.date);
+  const [time, setTime] = useState(init.time);
   const [note, setNote] = useState(init.note);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -155,6 +168,7 @@ export function TransactionSheet({
     setCategoryId(next.categoryId);
     setAccountId(next.accountId);
     setDate(next.date);
+    setTime(next.time);
     setNote(next.note);
     setDetailsOpen(Boolean(transaction?.note));
     setErrors({});
@@ -167,6 +181,7 @@ export function TransactionSheet({
     setCategoryId(next.categoryId);
     setAccountId(next.accountId);
     setDate(next.date);
+    setTime(next.time);
     setNote(next.note);
     setDetailsOpen(false);
     setErrors({});
@@ -227,6 +242,7 @@ export function TransactionSheet({
     categoryId !== init.categoryId ||
     accountId !== init.accountId ||
     date !== init.date ||
+    time !== init.time ||
     note !== init.note;
 
   const fieldId = (name: keyof FieldErrors) => `${baseId}-${name}`;
@@ -257,6 +273,7 @@ export function TransactionSheet({
       categoryId,
       accountId: resolvedAccountId,
       date,
+      time: time || null,
       note,
     });
 
@@ -272,7 +289,12 @@ export function TransactionSheet({
           nextErrors[field] = msg;
         }
       }
-      if (nextErrors.accountId || nextErrors.date || nextErrors.note) {
+      if (
+        nextErrors.accountId ||
+        nextErrors.date ||
+        nextErrors.time ||
+        nextErrors.note
+      ) {
         setDetailsOpen(true);
       }
       setErrors(nextErrors);
@@ -494,6 +516,7 @@ export function TransactionSheet({
             <span className="truncate">
               {t("finance.transactions.fields.moreDetails")}:{" "}
               {selectedWalletName} · {date}
+              {time ? ` ${time}` : ""}
               {note
                 ? ` · ${note}`
                 : ` · ${t("finance.transactions.fields.note")}`}
@@ -560,33 +583,90 @@ export function TransactionSheet({
                 ) : null}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={fieldId("date")}>
-                  {t("finance.transactions.fields.date")}
-                </Label>
-                <Input
-                  id={fieldId("date")}
-                  name="date"
-                  type="date"
-                  value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value);
-                    if (errors.date) {
-                      setErrors((prev) => ({ ...prev, date: undefined }));
-                    }
-                  }}
-                  aria-invalid={Boolean(errors.date) || undefined}
-                  aria-describedby={errors.date ? errId("date") : undefined}
-                  className="h-11 rounded-xl"
-                />
-                {errors.date ? (
-                  <p
-                    id={errId("date")}
-                    className="text-[0.8125rem] text-danger"
-                  >
-                    {errors.date}
-                  </p>
-                ) : null}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={fieldId("date")}>
+                    {t("finance.transactions.fields.date")}
+                  </Label>
+                  <DatePicker
+                    id={fieldId("date")}
+                    name="date"
+                    value={date}
+                    onChange={(nextDate) => {
+                      setDate(nextDate);
+                      if (errors.date) {
+                        setErrors((prev) => ({ ...prev, date: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(errors.date) || undefined}
+                    aria-describedby={errors.date ? errId("date") : undefined}
+                  />
+                  {errors.date ? (
+                    <p
+                      id={errId("date")}
+                      className="text-[0.8125rem] text-danger"
+                    >
+                      {errors.date}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={fieldId("time")}>
+                    {t("finance.transactions.fields.time")}
+                  </Label>
+                  <div className="relative flex items-center">
+                    <Input
+                      id={fieldId("time")}
+                      name="time"
+                      type="time"
+                      data-transaction-time-input=""
+                      value={time}
+                      onChange={(e) => {
+                        setTime(e.target.value);
+                        if (errors.time) {
+                          setErrors((prev) => ({ ...prev, time: undefined }));
+                        }
+                      }}
+                      aria-invalid={Boolean(errors.time) || undefined}
+                      aria-describedby={errors.time ? errId("time") : undefined}
+                      className={cn(
+                        "h-12 rounded-lg tabular-nums",
+                        time && "pr-11",
+                      )}
+                    />
+                    {time ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        data-transaction-time-clear=""
+                        aria-label={t("finance.transactions.fields.clearTime")}
+                        onClick={() => {
+                          setTime("");
+                          if (errors.time) {
+                            setErrors((prev) => ({ ...prev, time: undefined }));
+                          }
+                        }}
+                        className="absolute right-0.5 size-11 cursor-pointer rounded-control text-ink-secondary hover:bg-transparent hover:text-ink-primary"
+                      >
+                        <X
+                          aria-hidden="true"
+                          className="size-4"
+                          strokeWidth={2}
+                        />
+                      </Button>
+                    ) : null}
+                  </div>
+                  {errors.time ? (
+                    <p
+                      id={errId("time")}
+                      className="text-[0.8125rem] text-danger"
+                    >
+                      {errors.time}
+                    </p>
+                  ) : null}
+                </div>
               </div>
 
               <div className="flex flex-col gap-1.5">

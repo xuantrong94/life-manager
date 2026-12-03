@@ -169,8 +169,14 @@ export function RecentTransactionsCard({
                       {title}
                     </p>
                     <p className="truncate text-meta text-ink-secondary">
-                      {formatShortDate(tx.date)} · {tx.categoryName} ·{" "}
-                      {tx.accountName}
+                      {[
+                        formatShortDate(tx.date),
+                        tx.time,
+                        tx.categoryName,
+                        tx.accountName,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
 

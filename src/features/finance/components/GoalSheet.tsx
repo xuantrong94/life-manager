@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,23 +279,22 @@ export function GoalSheet({
           <Label htmlFor={deadlineId}>
             {t("finance.savings.fields.deadline")}
           </Label>
-          <Input
+          <DatePicker
             id={deadlineId}
             name="deadline"
-            type="date"
             min="2000-01-01"
             max="2100-12-31"
+            clearable
             data-goal-deadline-input=""
             value={deadline}
-            onChange={(e) => {
-              setDeadline(e.target.value);
+            onChange={(nextVal) => {
+              setDeadline(nextVal);
               if (errors.deadline) {
                 setErrors((prev) => ({ ...prev, deadline: undefined }));
               }
             }}
             aria-invalid={Boolean(errors.deadline) || undefined}
             aria-describedby={errors.deadline ? deadlineErrorId : undefined}
-            className="rounded-control tabular-nums"
           />
           {errors.deadline ? (
             <p

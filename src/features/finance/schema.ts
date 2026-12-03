@@ -284,12 +284,27 @@ const optionalNoteSchema = z
     message: "finance.errors.noteLength",
   });
 
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const optionalTimeSchema = z
+  .union([z.string(), z.null(), z.undefined()])
+  .optional()
+  .transform((v) => {
+    const s = typeof v === "string" ? v.trim() : "";
+    if (!s) return null;
+    return s.length === 8 && s[2] === ":" && s[5] === ":" ? s.slice(0, 5) : s;
+  })
+  .refine((v) => v === null || TIME_RE.test(v), {
+    message: "finance.errors.timeInvalid",
+  });
+
 export const transactionSchema = z.object({
   kind: transactionKindSchema,
   amountVnd: amountVndSchema,
   categoryId: transactionCategoryIdSchema,
   accountId: transactionAccountIdSchema,
   date: transactionDateSchema,
+  time: optionalTimeSchema,
   note: optionalNoteSchema,
 });
 

@@ -64,6 +64,7 @@ export type TransactionRecord = {
   kind: TransactionKind;
   amountVnd: number;
   date: string;
+  time: string | null;
   note: string | null;
   createdAt: Date;
 };
@@ -190,13 +191,23 @@ export function signedAmount(
 }
 
 /**
- * Nhóm danh sách Giao dịch theo từng ngày (`YYYY-MM-DD`) giảm dần, trong cùng một ngày xếp theo `createdAt` giảm dần (Story 3.2, AD-6).
+ * Nhóm danh sách Giao dịch theo từng ngày (`YYYY-MM-DD`) giảm dần; trong cùng một ngày xếp theo giờ `HH:mm` giảm dần (không có giờ xếp cuối),
+ * rồi theo `createdAt` giảm dần.
  */
 export function groupTransactionsByDate<
-  T extends Pick<TransactionRecord, "date" | "createdAt">,
+  T extends Pick<TransactionRecord, "date" | "createdAt"> & {
+    time?: string | null;
+  },
 >(items: readonly T[]): { date: string; items: T[] }[] {
   const sorted = [...items].sort((a, b) => {
     if (a.date !== b.date) return b.date.localeCompare(a.date);
+    const aTime = a.time?.trim() ? a.time.trim().slice(0, 5) : null;
+    const bTime = b.time?.trim() ? b.time.trim().slice(0, 5) : null;
+    if (aTime !== bTime) {
+      if (aTime === null) return 1;
+      if (bTime === null) return -1;
+      return bTime.localeCompare(aTime);
+    }
     return b.createdAt.getTime() - a.createdAt.getTime();
   });
 

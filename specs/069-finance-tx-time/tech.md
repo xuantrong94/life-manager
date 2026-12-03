@@ -1,0 +1,5 @@
+- `db/schema.ts`: `fin_transactions` thêm cột `time` (kiểu time, cho phép NULL); migration bằng `drizzle-kit generate` (AD-9), không điền dữ liệu cũ.
+- `schema.ts` và `actions.ts`: nhận giờ `HH:mm` tùy chọn khi tạo, sửa, khôi phục; trả hóa đơn tạo giao dịch lấy giờ hiện tại nếu ngày trả là hôm nay, ngược lại để trống.
+- `queries.ts` và `groupTransactionsByDate`: xếp `date` giảm dần, giờ giảm dần với NULL xếp cuối, rồi `created_at` giảm dần; giới hạn 5 dòng của Tổng quan lấy đúng theo thứ tự này.
+- `TransactionSheet`: ô giờ (`Input type="time"` shadcn) cạnh ô ngày, thêm mới điền giờ hiện tại, có nút xoá.
+- `TransactionList`, `RecentTransactionsCard`: hiện giờ ở dòng phụ khi có.

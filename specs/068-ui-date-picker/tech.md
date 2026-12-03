@@ -1,0 +1,4 @@
+- Thêm `src/components/ui/popover.tsx`, `calendar.tsx` (dependency `react-day-picker`).
+- Tạo `src/components/shared/DatePicker.tsx`: nhận `id`, `value` (YYYY-MM-DD hoặc rỗng), `onChange`, `min`, `max`, `clearable`, `aria-invalid`, `aria-describedby`; hiện dd/mm/yyyy, "Chọn ngày" khi rỗng; locale vi, tuần từ thứ Hai, dropdown tháng và năm; chọn xong đóng lịch.
+- Thay 11 ô; giữ `min`/`max` hiện có (BillSheet, BillPaySheet, GoalSheet, HabitItemSheet, RepeatField); `clearable` chỉ cho ô đang được phép để trống.
+- Không đổi schema, Server Action, truy vấn.

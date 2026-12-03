@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -385,13 +386,11 @@ export function EventSheet({
             >
               {t("calendar.fields.startDate")}
             </label>
-            <input
+            <DatePicker
               id={fieldId("startDate")}
               name="startDate"
-              type="date"
               value={startDate}
-              onChange={(e) => {
-                const nextStart = e.target.value;
+              onChange={(nextStart) => {
                 setStartDate(nextStart);
                 if (!endDate || endDate < nextStart) {
                   setEndDate(nextStart);
@@ -404,9 +403,6 @@ export function EventSheet({
               aria-describedby={
                 errors.startDate ? errId("startDate") : undefined
               }
-              className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.startDate ? "border-danger" : "border-field"
-              }`}
             />
             {errors.startDate ? (
               <p
@@ -456,13 +452,12 @@ export function EventSheet({
             >
               {t("calendar.fields.endDate")}
             </label>
-            <input
+            <DatePicker
               id={fieldId("endDate")}
               name="endDate"
-              type="date"
               value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
+              onChange={(nextEnd) => {
+                setEndDate(nextEnd);
                 if (errors.repeat) {
                   setErrors((prev) => ({ ...prev, repeat: undefined }));
                 }
@@ -472,11 +467,6 @@ export function EventSheet({
                 undefined
               }
               aria-describedby={errors.endDate ? errId("endDate") : undefined}
-              className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.endDate || errors.endTime || errors.repeat
-                  ? "border-danger"
-                  : "border-field"
-              }`}
             />
             {errors.endDate ? (
               <p

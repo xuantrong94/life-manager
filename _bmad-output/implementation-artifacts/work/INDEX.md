@@ -366,3 +366,15 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0069](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.9-thu-chi-hoa-don-tiet-kiem-vi-danh-muc-theo-kieu-mo/feat-0069-thu-chi-hoa-don-tiet-kiem-vi-danh-muc-theo-kieu-mo.md) | feat | done | 12/12 | AR10, UX-DR3, UX-DR4, UX-DR7 | Thu chi: Hóa đơn, Tiết kiệm, Ví, Danh mục theo kiểu mới |
+
+### Story 7.10 — Ô chọn ngày dùng chung bằng Date Picker shadcn
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0070](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.10-o-chon-ngay-dung-chung-date-picker-shadcn/feat-0070-o-chon-ngay-dung-chung-bang-date-picker-shadcn-tre.md) | feat | done | 10/10 | AR10, UX-DR3, UX-DR12 | Ô chọn ngày dùng chung bằng Date Picker shadcn trên toàn app |
+
+### Story 7.11 — Thu chi: giờ giao dịch và thứ tự trong ngày
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0071](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.11-thu-chi-gio-giao-dich-va-thu-tu-trong-ngay/feat-0071-thu-chi-them-gio-giao-dich-va-xep-theo-thoi-diem-g.md) | feat | done | 11/11 | AR6, AR12, UX-DR4 | Thu chi: thêm giờ giao dịch và xếp theo thời điểm giao dịch |

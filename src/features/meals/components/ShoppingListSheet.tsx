@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,22 +116,20 @@ export function ShoppingListSheet({
             <Label htmlFor="shopping-date-from">
               {t("meals.shopping.createSheet.fromLabel")}
             </Label>
-            <Input
+            <DatePicker
               id="shopping-date-from"
-              type="date"
               value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
+              onChange={setDateFrom}
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="shopping-date-to">
               {t("meals.shopping.createSheet.toLabel")}
             </Label>
-            <Input
+            <DatePicker
               id="shopping-date-to"
-              type="date"
               value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
+              onChange={setDateTo}
             />
           </div>
         </div>

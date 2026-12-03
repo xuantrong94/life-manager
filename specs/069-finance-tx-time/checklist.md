@@ -1,0 +1,11 @@
+- [ ] Xác nhận task Story 7.10 đã done
+- [ ] Cột time và migration
+- [ ] Zod, Server Action, trả hóa đơn kèm giờ
+- [ ] Sắp xếp trong truy vấn và groupTransactionsByDate kèm Vitest
+- [ ] Ô giờ trong TransactionSheet, mặc định theo múi giờ người dùng
+- [ ] Hiện giờ ở hai danh sách
+- [ ] Kiểm tay thêm, sửa, xoá giờ, hoàn tác, trả hóa đơn
+- [ ] Chuỗi giao diện ở vi.ts; chỉ dùng token màu; sáng và tối đạt tương phản 4,5:1
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

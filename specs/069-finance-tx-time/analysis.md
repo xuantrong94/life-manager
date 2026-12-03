@@ -1,0 +1,5 @@
+- Danh sách đã xếp theo `date` giảm dần; trong cùng ngày xếp theo `created_at` vì chưa có giờ giao dịch.
+- Làm sau task Story 7.10 (dùng DatePicker; ô giờ đặt cạnh).
+- Giao dịch cũ để trống giờ, xếp cuối ngày; giữa các khoản cùng giờ hoặc cùng không giờ vẫn theo `created_at` giảm dần.
+- Rủi ro: người dùng chọn chỉ Vitest và kiểm tay, không chạy test:db dù có sửa `queries.ts`/`actions.ts`; cách ly user dựa trên bộ lọc hiện có và test cũ, cần nêu trong report.
+- Rủi ro: giờ hiện tại phải theo múi giờ người dùng, logic nhận `now` làm tham số (AD-4); `pnpm db:generate` qua shim từng treo, chạy `node_modules/.bin/drizzle-kit`.

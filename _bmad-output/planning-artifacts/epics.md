@@ -98,17 +98,17 @@ inputs:
 | AR3 | 1.3, 1.4 |
 | AR4 | 1.4 |
 | AR5 | 3.1, 3.2 |
-| AR6 | 1.2, 4.3 |
+| AR6 | 1.2, 4.3, 7.11 |
 | AR7 | 2.1, 2.2, 3.8, 4.9, 6.2, 7.2 |
 | AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3 |
 | AR9 | 1.5 |
-| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9 |
+| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9, 7.10 |
 | AR11 | 1.3, 6.11 |
-| AR12 | 1.1, 1.3 |
+| AR12 | 1.1, 1.3, 7.11 |
 | UX-DR1 | 1.5 |
 | UX-DR2 | 1.5, 7.1 |
-| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9 |
-| UX-DR4 | 2.1, 7.8, 7.9 |
+| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9, 7.10 |
+| UX-DR4 | 2.1, 7.8, 7.9, 7.11 |
 | UX-DR5 | 2.3, 2.6 |
 | UX-DR6 | 2.3, 3.3, 5.2 |
 | UX-DR7 | 1.5, 2.2, 3.4, 7.3, 7.7, 7.8, 7.9 |
@@ -116,7 +116,7 @@ inputs:
 | UX-DR9 | 2.1, 2.5, 4.8 |
 | UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7 |
 | UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4 |
-| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5 |
+| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5, 7.10 |
 | UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4, 7.7 |
 | UX-DR14 | 1.3, 6.1, 7.2, 7.6 |
 
@@ -514,6 +514,15 @@ Là người dùng, tôi ghi và rà giao dịch, ngân sách bằng giao diện
 ### Story 7.9 — Thu chi: Hóa đơn, Tiết kiệm, Ví, Danh mục theo kiểu mới *(không FR)*
 Là người dùng, tôi quản lý hóa đơn, mục tiêu, ví và danh mục bằng giao diện đồng nhất. *Phủ: AR10, UX-DR3, UX-DR4, UX-DR7.*
 - **Cho** bốn mục này và biểu mẫu của chúng, **khi** dùng, **thì** giao diện dựng trên component shadcn theo kiểu thẻ mới, hành vi giữ nguyên.
+
+### Story 7.10 — Ô chọn ngày dùng chung bằng Date Picker shadcn *(không FR)*
+Là người dùng, tôi chọn ngày bằng cùng một lịch ở mọi biểu mẫu. *Phủ: AR10, UX-DR3, UX-DR12.*
+- **Cho** mọi ô ngày trong app, **khi** mở, **thì** lịch bật ra (tuần bắt đầu thứ Hai, chọn nhanh tháng và năm, ngày hiện dd/mm/yyyy), giữ nguyên giới hạn ngày và lỗi như trước; ô không bắt buộc có "Xoá ngày".
+
+### Story 7.11 — Thu chi: giờ giao dịch và thứ tự trong ngày *(không FR)*
+Là người dùng, tôi thấy giao dịch xếp theo thời điểm giao dịch, không theo lúc nhập. *Phủ: AR6, AR12, UX-DR4.*
+- **Cho** một giao dịch, **khi** thêm hoặc sửa, **thì** có ô giờ tùy chọn cạnh ô ngày (thêm mới điền sẵn giờ hiện tại).
+- **Cho** danh sách giao dịch, **khi** xem, **thì** xếp theo ngày rồi giờ, mới nhất ở trên; khoản không có giờ nằm cuối ngày.
 
 ---
 

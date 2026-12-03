@@ -12,6 +12,7 @@ import {
   finTransactions,
 } from "@/db/schema";
 import { type ActionResult, fail, ok, safeAction } from "@/lib/action-result";
+import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
@@ -114,6 +115,7 @@ const transactionReturning = {
   kind: finTransactions.kind,
   amountVnd: finTransactions.amountVnd,
   date: finTransactions.date,
+  time: finTransactions.time,
   note: finTransactions.note,
   createdAt: finTransactions.createdAt,
 };
@@ -175,6 +177,7 @@ function buildTransactionRecord(
     kind: string;
     amountVnd: number;
     date: string;
+    time: string | null;
     note: string | null;
     createdAt: Date;
   },
@@ -197,6 +200,7 @@ function buildTransactionRecord(
     kind,
     amountVnd: Number(tx.amountVnd),
     date: tx.date,
+    time: tx.time ? tx.time.slice(0, 5) : null,
     note: tx.note,
     createdAt: tx.createdAt,
   };
@@ -532,6 +536,7 @@ export async function createTransactionAction(
           kind: parsed.data.kind,
           amountVnd: parsed.data.amountVnd,
           date: parsed.data.date,
+          time: parsed.data.time,
           note: parsed.data.note,
         })
         .returning(transactionReturning);
@@ -617,6 +622,7 @@ export async function updateTransactionAction(
           kind: parsed.data.kind,
           amountVnd: parsed.data.amountVnd,
           date: parsed.data.date,
+          time: parsed.data.time,
           note: parsed.data.note,
           updatedAt: new Date(),
         })
@@ -1377,6 +1383,19 @@ export async function payBillAction(
             );
           }
 
+          const now = new Date();
+          const tz = DEFAULT_TIMEZONE;
+          const todayInTz = toLocalDate(now, tz);
+          const txTime =
+            expense.date === todayInTz
+              ? new Intl.DateTimeFormat("en-GB", {
+                  timeZone: tz,
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: false,
+                }).format(now)
+              : null;
+
           const [createdTx] = await tx
             .insert(finTransactions)
             .values({
@@ -1386,6 +1405,7 @@ export async function payBillAction(
               kind: "expense",
               amountVnd: expense.amountVnd,
               date: expense.date,
+              time: txTime,
               note: bill.name,
               billPaymentId: insertedPayment.id,
             })

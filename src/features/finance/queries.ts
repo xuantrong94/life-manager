@@ -76,6 +76,7 @@ const transactionSelectFields = {
   kind: finTransactions.kind,
   amountVnd: finTransactions.amountVnd,
   date: finTransactions.date,
+  time: finTransactions.time,
   note: finTransactions.note,
   createdAt: finTransactions.createdAt,
 };
@@ -144,6 +145,7 @@ function normalizeTransactionRow(row: {
   kind: string;
   amountVnd: number;
   date: string;
+  time: string | null;
   note: string | null;
   createdAt: Date;
 }): TransactionRecord {
@@ -180,6 +182,7 @@ function normalizeTransactionRow(row: {
     kind,
     amountVnd: Number(row.amountVnd),
     date: row.date,
+    time: row.time ? row.time.slice(0, 5) : null,
     note: row.note,
     createdAt: row.createdAt,
   };
@@ -327,7 +330,11 @@ export async function listTransactions(
         isNull(finTransactions.deletedAt),
       ),
     )
-    .orderBy(desc(finTransactions.date), desc(finTransactions.createdAt))
+    .orderBy(
+      desc(finTransactions.date),
+      sql`${finTransactions.time} DESC NULLS LAST`,
+      desc(finTransactions.createdAt),
+    )
     .limit(safeLimit);
 
   return rows.map(normalizeTransactionRow);
@@ -564,7 +571,11 @@ export async function listTransactionsInMonth(
         ),
       )
       .where(whereClause)
-      .orderBy(desc(finTransactions.date), desc(finTransactions.createdAt))
+      .orderBy(
+      desc(finTransactions.date),
+      sql`${finTransactions.time} DESC NULLS LAST`,
+      desc(finTransactions.createdAt),
+    )
       .limit(safeLimit),
     db
       .select({ count: sql<number>`count(*)::int` })

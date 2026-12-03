@@ -3,6 +3,7 @@
 import { Info } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -265,17 +266,13 @@ export function TodoSheet({
                 ? t("todo.fields.startDate")
                 : t("todo.fields.dueDate")}
             </label>
-            <input
+            <DatePicker
               id={fieldId("dueDate")}
               name="dueDate"
-              type="date"
               value={dueDate}
-              onChange={(e) => setDueDate(e.target.value)}
+              onChange={setDueDate}
               aria-invalid={Boolean(errors.dueDate) || undefined}
               aria-describedby={errors.dueDate ? errId("dueDate") : undefined}
-              className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.dueDate ? "border-danger" : "border-field"
-              }`}
             />
             {errors.dueDate ? (
               <p

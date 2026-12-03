@@ -2,6 +2,7 @@
 
 import { Sparkles } from "lucide-react";
 import { type FormEvent, useId, useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -413,23 +414,21 @@ export function BillPaySheet({
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={dateId}>{t("finance.bills.pay.dateField")}</Label>
-            <Input
+            <DatePicker
               id={dateId}
               name="date"
-              type="date"
               min="2000-01-01"
               max="2100-12-31"
               data-bill-pay-date=""
               value={date}
-              onChange={(e) => {
-                setDate(e.target.value);
+              onChange={(nextVal) => {
+                setDate(nextVal);
                 if (errors.date) {
                   setErrors((prev) => ({ ...prev, date: undefined }));
                 }
               }}
               aria-invalid={Boolean(errors.date) || undefined}
               aria-describedby={errors.date ? dateErrorId : undefined}
-              className="rounded-control tabular-nums"
             />
             {errors.date ? (
               <p

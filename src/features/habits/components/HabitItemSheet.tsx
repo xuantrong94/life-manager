@@ -2,6 +2,7 @@
 
 import { Circle, CircleDot, CircleCheck, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
+import { DatePicker } from "@/components/shared/DatePicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -65,7 +66,6 @@ export function HabitItemSheet({
   const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
-  const dueRef = useRef<HTMLInputElement>(null);
 
   // Chỉ đặt lại khi mở: lúc sheet đang đóng, nội dung giữ nguyên cho tới khi trượt xuống hết.
   const [wasOpen, setWasOpen] = useState(open);
@@ -107,10 +107,6 @@ export function HabitItemSheet({
     const next: FieldErrors = {};
     for (const issue of parsed.error?.issues ?? []) {
       next[issue.path[0] as Field] ??= issue.message;
-    }
-    // Ngày gõ dở cho giá trị rỗng: không được lặng lẽ lưu thành "không có hạn".
-    if (dueRef.current?.validity.badInput) {
-      next.dueDate = t("habits.items.errors.dueInvalid");
     }
     if (!parsed.success || Object.keys(next).length > 0) {
       showErrors(next);
@@ -231,14 +227,13 @@ export function HabitItemSheet({
           <Label htmlFor={ids.dueDate} className="mb-1.5 block">
             {t("habits.items.sheet.due")}
           </Label>
-          <Input
-            ref={dueRef}
+          <DatePicker
             id={ids.dueDate}
-            type="date"
             min={HABIT_ITEM_DUE_MIN}
             max={HABIT_ITEM_DUE_MAX}
+            clearable
             value={form.dueDate}
-            onChange={(e) => set("dueDate", e.target.value)}
+            onChange={(nextVal) => set("dueDate", nextVal)}
             {...invalid("dueDate")}
           />
           {errorText("dueDate")}

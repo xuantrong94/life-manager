@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Chip } from "@/components/shared/Chip";
+import { DatePicker } from "@/components/shared/DatePicker";
 import type { TodoRepeat } from "@/features/todo/schema";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
@@ -187,19 +188,16 @@ export function RepeatField<T extends string = TodoRepeat>({
           >
             {t("todo.repeat.untilLabel")}
           </label>
-          <input
+          <DatePicker
             id={repeatUntilId}
             name="repeatUntil"
-            type="date"
             min={minUntilDate || undefined}
+            clearable
             value={repeatUntil}
-            onChange={(e) => onRepeatUntilChange(e.target.value)}
+            onChange={onRepeatUntilChange}
             placeholder={t("todo.repeat.untilPlaceholder")}
             aria-invalid={Boolean(repeatUntilError) || undefined}
             aria-describedby={repeatUntilError ? repeatUntilErrorId : undefined}
-            className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              repeatUntilError ? "border-danger" : "border-field"
-            }`}
           />
           {repeatUntilError ? (
             <p

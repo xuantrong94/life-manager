@@ -1,0 +1,5 @@
+- 11 ô ngày: EventSheet 2, ShoppingListSheet 2, TodoSheet, RepeatField, HabitItemSheet, TransactionSheet, BillSheet, BillPaySheet, GoalSheet mỗi nơi 1.
+- Link người dùng gửi là bản Base UI; dự án dùng Radix nên chọn Popover + Calendar bản Radix. Đây là quyết định của agent theo AD-10 (câu hỏi này chưa được người dùng trả lời trực tiếp), người dùng xác nhận khi gõ mã duyệt.
+- Rủi ro: lịch trong ngăn kéo điện thoại (vaul) và Dialog desktop: cuộn, tiêu điểm, Esc, vuốt đóng; hỏi "Bỏ thay đổi?" vẫn phải nhận ra ô ngày đã đổi.
+- Giá trị vẫn là chuỗi YYYY-MM-DD theo AD-4; đổi qua lại không được lệch ngày do múi giờ.
+- `shadcn add` từng lỗi ở gói `cn`: nếu gặp thì tải JSON từ registry shadcn, đổi import sang `@/lib/cn`. Dùng `/opt/homebrew/bin/pnpm`.
