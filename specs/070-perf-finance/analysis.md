@@ -1,0 +1,6 @@
+- Số đo thực từ máy phát triển tới Neon ap-southeast-1: RTT `select 1` ~36 ms; giao dịch kiểu `ensureFinanceDefaults` ~186 ms; mở kết nối mới (TCP+TLS+auth) ~923 ms. Khảo sát `docs/tham-khao/khao-sat-hieu-nang-chuyen-trang.md` đo trên `next dev` nên con số tuyệt đối bị thổi phồng; kỳ vọng thực tế của task: bớt ~190 ms mỗi lần vào/đổi tab Thu chi (~550 ms khi tải lại toàn trang do 3 lời gọi xếp hàng khóa) và 40–80 ms mỗi trang nhờ cache `requireUser`.
+- Cải thiện cảm nhận lớn nhất đến từ `key` cho Suspense: đổi tab/tháng/lọc hiện skeleton ngay thay vì đứng hình ~1,1 s.
+- Gieo lười giữ đúng hành vi cũ: kiểm tra tồn tại bằng 1 truy vấn (kể cả Ví/Danh mục đã ẩn), chỉ mở giao dịch có khóa khi thiếu; người dùng cũ không cần migration.
+- `React.cache` chỉ khử trùng trong cùng một request server, không đổi ngữ nghĩa xác thực (AD-1); không bật `cookieCache` của Better Auth.
+- Rủi ro: `key` của Suspense phải gồm `tab`, `month`, `category`, `wallet` để không giữ giao diện cũ; skeleton hiện cả khi chỉ đổi lọc (chấp nhận). Kết nối mới tốn ~0,9 s và Neon tự tạm dừng compute nằm ngoài phạm vi (ghi lại làm việc tiếp theo).
+- Ràng buộc: AD-1 (lọc user_id), AD-6 (logic thuần), AD-10 (quy ước component); không đổi giao diện nên ui: no.

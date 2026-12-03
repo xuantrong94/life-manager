@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import * as schema from "@/db/schema";
 
@@ -24,9 +25,13 @@ export const auth = betterAuth({
   plugins: [nextCookies()],
 });
 
-/** Lấy người dùng đã xác thực ở server; ném lỗi nếu chưa đăng nhập (AD-1). */
-export async function requireUser() {
+const getCachedUser = cache(async () => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) throw new Error("UNAUTHENTICATED");
   return session.user;
+});
+
+/** Lấy người dùng đã xác thực ở server (khử trùng trong cùng request); ném lỗi nếu chưa đăng nhập (AD-1). */
+export async function requireUser() {
+  return getCachedUser();
 }

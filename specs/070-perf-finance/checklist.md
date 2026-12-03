@@ -1,0 +1,10 @@
+- [ ] Đo production (next build && next start) trước khi sửa: vào /finance, đổi tab, đổi tháng, lọc
+- [ ] React.cache cho requireUser
+- [ ] ensureFinanceDefaults: kiểm tồn tại 1 truy vấn rồi mới mở giao dịch, bọc React.cache
+- [ ] React.cache cho listHabits, listActiveWallets, listActiveCategories; QuickAddSlot không chạy giao dịch gieo mỗi request
+- [ ] Suspense ở /finance có key theo tab, tháng, bộ lọc
+- [ ] Vitest cho nhánh gieo: user mới, user đã có, user đã ẩn hết Ví/Danh mục
+- [ ] pnpm test:db đạt (cách ly user)
+- [ ] Kiểm tay: đổi tab/tháng/lọc hiện skeleton; thêm nhanh giao dịch vẫn chạy; đăng xuất vẫn chặn trang
+- [ ] Đo production sau khi sửa, ghi số trước/sau vào report
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

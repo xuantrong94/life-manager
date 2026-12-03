@@ -304,6 +304,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0059](epic-6-dashboard-va-hoan-thien/story-6.4-lich-thang-tren-dashboard/feat-0059-dashboard-khoi-lich-thang-thu-gon-42-o-cham-mau-th.md) | feat | done | 6/6 | FR-7 | Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại, chạm ngày mở Lịch |
 
+### Story 6.8 — Kiểm chứng hiệu năng
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [bug-0072](epic-6-dashboard-va-hoan-thien/story-6.8-kiem-chung-hieu-nang/bug-0072-thu-chi-bo-gieo-mac-dinh-khoi-luc-render-cache-req.md) | bug | done | 10/10 | NFR-2 | Thu chi: bỏ gieo mặc định khỏi lúc render, cache requireUser và hiện skeleton khi đổi tab |
+
 ### Story 6.11 — Triển khai và kiểm tra trình duyệt
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

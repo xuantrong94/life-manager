@@ -1,0 +1,6 @@
+- `src/lib/auth.ts`: `requireUser` bọc `cache()` của React, giữ nguyên chữ ký và lỗi `UNAUTHENTICATED`; không bật `session.cookieCache`.
+- `src/features/finance/queries.ts`: `ensureFinanceDefaults` bọc `cache()`; trước khi mở giao dịch chạy 1 truy vấn `exists` cho `fin_accounts` và `fin_categories` theo `user_id` (kể cả đã ẩn); đủ cả hai thì trả về ngay, thiếu thì chạy giao dịch có `pg_advisory_xact_lock` như cũ. `listActiveWallets`, `listActiveCategories` bọc `cache()`.
+- `src/features/habits/queries.ts`: `listHabits` bọc `cache()`.
+- `src/components/shared/AppShell.tsx`: `QuickAddSlot` giữ lời gọi `ensureFinanceDefaults` (người dùng mới có thể thêm nhanh giao dịch trước khi vào Thu chi), nhưng nhờ bước trên lời gọi chỉ tốn 1 truy vấn kiểm tồn tại và được khử trùng giữa bản bar, fab và trang trong cùng request.
+- `src/app/(site)/finance/page.tsx`: `<Suspense key={…}>` ghép từ `tab`, `month`, `category`, `wallet` của `searchParams` (đọc trong component bọc, không chặn khung tĩnh); dùng lại `FinancePageSkeleton`.
+- Đo: `next build && next start`, ghi thời gian vào `/finance`, đổi tab, đổi tháng, lọc (trước và sau) vào report.

@@ -1,4 +1,5 @@
 import { and, asc, between, eq, isNull, lte, sql } from "drizzle-orm";
+import { cache } from "react";
 import { habitItems, habitLogs, habits } from "@/db/schema";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -28,14 +29,18 @@ const habitColumns = {
   color: habits.color,
 };
 
-/** Thói quen chưa lưu trữ của người dùng, cũ trước mới sau (AD-1). */
-export async function listHabits(userId: string): Promise<HabitRow[]> {
+const listHabitsCached = cache(async (userId: string): Promise<HabitRow[]> => {
   const rows = await db
     .select(habitColumns)
     .from(habits)
     .where(and(ownedBy(habits, userId), isNull(habits.archivedAt)))
     .orderBy(asc(habits.createdAt), asc(habits.id));
   return rows as HabitRow[];
+});
+
+/** Thói quen chưa lưu trữ của người dùng, cũ trước mới sau (khử trùng trong cùng request, AD-1). */
+export async function listHabits(userId: string): Promise<HabitRow[]> {
+  return listHabitsCached(userId);
 }
 
 /** Thói quen chưa lưu trữ kèm tổng Kỳ hiện tại tính đến `today` (Story 4.2, FR-27). */

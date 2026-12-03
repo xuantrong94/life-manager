@@ -33,7 +33,12 @@ import { requireUser } from "@/lib/auth";
 import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+type ResolvedSearchParams = Record<string, string | string[] | undefined>;
+type SearchParams = Promise<ResolvedSearchParams>;
+
+function firstParam(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
 
 function FinancePageHeader({
   activeTab,
@@ -91,17 +96,15 @@ function FinancePageSkeleton() {
 }
 
 async function FinancePageContent({
-  searchParams,
+  activeTab,
+  resolvedParams,
 }: {
-  searchParams: SearchParams;
+  activeTab: FinanceTab;
+  resolvedParams: ResolvedSearchParams;
 }) {
-  const [user, resolvedParams] = await Promise.all([
-    requireUser(),
-    searchParams,
-  ]);
+  const user = await requireUser();
   const today = toLocalDate(new Date());
   const currentMonth = today.slice(0, 7);
-  const activeTab = parseFinanceTab(resolvedParams);
   const monthView = parseFinanceMonthView(resolvedParams, today);
 
   await ensureFinanceDefaults(user.id);
@@ -306,9 +309,33 @@ async function FinancePageContent({
   );
 }
 
+async function FinanceRouteView({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const resolvedParams = await searchParams;
+  const activeTab = parseFinanceTab(resolvedParams);
+  const suspenseKey = [
+    activeTab,
+    firstParam(resolvedParams.month),
+    firstParam(resolvedParams.category),
+    firstParam(resolvedParams.wallet),
+  ].join(":");
+
+  return (
+    <Suspense key={suspenseKey} fallback={<FinancePageSkeleton />}>
+      <FinancePageContent
+        activeTab={activeTab}
+        resolvedParams={resolvedParams}
+      />
+    </Suspense>
+  );
+}
+
 /**
- * Trang Thu chi `/finance`: bọc `Suspense` quanh phần đọc `searchParams`,
- * gieo lười Ví & Danh mục mặc định qua `ensureFinanceDefaults(user.id)` và hiển thị 7 mục qua 3 tab chính + menu Khác.
+ * Trang Thu chi `/finance`: bọc `Suspense` quanh phần đọc `searchParams` và gắn `key` theo tab/tháng/bộ lọc
+ * để hiện ngay `FinancePageSkeleton` khi chuyển, gieo lười Ví & Danh mục mặc định qua `ensureFinanceDefaults(user.id)`.
  */
 export default function FinancePage({
   searchParams,
@@ -317,7 +344,7 @@ export default function FinancePage({
 }) {
   return (
     <Suspense fallback={<FinancePageSkeleton />}>
-      <FinancePageContent searchParams={searchParams} />
+      <FinanceRouteView searchParams={searchParams} />
     </Suspense>
   );
 }

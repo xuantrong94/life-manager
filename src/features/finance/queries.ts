@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { cache } from "react";
 import {
   finAccounts,
   finBillPayments,
@@ -188,50 +189,69 @@ function normalizeTransactionRow(row: {
   };
 }
 
+const ensureFinanceDefaultsCached = cache(
+  async (userId: string): Promise<void> => {
+    const [existence] = await db.execute<{
+      has_wallet: boolean;
+      has_category: boolean;
+    }>(sql`
+      select
+        exists(select 1 from ${finAccounts} where ${ownedBy(finAccounts, userId)}) as has_wallet,
+        exists(select 1 from ${finCategories} where ${ownedBy(finCategories, userId)}) as has_category
+    `);
+
+    if (existence?.has_wallet === true && existence?.has_category === true) {
+      return;
+    }
+
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
+
+      const existingWallets = await tx
+        .select({ id: finAccounts.id })
+        .from(finAccounts)
+        .where(ownedBy(finAccounts, userId))
+        .limit(1);
+
+      if (existingWallets.length === 0) {
+        await tx.insert(finAccounts).values({
+          userId,
+          name: "Tiền mặt",
+          kind: "cash",
+        });
+      }
+
+      const existingCategories = await tx
+        .select({ id: finCategories.id })
+        .from(finCategories)
+        .where(ownedBy(finCategories, userId))
+        .limit(1);
+
+      if (existingCategories.length === 0) {
+        const baseMs = Date.now();
+        await tx.insert(finCategories).values(
+          DEFAULT_CATEGORIES.map((item, idx) => ({
+            userId,
+            name: item.name,
+            kind: item.kind,
+            icon: item.icon,
+            color: item.color,
+            createdAt: new Date(baseMs + idx),
+            updatedAt: new Date(baseMs + idx),
+          })),
+        );
+      }
+    });
+  },
+);
+
 /**
- * Gieo lười Ví `"Tiền mặt"` và 11 Danh mục mặc định (8 chi + 3 thu) cho người dùng `userId` khi chưa có bản ghi nào (Story 3.1, FR-19, AD-1):
- * - Chạy trong một giao dịch DB có khóa tư vấn `pg_advisory_xact_lock(hashtext(userId))` để an toàn khi nhiều request/tab chạy song song.
- * - Kiểm tra tồn tại trên toàn bộ hàng của `userId` (kể cả đã ẩn `archived_at IS NOT NULL`) để không gieo lại nếu người dùng đã ẩn hết.
+ * Gieo lười Ví `"Tiền mặt"` và 11 Danh mục mặc định (8 chi + 3 thu) cho người dùng `userId` khi chưa có bản ghi nào (AD-1):
+ * - Khử trùng trong cùng request bằng `React.cache` và kiểm tra tồn tại bằng 1 truy vấn `exists` (kể cả đã ẩn) trước khi mở giao dịch.
+ * - Chỉ mở giao dịch DB có khóa tư vấn `pg_advisory_xact_lock(hashtext(userId))` khi thực sự thiếu Ví hoặc Danh mục.
  */
 export async function ensureFinanceDefaults(userId: string): Promise<void> {
-  await db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`);
-
-    const existingWallets = await tx
-      .select({ id: finAccounts.id })
-      .from(finAccounts)
-      .where(ownedBy(finAccounts, userId))
-      .limit(1);
-
-    if (existingWallets.length === 0) {
-      await tx.insert(finAccounts).values({
-        userId,
-        name: "Tiền mặt",
-        kind: "cash",
-      });
-    }
-
-    const existingCategories = await tx
-      .select({ id: finCategories.id })
-      .from(finCategories)
-      .where(ownedBy(finCategories, userId))
-      .limit(1);
-
-    if (existingCategories.length === 0) {
-      const baseMs = Date.now();
-      await tx.insert(finCategories).values(
-        DEFAULT_CATEGORIES.map((item, idx) => ({
-          userId,
-          name: item.name,
-          kind: item.kind,
-          icon: item.icon,
-          color: item.color,
-          createdAt: new Date(baseMs + idx),
-          updatedAt: new Date(baseMs + idx),
-        })),
-      );
-    }
-  });
+  return ensureFinanceDefaultsCached(userId);
 }
 
 /**
@@ -246,18 +266,24 @@ export async function listWallets(userId: string): Promise<WalletRecord[]> {
   return rows.map(normalizeWalletRow);
 }
 
+const listActiveWalletsCached = cache(
+  async (userId: string): Promise<WalletRecord[]> => {
+    const rows = await db
+      .select(walletSelectFields)
+      .from(finAccounts)
+      .where(and(ownedBy(finAccounts, userId), isNull(finAccounts.archivedAt)))
+      .orderBy(asc(finAccounts.createdAt), asc(finAccounts.name));
+    return rows.map(normalizeWalletRow);
+  },
+);
+
 /**
- * Lấy danh sách Ví đang hoạt động (`archived_at IS NULL`) của người dùng cho danh sách chọn khi ghi Giao dịch (Story 3.1 + 3.2, AD-1).
+ * Lấy danh sách Ví đang hoạt động (`archived_at IS NULL`) của người dùng cho danh sách chọn khi ghi Giao dịch (khử trùng trong cùng request, AD-1).
  */
 export async function listActiveWallets(
   userId: string,
 ): Promise<WalletRecord[]> {
-  const rows = await db
-    .select(walletSelectFields)
-    .from(finAccounts)
-    .where(and(ownedBy(finAccounts, userId), isNull(finAccounts.archivedAt)))
-    .orderBy(asc(finAccounts.createdAt), asc(finAccounts.name));
-  return rows.map(normalizeWalletRow);
+  return listActiveWalletsCached(userId);
 }
 
 /**
@@ -274,27 +300,33 @@ export async function listCategories(
   return rows.map(normalizeCategoryRow);
 }
 
+const listActiveCategoriesCached = cache(
+  async (userId: string, kind?: CategoryKind): Promise<CategoryRecord[]> => {
+    const whereClause = kind
+      ? and(
+          ownedBy(finCategories, userId),
+          isNull(finCategories.archivedAt),
+          eq(finCategories.kind, kind),
+        )
+      : and(ownedBy(finCategories, userId), isNull(finCategories.archivedAt));
+
+    const rows = await db
+      .select(categorySelectFields)
+      .from(finCategories)
+      .where(whereClause)
+      .orderBy(asc(finCategories.createdAt), asc(finCategories.name));
+    return rows.map(normalizeCategoryRow);
+  },
+);
+
 /**
- * Lấy danh sách Danh mục đang hoạt động (`archived_at IS NULL`, tùy chọn lọc theo `kind`) của người dùng cho danh sách chọn khi ghi Giao dịch (Story 3.1 + 3.2, AD-1).
+ * Lấy danh sách Danh mục đang hoạt động (`archived_at IS NULL`, tùy chọn lọc theo `kind`) của người dùng cho danh sách chọn khi ghi Giao dịch (khử trùng trong cùng request, AD-1).
  */
 export async function listActiveCategories(
   userId: string,
   kind?: CategoryKind,
 ): Promise<CategoryRecord[]> {
-  const whereClause = kind
-    ? and(
-        ownedBy(finCategories, userId),
-        isNull(finCategories.archivedAt),
-        eq(finCategories.kind, kind),
-      )
-    : and(ownedBy(finCategories, userId), isNull(finCategories.archivedAt));
-
-  const rows = await db
-    .select(categorySelectFields)
-    .from(finCategories)
-    .where(whereClause)
-    .orderBy(asc(finCategories.createdAt), asc(finCategories.name));
-  return rows.map(normalizeCategoryRow);
+  return listActiveCategoriesCached(userId, kind);
 }
 
 /**

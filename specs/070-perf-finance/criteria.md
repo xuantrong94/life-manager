@@ -1,0 +1,5 @@
+- Đổi tab, tháng hoặc bộ lọc trong `/finance` hiện `FinancePageSkeleton` ngay (không đứng hình giao diện cũ).
+- Một request render `/finance` không mở giao dịch `pg_advisory_xact_lock` khi người dùng đã có Ví và Danh mục; `requireUser` chỉ chạm DB 1 lần mỗi request.
+- Người dùng mới vào Thu chi lần đầu vẫn có Ví "Tiền mặt" và 11 Danh mục; người dùng đã ẩn hết Ví/Danh mục không bị gieo lại.
+- Số đo production trước/sau ghi trong report; không trang nào chậm hơn.
+- Loại trừ: `cookieCache` của Better Auth, `loading.tsx`, tối ưu truy vấn trùng trong `/finance`, waterfall `/todo` `/calendar` Dashboard, index mới, host `-pooler`/kích thước pool Neon.

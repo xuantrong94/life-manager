@@ -67,6 +67,7 @@
 - Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
 
 ### Sửa
+- Thu chi: bỏ gieo mặc định khỏi đường nóng render, bọc React.cache cho requireUser/queries và gắn key Suspense hiện skeleton ngay khi đổi tab/tháng/lọc (bug-0072)
 - Sửa lỗi cuộn ngang thanh bên do SidebarSeparator và đổi mục menu thanh bên, nút giao diện, khung tài khoản, ngăn kéo từ bo tròn hẳn sang bo 8px (rounded-control) (bug-0066)
 - Thực đơn: nhận đủ 8 cách viết thìa/muỗng cà phê và 2 cách viết canh/súp qua bảng chung SPOON_SIZE_SPELLINGS khi tách dòng lấy từ link và tính calo (bug-0052)
 - Triển khai: sửa dòng esbuild trong pnpm-workspace.yaml để cài thư viện được trên bản sạch; thêm hướng dẫn deploy Vercel + Neon (docs/trien-khai-vercel.md) (bug-0049)
