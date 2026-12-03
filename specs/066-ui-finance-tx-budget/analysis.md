@@ -1,0 +1,4 @@
+- Làm sau task của Story 7.7 (cần khung trang rộng, shadcn card và select, kiểu thẻ chung).
+- Hai tab không có mockup riêng: suy từ thẻ "Lịch sử giao dịch" và "Ngân sách tháng".
+- Rủi ro: sheet có bàn phím số, tự lấy tiêu điểm, hỏi "Bỏ thay đổi?" và hoàn tác; không được đổi hành vi.
+- Thêm component shadcn: `shadcn add` từng lỗi ở gói `cn`; nếu gặp thì tải JSON từ registry shadcn, đổi import sang `@/lib/cn` và token dự án. Dùng `/opt/homebrew/bin/pnpm`.

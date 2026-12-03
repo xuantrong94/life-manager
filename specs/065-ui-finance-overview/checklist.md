@@ -1,0 +1,14 @@
+- [ ] Thêm shadcn card, select, progress
+- [ ] Khung trang rộng, tiêu đề, câu phụ, tab và menu Khác
+- [ ] Thẻ công cụ tháng và bộ lọc bằng shadcn Select
+- [ ] Ba thẻ tổng và formatVndFit kèm Vitest
+- [ ] RecentTransactionsCard và MonthBudgetCard, đủ ca chưa có ngân sách và vượt
+- [ ] Skeleton, rỗng, lọc rỗng, error.tsx
+- [ ] ProgressBar trên shadcn Progress; kiểm hồi quy trang chủ, Thói quen, Ngân sách
+- [ ] Hiện dần nhẹ, tắt khi giảm chuyển động
+- [ ] Thành phần mới hoặc được sửa dùng shadcn; className gốc mang tên component (AD-10)
+- [ ] Chuỗi giao diện ở vi.ts; chỉ dùng token màu; sáng và tối đạt tương phản 4,5:1
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ
+- [ ] Kiểm tay hồi quy thêm, sửa, xóa, hoàn tác và khi mất mạng
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

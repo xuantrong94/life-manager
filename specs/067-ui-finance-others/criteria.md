@@ -1,0 +1,3 @@
+- Bốn mục và biểu mẫu không còn `input`, `label`, `select`, `button` viết tay, trừ ngoại lệ ghi lý do trong report.
+- Tạo, sửa, xóa/ẩn, hoàn tác của bốn mục và trả hóa đơn (kể cả từ To-do, Lịch) vẫn đúng.
+- Loại trừ: đổi nghiệp vụ, trang ngoài Thu chi.

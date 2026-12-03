@@ -1,7 +1,13 @@
+import { Progress } from "@/components/ui/progress";
 import { progressState } from "@/lib/progress";
 
 export type AreaTone =
-  "blue" | "green" | "purple" | "orange" | "yellow" | "pink";
+  | "blue"
+  | "green"
+  | "purple"
+  | "orange"
+  | "yellow"
+  | "pink";
 
 /** Màu khu vực chỉ dùng cho thanh (không cho chữ: ink-* trên pastel không đạt 4,5:1). */
 const TONE_FILL: Record<AreaTone, string> = {
@@ -21,25 +27,27 @@ type Props = {
   tone?: AreaTone;
 };
 
-/** Thanh tiến độ 6px có nhãn chữ; vượt thì thanh đổi danger, nhãn đậm. */
+/** Thanh tiến độ 6px dựng trên shadcn Progress kèm nhãn chữ; vượt thì thanh đổi danger, nhãn đậm. */
 export function ProgressBar({ value, max, label, tone }: Props) {
   const state = progressState(value, max);
+  const fillClass = state.over
+    ? "bg-danger"
+    : tone
+      ? TONE_FILL[tone]
+      : "bg-accent";
+
   return (
-    <div className="flex flex-col gap-1">
-      <div
-        role="progressbar"
+    <div className="ProgressBar flex flex-col gap-1">
+      <Progress
+        value={state.percent}
+        max={100}
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={state.max}
         aria-valuenow={state.value}
         aria-valuetext={label}
-        className="h-1.5 overflow-hidden rounded-pill bg-hairline"
-      >
-        <div
-          className={`h-full rounded-pill ${state.over ? "bg-danger" : tone ? TONE_FILL[tone] : "bg-accent"}`}
-          style={{ width: `${state.percent}%` }}
-        />
-      </div>
+        indicatorClassName={fillClass}
+      />
       <p
         className={`text-meta text-ink-primary ${state.over ? "font-bold" : ""}`}
       >

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  ArrowDownCircle,
+  ArrowUpCircle,
   Car,
   Gamepad2,
   Gift,
@@ -14,15 +16,16 @@ import {
   TrendingUp,
   Utensils,
   Wallet,
-  ArrowDownCircle,
-  ArrowUpCircle,
 } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { ColorPicker } from "@/components/shared/ColorPicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { IconPicker } from "@/components/shared/IconPicker";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   createCategoryAction,
   updateCategoryAction,
@@ -40,7 +43,6 @@ import {
   updateCategorySchema,
 } from "@/features/finance/schema";
 import { CARD_COLORS } from "@/lib/card-colors";
-import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -52,11 +54,8 @@ const KIND_ICONS: Record<string, LucideIcon> = {
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chế độ sửa: truyền bản ghi cần sửa; không truyền là thêm mới. */
   category?: CategoryRecord | null;
-  /** Loại mặc định khi thêm mới (`"expense"` | `"income"`). */
   defaultKind?: CategoryKind;
-  /** Danh sách Danh mục hiện có của người dùng để kiểm tra trùng tên theo cùng loại. */
   existingCategories?: readonly CategoryRecord[];
   onSaved?: (saved: CategoryRecord) => void;
 };
@@ -102,12 +101,7 @@ function initialValues(
 }
 
 /**
- * Sheet thêm hoặc sửa Danh mục thu chi trên `/finance` (Story 3.1, FR-19, UX-DR3):
- * - Tên (1..40 ký tự, không trùng trong cùng loại `expense`/`income`)
- * - Loại (`Chi` / `Thu`, chỉ chọn khi thêm mới; khi sửa bị khóa không đổi được)
- * - Nhóm radio 12 Biểu tượng (`role="radiogroup"`, `role="radio"`, `aria-checked`, `aria-label` tiếng Việt)
- * - Nhóm radio 6 Màu token (`role="radiogroup"`, `role="radio"`, `aria-checked`, `aria-label` tiếng Việt)
- * - Nút Lưu dính đáy `requiresOnline`; hỏi "Bỏ thay đổi?" khi đóng dở.
+ * Sheet thêm hoặc sửa Danh mục thu chi dựng trên shadcn Input, Label, Button cùng IconPicker và ColorPicker.
  */
 export function CategorySheet({
   open,
@@ -290,14 +284,9 @@ export function CategorySheet({
           />
         ) : null}
 
-        <div>
-          <label
-            htmlFor={nameId}
-            className="mb-1.5 block text-sm font-medium text-ink-primary"
-          >
-            {t("finance.categories.fields.name")}
-          </label>
-          <input
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={nameId}>{t("finance.categories.fields.name")}</Label>
+          <Input
             id={nameId}
             name="name"
             type="text"
@@ -312,21 +301,17 @@ export function CategorySheet({
             placeholder={t("finance.categories.placeholders.name")}
             aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? nameErrId : undefined}
-            className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.name ? "border-danger" : "border-field"
-            }`}
+            className="rounded-xl"
           />
           {errors.name ? (
-            <p id={nameErrId} className="mt-1.5 text-[0.8125rem] text-danger">
+            <p id={nameErrId} className="text-[0.8125rem] text-danger">
               {errors.name}
             </p>
           ) : null}
         </div>
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-            {t("finance.categories.fields.kind")}
-          </span>
+        <div className="flex flex-col gap-1.5">
+          <Label>{t("finance.categories.fields.kind")}</Label>
           <SegmentedField
             label={t("finance.categories.fields.kindGroupLabel")}
             value={kind}

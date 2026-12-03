@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { Card } from "@/components/ui/card";
 import { BillList } from "@/features/finance/components/BillList";
 import { BudgetList } from "@/features/finance/components/BudgetList";
 import { CategoryList } from "@/features/finance/components/CategoryList";
@@ -23,6 +24,8 @@ import {
   listWallets,
 } from "@/features/finance/queries";
 import {
+  type FinanceMonthView,
+  type FinanceTab,
   parseFinanceMonthView,
   parseFinanceTab,
 } from "@/features/finance/schema";
@@ -32,43 +35,56 @@ import { t } from "@/lib/i18n/vi";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
+function FinancePageHeader({
+  activeTab,
+  monthView,
+  currentMonth,
+}: {
+  activeTab: FinanceTab;
+  monthView: FinanceMonthView;
+  currentMonth: string;
+}) {
+  return (
+    <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("finance.title")}
+        </h1>
+        <p className="mt-0.5 text-meta text-ink-secondary">
+          {t("finance.subtitle")}
+        </p>
+      </div>
+      <FinanceTabs
+        activeTab={activeTab}
+        monthView={monthView}
+        currentMonth={currentMonth}
+      />
+    </header>
+  );
+}
+
 function FinancePageSkeleton() {
   return (
-    <div className="FinancePageSkeleton mx-auto w-full max-w-[640px]">
-      <Skeleton className="mb-1 h-9 w-36 rounded-lg" />
-      {/* Thanh chọn mục: nhãn và dropdown */}
-      <div className="mt-1 mb-3">
-        <Skeleton className="mb-1.5 h-5 w-24 rounded-md" />
-        <Skeleton className="h-12 rounded-xl" />
-      </div>
-      <div className="my-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Skeleton className="size-11 rounded-full" />
-          <Skeleton className="h-6 w-36 rounded-md" />
-          <Skeleton className="size-11 rounded-full" />
+    <div className="FinancePageSkeleton flex w-full flex-col gap-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <Skeleton className="h-8 w-32 rounded-lg" />
+          <Skeleton className="mt-1.5 h-4 w-64 rounded-md" />
         </div>
-        <Skeleton className="h-11 w-24 rounded-pill" />
+        <Skeleton className="h-13 w-full max-w-[360px] rounded-[1.75rem]" />
       </div>
-      <div className="mb-5 grid grid-cols-2 gap-2.5 md:grid-cols-3">
-        <Skeleton className="h-20 rounded-card" />
-        <Skeleton className="h-20 rounded-card" />
-        <Skeleton className="col-span-2 h-20 rounded-card md:col-span-1" />
+
+      <Skeleton className="h-[76px] w-full rounded-card" />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <Skeleton className="h-[88px] rounded-card" />
+        <Skeleton className="h-[88px] rounded-card" />
+        <Skeleton className="col-span-2 h-[88px] rounded-card lg:col-span-1" />
       </div>
-      <div className="overflow-hidden rounded-card border border-hairline">
-        <div className="flex min-h-[60px] items-center gap-3 px-3 py-2">
-          <Skeleton className="size-10 rounded-xl" />
-          <div className="flex-1">
-            <Skeleton className="h-4 w-36 rounded-md" />
-            <Skeleton className="mt-1.5 h-3 w-20 rounded-md" />
-          </div>
-        </div>
-        <div className="flex min-h-[60px] items-center gap-3 border-t border-hairline px-3 py-2">
-          <Skeleton className="size-10 rounded-xl" />
-          <div className="flex-1">
-            <Skeleton className="h-4 w-32 rounded-md" />
-            <Skeleton className="mt-1.5 h-3 w-24 rounded-md" />
-          </div>
-        </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <Skeleton className="h-[340px] rounded-card lg:col-span-8" />
+        <Skeleton className="h-[280px] rounded-card lg:col-span-4" />
       </div>
     </div>
   );
@@ -95,45 +111,51 @@ async function FinancePageContent({
       categoryId: monthView.categoryId,
       walletId: monthView.walletId,
     };
-    const [summary, breakdown, wallets, categories] = await Promise.all([
-      getMonthSummary(user.id, monthView.month, filters),
-      getExpenseByCategory(user.id, monthView.month, filters),
-      listWallets(user.id),
-      listCategories(user.id),
-    ]);
+    const [summary, recentTx, budgetsData, monthBreakdown, wallets, categories] =
+      await Promise.all([
+        getMonthSummary(user.id, monthView.month, filters),
+        listTransactionsInMonth(user.id, monthView.month, filters, 5),
+        getBudgetsForMonth(user.id, monthView.month),
+        getExpenseByCategory(user.id, monthView.month),
+        listWallets(user.id),
+        listCategories(user.id),
+      ]);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="overview"
           monthView={monthView}
           currentMonth={currentMonth}
         />
-        <FinanceMonthNav
-          activeTab="overview"
-          month={monthView.month}
-          currentMonth={currentMonth}
-          categoryId={monthView.categoryId}
-          walletId={monthView.walletId}
-        />
-        <FinanceFilters
-          activeTab="overview"
-          month={monthView.month}
-          currentMonth={currentMonth}
-          categoryId={monthView.categoryId}
-          walletId={monthView.walletId}
-          categories={categories}
-          wallets={wallets}
-        />
+        <Card className="flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <FinanceMonthNav
+            activeTab="overview"
+            month={monthView.month}
+            currentMonth={currentMonth}
+            categoryId={monthView.categoryId}
+            walletId={monthView.walletId}
+          />
+          <FinanceFilters
+            activeTab="overview"
+            month={monthView.month}
+            currentMonth={currentMonth}
+            categoryId={monthView.categoryId}
+            walletId={monthView.walletId}
+            categories={categories}
+            wallets={wallets}
+          />
+        </Card>
         <FinanceOverview
           month={monthView.month}
           currentMonth={currentMonth}
           today={today}
+          categoryId={monthView.categoryId}
           walletId={monthView.walletId}
           summary={summary}
-          breakdown={breakdown}
+          recentTransactions={recentTx.items}
+          totalBudget={budgetsData.total}
+          categoryBudgets={budgetsData.categories}
+          monthBreakdown={monthBreakdown}
           wallets={wallets}
           categories={categories}
         />
@@ -152,31 +174,30 @@ async function FinancePageContent({
       listCategories(user.id),
     ]);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="transactions"
           monthView={monthView}
           currentMonth={currentMonth}
         />
-        <FinanceMonthNav
-          activeTab="transactions"
-          month={monthView.month}
-          currentMonth={currentMonth}
-          categoryId={monthView.categoryId}
-          walletId={monthView.walletId}
-        />
-        <FinanceFilters
-          activeTab="transactions"
-          month={monthView.month}
-          currentMonth={currentMonth}
-          categoryId={monthView.categoryId}
-          walletId={monthView.walletId}
-          categories={categories}
-          wallets={wallets}
-        />
+        <Card className="flex flex-col gap-3 px-4 py-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <FinanceMonthNav
+            activeTab="transactions"
+            month={monthView.month}
+            currentMonth={currentMonth}
+            categoryId={monthView.categoryId}
+            walletId={monthView.walletId}
+          />
+          <FinanceFilters
+            activeTab="transactions"
+            month={monthView.month}
+            currentMonth={currentMonth}
+            categoryId={monthView.categoryId}
+            walletId={monthView.walletId}
+            categories={categories}
+            wallets={wallets}
+          />
+        </Card>
         <TransactionList
           transactions={txResult.items}
           wallets={wallets}
@@ -195,20 +216,19 @@ async function FinancePageContent({
       listCategories(user.id),
     ]);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="budgets"
           monthView={monthView}
           currentMonth={currentMonth}
         />
-        <FinanceMonthNav
-          activeTab="budgets"
-          month={monthView.month}
-          currentMonth={currentMonth}
-        />
+        <Card className="px-4 py-3.5">
+          <FinanceMonthNav
+            activeTab="budgets"
+            month={monthView.month}
+            currentMonth={currentMonth}
+          />
+        </Card>
         <BudgetList
           month={monthView.month}
           totalBudget={budgetsData.total}
@@ -228,11 +248,8 @@ async function FinancePageContent({
       listCategories(user.id),
     ]);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="bills"
           monthView={monthView}
           currentMonth={currentMonth}
@@ -251,11 +268,8 @@ async function FinancePageContent({
   if (activeTab === "savings") {
     const goals = await listSavingsGoals(user.id);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="savings"
           monthView={monthView}
           currentMonth={currentMonth}
@@ -268,11 +282,8 @@ async function FinancePageContent({
   if (activeTab === "categories") {
     const categories = await listCategories(user.id);
     return (
-      <div className="mx-auto w-full max-w-[640px]">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("finance.title")}
-        </h1>
-        <FinanceTabs
+      <div className="flex w-full flex-col gap-5">
+        <FinancePageHeader
           activeTab="categories"
           monthView={monthView}
           currentMonth={currentMonth}
@@ -284,11 +295,8 @@ async function FinancePageContent({
 
   const wallets = await listWallets(user.id);
   return (
-    <div className="mx-auto w-full max-w-[640px]">
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("finance.title")}
-      </h1>
-      <FinanceTabs
+    <div className="flex w-full flex-col gap-5">
+      <FinancePageHeader
         activeTab="wallets"
         monthView={monthView}
         currentMonth={currentMonth}
@@ -299,9 +307,8 @@ async function FinancePageContent({
 }
 
 /**
- * Trang Thu chi `/finance` (Story 3.1..3.3, FR-18, FR-19, FR-21):
- * bọc `Suspense` quanh phần đọc `searchParams` (`?tab=overview|transactions|wallets|categories&month=YYYY-MM&category=<uuid>&wallet=<uuid>`),
- * gieo lười Ví `"Tiền mặt"` và 11 Danh mục mặc định qua `ensureFinanceDefaults(user.id)` và hiển thị 4 tab Tổng quan (mặc định), Giao dịch, Ví, Danh mục.
+ * Trang Thu chi `/finance`: bọc `Suspense` quanh phần đọc `searchParams`,
+ * gieo lười Ví & Danh mục mặc định qua `ensureFinanceDefaults(user.id)` và hiển thị 7 mục qua 3 tab chính + menu Khác.
  */
 export default function FinancePage({
   searchParams,

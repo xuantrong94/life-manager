@@ -1,0 +1,5 @@
+- Trang hiện rộng tối đa 640px, một cột; mockup dùng bề ngang desktop với lưới 8/4. Khung rộng mới áp cho cả 7 mục.
+- Ba tab và menu "Khác" vẫn là `Link` đổi URL `?tab=` (AD-10), giữ `month`, `category`, `wallet` như hiện nay; đang ở mục trong menu thì menu hiện tên mục đó ở trạng thái active.
+- Thẻ ngân sách tính trên cả tháng, không theo bộ lọc Danh mục/Ví (ngân sách không gắn ví); bộ lọc áp cho ba thẻ tổng và danh sách giao dịch.
+- Rủi ro: `ProgressBar` dùng chung ở nhiều trang, chuyển sang shadcn Progress phải kiểm hồi quy.
+- Thêm component shadcn: `shadcn add` từng lỗi ở gói `cn`; nếu gặp thì tải JSON từ registry shadcn, đổi import sang `@/lib/cn` và token dự án. Dùng `/opt/homebrew/bin/pnpm`.

@@ -1,0 +1,4 @@
+- Làm sau task của Story 7.7; nên sau 7.8 để dùng lại mẫu biểu mẫu.
+- Bốn mục không có mockup: suy theo kiểu thẻ và danh sách của Tổng quan.
+- Rủi ro: `BillPaySheet` còn mở từ To-do và Lịch; `CATEGORY_ICON_COMPONENTS` trong `CategorySheet` được nơi khác dùng; thao tác trả hóa đơn phải giữ nguyên tử và hoàn tác.
+- Thêm component shadcn: `shadcn add` từng lỗi ở gói `cn`; nếu gặp thì tải JSON từ registry shadcn, đổi import sang `@/lib/cn` và token dự án. Dùng `/opt/homebrew/bin/pnpm`.

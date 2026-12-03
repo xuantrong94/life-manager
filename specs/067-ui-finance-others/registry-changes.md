@@ -1,0 +1,10 @@
+~ cmp:BillList
+~ cmp:BillSheet
+~ cmp:BillPaySheet
+~ cmp:GoalList
+~ cmp:GoalSheet
+~ cmp:GoalContributeSheet
+~ cmp:WalletList
+~ cmp:WalletSheet
+~ cmp:CategoryList
+~ cmp:CategorySheet

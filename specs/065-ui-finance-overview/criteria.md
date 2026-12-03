@@ -1,0 +1,6 @@
+- Ở 1280px: tiêu đề và tab một hàng, thanh tháng và bộ lọc một thẻ, ba thẻ một hàng, giao dịch (8 cột) cạnh ngân sách (4 cột).
+- Ở 390px: một cột, Tổng thu và Tổng chi cạnh nhau, Còn lại cả hàng, không cuộn ngang.
+- Mở được đủ 7 mục từ tab và menu "Khác"; liên kết `?tab=` cũ vẫn đúng.
+- Chuyển tháng, lọc, xóa lọc cho số liệu đúng như trước.
+- Chỉ còn một nút chính mỗi màn hình ngoài trạng thái rỗng.
+- Loại trừ: làm lại nội dung các tab khác (7.8, 7.9), đổi token màu, đổi khung chung.

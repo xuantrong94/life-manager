@@ -1,0 +1,3 @@
+- `BillList`, `GoalList`, `WalletList`, `CategoryList`: thẻ theo nhóm; nút viết tay sang `Button`.
+- `BillSheet`, `BillPaySheet`, `GoalSheet`, `GoalContributeSheet`, `WalletSheet`, `CategorySheet`: `input`/`label` sang `Input`/`Label`; `select` sang `Select`; radio tự viết sang `RadioGroup`.
+- Không migration, không đổi Server Action hay truy vấn; mọi dữ liệu vẫn lọc theo user qua `requireUser()` (AD-1).

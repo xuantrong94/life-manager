@@ -3,7 +3,9 @@
 import { Plus, Receipt, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   type CategoryRecord,
   groupTransactionsByDate,
@@ -11,6 +13,7 @@ import {
   type TransactionRecord,
   type WalletRecord,
 } from "@/features/finance/logic";
+import { cn } from "@/lib/cn";
 import { addDays, formatWeekdayShort } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import {
@@ -41,12 +44,8 @@ function formatDayHeading(date: string, today: string): string {
 }
 
 /**
- * Danh sách Giao dịch trên tab Giao dịch của `/finance?tab=transactions` (Story 3.2 + 3.3, FR-18, FR-21):
- * - Nhóm theo ngày giảm dần (`groupTransactionsByDate`), tiêu đề ngày in hoa (có tiền tố `"HÔM NAY · "` / `"HÔM QUA · "`)
- * - Mỗi dòng gồm ô biểu tượng Danh mục nền màu token (`card-*`), tên Danh mục, dòng phụ (`ghi chú · Ví` hoặc `Ví`),
- *   số tiền có dấu (`"-45.000đ"` cho chi, `"+17.600.000đ"` cho thu) và menu `⋯` (`TransactionRowMenu`)
- * - Khi `truncated = true`, hiện thông báo `"Hiển thị 500 giao dịch mới nhất của tháng."`
- * - Trạng thái rỗng có `EmptyState` (`"Tháng này chưa có giao dịch"`) + nút `"+ Thêm giao dịch"`.
+ * Danh sách Giao dịch trên tab Giao dịch `/finance?tab=transactions` dựng trên shadcn Card và Button:
+ * nhóm theo ngày giảm dần, hỗ trợ sửa nhanh khi chạm dòng, menu `⋯` xóa kèm hoàn tác 6 giây và thông báo cắt 500 dòng.
  */
 export function TransactionList({
   transactions,
@@ -65,7 +64,10 @@ export function TransactionList({
     month && month !== currentMonth ? `${month}-01` : today;
 
   return (
-    <div data-transaction-list="">
+    <div
+      data-transaction-list=""
+      className="TransactionList flex flex-col gap-4"
+    >
       {groups.length === 0 ? (
         <EmptyState
           icon={Receipt}
@@ -87,84 +89,96 @@ export function TransactionList({
       ) : (
         <>
           <div className="flex flex-col gap-4">
-            {groups.map((group) => (
-              <section key={group.date} data-transaction-day={group.date}>
-                <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
-                  {formatDayHeading(group.date, today)}
-                </h2>
-                <ul className="overflow-hidden rounded-card border border-hairline">
-                  {group.items.map((item) => {
-                    const IconComp =
-                      CATEGORY_ICON_COMPONENTS[item.categoryIcon] ?? Sparkles;
-                    const bgClass =
-                      CATEGORY_COLOR_BG_CLASSES[item.categoryColor] ??
-                      "bg-card-green";
-                    const subline = item.note
-                      ? `${item.note} · ${item.accountName}`
-                      : item.accountName;
-                    const amountLabel = signedAmount(
-                      item.kind,
-                      item.amountVnd,
-                    );
+            {groups.map((group, idx) => (
+              <StaggerItem key={group.date} index={idx}>
+                <section data-transaction-day={group.date}>
+                  <Card className="gap-0 overflow-hidden py-0">
+                    <div className="border-b border-hairline bg-surface-subtle/60 px-4 py-2.5">
+                      <h2 className="text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
+                        {formatDayHeading(group.date, today)}
+                      </h2>
+                    </div>
+                    <ul className="divide-y divide-hairline">
+                      {group.items.map((item) => {
+                        const IconComp =
+                          CATEGORY_ICON_COMPONENTS[item.categoryIcon] ??
+                          Sparkles;
+                        const bgClass =
+                          CATEGORY_COLOR_BG_CLASSES[item.categoryColor] ??
+                          "bg-card-green";
+                        const subline = item.note
+                          ? `${item.note} · ${item.accountName}`
+                          : item.accountName;
+                        const amountLabel = signedAmount(
+                          item.kind,
+                          item.amountVnd,
+                        );
 
-                    return (
-                      <li
-                        key={item.id}
-                        data-transaction-row={item.id}
-                        className="flex min-h-[60px] items-center gap-3 border-t border-hairline py-2 pr-1 pl-3 first:border-t-0"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary ${bgClass}`}
-                        >
-                          <IconComp
-                            aria-hidden="true"
-                            className="size-[22px]"
-                            strokeWidth={1.75}
-                          />
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => setEditing(item)}
-                          className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-control py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-base font-medium text-ink-primary">
-                              {item.categoryName}
-                            </p>
-                            <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
-                              {subline}
-                            </p>
-                          </div>
-                          <span
-                            data-transaction-amount={item.kind}
-                            className={`shrink-0 pr-1 text-base font-semibold tabular-nums ${
-                              item.kind === "income"
-                                ? "text-accent"
-                                : "text-ink-primary"
-                            }`}
+                        return (
+                          <li
+                            key={item.id}
+                            data-transaction-row={item.id}
+                            className="flex min-h-[60px] items-center gap-3 py-2 pr-1.5 pl-4"
                           >
-                            {amountLabel}
-                          </span>
-                        </button>
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary",
+                                bgClass,
+                              )}
+                            >
+                              <IconComp
+                                aria-hidden="true"
+                                className="size-5"
+                                strokeWidth={1.75}
+                              />
+                            </span>
 
-                        <TransactionRowMenu
-                          transaction={item}
-                          onEdit={(target) => setEditing(target)}
-                        />
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => setEditing(item)}
+                              className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer justify-between gap-2 rounded-control px-2 py-1.5 text-left font-normal hover:bg-surface-subtle"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-[0.9375rem] font-medium text-ink-primary">
+                                  {item.categoryName}
+                                </p>
+                                <p className="mt-0.5 truncate text-meta text-ink-secondary">
+                                  {subline}
+                                </p>
+                              </div>
+                              <span
+                                data-transaction-amount={item.kind}
+                                className={cn(
+                                  "shrink-0 pr-1 text-[0.9375rem] font-semibold tabular-nums",
+                                  item.kind === "income"
+                                    ? "text-accent"
+                                    : "text-danger",
+                                )}
+                              >
+                                {amountLabel}
+                              </span>
+                            </Button>
+
+                            <TransactionRowMenu
+                              transaction={item}
+                              onEdit={(target) => setEditing(target)}
+                            />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </Card>
+                </section>
+              </StaggerItem>
             ))}
           </div>
 
           {truncated ? (
             <p
               data-transaction-truncated-notice=""
-              className="mt-3 text-center text-[0.8125rem] text-ink-secondary"
+              className="text-center text-meta text-ink-secondary"
             >
               {t("finance.overview.truncatedNotice")}
             </p>
@@ -175,7 +189,7 @@ export function TransactionList({
             variant="outline"
             requiresOnline
             onClick={() => setAddOpen(true)}
-            className="mt-4 h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+            className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
           >
             <Plus aria-hidden="true" strokeWidth={2} />
             <span>{t("finance.transactions.addButton")}</span>

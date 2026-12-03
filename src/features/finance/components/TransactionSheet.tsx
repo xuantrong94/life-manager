@@ -1,17 +1,21 @@
 "use client";
 
 import {
-  ChevronDown,
-  Sparkles,
   ArrowDownCircle,
   ArrowUpCircle,
+  ChevronDown,
   type LucideIcon,
+  Sparkles,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   createTransactionAction,
   updateTransactionAction,
@@ -25,10 +29,9 @@ import {
   type WalletRecord,
 } from "@/features/finance/logic";
 import { transactionSchema } from "@/features/finance/schema";
-import { toLocalDate } from "@/lib/dates";
 import { pillStateClass } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
-import { SegmentedField } from "@/components/shared/Segmented";
+import { toLocalDate } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyAction, notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
@@ -43,13 +46,9 @@ const LAST_WALLET_STORAGE_KEY = "lm.finance.lastWallet";
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chế độ sửa: truyền bản ghi Giao dịch cần sửa; không truyền là thêm mới. */
   transaction?: TransactionRecord | null;
-  /** Ngày mặc định khi thêm mới (`YYYY-MM-DD`). */
   defaultDate?: string;
-  /** Danh sách Ví (nếu đã có từ Server Component); nếu rỗng/không truyền khi mở ở trang khác sẽ dùng `wallets` hiện có hoặc nạp. */
   wallets?: readonly WalletRecord[];
-  /** Danh sách Danh mục (nếu đã có từ Server Component). */
   categories?: readonly CategoryRecord[];
   onSaved?: (saved: TransactionRecord) => void;
 };
@@ -117,12 +116,8 @@ function buildInitialState(
 }
 
 /**
- * Sheet thêm hoặc sửa Giao dịch thu chi trong ≤ 3 thao tác (Story 3.2, FR-18, UX-DR3, UX-DR8):
- * - Nhóm radio Chi / Thu (`role="radiogroup"`, mặc định Chi)
- * - Ô Số tiền lớn (`inputMode="numeric"`, `data-autofocus`, tự chèn dấu chấm phân cách nghìn khi gõ/dán)
- * - Nhóm radio chip Danh mục lọc theo Chi / Thu (khi sửa Giao dịch có Danh mục đã ẩn thì vẫn hiển thị chip đã ẩn kèm nhãn `"đã ẩn"`)
- * - Phần `"Thêm chi tiết"` (mở rộng để chọn Ví, Ngày, Ghi chú; mặc định lấy Ví dùng gần nhất còn hoạt động và hôm nay)
- * - Nút Lưu dính đáy `requiresOnline`; lưu ở trang khác `/finance` hiện toast `"Đã lưu giao dịch"` kèm nút `"Xem"` tới `/finance?tab=transactions`.
+ * Sheet thêm hoặc sửa Giao dịch thu chi trong <= 3 thao tác dựng trên shadcn Input, Label, RadioGroup và Button.
+ * Giữ bàn phím số mở sẵn, hỏi bỏ thay đổi, lọc danh mục theo Chi/Thu và toast "Xem" khi lưu ngoài trang Thu chi.
  */
 export function TransactionSheet({
   open,
@@ -177,8 +172,6 @@ export function TransactionSheet({
     setErrors({});
   };
 
-  // Danh sách Danh mục hiển thị cho loại hiện tại:
-  // gồm mọi Danh mục đang hoạt động cùng loại + Danh mục gốc đã ẩn của Giao dịch đang sửa (nếu cùng loại)
   const visibleCategories = useMemo(() => {
     const active = categories.filter(
       (c) => c.archivedAt === null && c.kind === kind,
@@ -206,8 +199,6 @@ export function TransactionSheet({
     return active;
   }, [categories, kind, isEdit, transaction]);
 
-  // Danh sách Ví hiển thị:
-  // gồm mọi Ví đang hoạt động + Ví gốc đã ẩn của Giao dịch đang sửa (nếu có)
   const visibleWallets = useMemo(() => {
     const active = wallets.filter((w) => w.archivedAt === null);
     if (
@@ -290,7 +281,6 @@ export function TransactionSheet({
     }
 
     setErrors({});
-    // Lấy trang lúc bấm Lưu. Không dùng usePathname: sheet nằm trong layout nên làm hỏng prerender của route động.
     const submitPath = window.location.pathname;
     startTransition(async () => {
       const res =
@@ -387,14 +377,11 @@ export function TransactionSheet({
           })}
         />
 
-        <div>
-          <label
-            htmlFor={fieldId("amountVnd")}
-            className="mb-1.5 block text-sm font-medium text-ink-primary"
-          >
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={fieldId("amountVnd")}>
             {t("finance.transactions.fields.amount")}
-          </label>
-          <input
+          </Label>
+          <Input
             id={fieldId("amountVnd")}
             name="amountVnd"
             type="text"
@@ -412,81 +399,76 @@ export function TransactionSheet({
             placeholder={t("finance.transactions.placeholders.amount")}
             aria-invalid={Boolean(errors.amountVnd) || undefined}
             aria-describedby={errors.amountVnd ? errId("amountVnd") : undefined}
-            className={`h-16 w-full rounded-xl border bg-surface-subtle px-4 text-right text-[1.75rem] font-semibold tabular-nums text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.amountVnd ? "border-danger" : "border-field"
-            }`}
+            className="h-16 rounded-xl px-4 text-right text-[1.75rem] font-semibold tabular-nums"
           />
           {errors.amountVnd ? (
             <p
               id={errId("amountVnd")}
-              className="mt-1.5 text-[0.8125rem] text-danger"
+              className="text-[0.8125rem] text-danger"
             >
               {errors.amountVnd}
             </p>
           ) : null}
         </div>
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-            {t("finance.transactions.fields.category")}
-          </span>
-          <div
+        <div className="flex flex-col gap-1.5">
+          <Label>{t("finance.transactions.fields.category")}</Label>
+          <RadioGroup
             id={fieldId("categoryId")}
-            role="radiogroup"
+            value={categoryId}
+            onValueChange={(nextId) => {
+              setCategoryId(nextId);
+              if (errors.categoryId) {
+                setErrors((prev) => ({ ...prev, categoryId: undefined }));
+              }
+            }}
             aria-label={t("finance.transactions.fields.categoryGroupLabel")}
             aria-describedby={
               errors.categoryId ? errId("categoryId") : undefined
             }
-            tabIndex={-1}
-            className="flex flex-wrap gap-2"
           >
             {visibleCategories.map((cat) => {
               const selected = categoryId === cat.id;
               const IconComp = CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
               const isArchived = cat.archivedAt !== null;
               return (
-                <button
+                <RadioGroupItem
                   key={cat.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => {
-                    setCategoryId(cat.id);
-                    if (errors.categoryId) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        categoryId: undefined,
-                      }));
-                    }
-                  }}
+                  value={cat.id}
                   className={cn(
-                    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem]",
+                    "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
                     pillStateClass(selected),
-                    // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
-                    "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
                   )}
                 >
                   <IconComp
                     aria-hidden="true"
-                    className={`size-[18px] ${selected ? "" : "text-ink-secondary"}`}
+                    className={cn(
+                      "size-[18px] shrink-0",
+                      selected ? "" : "text-ink-secondary",
+                    )}
                     strokeWidth={1.75}
                   />
                   <span className="min-w-0 break-words">{cat.name}</span>
                   {isArchived ? (
                     <span
-                      className={`ml-1 rounded-pill border px-2 text-xs font-normal ${selected ? "border-current" : "border-field text-ink-secondary"}`}
+                      className={cn(
+                        "ml-1 rounded-pill border px-2 text-xs font-normal",
+                        selected
+                          ? "border-current"
+                          : "border-field text-ink-secondary",
+                      )}
                     >
                       {t("finance.transactions.archivedBadge")}
                     </span>
                   ) : null}
-                </button>
+                </RadioGroupItem>
               );
             })}
-          </div>
+          </RadioGroup>
           {errors.categoryId ? (
             <p
               id={errId("categoryId")}
-              className="mt-1.5 text-[0.8125rem] text-danger"
+              className="text-[0.8125rem] text-danger"
             >
               {errors.categoryId}
             </p>
@@ -494,17 +476,19 @@ export function TransactionSheet({
         </div>
 
         <div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
             aria-expanded={detailsOpen}
             onClick={() => setDetailsOpen((prev) => !prev)}
-            className="inline-flex min-h-11 w-full cursor-pointer items-center gap-1.5 rounded-control text-left text-sm text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+            className="h-auto min-h-11 w-full cursor-pointer justify-start gap-1.5 rounded-control px-1 text-left text-sm font-normal text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
           >
             <ChevronDown
               aria-hidden="true"
-              className={`size-5 shrink-0 transition-transform ${
-                detailsOpen ? "rotate-180" : ""
-              }`}
+              className={cn(
+                "size-5 shrink-0 transition-transform",
+                detailsOpen && "rotate-180",
+              )}
               strokeWidth={1.75}
             />
             <span className="truncate">
@@ -514,79 +498,73 @@ export function TransactionSheet({
                 ? ` · ${note}`
                 : ` · ${t("finance.transactions.fields.note")}`}
             </span>
-          </button>
+          </Button>
 
           {detailsOpen ? (
             <div className="mt-2 flex flex-col gap-3 rounded-xl border border-hairline bg-surface-base p-3">
-              <div>
-                <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-                  {t("finance.transactions.fields.wallet")}
-                </span>
-                <div
+              <div className="flex flex-col gap-1.5">
+                <Label>{t("finance.transactions.fields.wallet")}</Label>
+                <RadioGroup
                   id={fieldId("accountId")}
-                  role="radiogroup"
+                  value={accountId}
+                  onValueChange={(nextId) => {
+                    setAccountId(nextId);
+                    if (errors.accountId) {
+                      setErrors((prev) => ({
+                        ...prev,
+                        accountId: undefined,
+                      }));
+                    }
+                  }}
                   aria-label={t("finance.transactions.fields.walletGroupLabel")}
                   aria-describedby={
                     errors.accountId ? errId("accountId") : undefined
                   }
-                  tabIndex={-1}
-                  className="flex flex-wrap gap-2"
                 >
                   {visibleWallets.map((w) => {
                     const selected = accountId === w.id;
                     const isArchived = w.archivedAt !== null;
                     return (
-                      <button
+                      <RadioGroupItem
                         key={w.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => {
-                          setAccountId(w.id);
-                          if (errors.accountId) {
-                            setErrors((prev) => ({
-                              ...prev,
-                              accountId: undefined,
-                            }));
-                          }
-                        }}
+                        value={w.id}
                         className={cn(
-                          "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-[0.9375rem]",
+                          "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[0.9375rem] whitespace-normal",
                           pillStateClass(selected),
-                          // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
-                          "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
                         )}
                       >
                         <span className="min-w-0 break-words">{w.name}</span>
                         {isArchived ? (
                           <span
-                            className={`ml-1 rounded-pill border px-2 text-xs font-normal ${selected ? "border-current" : "border-field text-ink-secondary"}`}
+                            className={cn(
+                              "ml-1 rounded-pill border px-2 text-xs font-normal",
+                              selected
+                                ? "border-current"
+                                : "border-field text-ink-secondary",
+                            )}
                           >
                             {t("finance.transactions.archivedBadge")}
                           </span>
                         ) : null}
-                      </button>
+                      </RadioGroupItem>
                     );
                   })}
-                </div>
+                </RadioGroup>
                 {errors.accountId ? (
                   <p
                     id={errId("accountId")}
-                    className="mt-1.5 text-[0.8125rem] text-danger"
+                    className="text-[0.8125rem] text-danger"
                   >
                     {errors.accountId}
                   </p>
                 ) : null}
               </div>
 
-              <div>
-                <label
-                  htmlFor={fieldId("date")}
-                  className="mb-1.5 block text-sm font-medium text-ink-primary"
-                >
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={fieldId("date")}>
                   {t("finance.transactions.fields.date")}
-                </label>
-                <input
+                </Label>
+                <Input
                   id={fieldId("date")}
                   name="date"
                   type="date"
@@ -599,28 +577,23 @@ export function TransactionSheet({
                   }}
                   aria-invalid={Boolean(errors.date) || undefined}
                   aria-describedby={errors.date ? errId("date") : undefined}
-                  className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    errors.date ? "border-danger" : "border-field"
-                  }`}
+                  className="h-11 rounded-xl"
                 />
                 {errors.date ? (
                   <p
                     id={errId("date")}
-                    className="mt-1.5 text-[0.8125rem] text-danger"
+                    className="text-[0.8125rem] text-danger"
                   >
                     {errors.date}
                   </p>
                 ) : null}
               </div>
 
-              <div>
-                <label
-                  htmlFor={fieldId("note")}
-                  className="mb-1.5 block text-sm font-medium text-ink-primary"
-                >
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor={fieldId("note")}>
                   {t("finance.transactions.fields.note")}
-                </label>
-                <input
+                </Label>
+                <Input
                   id={fieldId("note")}
                   name="note"
                   type="text"
@@ -634,14 +607,12 @@ export function TransactionSheet({
                   placeholder={t("finance.transactions.placeholders.note")}
                   aria-invalid={Boolean(errors.note) || undefined}
                   aria-describedby={errors.note ? errId("note") : undefined}
-                  className={`h-11 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                    errors.note ? "border-danger" : "border-field"
-                  }`}
+                  className="h-11 rounded-xl"
                 />
                 {errors.note ? (
                   <p
                     id={errId("note")}
-                    className="mt-1.5 text-[0.8125rem] text-danger"
+                    className="text-[0.8125rem] text-danger"
                   >
                     {errors.note}
                   </p>

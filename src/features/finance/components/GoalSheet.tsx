@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   createGoalAction,
   updateGoalAction,
@@ -50,10 +52,7 @@ function buildInitialState(editingGoal: SavingsGoalRow | null | undefined) {
 }
 
 /**
- * Biểu mẫu thêm hoặc sửa Mục tiêu tiết kiệm trên `/finance?tab=savings` (Story 3.7, FR-24):
- * - Gồm Tên mục tiêu (1..60 ký tự), 2 cột cho Số tiền đích (`1..10^13`, phân cách nghìn `formatAmountInput`)
- *   và Đã tích lũy (`0..10^13`, mặc định 0 nếu bỏ trống), cùng Hạn tùy chọn (`type="date"`, 2000-01-01..2100-12-31).
- * - Khi sửa mục tiêu đang có: đặt tuyệt đối mọi trường (nếu đặt đích nhỏ hơn hoặc bằng số đã tích thì chuyển sang Đã đạt; lớn hơn thì quay lại Đang thực hiện).
+ * Biểu mẫu thêm hoặc sửa Mục tiêu tiết kiệm dựng trên shadcn Input, Label và Button.
  */
 export function GoalSheet({
   open,
@@ -158,6 +157,7 @@ export function GoalSheet({
 
   return (
     <Sheet
+      className="GoalSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={
@@ -172,15 +172,9 @@ export function GoalSheet({
         data-goal-form=""
         className="flex flex-col gap-3.5 px-4 pt-2 pb-6"
       >
-        {/* Tên mục tiêu */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={nameId}
-            className="text-sm font-medium text-ink-primary"
-          >
-            {t("finance.savings.fields.name")}
-          </label>
-          <input
+          <Label htmlFor={nameId}>{t("finance.savings.fields.name")}</Label>
+          <Input
             id={nameId}
             name="name"
             type="text"
@@ -195,11 +189,9 @@ export function GoalSheet({
               }
             }}
             placeholder={t("finance.savings.placeholders.name")}
-            aria-invalid={Boolean(errors.name)}
+            aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? nameErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.name ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control"
           />
           {errors.name ? (
             <p
@@ -212,16 +204,12 @@ export function GoalSheet({
           ) : null}
         </div>
 
-        {/* Số tiền đích & Đã tích lũy */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={targetId}
-              className="text-sm font-medium text-ink-primary"
-            >
+            <Label htmlFor={targetId}>
               {t("finance.savings.fields.target")}
-            </label>
-            <input
+            </Label>
+            <Input
               id={targetId}
               name="targetVnd"
               type="text"
@@ -236,11 +224,9 @@ export function GoalSheet({
                 }
               }}
               placeholder={t("finance.savings.placeholders.target")}
-              aria-invalid={Boolean(errors.targetVnd)}
+              aria-invalid={Boolean(errors.targetVnd) || undefined}
               aria-describedby={errors.targetVnd ? targetErrorId : undefined}
-              className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.targetVnd ? "border-danger" : "border-field"
-              }`}
+              className="rounded-control font-semibold tabular-nums"
             />
             {errors.targetVnd ? (
               <p
@@ -254,13 +240,10 @@ export function GoalSheet({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={currentId}
-              className="text-sm font-medium text-ink-primary"
-            >
+            <Label htmlFor={currentId}>
               {t("finance.savings.fields.current")}
-            </label>
-            <input
+            </Label>
+            <Input
               id={currentId}
               name="currentVnd"
               type="text"
@@ -275,11 +258,9 @@ export function GoalSheet({
                 }
               }}
               placeholder={t("finance.savings.placeholders.current")}
-              aria-invalid={Boolean(errors.currentVnd)}
+              aria-invalid={Boolean(errors.currentVnd) || undefined}
               aria-describedby={errors.currentVnd ? currentErrorId : undefined}
-              className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.currentVnd ? "border-danger" : "border-field"
-              }`}
+              className="rounded-control font-semibold tabular-nums"
             />
             {errors.currentVnd ? (
               <p
@@ -293,15 +274,11 @@ export function GoalSheet({
           </div>
         </div>
 
-        {/* Hạn (không bắt buộc) */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={deadlineId}
-            className="text-sm font-medium text-ink-primary"
-          >
+          <Label htmlFor={deadlineId}>
             {t("finance.savings.fields.deadline")}
-          </label>
-          <input
+          </Label>
+          <Input
             id={deadlineId}
             name="deadline"
             type="date"
@@ -315,11 +292,9 @@ export function GoalSheet({
                 setErrors((prev) => ({ ...prev, deadline: undefined }));
               }
             }}
-            aria-invalid={Boolean(errors.deadline)}
+            aria-invalid={Boolean(errors.deadline) || undefined}
             aria-describedby={errors.deadline ? deadlineErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base tabular-nums text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.deadline ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control tabular-nums"
           />
           {errors.deadline ? (
             <p

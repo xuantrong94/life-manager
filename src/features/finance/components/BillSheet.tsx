@@ -1,15 +1,18 @@
 "use client";
 
 import {
+  Calendar,
   CalendarDays,
   CalendarRange,
-  Calendar,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { createBillAction, updateBillAction } from "@/features/finance/actions";
 import {
   type BillRecurrence,
@@ -18,7 +21,6 @@ import {
   nextDueDate,
 } from "@/features/finance/logic";
 import { billSchema, updateBillSchema } from "@/features/finance/schema";
-import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -78,10 +80,8 @@ function buildInitialState(
 }
 
 /**
- * Biểu mẫu thêm hoặc sửa Hóa đơn định kỳ trên `/finance?tab=bills` (Story 3.5, FR-22):
- * - Gồm Tên hóa đơn (1..60 ký tự), Số tiền (`inputMode="numeric"`, phân cách nghìn `formatAmountInput`, 1..10^13),
- *   Hạn kế tiếp (`type="date"`, 2000-01-01..2100-12-31), Chu kỳ (`Tuần` / `Tháng` / `Năm`, nhóm radio ≥ 44px) và Ghi chú tùy chọn (≤ 200 ký tự).
- * - Hiển thị gợi ý kỳ kế tiếp sau hạn hiện tại qua hàm thuần `nextDueDate(nextDue, recurrence)`.
+ * Biểu mẫu thêm hoặc sửa Hóa đơn định kỳ dựng trên shadcn Input, Label và Button.
+ * Giữ gợi ý kỳ kế tiếp `nextDueDate` và xác thực đầy đủ.
  */
 export function BillSheet({
   open,
@@ -214,15 +214,9 @@ export function BillSheet({
         data-bill-form=""
         className="flex flex-col gap-3.5 px-4 pt-2 pb-6"
       >
-        {/* Tên hóa đơn */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={nameId}
-            className="text-sm font-medium text-ink-primary"
-          >
-            {t("finance.bills.fields.name")}
-          </label>
-          <input
+          <Label htmlFor={nameId}>{t("finance.bills.fields.name")}</Label>
+          <Input
             id={nameId}
             name="name"
             type="text"
@@ -236,11 +230,9 @@ export function BillSheet({
                 setErrors((prev) => ({ ...prev, name: undefined }));
             }}
             placeholder={t("finance.bills.placeholders.name")}
-            aria-invalid={Boolean(errors.name)}
+            aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? nameErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.name ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control"
           />
           {errors.name ? (
             <p
@@ -253,16 +245,10 @@ export function BillSheet({
           ) : null}
         </div>
 
-        {/* Số tiền & Hạn kế tiếp */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={amountId}
-              className="text-sm font-medium text-ink-primary"
-            >
-              {t("finance.bills.fields.amount")}
-            </label>
-            <input
+            <Label htmlFor={amountId}>{t("finance.bills.fields.amount")}</Label>
+            <Input
               id={amountId}
               name="amountVnd"
               type="text"
@@ -277,11 +263,9 @@ export function BillSheet({
                 }
               }}
               placeholder={t("finance.bills.placeholders.amount")}
-              aria-invalid={Boolean(errors.amountVnd)}
+              aria-invalid={Boolean(errors.amountVnd) || undefined}
               aria-describedby={errors.amountVnd ? amountErrorId : undefined}
-              className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.amountVnd ? "border-danger" : "border-field"
-              }`}
+              className="rounded-control font-semibold tabular-nums"
             />
             {errors.amountVnd ? (
               <p
@@ -295,13 +279,8 @@ export function BillSheet({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={dueId}
-              className="text-sm font-medium text-ink-primary"
-            >
-              {t("finance.bills.fields.nextDue")}
-            </label>
-            <input
+            <Label htmlFor={dueId}>{t("finance.bills.fields.nextDue")}</Label>
+            <Input
               id={dueId}
               name="nextDue"
               type="date"
@@ -315,11 +294,9 @@ export function BillSheet({
                   setErrors((prev) => ({ ...prev, nextDue: undefined }));
                 }
               }}
-              aria-invalid={Boolean(errors.nextDue)}
+              aria-invalid={Boolean(errors.nextDue) || undefined}
               aria-describedby={errors.nextDue ? dueErrorId : undefined}
-              className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base tabular-nums text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.nextDue ? "border-danger" : "border-field"
-              }`}
+              className="rounded-control tabular-nums"
             />
             {errors.nextDue ? (
               <p
@@ -333,11 +310,8 @@ export function BillSheet({
           </div>
         </div>
 
-        {/* Chu kỳ (Tuần / Tháng / Năm) */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink-primary">
-            {t("finance.bills.fields.recurrence")}
-          </span>
+          <Label>{t("finance.bills.fields.recurrence")}</Label>
           <SegmentedField
             label={t("finance.bills.fields.recurrenceGroupLabel")}
             value={recurrence}
@@ -361,15 +335,9 @@ export function BillSheet({
           ) : null}
         </div>
 
-        {/* Ghi chú */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={noteId}
-            className="text-sm font-medium text-ink-primary"
-          >
-            {t("finance.bills.fields.note")}
-          </label>
-          <input
+          <Label htmlFor={noteId}>{t("finance.bills.fields.note")}</Label>
+          <Input
             id={noteId}
             name="note"
             type="text"
@@ -382,11 +350,9 @@ export function BillSheet({
                 setErrors((prev) => ({ ...prev, note: undefined }));
             }}
             placeholder={t("finance.bills.placeholders.note")}
-            aria-invalid={Boolean(errors.note)}
+            aria-invalid={Boolean(errors.note) || undefined}
             aria-describedby={errors.note ? noteErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.note ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control"
           />
           {errors.note ? (
             <p

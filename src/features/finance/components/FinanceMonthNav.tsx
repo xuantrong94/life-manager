@@ -4,6 +4,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { buildFinanceHref, shiftFinanceMonth } from "@/features/finance/logic";
 import type { FinanceTab } from "@/features/finance/schema";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { formatMonthYear } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
@@ -13,13 +15,12 @@ type Props = {
   currentMonth: string;
   categoryId?: string | null;
   walletId?: string | null;
+  className?: string;
 };
 
 /**
- * Thanh điều hướng tháng `‹ Tháng 11, 2026 ›` + liên kết `"Hôm nay"` trên hai tab Tổng quan và Giao dịch của `/finance` (Story 3.3, FR-21):
- * - Nút `‹` (`aria-label="Tháng trước"`) và `›` (`aria-label="Tháng sau"`) cao 44px, giữ nguyên bộ lọc `category` / `wallet`.
- * - Vô hiệu hóa (`aria-disabled="true"`) khi chạm biên `"2000-01"` hoặc `"2100-12"`.
- * - Nhãn tháng dùng `formatMonthYear("${month}-01")` kèm `aria-live="polite"`.
+ * Thanh điều hướng tháng `‹ Tháng 12, 2026 ›` + liên kết `"Hôm nay"` trong thẻ công cụ của `/finance`.
+ * Giữ nguyên bộ lọc `category` / `wallet` và vô hiệu hóa tại biên `2000-01` / `2100-12`.
  */
 export function FinanceMonthNav({
   activeTab,
@@ -27,6 +28,7 @@ export function FinanceMonthNav({
   currentMonth,
   categoryId,
   walletId,
+  className,
 }: Props) {
   const prevMonth = shiftFinanceMonth(month, -1);
   const nextMonth = shiftFinanceMonth(month, 1);
@@ -55,17 +57,22 @@ export function FinanceMonthNav({
     walletId,
   });
 
-  const navBtnClass =
-    "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
+  const navBtnClass = cn(
+    "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-primary transition-colors hover:bg-card-green/40",
+    FOCUS_RING_OFFSET,
+  );
   const disabledBtnClass =
-    "inline-flex size-11 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-field bg-surface-base text-ink-tertiary opacity-50";
+    "inline-flex size-11 shrink-0 cursor-not-allowed items-center justify-center rounded-full border border-field bg-surface-subtle text-ink-tertiary opacity-50";
 
   return (
     <div
       data-finance-month-nav=""
-      className="FinanceMonthNav my-3 flex flex-wrap items-center justify-between gap-2"
+      className={cn(
+        "FinanceMonthNav flex flex-wrap items-center justify-between gap-2 sm:justify-start",
+        className,
+      )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 sm:gap-2">
         {prevHref ? (
           <Link
             href={prevHref}
@@ -98,7 +105,7 @@ export function FinanceMonthNav({
         <p
           aria-live="polite"
           data-finance-month-title=""
-          className="min-w-[min(140px,36vw)] text-center text-[1.125rem] font-semibold text-ink-primary"
+          className="px-1 text-center text-[1rem] font-semibold whitespace-nowrap text-ink-primary sm:min-w-[144px] sm:text-[1.125rem]"
         >
           {monthLabel}
         </p>
@@ -136,7 +143,10 @@ export function FinanceMonthNav({
       <Link
         href={todayHref}
         data-finance-month-today=""
-        className="inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-base px-3.5 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
+        className={cn(
+          "inline-flex h-11 shrink-0 items-center justify-center rounded-pill border border-field bg-surface-subtle px-4 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-card-green/40",
+          FOCUS_RING_OFFSET,
+        )}
       >
         {t("finance.monthNav.today")}
       </Link>

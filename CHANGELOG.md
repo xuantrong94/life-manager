@@ -5,6 +5,9 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thu chi: chuyển 4 mục Hóa đơn, Tiết kiệm, Ví, Danh mục cùng 6 sheet sang component shadcn (Card, Button, Input, Label, RadioGroup, Select) (feat-0069)
+- Thu chi: chuyển tab Giao dịch, Ngân sách cùng TransactionSheet và BudgetSheet sang component shadcn (Card, Button, Input, Label, RadioGroup) (feat-0068)
+- Thu chi: khung trang rộng mới, 3 tab chính + menu Khác, thẻ công cụ tháng/bộ lọc bằng shadcn Select, Tổng quan 3 thẻ + RecentTransactionsCard + MonthBudgetCard, nâng cấp ProgressBar trên shadcn Progress và formatVndFit (feat-0067)
 - Hướng dẫn sử dụng cho người dùng mới chưa có dữ liệu trên Trang chủ (hasAnyUserData, Card biến thể step, UserGuide độc lập kèm Accordion 6 khu vực) (feat-0065)
 - Animation nhẹ 150–250ms cho khung và trang chủ bằng framer-motion (LazyMotion) và CSS: hiện dần so le, vạch active trượt, biểu đồ/đồng hồ vẽ một lần, fade chuyển trang, tắt hoàn toàn khi giảm chuyển động (feat-0064)
 - Trang chủ: lịch làm nhạt ngày ngoài tháng và chấm tròn/vuông, To-do có nhãn bên phải và checkbox shadcn, thẻ Thực đơn tối mới, tab Hôm nay/Thu chi/Lịch tháng trên điện thoại (feat-0063)

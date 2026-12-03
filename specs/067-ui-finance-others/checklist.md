@@ -1,0 +1,12 @@
+- [ ] Xác nhận task Story 7.7 đã done
+- [ ] BillList, BillSheet, BillPaySheet theo kiểu mới; kiểm trả hóa đơn từ To-do và Lịch
+- [ ] GoalList, GoalSheet, GoalContributeSheet theo kiểu mới
+- [ ] WalletList, WalletSheet theo kiểu mới
+- [ ] CategoryList, CategorySheet theo kiểu mới
+- [ ] Skeleton và trạng thái rỗng của bốn mục
+- [ ] Thành phần mới hoặc được sửa dùng shadcn; className gốc mang tên component (AD-10)
+- [ ] Chuỗi giao diện ở vi.ts; chỉ dùng token màu; sáng và tối đạt tương phản 4,5:1
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ
+- [ ] Kiểm tay hồi quy thêm, sửa, xóa, hoàn tác và khi mất mạng
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

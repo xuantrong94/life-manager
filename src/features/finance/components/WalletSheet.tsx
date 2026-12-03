@@ -1,10 +1,13 @@
 "use client";
 
-import { Banknote, Landmark, Wallet, type LucideIcon } from "lucide-react";
+import { Banknote, Landmark, type LucideIcon, Wallet } from "lucide-react";
 import { useId, useRef, useState, useTransition } from "react";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
+import { SegmentedField } from "@/components/shared/Segmented";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   createWalletAction,
   updateWalletAction,
@@ -15,7 +18,6 @@ import {
   type WalletRecord,
 } from "@/features/finance/logic";
 import { walletSchema } from "@/features/finance/schema";
-import { SegmentedField } from "@/components/shared/Segmented";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 
@@ -28,9 +30,7 @@ const KIND_ICONS: Record<string, LucideIcon> = {
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chế độ sửa: truyền bản ghi cần sửa; không truyền là thêm mới. */
   wallet?: WalletRecord | null;
-  /** Danh sách Ví hiện có của người dùng để kiểm tra trùng tên ngay trên client. */
   existingWallets?: readonly WalletRecord[];
   onSaved?: (saved: WalletRecord) => void;
 };
@@ -54,9 +54,7 @@ function initialValues(wallet?: WalletRecord | null) {
 }
 
 /**
- * Sheet thêm hoặc sửa Ví trên `/finance` (Story 3.1, FR-19, UX-DR3):
- * Tên (1..40 ký tự, không trùng trong cùng người dùng), Loại ví (`cash` | `bank` | `other`),
- * nút Lưu dính đáy `requiresOnline`, báo lỗi dưới trường và hỏi "Bỏ thay đổi?" khi đóng dở.
+ * Sheet thêm hoặc sửa Ví dựng trên shadcn Input, Label và Button.
  */
 export function WalletSheet({
   open,
@@ -198,14 +196,9 @@ export function WalletSheet({
           />
         ) : null}
 
-        <div>
-          <label
-            htmlFor={nameId}
-            className="mb-1.5 block text-sm font-medium text-ink-primary"
-          >
-            {t("finance.wallets.fields.name")}
-          </label>
-          <input
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={nameId}>{t("finance.wallets.fields.name")}</Label>
+          <Input
             id={nameId}
             name="name"
             type="text"
@@ -220,21 +213,17 @@ export function WalletSheet({
             placeholder={t("finance.wallets.placeholders.name")}
             aria-invalid={Boolean(errors.name) || undefined}
             aria-describedby={errors.name ? nameErrId : undefined}
-            className={`h-12 w-full rounded-xl border bg-surface-subtle px-3.5 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.name ? "border-danger" : "border-field"
-            }`}
+            className="rounded-xl"
           />
           {errors.name ? (
-            <p id={nameErrId} className="mt-1.5 text-[0.8125rem] text-danger">
+            <p id={nameErrId} className="text-[0.8125rem] text-danger">
               {errors.name}
             </p>
           ) : null}
         </div>
 
-        <div>
-          <span className="mb-1.5 block text-sm font-medium text-ink-primary">
-            {t("finance.wallets.fields.kind")}
-          </span>
+        <div className="flex flex-col gap-1.5">
+          <Label>{t("finance.wallets.fields.kind")}</Label>
           <SegmentedField
             label={t("finance.wallets.fields.kindGroupLabel")}
             value={kind}

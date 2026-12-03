@@ -1,0 +1,4 @@
+- Hai tab và biểu mẫu không còn `input`, `label`, `button` viết tay, trừ ngoại lệ ghi lý do trong report.
+- Thêm, sửa, xóa, hoàn tác giao dịch và ngân sách, sao chép ngân sách tháng trước vẫn đúng.
+- Mở thêm giao dịch từ nút "+" vẫn <= 3 thao tác, bàn phím số mở sẵn.
+- Loại trừ: bốn mục còn lại (7.9), đổi nghiệp vụ.

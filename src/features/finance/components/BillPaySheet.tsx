@@ -4,6 +4,16 @@ import { Sparkles } from "lucide-react";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { payBillAction } from "@/features/finance/actions";
 import {
   type BillPaymentRow,
@@ -110,11 +120,8 @@ function buildInitialState(
 }
 
 /**
- * Sheet `"Ghi giao dịch chi {amount} cho {name}?"` mở ra khi người dùng bấm `"Đã trả"` trên một Hóa đơn định kỳ (Story 3.6, FR-23):
- * - Điền sẵn số tiền của Hóa đơn (`formatAmountInput`), Danh mục chi nhớ theo từng Hóa đơn trên máy (`localStorage`),
- *   Ví dùng gần nhất (`pickDefaultWalletId`) và Ngày hôm nay (cho phép sửa).
- * - Hai nút hành động: `"Ghi giao dịch"` (ghi lần trả + tạo Giao dịch chi + dời hạn 1 kỳ trong một giao dịch DB)
- *   và `"Bỏ qua"` (chỉ ghi lần trả + dời hạn 1 kỳ, không tạo Giao dịch chi).
+ * Sheet thanh toán Hóa đơn định kỳ dựng trên shadcn Input, Label, RadioGroup, Select và Button.
+ * Dùng chung cho Thu chi, To-do và Lịch; giữ thao tác nguyên tử "Ghi giao dịch" / "Bỏ qua".
  */
 export function BillPaySheet({
   open,
@@ -129,7 +136,7 @@ export function BillPaySheet({
   const amountId = `${baseId}-amount`;
   const amountErrorId = `${baseId}-amount-error`;
   const categoryErrorId = `${baseId}-category-error`;
-  const walletId = `${baseId}-wallet`;
+  const walletLabelId = `${baseId}-wallet-label`;
   const walletErrorId = `${baseId}-wallet-error`;
   const dateId = `${baseId}-date`;
   const dateErrorId = `${baseId}-date-error`;
@@ -211,7 +218,8 @@ export function BillPaySheet({
       const nextErrors: FieldErrors = {};
       for (const issue of parsed.error.issues) {
         const subField = (issue.path[1] ?? issue.path[0]) as
-          keyof FieldErrors | undefined;
+          | keyof FieldErrors
+          | undefined;
         if (subField && !nextErrors[subField]) {
           nextErrors[subField] = translateIssue(issue.message);
         }
@@ -280,15 +288,9 @@ export function BillPaySheet({
           </p>
         ) : null}
 
-        {/* Số tiền */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={amountId}
-            className="text-sm font-medium text-ink-primary"
-          >
-            {t("finance.bills.fields.amount")}
-          </label>
-          <input
+          <Label htmlFor={amountId}>{t("finance.bills.fields.amount")}</Label>
+          <Input
             id={amountId}
             name="amountVnd"
             type="text"
@@ -304,11 +306,9 @@ export function BillPaySheet({
               }
             }}
             placeholder={t("finance.bills.placeholders.amount")}
-            aria-invalid={Boolean(errors.amountVnd)}
+            aria-invalid={Boolean(errors.amountVnd) || undefined}
             aria-describedby={errors.amountVnd ? amountErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              errors.amountVnd ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control font-semibold tabular-nums"
           />
           {errors.amountVnd ? (
             <p
@@ -321,53 +321,45 @@ export function BillPaySheet({
           ) : null}
         </div>
 
-        {/* Danh mục chi */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink-primary">
-            {t("finance.bills.pay.categoryField")}
-          </span>
-          <div
-            role="radiogroup"
+          <Label>{t("finance.bills.pay.categoryField")}</Label>
+          <RadioGroup
+            value={categoryId}
+            onValueChange={(nextId) => {
+              setCategoryId(nextId);
+              if (errors.categoryId) {
+                setErrors((prev) => ({ ...prev, categoryId: undefined }));
+              }
+            }}
             aria-label={t("finance.bills.pay.categoryGroupLabel")}
             aria-describedby={errors.categoryId ? categoryErrorId : undefined}
-            className="flex flex-wrap gap-2"
           >
             {activeExpenseCategories.map((cat) => {
               const selected = categoryId === cat.id;
               const IconComp = CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
               return (
-                <button
+                <RadioGroupItem
                   key={cat.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
+                  value={cat.id}
                   data-bill-pay-category={cat.id}
-                  onClick={() => {
-                    setCategoryId(cat.id);
-                    if (errors.categoryId) {
-                      setErrors((prev) => ({
-                        ...prev,
-                        categoryId: undefined,
-                      }));
-                    }
-                  }}
                   className={cn(
-                    "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm",
+                    "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal",
                     pillStateClass(selected),
-                    // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
-                    "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
                   )}
                 >
                   <IconComp
                     aria-hidden="true"
-                    className={`size-4 shrink-0 ${selected ? "" : "text-ink-secondary"}`}
+                    className={cn(
+                      "size-4 shrink-0",
+                      selected ? "" : "text-ink-secondary",
+                    )}
                     strokeWidth={1.75}
                   />
                   <span className="min-w-0 break-words">{cat.name}</span>
-                </button>
+                </RadioGroupItem>
               );
             })}
-          </div>
+          </RadioGroup>
           {errors.categoryId ? (
             <p
               id={categoryErrorId}
@@ -379,38 +371,35 @@ export function BillPaySheet({
           ) : null}
         </div>
 
-        {/* Ví & Ngày */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={walletId}
-              className="text-sm font-medium text-ink-primary"
-            >
-              {t("finance.bills.pay.walletField")}
-            </label>
-            <select
-              id={walletId}
-              name="accountId"
-              data-bill-pay-wallet=""
+            <Label id={walletLabelId}>{t("finance.bills.pay.walletField")}</Label>
+            <Select
               value={accountId}
-              onChange={(e) => {
-                setAccountId(e.target.value);
+              onValueChange={(nextVal) => {
+                setAccountId(nextVal);
                 if (errors.accountId) {
                   setErrors((prev) => ({ ...prev, accountId: undefined }));
                 }
               }}
-              aria-invalid={Boolean(errors.accountId)}
-              aria-describedby={errors.accountId ? walletErrorId : undefined}
-              className={`h-12 w-full cursor-pointer rounded-control border bg-surface-subtle px-3 text-base text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.accountId ? "border-danger" : "border-field"
-              }`}
             >
-              {activeWallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger
+                aria-labelledby={walletLabelId}
+                data-bill-pay-wallet=""
+                aria-invalid={Boolean(errors.accountId) || undefined}
+                aria-describedby={errors.accountId ? walletErrorId : undefined}
+                className="h-12 w-full bg-surface-subtle"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {activeWallets.map((w) => (
+                  <SelectItem key={w.id} value={w.id}>
+                    {w.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {errors.accountId ? (
               <p
                 id={walletErrorId}
@@ -423,13 +412,8 @@ export function BillPaySheet({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor={dateId}
-              className="text-sm font-medium text-ink-primary"
-            >
-              {t("finance.bills.pay.dateField")}
-            </label>
-            <input
+            <Label htmlFor={dateId}>{t("finance.bills.pay.dateField")}</Label>
+            <Input
               id={dateId}
               name="date"
               type="date"
@@ -443,11 +427,9 @@ export function BillPaySheet({
                   setErrors((prev) => ({ ...prev, date: undefined }));
                 }
               }}
-              aria-invalid={Boolean(errors.date)}
+              aria-invalid={Boolean(errors.date) || undefined}
               aria-describedby={errors.date ? dateErrorId : undefined}
-              className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base tabular-nums text-ink-primary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                errors.date ? "border-danger" : "border-field"
-              }`}
+              className="rounded-control tabular-nums"
             />
             {errors.date ? (
               <p
@@ -461,7 +443,6 @@ export function BillPaySheet({
           </div>
         </div>
 
-        {/* Hai nút: Ghi giao dịch & Bỏ qua */}
         <div className="mt-1 flex flex-col gap-2">
           <Button
             type="submit"

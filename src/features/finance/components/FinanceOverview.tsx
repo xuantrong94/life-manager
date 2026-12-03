@@ -1,236 +1,234 @@
 "use client";
 
-import { Plus, Receipt, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Plus, Receipt, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
-import { ProgressBar } from "@/components/shared/ProgressBar";
+import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
-  buildFinanceHref,
+  type BudgetRow,
+  budgetStatus,
   type CategoryBreakdown,
   type CategoryRecord,
   type MonthSummary,
+  type TransactionRecord,
   type WalletRecord,
 } from "@/features/finance/logic";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
-import { formatVnd, formatVndShort } from "@/lib/money";
-import {
-  CATEGORY_COLOR_BG_CLASSES,
-  CATEGORY_ICON_COMPONENTS,
-} from "./CategorySheet";
+import { formatVnd, formatVndFit } from "@/lib/money";
+import { MonthBudgetCard } from "./MonthBudgetCard";
+import { RecentTransactionsCard } from "./RecentTransactionsCard";
 import { TransactionSheet } from "./TransactionSheet";
 
 type Props = {
   month: string;
   currentMonth: string;
   today: string;
+  categoryId: string | null;
   walletId: string | null;
   summary: MonthSummary;
-  breakdown: CategoryBreakdown[];
+  recentTransactions: TransactionRecord[];
+  totalBudget: BudgetRow | null;
+  categoryBudgets: BudgetRow[];
+  monthBreakdown: CategoryBreakdown[];
   wallets: WalletRecord[];
   categories: CategoryRecord[];
 };
 
 /**
- * Nội dung tab Tổng quan trên `/finance` (Story 3.3, FR-21, UX-DR6):
- * - 3 thẻ chỉ số: Tổng thu (`bg-card-green`), Tổng chi (`bg-card-pink`), Còn lại (`bg-card-blue`).
- *   Trên màn hình hẹp hiển thị `formatVndShort`, trên `md:` hiển thị `formatVnd`, và luôn có `.sr-only` đọc số tiền đầy đủ.
- * - Khi `summary.balanceVnd < 0`, thẻ Còn lại hiển thị số âm màu `text-danger` kèm nhãn chữ `"Vượt thu"` (`border-danger text-danger`).
- * - Mục `"Chi theo danh mục"` hiển thị từng Danh mục chi tiêu có giao dịch trong tháng kèm `ProgressBar` và liên kết nhảy sang tab Giao dịch đã lọc theo danh mục đó.
- * - Khi tháng chưa có giao dịch nào (`summary.count === 0`), hiển thị `EmptyState` + nút `"+ Thêm giao dịch"`.
+ * Nội dung tab Tổng quan trên `/finance`:
+ * - Ba thẻ chỉ số (Tổng thu, Tổng chi, Còn lại) dùng shadcn Card + `formatVndFit` kèm `.sr-only` số đầy đủ.
+ * - Trên điện thoại: Tổng thu & Tổng chi cạnh nhau, Còn lại cả hàng kèm gợi ý % ngân sách đã dùng khi có ngân sách tổng.
+ * - Trên desktop: lưới 8/4 gồm `RecentTransactionsCard` (5 giao dịch mới nhất) cạnh `MonthBudgetCard` (ngân sách cả tháng).
  */
 export function FinanceOverview({
   month,
   currentMonth,
   today,
+  categoryId,
   walletId,
   summary,
-  breakdown,
+  recentTransactions,
+  totalBudget,
+  categoryBudgets,
+  monthBreakdown,
   wallets,
   categories,
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
 
   const isNegativeBalance = summary.balanceVnd < 0;
+  const hasFilter = Boolean(categoryId || walletId);
   const defaultTxDate = month === currentMonth ? today : `${month}-01`;
+  const totalBudgetPercent = totalBudget
+    ? budgetStatus(totalBudget.spentVnd, totalBudget.limitVnd).percent
+    : null;
 
   return (
-    <div data-finance-overview="">
+    <div data-finance-overview="" className="FinanceOverview flex flex-col gap-5">
       <section
         aria-label={t("finance.tabs.overview")}
         data-finance-summary-cards=""
-        className="mb-5 grid grid-cols-2 gap-2.5 md:grid-cols-3"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-3"
       >
         {/* Thẻ Tổng thu */}
-        <div
-          data-summary-card="income"
-          className="rounded-card border border-hairline bg-card-green p-3.5"
-        >
-          <p className="text-[0.8125rem] font-medium text-ink-secondary">
-            {t("finance.overview.totalIncome")}
-          </p>
-          <p className="mt-1 text-[1.25rem] leading-[1.3] font-semibold tabular-nums text-ink-primary">
-            <span aria-hidden="true" className="md:hidden">
-              {formatVndShort(summary.incomeVnd)}
-            </span>
-            <span aria-hidden="true" className="hidden md:inline">
-              {formatVnd(summary.incomeVnd)}
-            </span>
+        <StaggerItem index={0}>
+          <Card
+            data-summary-card="income"
+            className="h-full gap-2 px-3.5 py-3.5 sm:px-4 sm:py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3"
+          >
+            <div className="flex items-center justify-between gap-2 lg:contents">
+              <div className="min-w-0 lg:flex-1">
+                <p className="text-[0.875rem] font-medium text-ink-secondary">
+                  {t("finance.overview.totalIncome")}
+                </p>
+                <p className="mt-1 hidden truncate text-[1.375rem] leading-[1.3] font-semibold tabular-nums text-accent lg:block">
+                  <span aria-hidden="true">
+                    {formatVndFit(summary.incomeVnd)}
+                  </span>
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-card-green text-ink-green lg:size-10"
+              >
+                <TrendingUp className="size-4.5 lg:size-5" strokeWidth={2} />
+              </span>
+            </div>
+            <p className="truncate text-[1.125rem] leading-[1.3] font-semibold tabular-nums text-accent sm:text-[1.25rem] lg:hidden">
+              <span aria-hidden="true">{formatVndFit(summary.incomeVnd)}</span>
+            </p>
             <span className="sr-only">{formatVnd(summary.incomeVnd)}</span>
-          </p>
-        </div>
+          </Card>
+        </StaggerItem>
 
         {/* Thẻ Tổng chi */}
-        <div
-          data-summary-card="expense"
-          className="rounded-card border border-hairline bg-card-pink p-3.5"
-        >
-          <p className="text-[0.8125rem] font-medium text-ink-secondary">
-            {t("finance.overview.totalExpense")}
-          </p>
-          <p className="mt-1 text-[1.25rem] leading-[1.3] font-semibold tabular-nums text-ink-primary">
-            <span aria-hidden="true" className="md:hidden">
-              {formatVndShort(summary.expenseVnd)}
-            </span>
-            <span aria-hidden="true" className="hidden md:inline">
-              {formatVnd(summary.expenseVnd)}
-            </span>
+        <StaggerItem index={1}>
+          <Card
+            data-summary-card="expense"
+            className="h-full gap-2 px-3.5 py-3.5 sm:px-4 sm:py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3"
+          >
+            <div className="flex items-center justify-between gap-2 lg:contents">
+              <div className="min-w-0 lg:flex-1">
+                <p className="text-[0.875rem] font-medium text-ink-secondary">
+                  {t("finance.overview.totalExpense")}
+                </p>
+                <p className="mt-1 hidden truncate text-[1.375rem] leading-[1.3] font-semibold tabular-nums text-danger lg:block">
+                  <span aria-hidden="true">
+                    {formatVndFit(summary.expenseVnd)}
+                  </span>
+                </p>
+              </div>
+              <span
+                aria-hidden="true"
+                className="grid size-9 shrink-0 place-items-center rounded-xl bg-card-pink text-ink-pink lg:size-10"
+              >
+                <TrendingDown className="size-4.5 lg:size-5" strokeWidth={2} />
+              </span>
+            </div>
+            <p className="truncate text-[1.125rem] leading-[1.3] font-semibold tabular-nums text-danger sm:text-[1.25rem] lg:hidden">
+              <span aria-hidden="true">
+                {formatVndFit(summary.expenseVnd)}
+              </span>
+            </p>
             <span className="sr-only">{formatVnd(summary.expenseVnd)}</span>
-          </p>
-        </div>
+          </Card>
+        </StaggerItem>
 
         {/* Thẻ Còn lại */}
-        <div
-          data-summary-card="balance"
-          className="col-span-2 rounded-card border border-hairline bg-card-blue p-3.5 md:col-span-1"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[0.8125rem] font-medium text-ink-secondary">
-              {t("finance.overview.balance")}
-            </p>
-            {isNegativeBalance ? (
-              <span
-                data-over-income-badge=""
-                className="inline-flex items-center rounded-pill border border-danger px-2 py-0.5 text-[0.75rem] font-semibold text-danger"
-              >
-                {t("finance.overview.overIncome")}
-              </span>
-            ) : null}
-          </div>
-          <p
-            className={`mt-1 text-[1.25rem] leading-[1.3] font-semibold tabular-nums ${
-              isNegativeBalance ? "text-danger" : "text-ink-primary"
-            }`}
+        <StaggerItem index={2} className="col-span-2 lg:col-span-1">
+          <Card
+            data-summary-card="balance"
+            className="h-full flex-row items-center justify-between gap-3 px-4 py-4"
           >
-            <span aria-hidden="true" className="md:hidden">
-              {formatVndShort(summary.balanceVnd)}
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-[0.875rem] font-medium text-ink-secondary">
+                  {t("finance.overview.balance")}
+                </p>
+                {isNegativeBalance ? (
+                  <span
+                    data-over-income-badge=""
+                    className="inline-flex items-center rounded-pill border border-danger px-2 py-0.5 text-[0.75rem] font-semibold text-danger"
+                  >
+                    {t("finance.overview.overIncome")}
+                  </span>
+                ) : null}
+              </div>
+              <p
+                className={cn(
+                  "mt-1 truncate text-[1.25rem] leading-[1.3] font-semibold tabular-nums sm:text-[1.375rem]",
+                  isNegativeBalance ? "text-danger" : "text-ink-primary",
+                )}
+              >
+                <span aria-hidden="true">
+                  {formatVndFit(summary.balanceVnd)}
+                </span>
+                <span className="sr-only">{formatVnd(summary.balanceVnd)}</span>
+              </p>
+              {totalBudgetPercent !== null ? (
+                <p className="mt-0.5 text-meta text-ink-secondary lg:hidden">
+                  {t("finance.overview.budgetUsedHint").replace(
+                    "{percent}",
+                    String(totalBudgetPercent),
+                  )}
+                </p>
+              ) : null}
+            </div>
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-card-blue text-ink-blue"
+            >
+              <Wallet className="size-5" strokeWidth={2} />
             </span>
-            <span aria-hidden="true" className="hidden md:inline">
-              {formatVnd(summary.balanceVnd)}
-            </span>
-            <span className="sr-only">{formatVnd(summary.balanceVnd)}</span>
-          </p>
-        </div>
+          </Card>
+        </StaggerItem>
       </section>
 
-      {summary.count === 0 ? (
-        <EmptyState
-          icon={Receipt}
-          title={t("finance.overview.emptyTitle")}
-          message={t("finance.overview.emptyMessage")}
-          titleAs="h2"
-          action={
-            <Button
-              type="button"
-              requiresOnline
-              onClick={() => setAddOpen(true)}
-              className="cursor-pointer"
-            >
-              <Plus aria-hidden="true" strokeWidth={2} />
-              <span>{t("finance.transactions.addButton")}</span>
-            </Button>
-          }
-        />
+      {!hasFilter && summary.count === 0 ? (
+        <StaggerItem index={3}>
+          <EmptyState
+            icon={Receipt}
+            title={t("finance.overview.emptyTitle")}
+            message={t("finance.overview.emptyMessage")}
+            titleAs="h2"
+            action={
+              <Button
+                type="button"
+                requiresOnline
+                onClick={() => setAddOpen(true)}
+                className="cursor-pointer"
+              >
+                <Plus aria-hidden="true" strokeWidth={2} />
+                <span>{t("finance.transactions.addButton")}</span>
+              </Button>
+            }
+          />
+        </StaggerItem>
       ) : (
-        <>
-          {breakdown.length > 0 ? (
-            <section data-finance-expense-breakdown="">
-              <h2 className="mb-2.5 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary uppercase">
-                {t("finance.overview.expenseByCategory")}
-              </h2>
-              <ul className="overflow-hidden rounded-card border border-hairline">
-                {breakdown.map((item) => {
-                  const IconComp =
-                    CATEGORY_ICON_COMPONENTS[item.icon] ?? Sparkles;
-                  const bgClass =
-                    CATEGORY_COLOR_BG_CLASSES[item.color] ?? "bg-card-green";
-                  const targetHref = buildFinanceHref("transactions", {
-                    month,
-                    currentMonth,
-                    categoryId: item.categoryId,
-                    walletId,
-                  });
-                  const progressLabel = `${formatVnd(item.totalVnd)} · ${item.percent}%`;
-
-                  return (
-                    <li
-                      key={item.categoryId}
-                      data-breakdown-row={item.categoryId}
-                      className="border-t border-hairline first:border-t-0"
-                    >
-                      <Link
-                        href={targetHref}
-                        className="flex min-h-[64px] items-center gap-3 px-3.5 py-3 outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary ${bgClass}`}
-                        >
-                          <IconComp
-                            aria-hidden="true"
-                            className="size-[22px]"
-                            strokeWidth={1.75}
-                          />
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-1 flex items-center justify-between gap-2">
-                            <span className="truncate text-base font-medium text-ink-primary">
-                              {item.name}
-                              {item.archived ? (
-                                <span className="ml-1.5 text-[0.8125rem] font-normal text-ink-secondary">
-                                  ({t("finance.transactions.archivedBadge")})
-                                </span>
-                              ) : null}
-                            </span>
-                          </div>
-                          <ProgressBar
-                            value={item.percent}
-                            max={100}
-                            label={progressLabel}
-                            tone={item.color}
-                          />
-                        </div>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-
-          <Button
-            type="button"
-            variant="outline"
-            requiresOnline
-            onClick={() => setAddOpen(true)}
-            className="mt-4 h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
-          >
-            <Plus aria-hidden="true" strokeWidth={2} />
-            <span>{t("finance.transactions.addButton")}</span>
-          </Button>
-        </>
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <StaggerItem index={3} className="lg:col-span-8">
+            <RecentTransactionsCard
+              transactions={recentTransactions}
+              month={month}
+              currentMonth={currentMonth}
+              categoryId={categoryId}
+              walletId={walletId}
+              onAddTransaction={() => setAddOpen(true)}
+            />
+          </StaggerItem>
+          <StaggerItem index={4} className="lg:col-span-4">
+            <MonthBudgetCard
+              month={month}
+              currentMonth={currentMonth}
+              totalBudget={totalBudget}
+              categoryBudgets={categoryBudgets}
+              breakdown={monthBreakdown}
+            />
+          </StaggerItem>
+        </div>
       )}
 
       <TransactionSheet

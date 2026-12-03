@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { setBudgetAction } from "@/features/finance/actions";
 import {
   type BudgetRow,
@@ -46,10 +49,8 @@ function buildInitialState(
 }
 
 /**
- * Biểu mẫu đặt hoặc sửa hạn mức Ngân sách tháng (Tổng hoặc theo Danh mục chi đang hoạt động) trên `/finance?tab=budgets` (Story 3.4, FR-20, UX-DR10):
- * - Khi đặt mới: cho phép chọn chip `"Tổng"` hoặc các Danh mục chi đang hoạt động (`kind === "expense" && archivedAt === null`).
- * - Khi sửa hạn mức đang có (`editingBudget` truyền vào): khóa đối tượng áp dụng (hiển thị cả khi Danh mục đó đã bị ẩn để người dùng sửa được hạn mức lịch sử).
- * - Ô nhập hạn mức `inputMode="numeric"` tự động chèn dấu chấm phân cách nghìn (`formatAmountInput`), kiểm 1..10^13 đồng và nối lỗi dưới trường qua `aria-describedby`.
+ * Biểu mẫu đặt hoặc sửa hạn mức Ngân sách tháng dựng trên shadcn Input, Label, RadioGroup và Button.
+ * Giữ khóa đối tượng khi sửa, bàn phím số mở sẵn và xác thực hạn mức 1..10^13 đồng.
  */
 export function BudgetSheet({
   open,
@@ -85,7 +86,6 @@ export function BudgetSheet({
     (c) => c.kind === "expense" && c.archivedAt === null,
   );
 
-  // Khi đang sửa một hạn mức của Danh mục đã ẩn, vẫn hiện chip của Danh mục đó (chỉ đọc)
   const editingArchivedCategory =
     editingBudget &&
     editingBudget.categoryId !== null &&
@@ -154,33 +154,28 @@ export function BudgetSheet({
         data-budget-form=""
         className="flex flex-col gap-3.5 px-4 pt-2 pb-6"
       >
-        {/* Áp dụng cho: Tổng hoặc Danh mục chi */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-ink-primary">
-            {t("finance.budgets.fields.targetLabel")}
-          </span>
-          <div
-            role="radiogroup"
+          <Label>{t("finance.budgets.fields.targetLabel")}</Label>
+          <RadioGroup
+            value={targetKey}
+            onValueChange={(next) => {
+              if (!isEditing) setTargetKey(next);
+            }}
+            disabled={isEditing}
             aria-label={t("finance.budgets.fields.targetGroupLabel")}
-            className="flex flex-wrap gap-2"
           >
             {(!isEditing || targetKey === TOTAL_TARGET_KEY) && (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={targetKey === TOTAL_TARGET_KEY}
+              <RadioGroupItem
+                value={TOTAL_TARGET_KEY}
                 disabled={isEditing}
                 data-budget-target-option="total"
-                onClick={() => {
-                  if (!isEditing) setTargetKey(TOTAL_TARGET_KEY);
-                }}
                 className={cn(
-                  "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default",
+                  "inline-flex h-11 w-auto items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default disabled:opacity-100",
                   pillStateClass(targetKey === TOTAL_TARGET_KEY),
                 )}
               >
                 <span>{t("finance.budgets.totalOption")}</span>
-              </button>
+              </RadioGroupItem>
             )}
 
             {activeExpenseCategories
@@ -189,65 +184,53 @@ export function BudgetSheet({
                 const selected = targetKey === cat.id;
                 const IconComp = CATEGORY_ICON_COMPONENTS[cat.icon] ?? Sparkles;
                 return (
-                  <button
+                  <RadioGroupItem
                     key={cat.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
+                    value={cat.id}
                     disabled={isEditing}
                     data-budget-target-option={cat.id}
-                    onClick={() => {
-                      if (!isEditing) setTargetKey(cat.id);
-                    }}
                     className={cn(
-                      "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-pill px-3.5 text-sm disabled:cursor-default",
+                      "inline-flex h-auto min-h-11 w-auto max-w-full items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:cursor-default disabled:opacity-100",
                       pillStateClass(selected),
-                      // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
-                      "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
                     )}
                   >
                     <IconComp
                       aria-hidden="true"
-                      className={`size-4 shrink-0 ${selected ? "" : "text-ink-secondary"}`}
+                      className={cn(
+                        "size-4 shrink-0",
+                        selected ? "" : "text-ink-secondary",
+                      )}
                       strokeWidth={1.75}
                     />
                     <span className="min-w-0 break-words">{cat.name}</span>
-                  </button>
+                  </RadioGroupItem>
                 );
               })}
 
             {editingArchivedCategory ? (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={true}
-                disabled={true}
+              <RadioGroupItem
+                value={editingArchivedCategory.id}
+                disabled
                 data-budget-target-option={editingArchivedCategory.id}
                 className={cn(
-                  "inline-flex h-11 cursor-default items-center gap-1.5 rounded-pill px-3.5 text-sm",
+                  "inline-flex h-auto min-h-11 w-auto max-w-full cursor-default items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-sm whitespace-normal disabled:opacity-100",
                   pillStateClass(true),
-                  // Tên do người dùng đặt: chỉ xuống dòng khi rộng hơn cả hàng.
-                  "h-auto min-h-11 max-w-full py-1.5 whitespace-normal",
                 )}
               >
                 <span className="min-w-0 break-words">
                   {editingArchivedCategory.name} (
                   {t("finance.budgets.archivedBadge")})
                 </span>
-              </button>
+              </RadioGroupItem>
             ) : null}
-          </div>
+          </RadioGroup>
         </div>
 
-        {/* Ô nhập hạn mức */}
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={limitId}
-            className="text-sm font-medium text-ink-primary"
-          >
+          <Label htmlFor={limitId}>
             {t("finance.budgets.fields.limitLabel")}
-          </label>
-          <input
+          </Label>
+          <Input
             id={limitId}
             name="limitVnd"
             type="text"
@@ -261,11 +244,9 @@ export function BudgetSheet({
               if (limitError) setLimitError(null);
             }}
             placeholder={t("finance.budgets.placeholders.limit")}
-            aria-invalid={Boolean(limitError)}
+            aria-invalid={Boolean(limitError) || undefined}
             aria-describedby={limitError ? limitErrorId : undefined}
-            className={`h-16 w-full rounded-control border bg-surface-subtle px-4 text-right text-[1.75rem] font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              limitError ? "border-danger" : "border-field"
-            }`}
+            className="h-16 rounded-control px-4 text-right text-[1.75rem] font-semibold tabular-nums"
           />
           {limitError ? (
             <p

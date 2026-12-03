@@ -77,6 +77,21 @@ export function formatVndShort(n: number | bigint): string {
   return `${sign}${abs.toString()}đ`;
 }
 
+/**
+ * Định dạng tiền VND đầy đủ khi nhỏ hơn 1 tỷ, rút gọn qua `formatVndShort` khi `|n| >= 10^9` để tránh tràn thẻ số liệu:
+ * - `formatVndFit(18_500_000)` → `"18.500.000đ"`
+ * - `formatVndFit(1_250_000_000)` → `"1,2 tỷ"`
+ * - `formatVndFit(-1_000_000_000)` → `"-1 tỷ"`
+ */
+export function formatVndFit(n: number | bigint): string {
+  const v = toIntegerBigInt(n);
+  const abs = v < ZERO_BIG ? -v : v;
+  if (abs >= BILLION_BIG) {
+    return formatVndShort(v);
+  }
+  return formatVnd(v);
+}
+
 const SUFFIX_POWERS: readonly [readonly string[], number][] = [
   [["tỷ", "ty", "tỉ", "ti"], 9],
   [["triệu", "trieu", "tr", "m"], 6],

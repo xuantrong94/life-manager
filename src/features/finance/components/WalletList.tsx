@@ -17,7 +17,9 @@ import {
   useOnline,
   useRequireOnline,
 } from "@/components/shared/OnlineProvider";
+import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,6 +32,7 @@ import {
   type WalletKind,
   type WalletRecord,
 } from "@/features/finance/logic";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyOffline } from "@/lib/notify";
 import { WalletSheet } from "./WalletSheet";
@@ -47,37 +50,20 @@ const KIND_BG_CLASSES: Record<WalletKind, string> = {
 function WalletKindIcon({ kind }: { kind: WalletKind }) {
   if (kind === "bank") {
     return (
-      <Landmark
-        aria-hidden="true"
-        className="size-[22px]"
-        strokeWidth={1.75}
-      />
+      <Landmark aria-hidden="true" className="size-5" strokeWidth={1.75} />
     );
   }
   if (kind === "other") {
     return (
-      <CreditCard
-        aria-hidden="true"
-        className="size-[22px]"
-        strokeWidth={1.75}
-      />
+      <CreditCard aria-hidden="true" className="size-5" strokeWidth={1.75} />
     );
   }
-  return (
-    <Banknote
-      aria-hidden="true"
-      className="size-[22px]"
-      strokeWidth={1.75}
-    />
-  );
+  return <Banknote aria-hidden="true" className="size-5" strokeWidth={1.75} />;
 }
 
 /**
- * Danh sách Ví trên tab Ví của `/finance` (Story 3.1, FR-19):
- * - Chia nhóm đang hoạt động và nhóm `"ĐÃ ẨN"` (nếu có)
- * - Mỗi hàng có ô biểu tượng màu token theo loại ví (`cash` → `card-green`, `bank` → `card-blue`, `other` → `card-purple`), tên, nhãn loại ví và menu `⋯` (`Sửa`, `Ẩn` / `Hiện lại`)
- * - Không cho ẩn Ví đang hoạt động cuối cùng (vô hiệu mục `Ẩn` hoặc báo lỗi rõ)
- * - Nút `"+ Thêm ví"` mở `WalletSheet`.
+ * Danh sách Ví trên tab Ví của `/finance?tab=wallets` dựng trên shadcn Card và Button.
+ * Chia nhóm đang hoạt động và Đã ẩn, chặn ẩn Ví hoạt động cuối cùng.
  */
 export function WalletList({ wallets }: Props) {
   const [addOpen, setAddOpen] = useState(false);
@@ -126,48 +112,55 @@ export function WalletList({ wallets }: Props) {
         key={wallet.id}
         data-wallet-row={wallet.id}
         data-archived={isArchived ? "true" : undefined}
-        className="flex min-h-[60px] items-center gap-3 border-t border-hairline py-2 pr-1 pl-3 first:border-t-0"
+        className="flex min-h-[60px] items-center gap-3 py-2 pr-1.5 pl-4"
       >
         <span
           aria-hidden="true"
-          className={`grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary ${KIND_BG_CLASSES[wallet.kind]}`}
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary",
+            KIND_BG_CLASSES[wallet.kind],
+          )}
         >
           <WalletKindIcon kind={wallet.kind} />
         </span>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => setEditing(wallet)}
-          className="min-w-0 flex-1 cursor-pointer rounded-control py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start justify-center gap-0 rounded-control px-2 py-1 text-left font-normal hover:bg-surface-subtle"
         >
-          <p
-            className={`truncate text-base font-medium ${
-              isArchived ? "text-ink-secondary" : "text-ink-primary"
-            }`}
+          <span
+            className={cn(
+              "block w-full truncate text-[0.9375rem] font-medium",
+              isArchived ? "text-ink-secondary" : "text-ink-primary",
+            )}
           >
             {wallet.name}
-          </p>
-          <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
+          </span>
+          <span className="mt-0.5 block w-full truncate text-meta text-ink-secondary">
             {subline}
-          </p>
-        </button>
+          </span>
+        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               aria-label={t("finance.menu.optionsFor").replace(
                 "{name}",
                 wallet.name,
               )}
-              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+              className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
             >
               <EllipsisVertical
                 aria-hidden="true"
                 className="size-5"
                 strokeWidth={1.75}
               />
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setEditing(wallet)}>
@@ -220,7 +213,7 @@ export function WalletList({ wallets }: Props) {
   }
 
   return (
-    <div data-wallet-list="">
+    <div data-wallet-list="" className="WalletList flex flex-col gap-4">
       {activeWallets.length === 0 ? (
         <EmptyState
           icon={Wallet}
@@ -240,20 +233,28 @@ export function WalletList({ wallets }: Props) {
           }
         />
       ) : (
-        <ul className="overflow-hidden rounded-card border border-hairline">
-          {activeWallets.map((w) => renderWalletRow(w, false))}
-        </ul>
+        <StaggerItem index={0}>
+          <Card className="gap-0 overflow-hidden py-0">
+            <ul className="divide-y divide-hairline">
+              {activeWallets.map((w) => renderWalletRow(w, false))}
+            </ul>
+          </Card>
+        </StaggerItem>
       )}
 
       {archivedWallets.length > 0 ? (
-        <div className="mt-4">
-          <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
-            {t("finance.archivedSection")}
-          </h2>
-          <ul className="overflow-hidden rounded-card border border-hairline">
-            {archivedWallets.map((w) => renderWalletRow(w, true))}
-          </ul>
-        </div>
+        <StaggerItem index={1}>
+          <div>
+            <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
+              {t("finance.archivedSection")}
+            </h2>
+            <Card className="gap-0 overflow-hidden py-0">
+              <ul className="divide-y divide-hairline">
+                {archivedWallets.map((w) => renderWalletRow(w, true))}
+              </ul>
+            </Card>
+          </div>
+        </StaggerItem>
       ) : null}
 
       {activeWallets.length > 0 ? (
@@ -262,7 +263,7 @@ export function WalletList({ wallets }: Props) {
           variant="outline"
           requiresOnline
           onClick={() => setAddOpen(true)}
-          className="mt-4 h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+          className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
         >
           <Plus aria-hidden="true" strokeWidth={2} />
           <span>{t("finance.wallets.addButton")}</span>

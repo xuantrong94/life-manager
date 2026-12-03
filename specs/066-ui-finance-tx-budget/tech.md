@@ -1,0 +1,4 @@
+- `TransactionList`, `TransactionRowMenu`: thẻ chứa danh sách, giữ nhóm theo ngày và cảnh báo cắt 500 dòng; nút viết tay sang `Button`.
+- `BudgetList`: thẻ tổng và thẻ theo danh mục; nút viết tay sang `Button`.
+- `TransactionSheet`, `BudgetSheet`: `input`/`label` sang `Input`/`Label`; nhóm radio tự viết sang `RadioGroup` hoặc `ToggleGroup`; ô ngày vẫn là input date gốc trong `Input`; `input type="hidden"` giữ nguyên.
+- shadcn thêm: toggle-group (nếu dùng). Không migration, không đổi Server Action hay truy vấn; mọi dữ liệu vẫn lọc theo user qua `requireUser()` (AD-1).

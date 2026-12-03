@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatVnd, formatVndShort, parseVnd } from "@/lib/money";
+import { formatVnd, formatVndFit, formatVndShort, parseVnd } from "@/lib/money";
 
 describe("src/lib/money.ts — formatVnd, formatVndShort, parseVnd (Story 3.1, FR-25, AD-3)", () => {
   it("formatVnd định dạng số nguyên VND với dấu chấm phân cách nghìn và hậu tố đ (kể cả 0, số âm và biên 10^13)", () => {
@@ -93,5 +93,16 @@ describe("src/lib/money.ts — formatVnd, formatVndShort, parseVnd (Story 3.1, F
     for (const n of roundShortSamples) {
       expect(parseVnd(formatVndShort(n))).toBe(n);
     }
+  });
+
+  it("formatVndFit hiển thị đầy đủ dưới 1 tỷ và rút gọn từ 1 tỷ trở lên (gồm số âm và BigInt)", () => {
+    expect(formatVndFit(0)).toBe("0đ");
+    expect(formatVndFit(18_500_000)).toBe("18.500.000đ");
+    expect(formatVndFit(999_999_999)).toBe("999.999.999đ");
+    expect(formatVndFit(-999_999_999)).toBe("-999.999.999đ");
+    expect(formatVndFit(1_000_000_000)).toBe("1 tỷ");
+    expect(formatVndFit(1_250_000_000)).toBe("1,2 tỷ");
+    expect(formatVndFit(-1_000_000_000)).toBe("-1 tỷ");
+    expect(formatVndFit(BigInt(10_000_000_000))).toBe("10 tỷ");
   });
 });

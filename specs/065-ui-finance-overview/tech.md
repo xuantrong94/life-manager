@@ -1,0 +1,8 @@
+- `src/app/(site)/finance/page.tsx`: khung rộng, tiêu đề và câu phụ, skeleton mới; Tổng quan đọc thêm `listTransactionsInMonth` (giới hạn 5) và `getBudgetsForMonth`; thêm `error.tsx` có "Thử lại".
+- `FinanceTabs`: ba tab và `DropdownMenu` "Khác"; desktop nằm bên phải tiêu đề.
+- `FinanceMonthNav` và `FinanceFilters`: gom trong một thẻ công cụ; `select` chuyển sang shadcn `Select` (giá trị "tất cả" không dùng chuỗi rỗng); "Xóa lọc" chỉ hiện khi đang lọc.
+- `FinanceOverview`: ba thẻ (shadcn `Card`) có biểu tượng; số đầy đủ, từ 1 tỷ rút gọn qua hàm thuần `formatVndFit` kèm `sr-only` số đầy đủ; giữ nhãn "Vượt thu"; điện thoại thẻ Còn lại ghi thêm "Ngân sách: x% đã dùng" khi có ngân sách tổng.
+- `RecentTransactionsCard`: 5 giao dịch mới nhất, liên kết "Thêm giao dịch" (mở `TransactionSheet`, chặn khi mất mạng) và "Xem tất cả" giữ bộ lọc.
+- `MonthBudgetCard`: đã chi/hạn mức, phần trăm, thanh tổng, chi theo danh mục (liên kết sang Giao dịch đã lọc); vượt thì `danger` kèm chữ "Vượt …"; chưa có ngân sách tổng thì chỉ chi theo mục và liên kết "Đặt ngân sách".
+- Rỗng: một nút "Thêm giao dịch"; lọc không ra kết quả thì liên kết "Xóa lọc". Hiện dần <= 250ms bằng `StaggerItem`, tắt khi giảm chuyển động.
+- shadcn thêm: card, select, progress. `ProgressBar` dựng trên Progress, giữ nguyên props. Không migration, không đổi Server Action hay truy vấn; mọi dữ liệu vẫn lọc theo user qua `requireUser()` (AD-1).

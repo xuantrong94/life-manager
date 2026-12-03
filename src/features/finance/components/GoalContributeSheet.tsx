@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState, useTransition } from "react";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { contributeGoalAction } from "@/features/finance/actions";
 import {
   formatAmountInput,
@@ -23,11 +25,7 @@ type Props = {
 };
 
 /**
- * Biểu mẫu góp thêm tiền vào một Mục tiêu tiết kiệm trên `/finance?tab=savings` (Story 3.7, FR-24):
- * - Hiển thị số tiền hiện đã tích và số tiền đích (`"Hiện đã tích 6.200.000đ. Mục tiêu 20.000.000đ."`).
- * - Ô nhập số tiền góp thêm (`inputMode="numeric"`, `formatAmountInput`, `1..10^13`).
- * - Hiển thị dòng xem trước `"Sau khi góp: 7.200.000đ · 36%"` (hoặc `"Sau khi góp: … · Đã đạt mục tiêu"` khi vượt/đạt đích).
- * - Khi gửi: gọi `contributeGoalAction` cộng dồn nguyên tử và báo kết quả qua `onContributed` (cho vùng `aria-live="polite"`).
+ * Biểu mẫu góp thêm tiền vào Mục tiêu tiết kiệm dựng trên shadcn Input, Label và Button.
  */
 export function GoalContributeSheet({
   open,
@@ -53,8 +51,7 @@ export function GoalContributeSheet({
   }
 
   const parsedAdd = parseVnd(amountText);
-  const validAdd =
-    parsedAdd !== null && parsedAdd >= 1 ? parsedAdd : 0;
+  const validAdd = parsedAdd !== null && parsedAdd >= 1 ? parsedAdd : 0;
   const afterVnd = (goal?.currentVnd ?? 0) + validAdd;
   const afterStatus = goal
     ? goalStatus(afterVnd, goal.targetVnd)
@@ -128,6 +125,7 @@ export function GoalContributeSheet({
 
   return (
     <Sheet
+      className="GoalContributeSheet"
       open={open}
       onOpenChange={onOpenChange}
       title={t("finance.savings.sheet.contributeTitle").replace(
@@ -151,13 +149,10 @@ export function GoalContributeSheet({
         ) : null}
 
         <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor={amountId}
-            className="text-sm font-medium text-ink-primary"
-          >
+          <Label htmlFor={amountId}>
             {t("finance.savings.fields.contributeAmount")}
-          </label>
-          <input
+          </Label>
+          <Input
             id={amountId}
             name="amountVnd"
             type="text"
@@ -171,11 +166,9 @@ export function GoalContributeSheet({
               if (error) setError(null);
             }}
             placeholder={t("finance.savings.placeholders.contributeAmount")}
-            aria-invalid={Boolean(error)}
+            aria-invalid={Boolean(error) || undefined}
             aria-describedby={error ? amountErrorId : undefined}
-            className={`h-12 w-full rounded-control border bg-surface-subtle px-3.5 text-base font-semibold tabular-nums text-ink-primary placeholder:text-ink-tertiary outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-              error ? "border-danger" : "border-field"
-            }`}
+            className="rounded-control font-semibold tabular-nums"
           />
           {error ? (
             <p

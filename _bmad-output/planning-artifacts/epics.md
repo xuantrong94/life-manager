@@ -102,22 +102,22 @@ inputs:
 | AR7 | 2.1, 2.2, 3.8, 4.9, 6.2, 7.2 |
 | AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3 |
 | AR9 | 1.5 |
-| AR10 | 1.2, 7.1 |
+| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9 |
 | AR11 | 1.3, 6.11 |
 | AR12 | 1.1, 1.3 |
 | UX-DR1 | 1.5 |
 | UX-DR2 | 1.5, 7.1 |
-| UX-DR3 | 1.5, 2.1, 2.5, 6.5 |
-| UX-DR4 | 2.1 |
+| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9 |
+| UX-DR4 | 2.1, 7.8, 7.9 |
 | UX-DR5 | 2.3, 2.6 |
 | UX-DR6 | 2.3, 3.3, 5.2 |
-| UX-DR7 | 1.5, 2.2, 3.4, 7.3 |
+| UX-DR7 | 1.5, 2.2, 3.4, 7.3, 7.7, 7.8, 7.9 |
 | UX-DR8 | 3.2 |
 | UX-DR9 | 2.1, 2.5, 4.8 |
-| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6 |
+| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7 |
 | UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4 |
 | UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5 |
-| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4 |
+| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4, 7.7 |
 | UX-DR14 | 1.3, 6.1, 7.2, 7.6 |
 
 ---
@@ -467,7 +467,7 @@ Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã ch
 ---
 
 ## Epic 7 — Làm mới giao diện khung và trang chủ
-**Mục tiêu:** áp dụng bố cục mockup trong `specs/057-ui-shadcn-survey/design/` bằng token màu của dự án, component shadcn và animation nhẹ (`docs/tham-khao/dashboard-crm-v10-adaptation.md` mục 4). **Phụ thuộc:** Epic 6 (story 6.1–6.4). Màn hình khác chỉ đổi phần khung dùng chung.
+**Mục tiêu:** áp dụng bố cục mockup trong `specs/057-ui-shadcn-survey/design/` bằng token màu của dự án, component shadcn và animation nhẹ (`docs/tham-khao/dashboard-crm-v10-adaptation.md` mục 4). **Phụ thuộc:** Epic 6 (story 6.1–6.4). Màn hình khác chỉ đổi phần khung dùng chung, riêng trang Thu chi được làm lại ở story 7.7–7.9 theo mockup lưu cạnh task của các story đó.
 
 ### Story 7.1 — Khung giao diện dùng chung mới *(không FR)*
 Là người dùng, tôi điều hướng bằng khung mới trên mọi trang. *Phủ: AR10, UX-DR2, UX-DR12.*
@@ -500,6 +500,20 @@ Là người dùng, tôi thấy giao diện chuyển trạng thái mượt mà k
 Là người dùng mới, tôi thấy cách dùng app ngay ở trang chủ. *Phủ: UX-DR10, UX-DR14.*
 - **Cho** người chưa từng tạo dữ liệu nào (Ví, Danh mục tạo sẵn không tính), **khi** mở trang chủ, **thì** thấy hướng dẫn gồm bắt đầu nhanh và từng khu vực đã có; không viết tính năng chưa có.
 - Nút mở hướng dẫn dạng popup thuộc task khác, người dùng bổ sung sau.
+
+### Story 7.7 — Thu chi: khung trang và Tổng quan mới *(không FR)*
+Là người dùng, tôi xem tình hình thu chi trong tháng trên một màn hình gọn. *Phủ: AR10, UX-DR7, UX-DR10, UX-DR13.*
+- **Cho** trang `/finance`, **khi** mở, **thì** có tiêu đề kèm câu phụ, ba tab Tổng quan, Giao dịch, Ngân sách và menu "Khác" (Hóa đơn, Tiết kiệm, Ví, Danh mục), thanh chọn tháng và bộ lọc.
+- **Cho** tab Tổng quan, **khi** xem, **thì** có ba thẻ Tổng thu, Tổng chi, Còn lại, thẻ năm giao dịch mới nhất và thẻ ngân sách tháng; desktop hai cột, điện thoại một cột.
+- **Cho** tháng chưa đặt ngân sách tổng, **khi** xem, **thì** thẻ ngân sách hiện chi theo danh mục và liên kết đặt ngân sách.
+
+### Story 7.8 — Thu chi: tab Giao dịch và Ngân sách theo kiểu mới *(không FR)*
+Là người dùng, tôi ghi và rà giao dịch, ngân sách bằng giao diện đồng nhất. *Phủ: AR10, UX-DR3, UX-DR4, UX-DR7.*
+- **Cho** tab Giao dịch và Ngân sách cùng biểu mẫu của chúng, **khi** dùng, **thì** giao diện dựng trên component shadcn theo kiểu thẻ mới, hành vi giữ nguyên.
+
+### Story 7.9 — Thu chi: Hóa đơn, Tiết kiệm, Ví, Danh mục theo kiểu mới *(không FR)*
+Là người dùng, tôi quản lý hóa đơn, mục tiêu, ví và danh mục bằng giao diện đồng nhất. *Phủ: AR10, UX-DR3, UX-DR4, UX-DR7.*
+- **Cho** bốn mục này và biểu mẫu của chúng, **khi** dùng, **thì** giao diện dựng trên component shadcn theo kiểu thẻ mới, hành vi giữ nguyên.
 
 ---
 

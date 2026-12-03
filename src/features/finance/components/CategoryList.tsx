@@ -14,7 +14,9 @@ import {
   useOnline,
   useRequireOnline,
 } from "@/components/shared/OnlineProvider";
+import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +28,7 @@ import type {
   CategoryKind,
   CategoryRecord,
 } from "@/features/finance/logic";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyOffline } from "@/lib/notify";
 import {
@@ -39,10 +42,8 @@ type Props = {
 };
 
 /**
- * Danh sách Danh mục trên tab Danh mục của `/finance` (Story 3.1, FR-19):
- * - Chia hai nhóm đang hoạt động `"CHI"` và `"THU"`, cùng nhóm `"ĐÃ ẨN"` ở cuối (nếu có)
- * - Mỗi hàng hiển thị ô biểu tượng màu token (`card-*`) + tên + loại (`Chi` / `Thu`) + menu `⋯` (`Sửa`, `Ẩn` / `Hiện lại`)
- * - Nút `"+ Thêm danh mục"` mở `CategorySheet`.
+ * Danh sách Danh mục trên `/finance?tab=categories` dựng trên shadcn Card và Button.
+ * Chia 2 nhóm Chi và Thu cùng nhóm Đã ẩn, giữ thao tác ẩn/hiện lại.
  */
 export function CategoryList({ categories }: Props) {
   const [addOpen, setAddOpen] = useState(false);
@@ -100,52 +101,55 @@ export function CategoryList({ categories }: Props) {
         key={cat.id}
         data-category-row={cat.id}
         data-archived={isArchived ? "true" : undefined}
-        className="flex min-h-[60px] items-center gap-3 border-t border-hairline py-2 pr-1 pl-3 first:border-t-0"
+        className="flex min-h-[60px] items-center gap-3 py-2 pr-1.5 pl-4"
       >
         <span
           aria-hidden="true"
-          className={`grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary ${bgClass}`}
+          className={cn(
+            "grid size-10 shrink-0 place-items-center rounded-xl text-ink-primary",
+            bgClass,
+          )}
         >
-          <IconComp
-            aria-hidden="true"
-            className="size-[22px]"
-            strokeWidth={1.75}
-          />
+          <IconComp aria-hidden="true" className="size-5" strokeWidth={1.75} />
         </span>
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => setEditing(cat)}
-          className="min-w-0 flex-1 cursor-pointer rounded-control py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="h-auto min-h-11 min-w-0 flex-1 cursor-pointer flex-col items-start justify-center gap-0 rounded-control px-2 py-1 text-left font-normal hover:bg-surface-subtle"
         >
-          <p
-            className={`truncate text-base font-medium ${
-              isArchived ? "text-ink-secondary" : "text-ink-primary"
-            }`}
+          <span
+            className={cn(
+              "block w-full truncate text-[0.9375rem] font-medium",
+              isArchived ? "text-ink-secondary" : "text-ink-primary",
+            )}
           >
             {cat.name}
-          </p>
-          <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
+          </span>
+          <span className="mt-0.5 block w-full truncate text-meta text-ink-secondary">
             {subline}
-          </p>
-        </button>
+          </span>
+        </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               aria-label={t("finance.menu.optionsFor").replace(
                 "{name}",
                 cat.name,
               )}
-              className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+              className="size-11 shrink-0 cursor-pointer rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
             >
               <EllipsisVertical
                 aria-hidden="true"
                 className="size-5"
                 strokeWidth={1.75}
               />
-            </button>
+            </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setEditing(cat)}>
@@ -193,74 +197,86 @@ export function CategoryList({ categories }: Props) {
   }
 
   return (
-    <div data-category-list="">
-      <div>
-        <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
-          {t("finance.categories.sections.expense")}
-        </h2>
-        {activeExpenses.length === 0 ? (
-          <EmptyState
-            icon={Sparkles}
-            title={t("finance.categories.emptyExpenseTitle")}
-            message={t("finance.categories.emptyExpenseMessage")}
-            titleAs="p"
-            action={
-              <Button
-                type="button"
-                requiresOnline
-                onClick={() => openAddSheet("expense")}
-                className="cursor-pointer"
-              >
-                <Plus aria-hidden="true" strokeWidth={2} />
-                <span>{t("finance.categories.addButton")}</span>
-              </Button>
-            }
-          />
-        ) : (
-          <ul className="overflow-hidden rounded-card border border-hairline">
-            {activeExpenses.map((c) => renderCategoryRow(c, false))}
-          </ul>
-        )}
-      </div>
+    <div data-category-list="" className="CategoryList flex flex-col gap-4">
+      <StaggerItem index={0}>
+        <div>
+          <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
+            {t("finance.categories.sections.expense")}
+          </h2>
+          {activeExpenses.length === 0 ? (
+            <EmptyState
+              icon={Sparkles}
+              title={t("finance.categories.emptyExpenseTitle")}
+              message={t("finance.categories.emptyExpenseMessage")}
+              titleAs="p"
+              action={
+                <Button
+                  type="button"
+                  requiresOnline
+                  onClick={() => openAddSheet("expense")}
+                  className="cursor-pointer"
+                >
+                  <Plus aria-hidden="true" strokeWidth={2} />
+                  <span>{t("finance.categories.addButton")}</span>
+                </Button>
+              }
+            />
+          ) : (
+            <Card className="gap-0 overflow-hidden py-0">
+              <ul className="divide-y divide-hairline">
+                {activeExpenses.map((c) => renderCategoryRow(c, false))}
+              </ul>
+            </Card>
+          )}
+        </div>
+      </StaggerItem>
 
-      <div className="mt-4">
-        <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
-          {t("finance.categories.sections.income")}
-        </h2>
-        {activeIncomes.length === 0 ? (
-          <EmptyState
-            icon={Sparkles}
-            title={t("finance.categories.emptyIncomeTitle")}
-            message={t("finance.categories.emptyIncomeMessage")}
-            titleAs="p"
-            action={
-              <Button
-                type="button"
-                requiresOnline
-                onClick={() => openAddSheet("income")}
-                className="cursor-pointer"
-              >
-                <Plus aria-hidden="true" strokeWidth={2} />
-                <span>{t("finance.categories.addButton")}</span>
-              </Button>
-            }
-          />
-        ) : (
-          <ul className="overflow-hidden rounded-card border border-hairline">
-            {activeIncomes.map((c) => renderCategoryRow(c, false))}
-          </ul>
-        )}
-      </div>
+      <StaggerItem index={1}>
+        <div>
+          <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
+            {t("finance.categories.sections.income")}
+          </h2>
+          {activeIncomes.length === 0 ? (
+            <EmptyState
+              icon={Sparkles}
+              title={t("finance.categories.emptyIncomeTitle")}
+              message={t("finance.categories.emptyIncomeMessage")}
+              titleAs="p"
+              action={
+                <Button
+                  type="button"
+                  requiresOnline
+                  onClick={() => openAddSheet("income")}
+                  className="cursor-pointer"
+                >
+                  <Plus aria-hidden="true" strokeWidth={2} />
+                  <span>{t("finance.categories.addButton")}</span>
+                </Button>
+              }
+            />
+          ) : (
+            <Card className="gap-0 overflow-hidden py-0">
+              <ul className="divide-y divide-hairline">
+                {activeIncomes.map((c) => renderCategoryRow(c, false))}
+              </ul>
+            </Card>
+          )}
+        </div>
+      </StaggerItem>
 
       {archivedCategories.length > 0 ? (
-        <div className="mt-4">
-          <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
-            {t("finance.archivedSection")}
-          </h2>
-          <ul className="overflow-hidden rounded-card border border-hairline">
-            {archivedCategories.map((c) => renderCategoryRow(c, true))}
-          </ul>
-        </div>
+        <StaggerItem index={2}>
+          <div>
+            <h2 className="mb-2 text-[0.8125rem] font-semibold tracking-wide text-ink-secondary">
+              {t("finance.archivedSection")}
+            </h2>
+            <Card className="gap-0 overflow-hidden py-0">
+              <ul className="divide-y divide-hairline">
+                {archivedCategories.map((c) => renderCategoryRow(c, true))}
+              </ul>
+            </Card>
+          </div>
+        </StaggerItem>
       ) : null}
 
       {hasAnyActive ? (
@@ -269,7 +285,7 @@ export function CategoryList({ categories }: Props) {
           variant="outline"
           requiresOnline
           onClick={() => openAddSheet("expense")}
-          className="mt-4 h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
+          className="h-12 w-full cursor-pointer rounded-pill border-field text-[0.9375rem] font-semibold"
         >
           <Plus aria-hidden="true" strokeWidth={2} />
           <span>{t("finance.categories.addButton")}</span>

@@ -14,16 +14,22 @@ const buttonVariants = cva(
         default: "bg-accent text-on-accent hover:opacity-90",
         outline:
           "border border-field bg-transparent text-ink-primary hover:bg-surface-subtle",
+        ghost: "bg-transparent text-ink-primary hover:bg-surface-subtle",
         danger: "bg-danger text-surface-base hover:opacity-90",
       },
+      size: {
+        default: "",
+        icon: "min-h-11 size-11 p-0",
+      },
     },
-    defaultVariants: { variant: "default" },
+    defaultVariants: { variant: "default", size: "default" },
   },
 );
 
 function Button({
   className,
   variant,
+  size,
   asChild = false,
   requiresOnline = false,
   onClick,
@@ -40,7 +46,7 @@ function Button({
     <Comp
       data-slot="button"
       aria-disabled={blocked || undefined}
-      className={cn(buttonVariants({ variant }), className)}
+      className={cn(buttonVariants({ variant, size }), className)}
       onClick={guard(onClick)}
       {...props}
     />

@@ -348,3 +348,21 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0065](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.6-huong-dan-su-dung-cho-nguoi-moi/feat-0065-trang-chu-huong-dan-su-dung-cho-nguoi-dung-moi-chu.md) | feat | done | 10/10 | UX-DR10, UX-DR14 | Trang chủ: hướng dẫn sử dụng cho người dùng mới chưa có dữ liệu |
+
+### Story 7.7 — Thu chi: khung trang và Tổng quan mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0067](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.7-thu-chi-khung-trang-va-tong-quan-moi/feat-0067-thu-chi-khung-trang-moi-va-tab-tong-quan-theo-mock.md) | feat | done | 14/14 | AR10, UX-DR7, UX-DR10, UX-DR13 | Thu chi: khung trang mới và tab Tổng quan theo mockup |
+
+### Story 7.8 — Thu chi: tab Giao dịch và Ngân sách theo kiểu mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0068](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.8-thu-chi-tab-giao-dich-va-ngan-sach-theo-kieu-moi/feat-0068-thu-chi-tab-giao-dich-ngan-sach-va-bieu-mau-theo-k.md) | feat | done | 12/12 | AR10, UX-DR3, UX-DR4, UX-DR7 | Thu chi: tab Giao dịch, Ngân sách và biểu mẫu theo kiểu mới |
+
+### Story 7.9 — Thu chi: Hóa đơn, Tiết kiệm, Ví, Danh mục theo kiểu mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0069](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.9-thu-chi-hoa-don-tiet-kiem-vi-danh-muc-theo-kieu-mo/feat-0069-thu-chi-hoa-don-tiet-kiem-vi-danh-muc-theo-kieu-mo.md) | feat | done | 12/12 | AR10, UX-DR3, UX-DR4, UX-DR7 | Thu chi: Hóa đơn, Tiết kiệm, Ví, Danh mục theo kiểu mới |
