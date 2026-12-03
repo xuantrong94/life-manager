@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,7 +58,7 @@ export function ConfirmDangerDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="ConfirmDangerDialog">
+      <DialogContent role="alertdialog" className="ConfirmDangerDialog">
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
 
@@ -73,20 +74,30 @@ export function ConfirmDangerDialog({
               aria-describedby={error ? errorId : undefined}
               aria-invalid={Boolean(error)}
               disabled={busy}
+              className="bg-surface-subtle"
             />
           </div>
         ) : null}
 
         {error ? (
-          <p id={errorId} role="alert" className="text-sm text-danger">
-            {error}
-          </p>
+          <div
+            id={errorId}
+            role="alert"
+            className="flex items-start gap-2 rounded-control border border-danger/40 bg-card-pink px-3 py-2 text-meta text-danger"
+          >
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span>{error}</span>
+          </div>
         ) : null}
 
         <div className="mt-1 flex flex-wrap justify-end gap-2">
           <Button
             type="button"
             variant="outline"
+            className="flex-1 cursor-pointer sm:flex-none"
             disabled={busy}
             onClick={() => handleOpenChange(false)}
           >
@@ -96,10 +107,17 @@ export function ConfirmDangerDialog({
             type="button"
             variant={danger ? "danger" : "default"}
             requiresOnline
+            className="flex-1 cursor-pointer sm:flex-none"
             disabled={busy || !matchesRequired}
             onClick={() => onConfirm(typed.trim())}
           >
-            {confirmLabel}
+            {busy ? (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : null}
+            <span>{confirmLabel}</span>
           </Button>
         </div>
       </DialogContent>

@@ -1007,6 +1007,18 @@ export const vi = {
   },
   meals: {
     title: "Thực đơn",
+    subtitle:
+      "Tra cứu kho công thức dùng chung và điều hướng nhanh các khu vực của Thực đơn.",
+    shortcutsLabel: "Lối tắt khu vực Thực đơn",
+    shortcuts: {
+      planSub: "Cả tuần & Hôm nay",
+      shoppingSub: "Tổng hợp từ thực đơn",
+      roomSub: "Thực đơn & đi chợ chung",
+      healthSub: "Mục tiêu calo mỗi ngày",
+      suggestSub: "Tìm ý tưởng theo nguyên liệu",
+    },
+    listTitle: "Danh sách công thức",
+    listCount: "Hiển thị {n} công thức",
     suggest: {
       entry: "Gợi ý món",
       title: "Gợi ý món",
@@ -1029,6 +1041,9 @@ export const vi = {
       submit: "Gợi ý món",
       asking: "Đang hỏi AI…",
       resultTitle: "Gợi ý do AI tạo",
+      idleTitle: "Chưa có gợi ý nào",
+      idleMessage:
+        "Chọn mục tiêu hoặc nhập nguyên liệu đang có rồi bấm Gợi ý món.",
       disclaimer:
         "Gợi ý do AI tạo, có thể sai. App không lọc dị ứng; hãy tự kiểm tra nguyên liệu trước khi nấu.",
       mainIngredients: "Nguyên liệu chính",
@@ -1104,6 +1119,13 @@ export const vi = {
       edit: "Sửa",
       copy: "Tạo bản sao",
       delete: "Xóa",
+      thumbnailAlt: "Ảnh đại diện: {name}",
+      stepImageAlt: "Bước {step}, ảnh {img}",
+      imageLoading: "Đang tải ảnh",
+      imageError: "Không tải được ảnh",
+    },
+    library: {
+      thumbnailAlt: "Ảnh {name}",
     },
     sheet: {
       addTitle: "Thêm công thức",
@@ -1126,7 +1148,26 @@ export const vi = {
       addIngredient: "Thêm nguyên liệu",
       kindHint:
         "Gia vị được gợi ý theo tên, bạn đổi được. Gia vị không vào danh sách đi chợ.",
-      steps: "Cách làm * (mỗi dòng một bước)",
+      steps: "Cách làm *",
+      stepLabel: "Bước {n}",
+      stepTitle: "Tên bước",
+      stepTitlePlaceholder: "Không bắt buộc",
+      stepText: "Nội dung",
+      stepImages: "Ảnh của bước ({n})",
+      addStep: "Thêm bước",
+      moveStepUp: "Đưa bước {n} lên",
+      moveStepDown: "Đưa bước {n} xuống",
+      removeStep: "Xóa bước {n}",
+      removeStepImage: "Bỏ ảnh {img} bước {step}",
+      stepImageAlt: "Ảnh {img} bước {step}",
+      stepEmptyError:
+        "Bước {n} cần có tên, nội dung hoặc ảnh. Nhập thêm hoặc xóa bước.",
+      stepDeleted: "Đã xóa bước {n}.",
+      thumbnailLabel: "Ảnh đại diện",
+      thumbnailAlt: "Ảnh đại diện lấy từ link",
+      removeThumbnail: "Bỏ ảnh đại diện",
+      previewBroken: "Không xem trước được",
+      savingWithImages: "Đang lưu công thức và ảnh…",
       totalMinutes: "Tổng thời gian (phút)",
       activeMinutes: "Đứng bếp (phút)",
       effort: "Công sức",
@@ -1141,6 +1182,15 @@ export const vi = {
       leaveTitle: "Bỏ nội dung đang nhập?",
       saving: "Đang lưu…",
       ingredientError: "Nguyên liệu {n}: {message}",
+      sectionsLabel: "Các phần công thức",
+      sectionBasic: "Thông tin cơ bản",
+      sectionSteps: "Cách làm",
+      sectionMeta: "Thời gian & Đặc tính",
+      sectionTagsSource: "Thẻ & Link nguồn",
+      tabBasic: "1. Cơ bản & Nguyên liệu",
+      tabSteps: "2. Cách làm",
+      tabMeta: "3. Thời gian & Đặc tính",
+      tabTags: "4. Thẻ & Nguồn",
     },
     import: {
       tabsLabel: "Cách thêm công thức",
@@ -1167,6 +1217,14 @@ export const vi = {
       quotaText: "Thử lại sau 24 giờ kể từ lượt cũ nhất, hoặc nhập tay.",
       filledTitle: "Đã điền từ {host}.",
       filledText: "Kiểm tra trước khi lưu.",
+      filledWithImages:
+        "Đã lấy từ {host}: {steps} bước, {images} ảnh bước và 1 ảnh đại diện. Ảnh được lưu vào app khi bạn bấm Lưu.",
+      filledStepImagesOnly:
+        "Đã lấy từ {host}: {steps} bước và {images} ảnh bước. Ảnh được lưu vào app khi bạn bấm Lưu.",
+      filledThumbOnly:
+        "Đã lấy từ {host}: {steps} bước và 1 ảnh đại diện. Ảnh được lưu vào app khi bạn bấm Lưu.",
+      noImagesNote:
+        "Trang này không khai ảnh. Đã lấy phần chữ của {steps} bước.",
       missing: "Còn thiếu: {list}.",
       missingName: "tên món",
       missingServings: "số suất",
@@ -1191,7 +1249,9 @@ export const vi = {
       ingredientName: "Nhập tên nguyên liệu, tối đa 80 ký tự.",
       quantity: "Nhập số lượng lớn hơn 0, tối đa 100.000, hoặc chọn Vừa đủ.",
       unit: "Nhập đơn vị, tối đa 20 ký tự, hoặc chọn Vừa đủ.",
-      steps: "Nhập cách làm, tối đa 5.000 ký tự.",
+      steps: "Thêm ít nhất một bước làm; mỗi bước cần có tên, nội dung hoặc ảnh.",
+      invalidImageToken:
+        "Đường dẫn ảnh không hợp lệ hoặc đã hết hạn. Hãy lấy lại công thức từ link.",
       minutes: "Thời gian là số phút từ 1 đến 1.440.",
       activeMinutes: "Thời gian đứng bếp không được hơn tổng thời gian.",
       tag: "Mỗi thẻ tối đa 30 ký tự.",
@@ -1249,6 +1309,8 @@ export const vi = {
     toasts: {
       added: "Đã thêm công thức",
       saved: "Đã lưu công thức",
+      savedWithDroppedImages:
+        "Đã lưu công thức. {n} ảnh không tải được nên bị bỏ.",
       deleted: "Đã xóa công thức",
       linkRemoved:
         "Đã khôi phục. Link nguồn đã thuộc công thức khác nên được bỏ.",
@@ -1296,6 +1358,9 @@ export const vi = {
       },
       previewLabel: "Mức khuyến nghị theo số bạn nhập",
       savedLabel: "Mức calo của bạn",
+      emptyTitle: "Chưa có mức calo mục tiêu",
+      emptyMessage:
+        "Thiết lập mức calo mỗi ngày để đối chiếu trên Thực đơn tuần.",
       kcalApprox: "≈\u00a0{n} kcal/ngày",
       kcalExact: "{n} kcal/ngày",
       savedMeta: "{source} · cập nhật {date}",

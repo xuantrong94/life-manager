@@ -74,15 +74,15 @@ function dayKcalText(
   }
   const formatted = KCAL_FMT.format(summary.totalKcal);
   if (summary.verdict === "unknown") {
-    return (compact
-      ? t("meals.plan.dayKcalCompact")
-      : t("meals.plan.dayKcal")
+    return (
+      compact ? t("meals.plan.dayKcalCompact") : t("meals.plan.dayKcal")
     ).replace("{kcal}", formatted);
   }
   const verdict = t(`meals.plan.verdict.${summary.verdict}` as const);
-  return (compact
-    ? t("meals.plan.dayKcalCompactWithVerdict")
-    : t("meals.plan.dayKcalWithVerdict")
+  return (
+    compact
+      ? t("meals.plan.dayKcalCompactWithVerdict")
+      : t("meals.plan.dayKcalWithVerdict")
   )
     .replace("{kcal}", formatted)
     .replace("{verdict}", verdict);
@@ -120,8 +120,10 @@ function ItemActionMenu({
           aria-label={label}
           disabled={!online}
           className={cn(
-            "grid shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
-            compact ? "size-7" : "size-11",
+            "relative grid shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+            compact
+              ? "size-6 before:absolute before:-inset-2 before:content-['']"
+              : "size-11",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -168,7 +170,8 @@ function DesktopDraggableItem({
   onRemove: (item: PlanItemRecord) => void;
 }) {
   const online = useOnline();
-  const canDrag = editable && online && item.cookGroup === null && !item.recipeDeleted;
+  const canDrag =
+    editable && online && item.cookGroup === null && !item.recipeDeleted;
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({
       id: item.id,
@@ -185,9 +188,11 @@ function DesktopDraggableItem({
       ref={setNodeRef}
       style={style}
       className={cn(
-        "flex flex-col gap-1 rounded-xl border bg-surface-base p-2 text-xs",
-        item.recipeDeleted ? "border-danger" : "border-hairline",
-        isDragging ? "z-20 opacity-80 shadow-md" : "",
+        "flex flex-col gap-1.5 rounded-control border p-2 text-xs transition-colors",
+        item.recipeDeleted
+          ? "border-danger/40 bg-card-pink"
+          : "border-hairline bg-surface-subtle hover:border-field",
+        isDragging ? "z-20 opacity-85 shadow-md" : "",
       )}
     >
       <div className="min-w-0">
@@ -199,7 +204,7 @@ function DesktopDraggableItem({
           <Link
             href={`/meals/recipes/${item.recipeId}`}
             className={cn(
-              "block font-semibold wrap-break-word text-ink-primary hover:underline",
+              "block font-semibold wrap-break-word text-ink-primary hover:text-accent hover:underline",
               FOCUS_RING_OFFSET,
             )}
           >
@@ -208,7 +213,7 @@ function DesktopDraggableItem({
         )}
       </div>
       <div className="flex items-center justify-between gap-1">
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 items-center gap-1">
           {canDrag ? (
             <button
               type="button"
@@ -216,14 +221,14 @@ function DesktopDraggableItem({
                 "{name}",
                 item.recipeName,
               )}
-              className="grid size-6 shrink-0 cursor-grab place-items-center rounded text-ink-secondary hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing"
+              className="relative grid size-6 shrink-0 cursor-grab place-items-center rounded text-ink-secondary hover:bg-surface-base focus-visible:ring-2 focus-visible:ring-accent active:cursor-grabbing before:absolute before:-inset-2 before:content-['']"
               {...listeners}
               {...attributes}
             >
               <GripVertical aria-hidden="true" className="size-3.5" />
             </button>
           ) : null}
-          <span className="text-[0.75rem] text-ink-secondary">
+          <span className="text-[0.75rem] whitespace-nowrap tabular-nums text-ink-secondary">
             {t("meals.plan.servingsCount").replace("{n}", String(item.servings))}
           </span>
         </div>
@@ -237,23 +242,25 @@ function DesktopDraggableItem({
           onRemove={onRemove}
         />
       </div>
-      <div className="flex flex-wrap gap-1">
-        {item.recipeDeleted ? (
-          <Badge variant="outline" className="border-danger text-[0.6875rem] text-danger">
-            {t("meals.plan.deletedTag")}
-          </Badge>
-        ) : null}
-        {repeated ? (
-          <Badge variant="outline" className="border-domain-orange text-[0.6875rem] text-domain-orange">
-            {t("meals.plan.repeatedTag")}
-          </Badge>
-        ) : null}
-        {item.cookGroup ? (
-          <Badge variant="outline" className="border-domain-green text-[0.6875rem] text-domain-green">
-            {t("meals.plan.sharedPairTag")}
-          </Badge>
-        ) : null}
-      </div>
+      {item.recipeDeleted || repeated || item.cookGroup ? (
+        <div className="flex flex-wrap gap-1">
+          {item.recipeDeleted ? (
+            <Badge className="bg-surface-base text-[0.6875rem] text-danger">
+              {t("meals.plan.deletedTag")}
+            </Badge>
+          ) : null}
+          {repeated ? (
+            <Badge className="bg-card-orange text-[0.6875rem] text-ink-orange">
+              {t("meals.plan.repeatedTag")}
+            </Badge>
+          ) : null}
+          {item.cookGroup ? (
+            <Badge className="bg-card-green text-[0.6875rem] text-ink-green">
+              {t("meals.plan.sharedPairTag")}
+            </Badge>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -282,35 +289,42 @@ function DesktopDroppableSlot({
   onRemove: (item: PlanItemRecord) => void;
 }) {
   const dropId = `${date}:${slot}`;
-  const { setNodeRef, isOver } = useDroppable({ id: dropId, disabled: !editable });
+  const { setNodeRef, isOver } = useDroppable({
+    id: dropId,
+    disabled: !editable,
+  });
 
   return (
     <div
       ref={setNodeRef}
       className={cn(
-        "flex flex-col gap-1.5 rounded-lg p-1 transition-colors",
-        isOver ? "outline-2 outline-dashed outline-accent bg-surface-subtle" : "",
+        "flex flex-col gap-1.5 rounded-control p-1 transition-colors",
+        isOver
+          ? "bg-card-green/40 outline-2 outline-dashed outline-accent"
+          : "",
       )}
     >
       <div className="flex items-center justify-between gap-1">
-        <span className="text-xs font-semibold text-ink-primary">
+        <span className="text-xs font-semibold text-ink-secondary">
           {t(`meals.plan.slots.${slot}` as const)}
         </span>
         {editable ? (
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             requiresOnline
             aria-label={`${t("meals.plan.addDish")} ${t(`meals.plan.slots.${slot}` as const)} ${shortDayHeader(date)}`}
             onClick={() => onAdd(date, slot)}
-            className="size-8 min-h-8 rounded-full p-0"
+            className="relative size-8 min-h-8 cursor-pointer rounded-full border border-hairline bg-surface-base p-0 text-ink-secondary hover:border-accent hover:text-accent before:absolute before:-inset-1.5 before:content-['']"
           >
             <Plus aria-hidden="true" className="size-3.5" />
           </Button>
         ) : null}
       </div>
       {items.length === 0 ? (
-        <p className="text-xs text-ink-secondary">{t("meals.plan.slotEmpty")}</p>
+        <p className="text-xs text-ink-secondary/80">
+          {t("meals.plan.slotEmpty")}
+        </p>
       ) : (
         items.map((item) => (
           <DesktopDraggableItem
@@ -338,7 +352,11 @@ type Props = {
   onReplace: (item: PlanItemRecord) => void;
   onEditServings: (item: PlanItemRecord) => void;
   onRequestMove: (item: PlanItemRecord) => void;
-  onMoveDrop: (item: PlanItemRecord, targetDate: string, targetSlot: PlanSlot) => void;
+  onMoveDrop: (
+    item: PlanItemRecord,
+    targetDate: string,
+    targetSlot: PlanSlot,
+  ) => void;
   onRemove: (item: PlanItemRecord) => void;
 };
 
@@ -366,7 +384,9 @@ export function PlanWeekGrid({
   );
   const defaultSelected = days.includes(today) ? today : days[0];
   const [selectedDate, setSelectedDate] = useState(defaultSelected);
-  const activeDate = days.includes(selectedDate) ? selectedDate : defaultSelected;
+  const activeDate = days.includes(selectedDate)
+    ? selectedDate
+    : defaultSelected;
   const [liveMessage, setLiveMessage] = useState("");
 
   const busySet = useMemo(() => new Set(plan.busyDays), [plan.busyDays]);
@@ -425,7 +445,9 @@ export function PlanWeekGrid({
     [plan.items],
   );
 
-  function parseDropTarget(id: string): { date: string; slot: PlanSlot } | null {
+  function parseDropTarget(
+    id: string,
+  ): { date: string; slot: PlanSlot } | null {
     const [date, slot] = id.split(":");
     if (!date || !PLAN_SLOTS.includes(slot as PlanSlot)) return null;
     return { date, slot: slot as PlanSlot };
@@ -434,7 +456,10 @@ export function PlanWeekGrid({
   const announcements: Announcements = {
     onDragStart({ active }) {
       const item = itemById.get(String(active.id));
-      return t("meals.plan.drag.pickedUp").replace("{name}", item?.recipeName ?? "");
+      return t("meals.plan.drag.pickedUp").replace(
+        "{name}",
+        item?.recipeName ?? "",
+      );
     },
     onDragOver({ over }) {
       if (!over) return undefined;
@@ -456,7 +481,10 @@ export function PlanWeekGrid({
     },
     onDragCancel({ active }) {
       const item = itemById.get(String(active.id));
-      return t("meals.plan.drag.cancelled").replace("{name}", item?.recipeName ?? "");
+      return t("meals.plan.drag.cancelled").replace(
+        "{name}",
+        item?.recipeName ?? "",
+      );
     },
   };
 
@@ -511,47 +539,52 @@ export function PlanWeekGrid({
           <div
             role="group"
             aria-label={t("meals.plan.selectDayLabel")}
-            className="grid min-w-full grid-cols-7 gap-1"
+            className="grid min-w-full grid-cols-7 gap-1.5"
           >
-          {days.map((date) => {
-            const wd = isoWeekday(date);
-            const isBusy = busySet.has(wd);
-            const isSelected = date === activeDate;
-            const dayNum = Number(date.slice(8, 10));
-            return (
-              <button
-                key={date}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => setSelectedDate(date)}
-                className={cn(
-                  "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-xs transition-colors",
-                  isSelected
-                    ? "border-accent bg-accent text-on-accent"
-                    : isBusy
-                      ? "border-hairline bg-surface-base text-ink-primary hover:bg-surface-subtle"
-                      : "border-field bg-surface-base text-ink-primary hover:bg-surface-subtle",
-                  FOCUS_RING_OFFSET,
-                )}
-              >
-                <span className="text-[0.6875rem]">{SHORT_DAYS[wd]}</span>
-                <span className="text-[0.9375rem] font-semibold tabular-nums">
-                  {dayNum}
-                </span>
-                <span className="text-[0.6875rem]">
-                  {isBusy ? t("meals.plan.busyShort") : t("meals.plan.freeShort")}
-                </span>
-              </button>
-            );
-          })}
+            {days.map((date) => {
+              const wd = isoWeekday(date);
+              const isBusy = busySet.has(wd);
+              const isSelected = date === activeDate;
+              const isToday = date === today;
+              const dayNum = Number(date.slice(8, 10));
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedDate(date)}
+                  className={cn(
+                    "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border px-1 py-1.5 text-xs transition-colors",
+                    isSelected
+                      ? "border-accent bg-accent text-on-accent"
+                      : isToday
+                        ? "border-accent bg-card-green text-ink-primary"
+                        : "border-hairline bg-surface-base text-ink-primary hover:bg-surface-subtle",
+                    FOCUS_RING_OFFSET,
+                  )}
+                >
+                  <span className="text-[0.6875rem]">{SHORT_DAYS[wd]}</span>
+                  <span className="text-[0.9375rem] font-semibold tabular-nums">
+                    {dayNum}
+                  </span>
+                  <span className="text-[0.6875rem] opacity-85">
+                    {isBusy
+                      ? t("meals.plan.busyShort")
+                      : t("meals.plan.freeShort")}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <p className="text-[0.8125rem] text-ink-secondary">
+        <p className="text-meta text-ink-secondary">
           {[
             formatWeekdayDayMonth(activeDate),
             selectedIsBusy ? t("meals.plan.busy") : t("meals.plan.free"),
-            selectedIsBusy ? t("meals.plan.busyRule") : t("meals.plan.freeRule"),
+            selectedIsBusy
+              ? t("meals.plan.busyRule")
+              : t("meals.plan.freeRule"),
             t("meals.plan.peopleCount").replace("{n}", String(plan.people)),
           ].join(" · ")}
         </p>
@@ -562,9 +595,9 @@ export function PlanWeekGrid({
           return (
             <section
               key={slot}
-              className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-3"
+              className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-4"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2">
                 <h2 className="text-base font-semibold text-ink-primary">
                   {t(`meals.plan.slots.${slot}` as const)}
                 </h2>
@@ -574,7 +607,7 @@ export function PlanWeekGrid({
                     variant="outline"
                     requiresOnline
                     onClick={() => onAdd(activeDate, slot)}
-                    className="min-h-11 rounded-pill px-3 text-sm"
+                    className="min-h-11 cursor-pointer rounded-pill px-3.5 text-sm"
                   >
                     {t("meals.plan.addDish")}
                   </Button>
@@ -582,7 +615,7 @@ export function PlanWeekGrid({
               </div>
 
               {slotItems.length === 0 ? (
-                <p className="text-[0.8125rem] text-ink-secondary">
+                <p className="text-meta text-ink-secondary">
                   {slot === "snack"
                     ? t("meals.plan.snackEmpty")
                     : t("meals.plan.slotEmpty")}
@@ -599,10 +632,10 @@ export function PlanWeekGrid({
                       <li key={item.id} className="flex flex-col gap-2">
                         <div
                           className={cn(
-                            "flex items-start justify-between gap-2 rounded-xl border bg-surface-base p-2.5",
+                            "flex items-start justify-between gap-2 rounded-control border p-3",
                             item.recipeDeleted
-                              ? "border-danger"
-                              : "border-hairline",
+                              ? "border-danger/40 bg-card-pink"
+                              : "border-hairline bg-surface-subtle",
                           )}
                         >
                           <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -614,7 +647,7 @@ export function PlanWeekGrid({
                               <Link
                                 href={`/meals/recipes/${item.recipeId}`}
                                 className={cn(
-                                  "text-[0.9375rem] font-semibold wrap-anywhere text-ink-primary hover:underline",
+                                  "text-[0.9375rem] font-semibold wrap-anywhere text-ink-primary hover:text-accent hover:underline",
                                   FOCUS_RING_OFFSET,
                                 )}
                               >
@@ -623,7 +656,7 @@ export function PlanWeekGrid({
                             )}
 
                             {!item.recipeDeleted ? (
-                              <span className="text-[0.8125rem] text-ink-secondary">
+                              <span className="text-meta tabular-nums text-ink-secondary">
                                 {[
                                   t("meals.plan.servingsCount").replace(
                                     "{n}",
@@ -634,43 +667,35 @@ export function PlanWeekGrid({
                               </span>
                             ) : null}
 
-                            <div className="flex flex-wrap gap-1.5">
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
                               {item.recipeDeleted ? (
-                                <Badge
-                                  variant="outline"
-                                  className="border-danger text-xs text-danger"
-                                >
+                                <Badge className="bg-surface-base text-xs text-danger">
                                   {t("meals.plan.deletedTag")}
                                 </Badge>
                               ) : (
                                 <>
-                                  <Badge variant="outline" className="text-xs">
-                                    {t(`meals.dishTypes.${item.dishType}` as const)}
+                                  <Badge className="bg-surface-base text-xs text-ink-secondary">
+                                    {t(
+                                      `meals.dishTypes.${item.dishType}` as const,
+                                    )}
                                   </Badge>
                                   <Badge
-                                    variant="outline"
                                     className={cn(
                                       "text-xs",
                                       item.keeps === "eat_fresh"
-                                        ? "border-domain-orange text-domain-orange"
-                                        : "border-domain-green text-domain-green",
+                                        ? "bg-card-orange text-ink-orange"
+                                        : "bg-card-green text-ink-green",
                                     )}
                                   >
                                     {t(`meals.keeps.${item.keeps}` as const)}
                                   </Badge>
                                   {item.cookGroup ? (
-                                    <Badge
-                                      variant="outline"
-                                      className="border-domain-green text-xs text-domain-green"
-                                    >
+                                    <Badge className="bg-card-green text-xs text-ink-green">
                                       {t("meals.plan.sharedPairTag")}
                                     </Badge>
                                   ) : null}
                                   {rep ? (
-                                    <Badge
-                                      variant="outline"
-                                      className="border-domain-orange text-xs text-domain-orange"
-                                    >
+                                    <Badge className="bg-card-orange text-xs text-ink-orange">
                                       {t("meals.plan.repeatedTag")}
                                     </Badge>
                                   ) : null}
@@ -694,7 +719,7 @@ export function PlanWeekGrid({
                             type="button"
                             variant="outline"
                             requiresOnline
-                            className="w-full"
+                            className="w-full cursor-pointer"
                             onClick={() => onReplace(item)}
                           >
                             {t("meals.plan.replaceDish")}
@@ -702,7 +727,7 @@ export function PlanWeekGrid({
                         ) : null}
 
                         {showRepeatBanner ? (
-                          <div className="flex flex-col gap-2 rounded-lg border border-hairline bg-surface-subtle p-2.5 text-[0.8125rem] text-ink-primary">
+                          <div className="flex flex-col gap-2 rounded-control border border-hairline bg-surface-subtle p-3 text-meta text-ink-primary">
                             <p>
                               {t("meals.plan.repeatedBanner").replace(
                                 "{day}",
@@ -727,13 +752,13 @@ export function PlanWeekGrid({
               )}
 
               {hint ? (
-                <p className="text-[0.8125rem] text-ink-secondary">{hint}</p>
+                <p className="text-meta text-ink-secondary">{hint}</p>
               ) : null}
             </section>
           );
         })}
 
-        <p className="text-right text-[0.8125rem] text-ink-secondary tabular-nums">
+        <p className="text-right text-meta font-medium tabular-nums text-ink-green">
           {dayKcalText(selectedDayItems, kcalByRecipe, targetKcal, false)}
         </p>
       </div>
@@ -747,26 +772,32 @@ export function PlanWeekGrid({
           accessibility={{ announcements }}
           onDragEnd={handleDragEnd}
         >
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-2.5">
             {days.map((date) => {
               const wd = isoWeekday(date);
               const isBusy = busySet.has(wd);
+              const isToday = date === today;
               const dayItems = itemsByDay.get(date) ?? [];
               return (
                 <section
                   key={date}
                   className={cn(
-                    "flex min-w-0 flex-col gap-2 rounded-xl border p-2",
-                    date === today
-                      ? "border-accent bg-surface-base"
-                      : "border-hairline bg-surface-base",
+                    "flex min-w-0 flex-col gap-2.5 rounded-card border bg-surface-base p-3",
+                    isToday
+                      ? "border-accent ring-1 ring-accent/20"
+                      : "border-hairline",
                   )}
                 >
-                  <header className="flex flex-wrap items-center justify-between gap-1 border-b border-hairline pb-1.5">
-                    <h2 className="text-[0.8125rem] font-semibold text-ink-primary">
+                  <header className="flex flex-wrap items-center justify-between gap-1 border-b border-hairline pb-2">
+                    <h2
+                      className={cn(
+                        "text-sm font-semibold tabular-nums",
+                        isToday ? "text-accent" : "text-ink-primary",
+                      )}
+                    >
                       {shortDayHeader(date)}
                     </h2>
-                    <span className="text-[0.75rem] text-ink-secondary">
+                    <span className="rounded-pill bg-surface-subtle px-2 py-0.5 text-[0.6875rem] font-medium text-ink-secondary">
                       {isBusy
                         ? t("meals.plan.busyShort")
                         : t("meals.plan.freeShort")}
@@ -789,7 +820,7 @@ export function PlanWeekGrid({
                     />
                   ))}
 
-                  <p className="mt-auto border-t border-hairline pt-1.5 text-[0.75rem] text-ink-secondary tabular-nums">
+                  <p className="mt-auto border-t border-hairline pt-2 text-xs font-medium tabular-nums text-ink-green">
                     {dayKcalText(dayItems, kcalByRecipe, targetKcal, true)}
                   </p>
                 </section>

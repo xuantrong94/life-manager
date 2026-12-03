@@ -1,6 +1,16 @@
 "use client";
 
-import { Flame, Moon, Soup, Sun, Utensils } from "lucide-react";
+import {
+  AlertCircle,
+  Flame,
+  Info,
+  Loader2,
+  Moon,
+  Soup,
+  Sparkles,
+  Sun,
+  Utensils,
+} from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
@@ -352,7 +362,7 @@ export function AiDraftSheet({
         <Button
           type="button"
           variant="outline"
-          className="w-full"
+          className="w-full cursor-pointer"
           onClick={handleCancel}
         >
           {t("meals.plan.ai.cancel")}
@@ -363,7 +373,7 @@ export function AiDraftSheet({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           onClick={handleCancel}
           disabled={applying}
         >
@@ -373,7 +383,7 @@ export function AiDraftSheet({
           type="button"
           variant="outline"
           requiresOnline
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           disabled={applying || remaining <= 0}
           onClick={runDraft}
         >
@@ -382,11 +392,19 @@ export function AiDraftSheet({
         <Button
           type="button"
           requiresOnline
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           disabled={applying}
           onClick={handleClickApply}
         >
-          {applying ? t("meals.plan.ai.applying") : t("meals.plan.ai.apply")}
+          {applying ? (
+            <Loader2
+              aria-hidden="true"
+              className="size-4 animate-spin motion-reduce:animate-none"
+            />
+          ) : null}
+          <span>
+            {applying ? t("meals.plan.ai.applying") : t("meals.plan.ai.apply")}
+          </span>
         </Button>
       </div>
     ) : errorBanner ? (
@@ -394,7 +412,7 @@ export function AiDraftSheet({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           onClick={() => {
             onOpenChange(false);
             onFallbackManual();
@@ -406,7 +424,7 @@ export function AiDraftSheet({
           <Button
             type="button"
             requiresOnline
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={runDraft}
           >
             {t("meals.plan.ai.retry")}
@@ -418,7 +436,7 @@ export function AiDraftSheet({
         <Button
           type="button"
           variant="outline"
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           onClick={handleCancel}
         >
           {t("meals.plan.ai.cancel")}
@@ -426,7 +444,7 @@ export function AiDraftSheet({
         <Button
           type="button"
           requiresOnline
-          className="flex-1"
+          className="flex-1 cursor-pointer"
           disabled={
             remaining <= 0 ||
             selectedIds.length < AI_PLAN_MIN_RECIPES ||
@@ -434,7 +452,8 @@ export function AiDraftSheet({
           }
           onClick={runDraft}
         >
-          {t("meals.plan.ai.submit")}
+          <Sparkles aria-hidden="true" className="size-4" />
+          <span>{t("meals.plan.ai.submit")}</span>
         </Button>
       </div>
     );
@@ -448,19 +467,25 @@ export function AiDraftSheet({
           else onOpenChange(true);
         }}
         title={sheetTitle}
-        className="AiDraftSheet"
+        className="AiDraftSheet md:w-[40rem]"
         footer={footer}
       >
         <div className="flex flex-col gap-4 px-4 py-3">
           {step === "loading" ? (
             <div className="flex flex-col gap-3">
-              <Skeleton className="h-14 w-full rounded-xl" />
-              <Skeleton className="h-14 w-full rounded-xl" />
-              <Skeleton className="h-14 w-full rounded-xl" />
-              <Skeleton className="h-14 w-full rounded-xl" />
-              <p role="status" className="text-[0.8125rem] text-ink-secondary">
-                {t("meals.plan.ai.loadingNote")}
-              </p>
+              <div
+                role="status"
+                className="flex items-center gap-2.5 rounded-card border border-hairline bg-surface-subtle p-3.5 text-meta text-ink-secondary"
+              >
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 shrink-0 animate-spin text-accent motion-reduce:animate-none"
+                />
+                <span>{t("meals.plan.ai.loadingNote")}</span>
+              </div>
+              <Skeleton className="h-16 w-full rounded-card" />
+              <Skeleton className="h-16 w-full rounded-card" />
+              <Skeleton className="h-16 w-full rounded-card" />
             </div>
           ) : step === "preview" && preview ? (
             <div className="flex flex-col gap-3">
@@ -468,7 +493,7 @@ export function AiDraftSheet({
                 <div
                   role="group"
                   aria-label={t("meals.plan.selectDayLabel")}
-                  className="grid min-w-full grid-cols-7 gap-1"
+                  className="grid min-w-full grid-cols-7 gap-1.5"
                 >
                   {days.map((date) => {
                     const wd = isoWeekday(date);
@@ -482,12 +507,12 @@ export function AiDraftSheet({
                         aria-pressed={isSelected}
                         onClick={() => setPreviewDay(date)}
                         className={cn(
-                          "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1 text-xs",
+                          "flex min-h-14 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border px-1 py-1 text-xs transition-colors",
                           isSelected
                             ? "border-accent bg-accent text-on-accent"
                             : isBusy
-                              ? "border-hairline bg-surface-base text-ink-primary"
-                              : "border-field bg-surface-base text-ink-primary",
+                              ? "border-hairline bg-surface-subtle text-ink-primary hover:bg-surface-base"
+                              : "border-hairline bg-surface-base text-ink-primary hover:bg-surface-subtle",
                           FOCUS_RING_OFFSET,
                         )}
                       >
@@ -511,14 +536,14 @@ export function AiDraftSheet({
                 return (
                   <section
                     key={slot}
-                    className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-3"
+                    className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-4"
                   >
-                    <h3 className="text-[0.9375rem] font-semibold text-ink-primary">
+                    <h3 className="border-b border-hairline pb-2 text-[0.9375rem] font-semibold text-ink-primary">
                       {formatWeekdayDayMonth(activePreviewDay)} ·{" "}
                       {t(`meals.plan.slots.${slot}` as const)}
                     </h3>
                     {drop ? (
-                      <div className="flex flex-col gap-0.5 rounded-xl border border-dashed border-danger p-2.5 text-[0.8125rem]">
+                      <div className="flex flex-col gap-0.5 rounded-control border border-dashed border-danger/50 bg-card-pink p-3 text-meta">
                         <strong className="text-danger">
                           {t("meals.plan.ai.droppedHeading")
                             .replace(
@@ -535,7 +560,7 @@ export function AiDraftSheet({
                         </span>
                       </div>
                     ) : slotItems.length === 0 ? (
-                      <p className="text-[0.8125rem] text-ink-secondary">
+                      <p className="text-meta text-ink-secondary">
                         {t("meals.plan.slotEmpty")}
                       </p>
                     ) : (
@@ -545,33 +570,30 @@ export function AiDraftSheet({
                           return (
                             <li
                               key={`${item.recipeId}-${idx}`}
-                              className="flex flex-col gap-1 rounded-xl border border-hairline bg-surface-base p-2.5"
+                              className="flex flex-col gap-1.5 rounded-control border border-hairline bg-surface-subtle p-3"
                             >
                               <span className="font-semibold text-ink-primary">
                                 {rec?.name ?? item.recipeId}
                               </span>
-                              <div className="flex flex-wrap gap-1.5">
-                                <Badge
-                                  variant="outline"
-                                  className="border-domain-purple text-xs text-domain-purple"
-                                >
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <Badge className="bg-card-purple text-xs text-ink-purple">
                                   {t("meals.plan.ai.badge")}
                                 </Badge>
                                 {rec ? (
                                   <>
-                                    <Badge variant="outline" className="text-xs">
+                                    <Badge className="bg-surface-base text-xs text-ink-secondary">
                                       {t(
                                         `meals.dishTypes.${rec.dishType}` as const,
                                       )}
                                     </Badge>
-                                    <Badge variant="outline" className="text-xs">
+                                    <Badge className="bg-surface-base text-xs text-ink-secondary">
                                       {t(
                                         `meals.efforts.${rec.effort}` as const,
                                       )}
                                     </Badge>
                                   </>
                                 ) : null}
-                                <span className="text-xs text-ink-secondary">
+                                <span className="text-xs tabular-nums text-ink-secondary">
                                   {t("meals.plan.servingsCount").replace(
                                     "{n}",
                                     String(item.servings),
@@ -587,7 +609,7 @@ export function AiDraftSheet({
                 );
               })}
 
-              <p className="text-[0.8125rem] text-ink-secondary">
+              <p className="text-meta text-ink-secondary">
                 {preview.droppedSlots.length > 0
                   ? t("meals.plan.ai.previewSummary")
                       .replace("{valid}", String(preview.validCount))
@@ -604,133 +626,146 @@ export function AiDraftSheet({
               {errorBanner ? (
                 <div
                   role="alert"
-                  className="flex flex-col gap-1 rounded-lg border border-danger p-3 text-sm"
+                  className="flex items-start gap-2.5 rounded-card border border-danger/40 bg-card-pink p-4 text-sm"
                 >
-                  <strong className="text-danger">{errorBanner.title}</strong>
-                  {errorBanner.body ? (
-                    <p className="text-ink-primary">{errorBanner.body}</p>
-                  ) : null}
-                  <p className="text-[0.8125rem] text-ink-secondary">
-                    {t("meals.plan.ai.keptSelection").replace(
-                      "{n}",
-                      String(selectedIds.length),
-                    )}
-                  </p>
+                  <AlertCircle
+                    aria-hidden="true"
+                    className="mt-0.5 size-5 shrink-0 text-danger"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <strong className="text-danger">{errorBanner.title}</strong>
+                    {errorBanner.body ? (
+                      <p className="text-ink-primary">{errorBanner.body}</p>
+                    ) : null}
+                    <p className="text-meta text-ink-secondary">
+                      {t("meals.plan.ai.keptSelection").replace(
+                        "{n}",
+                        String(selectedIds.length),
+                      )}
+                    </p>
+                  </div>
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-1.5">
-                <Label>{t("meals.plan.sheet.modeLabel")}</Label>
-                <SegmentedField
-                  label={t("meals.plan.sheet.modeLabel")}
-                  value={mode}
-                  onChange={(v) => setMode(v)}
-                  options={[
-                    {
-                      value: "simple_dinner",
-                      label: t("meals.plan.modesShort.simple_dinner"),
-                      icon: <Moon aria-hidden="true" strokeWidth={1.75} />,
-                    },
-                    {
-                      value: "simple_morning",
-                      label: t("meals.plan.modesShort.simple_morning"),
-                      icon: <Sun aria-hidden="true" strokeWidth={1.75} />,
-                    },
-                    {
-                      value: "complex",
-                      label: t("meals.plan.modesShort.complex"),
-                      icon: <Flame aria-hidden="true" strokeWidth={1.75} />,
-                    },
-                  ]}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label>{t("meals.plan.templates.label")}</Label>
-                <SegmentedField
-                  label={t("meals.plan.templates.label")}
-                  value={template}
-                  onChange={(v) => setTemplate(v)}
-                  options={[
-                    {
-                      value: "full",
-                      label: t("meals.plan.templates.full"),
-                      icon: <Utensils aria-hidden="true" strokeWidth={1.75} />,
-                    },
-                    {
-                      value: "single",
-                      label: t("meals.plan.templates.single"),
-                      icon: <Soup aria-hidden="true" strokeWidth={1.75} />,
-                    },
-                  ]}
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor="ai-plan-people">
-                  {t("meals.plan.sheet.peopleLabel")}
-                </Label>
-                <Input
-                  id="ai-plan-people"
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={PLAN_PEOPLE_MAX}
-                  value={peopleText}
-                  onChange={(e) => setPeopleText(e.target.value)}
-                />
-              </div>
-
-              {mode !== "complex" ? (
-                <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
-                  <input
-                    type="checkbox"
-                    checked={weekendComplex}
-                    onChange={(e) => setWeekendComplex(e.target.checked)}
-                    className="size-5 rounded border-field accent-accent"
+              <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t("meals.plan.sheet.modeLabel")}</Label>
+                  <SegmentedField
+                    label={t("meals.plan.sheet.modeLabel")}
+                    value={mode}
+                    onChange={(v) => setMode(v)}
+                    options={[
+                      {
+                        value: "simple_dinner",
+                        label: t("meals.plan.modesShort.simple_dinner"),
+                        icon: <Moon aria-hidden="true" strokeWidth={1.75} />,
+                      },
+                      {
+                        value: "simple_morning",
+                        label: t("meals.plan.modesShort.simple_morning"),
+                        icon: <Sun aria-hidden="true" strokeWidth={1.75} />,
+                      },
+                      {
+                        value: "complex",
+                        label: t("meals.plan.modesShort.complex"),
+                        icon: <Flame aria-hidden="true" strokeWidth={1.75} />,
+                      },
+                    ]}
                   />
-                  <span>{t("meals.plan.sheet.weekendComplexLabel")}</span>
-                </label>
-              ) : null}
+                </div>
 
-              <fieldset className="flex flex-col gap-1.5">
-                <legend className="text-sm font-semibold text-ink-primary">
-                  {t("meals.plan.sheet.busyDaysLabel")}
-                </legend>
-                <ChipRow label={t("meals.plan.sheet.busyDaysLabel")}>
-                  {WEEKDAY_SHORT.map(({ day, label }) => {
-                    const isBusy = busyDays.includes(day);
-                    return (
-                      <Chip
-                        key={day}
-                        selected={isBusy}
-                        onSelect={() => toggleBusyDay(day)}
-                        className="h-11 px-3 text-[0.9375rem] whitespace-nowrap before:inset-0"
-                      >
-                        {isBusy
-                          ? t("meals.plan.sheet.dayBusyChip").replace(
-                              "{day}",
-                              label,
-                            )
-                          : t("meals.plan.sheet.dayFreeChip").replace(
-                              "{day}",
-                              label,
-                            )}
-                      </Chip>
-                    );
-                  })}
-                </ChipRow>
-              </fieldset>
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t("meals.plan.templates.label")}</Label>
+                  <SegmentedField
+                    label={t("meals.plan.templates.label")}
+                    value={template}
+                    onChange={(v) => setTemplate(v)}
+                    options={[
+                      {
+                        value: "full",
+                        label: t("meals.plan.templates.full"),
+                        icon: (
+                          <Utensils aria-hidden="true" strokeWidth={1.75} />
+                        ),
+                      },
+                      {
+                        value: "single",
+                        label: t("meals.plan.templates.single"),
+                        icon: <Soup aria-hidden="true" strokeWidth={1.75} />,
+                      },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="ai-plan-people">
+                    {t("meals.plan.sheet.peopleLabel")}
+                  </Label>
+                  <Input
+                    id="ai-plan-people"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={PLAN_PEOPLE_MAX}
+                    value={peopleText}
+                    onChange={(e) => setPeopleText(e.target.value)}
+                    className="bg-surface-subtle sm:max-w-40"
+                  />
+                </div>
+
+                {mode !== "complex" ? (
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
+                    <input
+                      type="checkbox"
+                      checked={weekendComplex}
+                      onChange={(e) => setWeekendComplex(e.target.checked)}
+                      className="size-5 rounded border-field accent-accent"
+                    />
+                    <span>{t("meals.plan.sheet.weekendComplexLabel")}</span>
+                  </label>
+                ) : null}
+
+                <div className="border-t border-hairline pt-3">
+                  <fieldset className="flex flex-col gap-2 border-0 p-0">
+                    <legend className="mb-1.5 text-sm font-semibold text-ink-primary">
+                      {t("meals.plan.sheet.busyDaysLabel")}
+                    </legend>
+                    <ChipRow label={t("meals.plan.sheet.busyDaysLabel")}>
+                      {WEEKDAY_SHORT.map(({ day, label }) => {
+                        const isBusy = busyDays.includes(day);
+                        return (
+                          <Chip
+                            key={day}
+                            selected={isBusy}
+                            onSelect={() => toggleBusyDay(day)}
+                            className="h-11 px-3 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                          >
+                            {isBusy
+                              ? t("meals.plan.sheet.dayBusyChip").replace(
+                                  "{day}",
+                                  label,
+                                )
+                              : t("meals.plan.sheet.dayFreeChip").replace(
+                                  "{day}",
+                                  label,
+                                )}
+                          </Chip>
+                        );
+                      })}
+                    </ChipRow>
+                  </fieldset>
+                </div>
+              </div>
 
               {/* Danh sách chọn Công thức */}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong className="text-sm text-ink-primary">
                     {t("meals.plan.ai.recipesHeading")
                       .replace("{selected}", String(selectedIds.length))
                       .replace("{total}", String(recipes.length))}
                   </strong>
-                  <div className="flex gap-2">
+                  <div className="flex gap-3">
                     <button
                       type="button"
                       onClick={() =>
@@ -740,23 +775,23 @@ export function AiDraftSheet({
                             .map((r) => r.id),
                         )
                       }
-                      className="min-h-11 cursor-pointer text-[0.8125rem] font-semibold text-accent hover:underline"
+                      className="min-h-11 cursor-pointer text-meta font-semibold text-accent hover:underline"
                     >
                       {t("meals.plan.ai.selectAll")}
                     </button>
                     <button
                       type="button"
                       onClick={() => setSelectedIds([])}
-                      className="min-h-11 cursor-pointer text-[0.8125rem] text-ink-secondary hover:underline"
+                      className="min-h-11 cursor-pointer text-meta text-ink-secondary hover:underline"
                     >
                       {t("meals.plan.ai.clearSelection")}
                     </button>
                   </div>
                 </div>
-                <p className="text-[0.8125rem] text-ink-secondary">
+                <p className="text-meta text-ink-secondary">
                   {t("meals.plan.ai.minRecipesHint")}
                 </p>
-                <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto rounded-xl border border-hairline p-2">
+                <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto rounded-control border border-hairline bg-surface-subtle p-2">
                   {recipes.map((recipe) => {
                     const checked = selectedSet.has(recipe.id);
                     const meta = [
@@ -773,7 +808,7 @@ export function AiDraftSheet({
                       .join(" · ");
                     return (
                       <li key={recipe.id}>
-                        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-lg px-2 py-1.5 hover:bg-surface-subtle">
+                        <label className="flex min-h-11 cursor-pointer items-start gap-2.5 rounded-control px-2.5 py-2 transition-colors hover:bg-surface-base">
                           <input
                             type="checkbox"
                             checked={checked}
@@ -784,7 +819,7 @@ export function AiDraftSheet({
                             <span className="text-[0.9375rem] font-medium wrap-anywhere text-ink-primary">
                               {recipe.name}
                             </span>
-                            <span className="text-[0.8125rem] text-ink-secondary">
+                            <span className="text-meta text-ink-secondary">
                               {meta}
                             </span>
                           </span>
@@ -796,24 +831,29 @@ export function AiDraftSheet({
               </div>
 
               {/* Khung ghi chú dữ liệu gửi & không lọc dị ứng */}
-              <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-field p-3 text-[0.8125rem]">
-                <strong className="text-ink-primary">
-                  {t("meals.plan.ai.sendBoxTitle")}
-                </strong>
-                <ul className="list-disc space-y-1 pl-5 text-ink-primary">
-                  <li>{t("meals.plan.ai.sendBoxItem1")}</li>
-                  <li>{t("meals.plan.ai.sendBoxItem2")}</li>
-                </ul>
-                <p className="text-ink-secondary">
-                  {t("meals.plan.ai.sendBoxPrivacy")}
-                </p>
+              <div className="flex items-start gap-2.5 rounded-card border border-hairline bg-surface-subtle p-3.5 text-meta">
+                <Info
+                  aria-hidden="true"
+                  className="mt-0.5 size-4 shrink-0 text-ink-secondary"
+                />
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <strong className="text-ink-primary">
+                    {t("meals.plan.ai.sendBoxTitle")}
+                  </strong>
+                  <ul className="list-disc space-y-0.5 pl-4 text-ink-secondary">
+                    <li>{t("meals.plan.ai.sendBoxItem1")}</li>
+                    <li>{t("meals.plan.ai.sendBoxItem2")}</li>
+                  </ul>
+                  <p className="text-ink-secondary">
+                    {t("meals.plan.ai.sendBoxPrivacy")}
+                  </p>
+                  <p className="mt-1 font-medium tabular-nums text-ink-primary">
+                    {t("meals.plan.ai.quotaLine")
+                      .replace("{n}", String(remaining))
+                      .replace("{max}", String(MAX_AI_ASKS_PER_DAY))}
+                  </p>
+                </div>
               </div>
-
-              <p className="text-[0.8125rem] text-ink-secondary">
-                {t("meals.plan.ai.quotaLine")
-                  .replace("{n}", String(remaining))
-                  .replace("{max}", String(MAX_AI_ASKS_PER_DAY))}
-              </p>
             </>
           )}
         </div>
@@ -837,7 +877,7 @@ export function AiDraftSheet({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setConfirmOverwrite(false)}
             >
               {t("meals.plan.ai.keepOld")}
@@ -845,7 +885,7 @@ export function AiDraftSheet({
             <Button
               type="button"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => executeApply(true)}
             >
               {t("meals.plan.ai.replaceAll")}

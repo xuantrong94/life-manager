@@ -1,6 +1,12 @@
 "use client";
 
-import { ChevronLeft, MoreVertical, ShoppingBasket, Users } from "lucide-react";
+import {
+  ChevronLeft,
+  Info,
+  MoreVertical,
+  ShoppingBasket,
+  Users,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -115,30 +121,56 @@ export function ShoppingListsView({
     });
   }
 
-  return (
-    <div className="ShoppingListsView mx-auto flex w-full max-w-[640px] flex-col gap-3">
-      <Link
-        href="/meals"
-        className={cn(
-          "inline-flex min-h-11 items-center gap-1 self-start text-[0.9375rem] text-ink-primary hover:underline",
-          FOCUS_RING_OFFSET,
-        )}
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        <span>{t("meals.shopping.backMeals")}</span>
-      </Link>
+  const createDisabled =
+    lists.length >= SHOPPING_MAX_LISTS || !hasAnyApprovedPlan;
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("meals.shopping.title")}
-        </h1>
-        <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
-          <Link href="/meals/room">
-            <Users aria-hidden="true" className="size-4" />
-            <span>{room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}</span>
+  return (
+    <div className="ShoppingListsView flex w-full flex-col gap-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Link
+            href="/meals"
+            className={cn(
+              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              FOCUS_RING_OFFSET,
+            )}
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" />
+            <span>{t("meals.shopping.backMeals")}</span>
           </Link>
-        </Button>
-      </div>
+          <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+            {t("meals.shopping.title")}
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-pill px-4 text-sm"
+          >
+            <Link href="/meals/room">
+              <Users aria-hidden="true" className="size-4" />
+              <span>
+                {room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}
+              </span>
+            </Link>
+          </Button>
+          {lists.length > 0 ? (
+            <Button
+              type="button"
+              requiresOnline
+              disabled={createDisabled}
+              onClick={() =>
+                setCreateSheet((s) => ({ open: true, key: s.key + 1 }))
+              }
+              className="cursor-pointer px-5 text-sm"
+            >
+              {t("meals.shopping.createButton")}
+            </Button>
+          ) : null}
+        </div>
+      </header>
 
       <ScopeSwitch
         scope={scope}
@@ -146,22 +178,33 @@ export function ShoppingListsView({
         roomName={room?.name}
         privateHref={shoppingPageHref("private")}
         roomHref={shoppingPageHref("room")}
+        className="self-start"
       />
 
       {requestedRoomMissing ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-field bg-surface-subtle px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-hairline bg-surface-subtle px-4 py-3.5"
         >
-          <div className="flex flex-col gap-0.5">
-            <p className="text-sm font-semibold text-ink-primary">
-              {t("meals.room.noRoomBannerTitle")}
-            </p>
-            <p className="text-xs text-ink-secondary">
-              {t("meals.room.noRoomBannerBody")}
-            </p>
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-accent"
+            />
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-semibold text-ink-primary">
+                {t("meals.room.noRoomBannerTitle")}
+              </p>
+              <p className="text-meta text-ink-secondary">
+                {t("meals.room.noRoomBannerBody")}
+              </p>
+            </div>
           </div>
-          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-pill px-4 text-sm"
+          >
             <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
           </Button>
         </div>
@@ -195,6 +238,7 @@ export function ShoppingListsView({
                 onClick={() =>
                   setCreateSheet((s) => ({ open: true, key: s.key + 1 }))
                 }
+                className="cursor-pointer"
               >
                 {t("meals.shopping.createButton")}
               </Button>
@@ -203,7 +247,7 @@ export function ShoppingListsView({
         )
       ) : (
         <>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
             {lists.map((list) => {
               const pct =
                 list.totalItems > 0
@@ -212,88 +256,97 @@ export function ShoppingListsView({
               return (
                 <li
                   key={list.id}
-                  className="flex items-start justify-between gap-2 rounded-card border border-hairline bg-surface-base p-3.5"
+                  className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 transition-colors hover:border-accent"
                 >
+                  <div className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/meals/shopping/${list.id}`}
+                      className={cn(
+                        "flex min-w-0 flex-1 flex-col gap-1 rounded-control",
+                        FOCUS_RING_OFFSET,
+                      )}
+                    >
+                      <span className="text-base font-semibold wrap-anywhere text-ink-primary">
+                        {list.name}
+                      </span>
+                      <span className="text-meta tabular-nums text-ink-secondary">
+                        {t("meals.shopping.listMeta")
+                          .replace(
+                            "{range}",
+                            shortRange(list.dateFrom, list.dateTo),
+                          )
+                          .replace("{count}", String(list.totalItems))}
+                      </span>
+                    </Link>
+
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className="text-sm font-semibold tabular-nums text-ink-green">
+                        {list.boughtItems}/{list.totalItems}
+                      </span>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={t("meals.shopping.listMenu").replace(
+                              "{name}",
+                              list.name,
+                            )}
+                            disabled={!online || pending}
+                            className={cn(
+                              "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                              FOCUS_RING_OFFSET,
+                            )}
+                          >
+                            <MoreVertical
+                              aria-hidden="true"
+                              className="size-4"
+                            />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onSelect={() => {
+                              setRenameTarget(list);
+                              setRenameText(list.name);
+                            }}
+                          >
+                            {t("meals.shopping.rename")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="danger"
+                            onSelect={() => handleDelete(list)}
+                          >
+                            {t("meals.shopping.deleteList")}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+
                   <Link
                     href={`/meals/shopping/${list.id}`}
-                    className={cn(
-                      "flex min-w-0 flex-1 flex-col gap-1.5",
-                      FOCUS_RING_OFFSET,
-                    )}
+                    tabIndex={-1}
+                    className="flex flex-col gap-1.5"
                   >
-                    <span className="font-semibold wrap-anywhere text-ink-primary">
-                      {list.name}
-                    </span>
-                    <span className="text-[0.8125rem] text-ink-secondary">
-                      {t("meals.shopping.listMeta")
-                        .replace("{range}", shortRange(list.dateFrom, list.dateTo))
-                        .replace("{count}", String(list.totalItems))}
-                    </span>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-hairline">
                       <div
                         className="h-full rounded-full bg-accent transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-[0.8125rem] text-ink-secondary tabular-nums">
+                    <span className="text-meta tabular-nums text-ink-secondary">
                       {t("meals.shopping.progress")
                         .replace("{bought}", String(list.boughtItems))
                         .replace("{total}", String(list.totalItems))}
                     </span>
                   </Link>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <button
-                        type="button"
-                        aria-label={t("meals.shopping.listMenu").replace(
-                          "{name}",
-                          list.name,
-                        )}
-                        disabled={!online || pending}
-                        className={cn(
-                          "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
-                          FOCUS_RING_OFFSET,
-                        )}
-                      >
-                        <MoreVertical aria-hidden="true" className="size-4" />
-                      </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onSelect={() => {
-                          setRenameTarget(list);
-                          setRenameText(list.name);
-                        }}
-                      >
-                        {t("meals.shopping.rename")}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="danger"
-                        onSelect={() => handleDelete(list)}
-                      >
-                        {t("meals.shopping.deleteList")}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
                 </li>
               );
             })}
           </ul>
 
-          <Button
-            type="button"
-            requiresOnline
-            disabled={lists.length >= SHOPPING_MAX_LISTS || !hasAnyApprovedPlan}
-            onClick={() =>
-              setCreateSheet((s) => ({ open: true, key: s.key + 1 }))
-            }
-            className="w-full"
-          >
-            {t("meals.shopping.createButton")}
-          </Button>
           {lists.length >= SHOPPING_MAX_LISTS ? (
-            <p className="text-[0.8125rem] text-ink-secondary">
+            <p className="text-meta text-ink-secondary">
               {t("meals.shopping.errors.limitReached")}
             </p>
           ) : null}
@@ -333,7 +386,7 @@ export function ShoppingListsView({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setRenameTarget(null)}
             >
               {t("meals.shopping.renameDialog.cancel")}
@@ -341,7 +394,7 @@ export function ShoppingListsView({
             <Button
               type="button"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={handleRename}
             >
               {t("meals.shopping.renameDialog.save")}

@@ -4,6 +4,7 @@ import {
   bigint,
   boolean,
   check,
+  customType,
   date,
   index,
   integer,
@@ -18,7 +19,13 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-import type { RecipeIngredient } from "../features/meals/logic";
+import type { RecipeIngredient, RecipeStep } from "../features/meals/logic";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "bytea";
+  },
+});
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true })
@@ -428,7 +435,11 @@ export const mealRecipes = pgTable(
     servings: integer("servings").notNull(),
     dishType: text("dish_type").notNull(),
     ingredients: jsonb("ingredients").$type<RecipeIngredient[]>().notNull(),
-    steps: text("steps").notNull(),
+    steps: jsonb("steps").$type<RecipeStep[]>().notNull(),
+    thumbnailImageId: uuid("thumbnail_image_id").references(
+      (): AnyPgColumn => mealRecipeImages.id,
+      { onDelete: "set null" },
+    ),
     totalMinutes: integer("total_minutes"),
     activeMinutes: integer("active_minutes"),
     effort: text("effort").notNull(),
@@ -474,6 +485,34 @@ export const mealRecipes = pgTable(
       "meal_recipes_keeps_valid",
       sql`${table.keeps} in ('keeps', 'eat_fresh')`,
     ),
+  ],
+);
+
+/** Ảnh của công thức (ảnh đại diện và ảnh từng bước, Story 5.13). Lưu nhị phân trong Postgres; truy vấn danh sách không chọn cột bytea. */
+export const mealRecipeImages = pgTable(
+  "meal_recipe_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    recipeId: uuid("recipe_id")
+      .notNull()
+      .references(() => mealRecipes.id, { onDelete: "cascade" }),
+    data: bytea("data").notNull(),
+    thumb: bytea("thumb"),
+    mime: text("mime").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    bytes: integer("bytes").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("meal_recipe_images_recipe_idx").on(table.recipeId),
+    check(
+      "meal_recipe_images_mime_valid",
+      sql`${table.mime} in ('image/jpeg', 'image/png', 'image/webp')`,
+    ),
+    check("meal_recipe_images_bytes_positive", sql`${table.bytes} > 0`),
   ],
 );
 

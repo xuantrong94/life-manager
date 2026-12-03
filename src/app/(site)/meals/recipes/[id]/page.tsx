@@ -14,21 +14,34 @@ function DetailSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="DetailSkeleton mx-auto flex w-full max-w-[640px] flex-col gap-2.5"
+      className="DetailSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <div className="flex h-11 items-center">
-        <Skeleton className="h-4 w-24 rounded-md" />
-      </div>
-      <Skeleton className="my-1.5 h-7 w-4/5 rounded-md" />
-      <Skeleton className="h-3 w-3/5 rounded-md" />
-      <Skeleton className="h-5 w-32 rounded-pill" />
-      <Skeleton className="mt-2 h-5 w-2/5 rounded-md" />
-      {[0, 1, 2, 3].map((i) => (
-        <div key={i} className="border-t border-hairline py-3">
-          <Skeleton className="h-4 w-full rounded-md" />
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <Skeleton className="h-5 w-32 rounded-md" />
+        <div className="hidden gap-2 sm:flex">
+          <Skeleton className="h-11 w-20 rounded-pill" />
+          <Skeleton className="h-11 w-28 rounded-pill" />
+          <Skeleton className="h-11 w-20 rounded-pill" />
         </div>
-      ))}
+      </div>
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-8 w-3/4 max-w-md rounded-md" />
+        <Skeleton className="h-4 w-2/3 max-w-sm rounded-md" />
+        <div className="flex gap-1.5 pt-1">
+          <Skeleton className="h-6 w-24 rounded-pill" />
+          <Skeleton className="h-6 w-20 rounded-pill" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <Skeleton className="h-48 rounded-card" />
+          <Skeleton className="h-64 rounded-card" />
+        </div>
+        <div className="lg:col-span-7">
+          <Skeleton className="h-80 rounded-card" />
+        </div>
+      </div>
     </div>
   );
 }

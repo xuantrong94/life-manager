@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
@@ -92,13 +93,13 @@ export function ShoppingItemSheet({
           ? t("meals.shopping.itemSheet.editTitle")
           : t("meals.shopping.itemSheet.addTitle")
       }
-      className="ShoppingItemSheet"
+      className="ShoppingItemSheet md:w-[32rem]"
       footer={
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={() => onOpenChange(false)}
             disabled={pending}
           >
@@ -107,90 +108,109 @@ export function ShoppingItemSheet({
           <Button
             type="button"
             requiresOnline
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {pending
-              ? t("meals.shopping.itemSheet.saving")
-              : t("meals.shopping.itemSheet.save")}
+            {pending ? (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : null}
+            <span>
+              {pending
+                ? t("meals.shopping.itemSheet.saving")
+                : t("meals.shopping.itemSheet.save")}
+            </span>
           </Button>
         </div>
       }
     >
       <div className="flex flex-col gap-4 px-4 py-3">
         {error ? (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-danger px-3 py-2 text-sm text-danger"
+            className="flex items-start gap-2 rounded-control border border-danger/40 bg-card-pink px-3.5 py-2.5 text-sm text-danger"
           >
-            {error}
-          </p>
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span>{error}</span>
+          </div>
         ) : null}
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="shopping-item-name">
-            {t("meals.shopping.itemSheet.nameLabel")}
-          </Label>
-          <Input
-            id="shopping-item-name"
-            type="text"
-            value={name}
-            maxLength={80}
-            placeholder={t("meals.shopping.itemSheet.namePlaceholder")}
-            onChange={(e) => handleNameChange(e.target.value)}
-            data-autofocus=""
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="shopping-item-qty">
-              {t("meals.shopping.itemSheet.qtyLabel")}
+            <Label htmlFor="shopping-item-name">
+              {t("meals.shopping.itemSheet.nameLabel")}
             </Label>
             <Input
-              id="shopping-item-qty"
+              id="shopping-item-name"
               type="text"
-              inputMode="decimal"
-              value={qtyText}
-              onChange={(e) => setQtyText(e.target.value)}
+              value={name}
+              maxLength={80}
+              placeholder={t("meals.shopping.itemSheet.namePlaceholder")}
+              onChange={(e) => handleNameChange(e.target.value)}
+              data-autofocus=""
+              className="bg-surface-subtle"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="shopping-item-unit">
-              {t("meals.shopping.itemSheet.unitLabel")}
-            </Label>
-            <Input
-              id="shopping-item-unit"
-              type="text"
-              value={unit}
-              maxLength={20}
-              placeholder={t("meals.shopping.itemSheet.unitPlaceholder")}
-              onChange={(e) => setUnit(e.target.value)}
-            />
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="shopping-item-qty">
+                {t("meals.shopping.itemSheet.qtyLabel")}
+              </Label>
+              <Input
+                id="shopping-item-qty"
+                type="text"
+                inputMode="decimal"
+                value={qtyText}
+                onChange={(e) => setQtyText(e.target.value)}
+                className="bg-surface-subtle"
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="shopping-item-unit">
+                {t("meals.shopping.itemSheet.unitLabel")}
+              </Label>
+              <Input
+                id="shopping-item-unit"
+                type="text"
+                value={unit}
+                maxLength={20}
+                placeholder={t("meals.shopping.itemSheet.unitPlaceholder")}
+                onChange={(e) => setUnit(e.target.value)}
+                className="bg-surface-subtle"
+              />
+            </div>
+          </div>
+
+          <div className="border-t border-hairline pt-3">
+            <fieldset className="flex flex-col gap-2 border-0 p-0">
+              <legend className="mb-1.5 text-sm font-semibold text-ink-primary">
+                {t("meals.shopping.itemSheet.groupLabel")}
+              </legend>
+              <ChipRow label={t("meals.shopping.itemSheet.groupLabel")}>
+                {SHOPPING_GROUPS.map((g) => (
+                  <Chip
+                    key={g}
+                    selected={group === g}
+                    onSelect={() => {
+                      setGroup(g);
+                      setGroupTouched(true);
+                    }}
+                    className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                  >
+                    {t(`meals.shopping.groups.${g}` as const)}
+                  </Chip>
+                ))}
+              </ChipRow>
+            </fieldset>
           </div>
         </div>
-
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-sm font-semibold text-ink-primary">
-            {t("meals.shopping.itemSheet.groupLabel")}
-          </legend>
-          <ChipRow label={t("meals.shopping.itemSheet.groupLabel")}>
-            {SHOPPING_GROUPS.map((g) => (
-              <Chip
-                key={g}
-                selected={group === g}
-                onSelect={() => {
-                  setGroup(g);
-                  setGroupTouched(true);
-                }}
-                className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
-              >
-                {t(`meals.shopping.groups.${g}` as const)}
-              </Chip>
-            ))}
-          </ChipRow>
-        </fieldset>
       </div>
     </Sheet>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,7 +83,7 @@ type Props = {
   onGrams: (value: string) => void;
 };
 
-/** Trạng thái calo dưới một dòng nguyên liệu trong biểu mẫu, kèm phần "Đổi" (Story 5.8). */
+/** Trạng thái calo dưới một dòng nguyên liệu trong biểu mẫu, kèm phần "Đổi". */
 export function IngredientCalorie({
   index,
   item,
@@ -97,11 +97,10 @@ export function IngredientCalorie({
   const [open, setOpen] = useState(false);
   if (!normalizeRecipeText(item.name)) return null;
   const status = statusText(item, estimateIngredientCalories(item));
-  const box =
-    "IngredientCalorie border-t border-hairline pt-1 text-[0.8125rem]";
+  const box = "IngredientCalorie border-t border-hairline pt-1.5 text-meta";
 
   if (!canAdjustCalories(item)) {
-    return <p className={cn(box, "py-2 text-ink-secondary")}>{status}</p>;
+    return <p className={cn(box, "py-1.5 text-ink-secondary")}>{status}</p>;
   }
 
   const food =
@@ -140,50 +139,54 @@ export function IngredientCalorie({
       <summary
         aria-label={`${status}. ${t("meals.calories.changeLabel").replace("{n}", String(index))}`}
         className={cn(
-          "flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 rounded-md [&::-webkit-details-marker]:hidden",
+          "flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 rounded-control [&::-webkit-details-marker]:hidden",
           FOCUS_RING_OFFSET,
         )}
       >
-        <span className="min-w-0 flex-1 basis-40 font-semibold wrap-anywhere text-ink-primary">
+        <span className="min-w-0 flex-1 basis-40 font-medium wrap-anywhere text-ink-secondary">
           {status}
         </span>
-        <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-accent">
-          <ChevronRight
+        <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-accent">
+          <span>{t("meals.calories.change")}</span>
+          <ChevronDown
             aria-hidden="true"
-            className="size-4 group-open:rotate-90"
+            className="size-4 transition-transform group-open:rotate-180"
           />
-          <span className="underline underline-offset-2">
-            {t("meals.calories.change")}
-          </span>
         </span>
       </summary>
       {/* Chỉ dựng khi mở: mỗi danh sách có gần 200 mục, một công thức có tới 50 dòng. */}
       {expanded ? (
-        <div className="flex flex-col gap-1.5 pb-1">
-          <Label htmlFor={foodSelectId}>{t("meals.calories.foodLabel")}</Label>
-          <select
-            id={foodSelectId}
-            value={item.foodId ?? ""}
-            onChange={(e) =>
-              onFood(e.target.value === "" ? undefined : Number(e.target.value))
-            }
-            className="h-12 w-full min-w-0 rounded-lg border border-field bg-surface-subtle px-3 text-base text-ink-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent"
-          >
-            <option value="">{t("meals.calories.auto")}</option>
-            <option value={0}>{t("meals.calories.exclude")}</option>
-            <optgroup label={t("meals.calories.tableGroup")}>
-              {FOODS_BY_NAME.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {t("meals.calories.option")
-                    .replace("{food}", option.name)
-                    .replace("{n}", decimal.format(option.kcal))}
-                </option>
-              ))}
-            </optgroup>
-          </select>
+        <div className="mt-1.5 grid grid-cols-1 gap-2.5 rounded-control border border-hairline bg-surface-base p-3 sm:grid-cols-2">
+          <div className="min-w-0">
+            <Label htmlFor={foodSelectId} className="mb-1.5 block">
+              {t("meals.calories.foodLabel")}
+            </Label>
+            <select
+              id={foodSelectId}
+              value={item.foodId ?? ""}
+              onChange={(e) =>
+                onFood(
+                  e.target.value === "" ? undefined : Number(e.target.value),
+                )
+              }
+              className="h-11 w-full min-w-0 rounded-control border border-field bg-surface-subtle px-3 text-sm text-ink-primary outline-none focus:border-accent focus:ring-2 focus:ring-accent"
+            >
+              <option value="">{t("meals.calories.auto")}</option>
+              <option value={0}>{t("meals.calories.exclude")}</option>
+              <optgroup label={t("meals.calories.tableGroup")}>
+                {FOODS_BY_NAME.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {t("meals.calories.option")
+                      .replace("{food}", option.name)
+                      .replace("{n}", decimal.format(option.kcal))}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+          </div>
           {item.foodId === 0 ? null : (
-            <>
-              <Label htmlFor={gramsInputId} className="mt-1">
+            <div className="min-w-0">
+              <Label htmlFor={gramsInputId} className="mb-1.5 block">
                 {t("meals.calories.gramsLabel")}
               </Label>
               <Input
@@ -198,18 +201,19 @@ export function IngredientCalorie({
                     .filter(Boolean)
                     .join(" ") || undefined
                 }
+                className="h-11 bg-surface-subtle text-sm"
               />
               {hint ? (
-                <p id={hintId} className="text-ink-secondary">
+                <p id={hintId} className="mt-1 text-ink-secondary">
                   {hint}
                 </p>
               ) : null}
               {error ? (
-                <p id={errorId} className="text-danger">
+                <p id={errorId} className="mt-1 text-danger">
                   {error}
                 </p>
               ) : null}
-            </>
+            </div>
           )}
         </div>
       ) : null}

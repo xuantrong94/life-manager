@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronDown, Flame } from "lucide-react";
 import {
   type CalorieEstimate,
   type IngredientCalorieResult,
@@ -45,7 +45,7 @@ function explain({ food, approx, grams }: Counted) {
 }
 
 const ROW =
-  "flex flex-wrap justify-between gap-x-3 border-t border-hairline py-2 text-sm text-ink-primary";
+  "flex flex-wrap justify-between gap-x-3 border-t border-hairline py-2.5 text-sm text-ink-primary";
 
 type Props = {
   estimate: CalorieEstimate;
@@ -54,95 +54,109 @@ type Props = {
   amountText: (item: RecipeIngredient) => string;
 };
 
-/** Thẻ "Calo ước tính" ở trang chi tiết Công thức (Story 5.8). */
+/** Thẻ "Calo ước tính" ở trang chi tiết Công thức. */
 export function CalorieCard({ estimate, servings, amountText }: Props) {
   const { total, perServing, lines, missingCount } = estimate;
   return (
     <section
       aria-labelledby="calorie-card-title"
-      className="CalorieCard flex flex-col gap-2 rounded-card border border-hairline bg-card-orange p-3.5 text-ink-primary"
+      className="CalorieCard flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-5 text-ink-primary"
     >
-      <h2 id="calorie-card-title" className="text-lg font-semibold">
-        {t("meals.calories.title")}
-      </h2>
+      <div className="flex items-center gap-2">
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-card-orange text-ink-orange">
+          <Flame aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </span>
+        <h2 id="calorie-card-title" className="text-title text-ink-primary">
+          {t("meals.calories.title")}
+        </h2>
+      </div>
+
       {total === null || perServing === null ? (
-        <>
-          <p>{t("meals.calories.none")}</p>
-          <p className="text-[0.8125rem]">{t("meals.calories.noneHint")}</p>
-        </>
+        <div className="rounded-control bg-surface-subtle p-3.5">
+          <p className="text-sm font-medium text-ink-primary">
+            {t("meals.calories.none")}
+          </p>
+          <p className="mt-1 text-meta text-ink-secondary">
+            {t("meals.calories.noneHint")}
+          </p>
+        </div>
       ) : (
         <>
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            {[
-              { value: total, label: t("meals.calories.whole") },
-              {
-                value: perServing,
-                label: t("meals.calories.perServing").replace(
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-control bg-surface-subtle p-3.5">
+              <span className="block text-meta text-ink-secondary">
+                {t("meals.calories.whole")}
+              </span>
+              <p className="mt-0.5 text-number wrap-anywhere tabular-nums text-ink-primary">
+                {rounded(total)}
+              </p>
+            </div>
+            <div className="rounded-control bg-card-green p-3.5">
+              <span className="block text-meta text-ink-green">
+                {t("meals.calories.perServing").replace(
                   "{n}",
                   String(servings),
-                ),
-              },
-            ].map(({ value, label }) => (
-              <p key={label}>
-                <span className="block text-[1.625rem] font-semibold wrap-anywhere tabular-nums">
-                  {rounded(value)}
-                </span>
-                <span className="text-[0.8125rem]">{label}</span>
+                )}
+              </span>
+              <p className="mt-0.5 text-number wrap-anywhere tabular-nums text-ink-green">
+                {rounded(perServing)}
               </p>
-            ))}
+            </div>
           </div>
+
           {missingCount > 0 ? (
-            <>
-              <p className="text-[0.8125rem] font-semibold">
+            <div className="rounded-control border border-hairline bg-surface-subtle p-3">
+              <p className="text-meta font-semibold text-ink-primary">
                 {t("meals.calories.missing").replace(
                   "{n}",
                   String(missingCount),
                 )}
               </p>
-              <ul>
+              <ul className="mt-2">
                 {lines.map(({ item, result }, i) =>
                   result.status === "missing" ? (
                     <li key={i} className={ROW}>
                       <span className="min-w-0 wrap-anywhere">{item.name}</span>
-                      <span className="ml-auto tabular-nums wrap-anywhere">
+                      <span className="ml-auto tabular-nums wrap-anywhere text-ink-secondary">
                         {amountText(item)}
                       </span>
-                      <span className="basis-full text-[0.8125rem]">
+                      <span className="basis-full text-meta text-ink-secondary">
                         {t(`meals.calories.reasons.${result.reason}` as const)}
                       </span>
                     </li>
                   ) : null,
                 )}
               </ul>
-            </>
+            </div>
           ) : null}
+
           <details className="group">
             <summary
               className={cn(
-                "flex min-h-11 w-fit cursor-pointer list-none items-center gap-1 rounded-md text-[0.9375rem] underline underline-offset-3 [&::-webkit-details-marker]:hidden",
+                "flex min-h-11 w-full cursor-pointer list-none items-center justify-between gap-2 rounded-control bg-surface-subtle px-3.5 text-[0.9375rem] font-medium text-accent transition-colors hover:bg-hairline [&::-webkit-details-marker]:hidden",
                 FOCUS_RING_OFFSET,
               )}
             >
-              <ChevronRight
+              <span>{t("meals.calories.breakdown")}</span>
+              <ChevronDown
                 aria-hidden="true"
-                className="size-4 shrink-0 group-open:rotate-90"
+                className="size-4 shrink-0 transition-transform group-open:rotate-180"
               />
-              {t("meals.calories.breakdown")}
             </summary>
-            <ul>
+            <ul className="mt-2">
               {lines.map(({ item, result }, i) =>
                 result.status === "counted" ? (
                   <li key={i} className={ROW}>
                     <span className="min-w-0 wrap-anywhere">
                       {item.name} · {amountText(item)}
                     </span>
-                    <span className="ml-auto tabular-nums">
+                    <span className="ml-auto font-medium tabular-nums">
                       {t("meals.calories.lineValue").replace(
                         "{n}",
                         decimal.format(Math.round(result.kcal)),
                       )}
                     </span>
-                    <span className="basis-full text-[0.8125rem] wrap-anywhere">
+                    <span className="basis-full text-meta wrap-anywhere text-ink-secondary">
                       {explain(result)}
                     </span>
                   </li>
@@ -152,8 +166,11 @@ export function CalorieCard({ estimate, servings, amountText }: Props) {
           </details>
         </>
       )}
+
       {total === null ? null : (
-        <p className="text-[0.8125rem]">{t("meals.calories.note")}</p>
+        <p className="text-meta text-ink-secondary">
+          {t("meals.calories.note")}
+        </p>
       )}
     </section>
   );

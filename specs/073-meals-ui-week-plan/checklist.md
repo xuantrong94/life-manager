@@ -1,0 +1,14 @@
+- [ ] Xác nhận task giao diện đứng trước đã done
+- [ ] MealPlanView: đầu trang, phạm vi, điều hướng, tuần rỗng, chỉ xem, Hôm nay
+- [ ] PlanWeekGrid: 7 ngày desktop, kéo thả và menu Chuyển sang; điện thoại đủ hành động
+- [ ] PlanCreateSheet, PlanRecipePicker theo mockup
+- [ ] AiDraftSheet đủ bước, đang tạo, lỗi, ghi đè, Hoàn tác
+- [ ] Hộp thoại số suất, chuyển món, lập lại, xóa tuần
+- [ ] Khung xương, đang xử lý, rỗng, lỗi, mất mạng cho các màn của task
+- [ ] className gốc mang tên component (AD-10); chuỗi ở vi.ts; chỉ dùng token màu
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ; giảm chuyển động
+- [ ] Cách ly người dùng: test:db hiện có xanh, quyền người tạo và Phòng không đổi
+- [ ] tsc, eslint, vitest, test:db, build, e2e liên quan đạt
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] Report liệt kê hành vi trong đặc tả mà app chưa có
+- [ ] Cập nhật registry; validate.py khớp

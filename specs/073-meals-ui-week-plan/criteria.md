@@ -1,0 +1,5 @@
+- Các màn `/meals/plan` và hộp thoại của chúng đúng bố cục mockup ở 390, 768, 1280, sáng và tối; không cuộn ngang.
+- Mọi luồng trong đặc tả mà app đang có vẫn chạy đúng như trước.
+- Đủ trạng thái tải, đang xử lý, rỗng, lỗi, mất mạng.
+- tsc, eslint, Vitest, test:db, build và e2e liên quan đều xanh; không bỏ ca kiểm thử.
+- Loại trừ: đổi nghiệp vụ, dữ liệu, ảnh công thức, khung app, thẻ Bữa tối ở trang chủ.

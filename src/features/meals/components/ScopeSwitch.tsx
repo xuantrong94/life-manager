@@ -3,6 +3,7 @@
 import { User, Users } from "lucide-react";
 import { SegmentedNav } from "@/components/shared/Segmented";
 import type { MealScope } from "@/features/meals/access";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 
 type Props = {
@@ -11,22 +12,25 @@ type Props = {
   roomHref: string;
   hasRoom: boolean;
   roomName?: string | null;
+  className?: string;
 };
 
-/** Công tắc chuyển phạm vi Riêng tư | Phòng ở đầu Thực đơn tuần và Danh sách đi chợ (FR-48). */
+/** Công tắc chuyển phạm vi Riêng tư | Phòng ở đầu Thực đơn tuần và Danh sách đi chợ. */
 export function ScopeSwitch({
   scope,
   privateHref,
   roomHref,
   hasRoom,
   roomName,
+  className,
 }: Props) {
-  const roomLabel = hasRoom && roomName
-    ? `${t("meals.room.scopeRoom")}: ${roomName}`
-    : t("meals.room.scopeRoom");
+  const roomLabel =
+    hasRoom && roomName
+      ? `${t("meals.room.scopeRoom")}: ${roomName}`
+      : t("meals.room.scopeRoom");
 
   return (
-    <div className="ScopeSwitch">
+    <div className={cn("ScopeSwitch min-w-0", className)}>
       <SegmentedNav
         label={t("meals.room.scopeLabel")}
         activeKey={scope}

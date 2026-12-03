@@ -3,9 +3,14 @@
 import {
   CalendarDays,
   CalendarRange,
+  Check,
   ChefHat,
   ChevronLeft,
   ChevronRight,
+  Flame,
+  Info,
+  Loader2,
+  RotateCcw,
   ShoppingBasket,
   SlidersHorizontal,
   Sparkles,
@@ -265,7 +270,11 @@ export function MealPlanView({
   function handleSaveServings() {
     if (!servingsTarget) return;
     const servings = Number(servingsText);
-    if (!Number.isInteger(servings) || servings < 1 || servings > PLAN_SERVINGS_MAX) {
+    if (
+      !Number.isInteger(servings) ||
+      servings < 1 ||
+      servings > PLAN_SERVINGS_MAX
+    ) {
       notifyError(t("meals.plan.errors.servings"));
       return;
     }
@@ -349,7 +358,7 @@ export function MealPlanView({
   );
 
   const arrowClass =
-    "grid size-11 shrink-0 place-items-center rounded-pill border border-field bg-surface-base text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent";
+    "grid size-11 shrink-0 place-items-center rounded-pill border border-hairline bg-surface-subtle text-ink-primary outline-none transition-colors hover:border-accent hover:bg-surface-base focus-visible:ring-2 focus-visible:ring-accent";
 
   const pickerTitle = picker.open
     ? picker.mode === "add"
@@ -362,154 +371,207 @@ export function MealPlanView({
     : "";
 
   return (
-    <div
-      className={cn(
-        "MealPlanView mx-auto flex w-full flex-col gap-3",
-        view === "week" ? "max-w-[1200px]" : "max-w-[640px]",
-      )}
-    >
-      <Link
-        href="/meals"
-        className={cn(
-          "inline-flex min-h-11 items-center gap-1 self-start text-[0.9375rem] text-ink-primary hover:underline",
-          FOCUS_RING_OFFSET,
-        )}
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        <span>{t("meals.plan.back")}</span>
-      </Link>
+    <div className="MealPlanView flex w-full flex-col gap-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Link
+            href="/meals"
+            className={cn(
+              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              FOCUS_RING_OFFSET,
+            )}
+          >
+            <ChevronLeft aria-hidden="true" className="size-5" />
+            <span>{t("meals.plan.back")}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+              {t("meals.plan.title")}
+            </h1>
+            {plan ? (
+              <Badge
+                className={cn(
+                  "inline-flex items-center gap-1 px-3 py-1 text-meta",
+                  plan.status === "approved"
+                    ? "bg-card-green text-ink-green"
+                    : "bg-surface-subtle text-ink-secondary",
+                )}
+              >
+                {plan.status === "approved" ? (
+                  <Check aria-hidden="true" className="size-3.5" />
+                ) : null}
+                {t(`meals.plan.status.${plan.status}` as const)}
+              </Badge>
+            ) : null}
+          </div>
+        </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-          {t("meals.plan.title")}
-        </h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-pill px-4 text-sm"
+          >
             <Link href={shoppingPageHref(scope)}>
               <ShoppingBasket aria-hidden="true" className="size-4" />
               <span>{t("meals.shopping.entry")}</span>
             </Link>
           </Button>
-          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-pill px-4 text-sm"
+          >
             <Link href="/meals/room">
               <Users aria-hidden="true" className="size-4" />
-              <span>{room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}</span>
+              <span>
+                {room ? t("meals.room.manageRoom") : t("meals.room.openRoom")}
+              </span>
             </Link>
           </Button>
-          {plan ? (
-            <Badge
-              variant="outline"
-              className={cn(
-                "rounded-pill px-3 py-1 text-[0.8125rem]",
-                plan.status === "approved"
-                  ? "border-accent text-accent"
-                  : "border-hairline text-ink-secondary",
-              )}
-            >
-              {t(`meals.plan.status.${plan.status}` as const)}
-            </Badge>
-          ) : null}
         </div>
-      </div>
+      </header>
 
-      <ScopeSwitch
-        scope={scope}
-        hasRoom={Boolean(room)}
-        roomName={room?.name}
-        privateHref={planPageHref({ week: weekStart, view, scope: "private" }, today)}
-        roomHref={planPageHref({ week: weekStart, view, scope: "room" }, today)}
-      />
+      {/* Thanh điều khiển hợp nhất: Phạm vi · Tuần · Góc nhìn */}
+      <section
+        aria-label={t("meals.plan.viewsGroupLabel")}
+        className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between"
+      >
+        <ScopeSwitch
+          scope={scope}
+          hasRoom={Boolean(room)}
+          roomName={room?.name}
+          privateHref={planPageHref(
+            { week: weekStart, view, scope: "private" },
+            today,
+          )}
+          roomHref={planPageHref(
+            { week: weekStart, view, scope: "room" },
+            today,
+          )}
+        />
+
+        <div className="flex flex-wrap items-center gap-2">
+          {view === "week" ? (
+            <div className="flex items-center gap-1.5">
+              <Link
+                href={planPageHref(
+                  { week: prevWeek, view: "week", scope },
+                  today,
+                )}
+                scroll={false}
+                aria-label={t("meals.plan.prevWeek")}
+                className={arrowClass}
+              >
+                <ChevronLeft aria-hidden="true" className="size-5" />
+              </Link>
+              {isCurrentWeek ? (
+                <span
+                  aria-current="date"
+                  className="inline-flex min-h-11 items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-secondary"
+                >
+                  {t("meals.plan.thisWeek")}
+                </span>
+              ) : (
+                <Link
+                  href={planPageHref(
+                    { week: currentMonday, view: "week", scope },
+                    today,
+                  )}
+                  scroll={false}
+                  className="inline-flex min-h-11 items-center rounded-pill border border-hairline bg-surface-subtle px-4 text-sm font-semibold whitespace-nowrap text-ink-primary outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  {t("meals.plan.thisWeek")}
+                </Link>
+              )}
+              <Link
+                href={planPageHref(
+                  { week: nextWeek, view: "week", scope },
+                  today,
+                )}
+                scroll={false}
+                aria-label={t("meals.plan.nextWeek")}
+                className={arrowClass}
+              >
+                <ChevronRight aria-hidden="true" className="size-5" />
+              </Link>
+            </div>
+          ) : null}
+
+          <p className="min-w-0 text-[0.9375rem] font-semibold tabular-nums wrap-anywhere text-ink-primary">
+            {view === "today" ? formatLongDate(today) : weekRange}
+          </p>
+        </div>
+
+        <SegmentedNav
+          className="w-full lg:w-auto"
+          scroll={false}
+          label={t("meals.plan.viewsGroupLabel")}
+          activeKey={view}
+          items={[
+            {
+              key: "week",
+              label: t("meals.plan.viewWeek"),
+              icon: <CalendarRange aria-hidden="true" strokeWidth={1.75} />,
+              href: planPageHref(
+                { week: weekStart, view: "week", scope },
+                today,
+              ),
+            },
+            {
+              key: "today",
+              label: t("meals.plan.viewToday"),
+              icon: <CalendarDays aria-hidden="true" strokeWidth={1.75} />,
+              href: planPageHref(
+                { week: currentMonday, view: "today", scope },
+                today,
+              ),
+            },
+          ]}
+        />
+      </section>
 
       {requestedRoomMissing ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-field bg-surface-subtle px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-hairline bg-surface-subtle px-4 py-3.5"
         >
-          <div className="flex flex-col gap-0.5">
-            <p className="text-sm font-semibold text-ink-primary">
-              {t("meals.room.noRoomBannerTitle")}
-            </p>
-            <p className="text-xs text-ink-secondary">
-              {t("meals.room.noRoomBannerBody")}
-            </p>
+          <div className="flex min-w-0 items-start gap-2.5">
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-accent"
+            />
+            <div className="flex flex-col gap-0.5">
+              <p className="text-sm font-semibold text-ink-primary">
+                {t("meals.room.noRoomBannerTitle")}
+              </p>
+              <p className="text-meta text-ink-secondary">
+                {t("meals.room.noRoomBannerBody")}
+              </p>
+            </div>
           </div>
-          <Button asChild variant="outline" className="min-h-11 rounded-pill px-3.5 text-sm">
+          <Button
+            asChild
+            variant="outline"
+            className="min-h-11 rounded-pill px-4 text-sm"
+          >
             <Link href="/meals/room">{t("meals.room.noRoomBannerCta")}</Link>
           </Button>
         </div>
       ) : null}
 
-      {/* Thanh chuyển tuần theo mẫu CalendarToolbar */}
-      <div className="flex flex-wrap items-center gap-2">
-        {view === "week" ? (
-          <div className="flex items-center gap-1.5">
-            <Link
-              href={planPageHref({ week: prevWeek, view: "week", scope }, today)}
-              scroll={false}
-              aria-label={t("meals.plan.prevWeek")}
-              className={arrowClass}
-            >
-              <ChevronLeft aria-hidden="true" className="size-5" />
-            </Link>
-            {isCurrentWeek ? (
-              <span
-                aria-current="date"
-                className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-secondary"
-              >
-                {t("meals.plan.thisWeek")}
-              </span>
-            ) : (
-              <Link
-                href={planPageHref({ week: currentMonday, view: "week", scope }, today)}
-                scroll={false}
-                className="inline-flex min-h-11 items-center rounded-pill border border-field bg-surface-base px-4 text-[0.9375rem] font-semibold whitespace-nowrap text-ink-primary outline-none hover:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                {t("meals.plan.thisWeek")}
-              </Link>
-            )}
-            <Link
-              href={planPageHref({ week: nextWeek, view: "week", scope }, today)}
-              scroll={false}
-              aria-label={t("meals.plan.nextWeek")}
-              className={arrowClass}
-            >
-              <ChevronRight aria-hidden="true" className="size-5" />
-            </Link>
-          </div>
-        ) : null}
-
-        <p className="min-w-0 text-[0.9375rem] font-semibold wrap-anywhere text-ink-primary">
-          {view === "today" ? formatLongDate(today) : weekRange}
-        </p>
-      </div>
-
-      <SegmentedNav
-        className="w-full"
-        scroll={false}
-        label={t("meals.plan.viewsGroupLabel")}
-        activeKey={view}
-        items={[
-          {
-            key: "week",
-            label: t("meals.plan.viewWeek"),
-            icon: <CalendarRange aria-hidden="true" strokeWidth={1.75} />,
-            href: planPageHref({ week: weekStart, view: "week", scope }, today),
-          },
-          {
-            key: "today",
-            label: t("meals.plan.viewToday"),
-            icon: <CalendarDays aria-hidden="true" strokeWidth={1.75} />,
-            href: planPageHref({ week: currentMonday, view: "today", scope }, today),
-          },
-        ]}
-      />
-
       {!editable && view === "week" ? (
-        <p className="rounded-lg border border-hairline bg-surface-subtle px-3 py-2 text-[0.8125rem] text-ink-secondary">
-          {isPastWeek
-            ? t("meals.plan.pastReadOnly")
-            : t("meals.plan.futureLimit")}
-        </p>
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-card border border-hairline bg-surface-subtle px-4 py-3 text-meta text-ink-secondary"
+        >
+          <Info aria-hidden="true" className="size-4 shrink-0" />
+          <span>
+            {isPastWeek
+              ? t("meals.plan.pastReadOnly")
+              : t("meals.plan.futureLimit")}
+          </span>
+        </div>
       ) : null}
 
       {/* Nội dung chính */}
@@ -522,7 +584,9 @@ export function MealPlanView({
             titleAs="h2"
             action={
               <Button asChild>
-                <Link href="/meals">{t("meals.plan.empty.addRecipeButton")}</Link>
+                <Link href="/meals">
+                  {t("meals.plan.empty.addRecipeButton")}
+                </Link>
               </Button>
             }
           />
@@ -548,6 +612,7 @@ export function MealPlanView({
                       type="button"
                       requiresOnline
                       onClick={() => openSheet("create")}
+                      className="cursor-pointer"
                     >
                       {t("meals.plan.empty.createButton")}
                     </Button>
@@ -560,6 +625,7 @@ export function MealPlanView({
                         onClick={() =>
                           setAiSheet((s) => ({ open: true, key: s.key + 1 }))
                         }
+                        className="cursor-pointer"
                       >
                         <Sparkles aria-hidden="true" className="size-4" />
                         <span>{t("meals.plan.ai.entry")}</span>
@@ -567,7 +633,7 @@ export function MealPlanView({
                     ) : null}
                   </div>
                   {!aiEnabled && recipes.length > 0 ? (
-                    <p className="text-[0.8125rem] text-ink-secondary">
+                    <p className="text-meta text-ink-secondary">
                       {t("meals.plan.ai.disabledHint")}
                     </p>
                   ) : null}
@@ -577,142 +643,153 @@ export function MealPlanView({
           />
         )
       ) : view === "today" ? (
-        /* Tab Hôm nay: chỉ xem bữa của hôm nay */
-        <div className="flex flex-col gap-3">
-          {PLAN_SLOTS.map((slot) => {
-            const slotItems = todayItems.filter((i) => i.slot === slot);
-            return (
-              <section
-                key={slot}
-                className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-3.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-base font-semibold text-ink-primary">
-                    {t(`meals.plan.slots.${slot}` as const)}
-                  </h2>
-                  {editable ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      requiresOnline
-                      onClick={() =>
-                        setPicker({ open: true, mode: "add", date: today, slot })
-                      }
-                      className="min-h-11 rounded-pill px-3 text-sm"
-                    >
-                      {t("meals.plan.addDish")}
-                    </Button>
-                  ) : null}
-                </div>
+        /* Tab Hôm nay: 3 bữa + tóm tắt calo + thẻ thành viên phòng */
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {PLAN_SLOTS.map((slot) => {
+              const slotItems = todayItems.filter((i) => i.slot === slot);
+              return (
+                <section
+                  key={slot}
+                  className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-2.5">
+                    <h2 className="text-base font-semibold text-ink-primary">
+                      {t(`meals.plan.slots.${slot}` as const)}
+                    </h2>
+                    {editable ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        requiresOnline
+                        onClick={() =>
+                          setPicker({
+                            open: true,
+                            mode: "add",
+                            date: today,
+                            slot,
+                          })
+                        }
+                        className="min-h-11 cursor-pointer rounded-pill px-3.5 text-sm"
+                      >
+                        {t("meals.plan.addDish")}
+                      </Button>
+                    ) : null}
+                  </div>
 
-                {slotItems.length === 0 ? (
-                  <p className="text-[0.8125rem] text-ink-secondary">
-                    {slot === "snack"
-                      ? t("meals.plan.snackEmpty")
-                      : t("meals.plan.slotEmpty")}
-                  </p>
-                ) : (
-                  <ul className="flex flex-col gap-2">
-                    {slotItems.map((item) => (
-                      <li key={item.id}>
-                        {item.recipeDeleted ? (
-                          <div className="flex items-center justify-between gap-2 rounded-xl border border-danger p-3">
-                            <span className="font-semibold text-danger">
-                              {t("meals.plan.deletedRecipe")}
-                            </span>
-                            {editable ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                requiresOnline
-                                onClick={() =>
-                                  setPicker({
-                                    open: true,
-                                    mode: "replace",
-                                    item,
-                                  })
-                                }
-                              >
-                                {t("meals.plan.replaceDish")}
-                              </Button>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <Link
-                            href={`/meals/recipes/${item.recipeId}`}
-                            className={cn(
-                              "flex flex-col gap-0.5 rounded-xl border border-hairline bg-surface-base p-3 hover:bg-surface-subtle",
-                              FOCUS_RING_OFFSET,
-                            )}
-                          >
-                            <span className="font-semibold wrap-anywhere text-ink-primary">
-                              {item.recipeName}
-                            </span>
-                            <span className="text-[0.8125rem] text-ink-secondary">
-                              {t("meals.plan.servingsCount").replace(
-                                "{n}",
-                                String(item.servings),
-                              )}{" "}
-                              · {t("meals.plan.viewRecipe")} ›
-                            </span>
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            );
-          })}
+                  {slotItems.length === 0 ? (
+                    <p className="text-meta text-ink-secondary">
+                      {slot === "snack"
+                        ? t("meals.plan.snackEmpty")
+                        : t("meals.plan.slotEmpty")}
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {slotItems.map((item) => (
+                        <li key={item.id}>
+                          {item.recipeDeleted ? (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-control border border-danger/40 bg-card-pink p-3">
+                              <span className="font-semibold text-danger">
+                                {t("meals.plan.deletedRecipe")}
+                              </span>
+                              {editable ? (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  requiresOnline
+                                  onClick={() =>
+                                    setPicker({
+                                      open: true,
+                                      mode: "replace",
+                                      item,
+                                    })
+                                  }
+                                  className="min-h-11 cursor-pointer px-3 text-sm"
+                                >
+                                  {t("meals.plan.replaceDish")}
+                                </Button>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <Link
+                              href={`/meals/recipes/${item.recipeId}`}
+                              className={cn(
+                                "flex flex-col gap-1 rounded-control border border-hairline bg-surface-subtle p-3 transition-colors hover:border-accent",
+                                FOCUS_RING_OFFSET,
+                              )}
+                            >
+                              <span className="font-semibold wrap-anywhere text-ink-primary">
+                                {item.recipeName}
+                              </span>
+                              <span className="text-meta tabular-nums text-ink-secondary">
+                                {t("meals.plan.servingsCount").replace(
+                                  "{n}",
+                                  String(item.servings),
+                                )}{" "}
+                                · {t("meals.plan.viewRecipe")} ›
+                              </span>
+                            </Link>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              );
+            })}
+          </div>
 
-          <p className="text-[0.8125rem] text-ink-secondary tabular-nums">
-            {todayKcalSummary.totalKcal === null
-              ? t("meals.plan.dayKcalUnknown")
-              : todayKcalSummary.verdict === "unknown"
-                ? t("meals.plan.dayKcal").replace(
-                    "{kcal}",
-                    KCAL_FMT.format(todayKcalSummary.totalKcal),
-                  )
-                : t("meals.plan.dayKcalWithVerdict")
-                    .replace(
+          <div className="flex items-center gap-2.5 rounded-card border border-hairline bg-card-green px-4 py-3 text-sm font-medium tabular-nums text-ink-green">
+            <Flame aria-hidden="true" className="size-4 shrink-0" />
+            <span>
+              {todayKcalSummary.totalKcal === null
+                ? t("meals.plan.dayKcalUnknown")
+                : todayKcalSummary.verdict === "unknown"
+                  ? t("meals.plan.dayKcal").replace(
                       "{kcal}",
                       KCAL_FMT.format(todayKcalSummary.totalKcal),
                     )
-                    .replace(
-                      "{verdict}",
-                      t(
-                        `meals.plan.verdict.${todayKcalSummary.verdict}` as const,
-                      ),
-                    )}
-          </p>
+                  : t("meals.plan.dayKcalWithVerdict")
+                      .replace(
+                        "{kcal}",
+                        KCAL_FMT.format(todayKcalSummary.totalKcal),
+                      )
+                      .replace(
+                        "{verdict}",
+                        t(
+                          `meals.plan.verdict.${todayKcalSummary.verdict}` as const,
+                        ),
+                      )}
+            </span>
+          </div>
 
           {scope === "room" && memberKcal.length > 0 ? (
-            <section className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-3.5">
+            <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
               <div className="flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-ink-primary">
+                <h2 className="text-base font-semibold text-ink-primary">
                   {t("meals.room.kcalTitle")}
                 </h2>
-                <p className="text-xs text-ink-secondary">
+                <p className="text-meta text-ink-secondary">
                   {t("meals.room.kcalNote")}
                 </p>
               </div>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {roomKcalCards(memberKcal, todayKcalSummary.totalKcal).map(
                   (card) => (
                     <div
                       key={card.userId}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2"
+                      className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-surface-subtle px-3.5 py-2.5"
                     >
                       <span className="truncate text-sm font-medium text-ink-primary">
                         {card.name}
                       </span>
-                      <div className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums">
+                      <div className="flex shrink-0 items-center gap-1.5 text-meta tabular-nums">
                         {card.targetKcal === null ? (
                           <span className="text-ink-secondary">
                             {t("meals.room.kcalUnset")}
                           </span>
                         ) : todayKcalSummary.totalKcal !== null ? (
-                          <span className="font-medium text-ink-primary">
+                          <span className="font-semibold text-ink-primary">
                             {t("meals.room.kcalDayCompare")
                               .replace(
                                 "{day}",
@@ -724,7 +801,7 @@ export function MealPlanView({
                               )}
                           </span>
                         ) : (
-                          <span className="font-medium text-ink-primary">
+                          <span className="font-semibold text-ink-primary">
                             {KCAL_FMT.format(card.targetKcal)} kcal
                           </span>
                         )}
@@ -760,73 +837,86 @@ export function MealPlanView({
           />
 
           {editable ? (
-            <div className="flex flex-col gap-2 pt-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  requiresOnline
-                  disabled={pending}
-                  variant={plan.status === "approved" ? "outline" : "default"}
-                  onClick={handleToggleStatus}
-                  className="flex-1 sm:flex-none"
-                >
-                  {plan.status === "approved"
-                    ? t("meals.plan.actions.backToDraft")
-                    : t("meals.plan.actions.approve")}
-                </Button>
-                {recipes.length > 0 ? (
+            <section className="flex flex-col gap-2.5 rounded-card border border-hairline bg-surface-base p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    requiresOnline
+                    disabled={pending}
+                    variant={plan.status === "approved" ? "outline" : "default"}
+                    onClick={handleToggleStatus}
+                    className="min-h-11 cursor-pointer px-4 text-sm"
+                  >
+                    {pending ? (
+                      <Loader2
+                        aria-hidden="true"
+                        className="size-4 animate-spin motion-reduce:animate-none"
+                      />
+                    ) : null}
+                    <span>
+                      {plan.status === "approved"
+                        ? t("meals.plan.actions.backToDraft")
+                        : t("meals.plan.actions.approve")}
+                    </span>
+                  </Button>
+                  {recipes.length > 0 ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      requiresOnline
+                      disabled={pending || !aiEnabled}
+                      onClick={() =>
+                        setAiSheet((s) => ({ open: true, key: s.key + 1 }))
+                      }
+                      className="min-h-11 cursor-pointer px-4 text-sm"
+                    >
+                      <Sparkles aria-hidden="true" className="size-4" />
+                      <span>{t("meals.plan.ai.entry")}</span>
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="outline"
                     requiresOnline
-                    disabled={pending || !aiEnabled}
-                    onClick={() =>
-                      setAiSheet((s) => ({ open: true, key: s.key + 1 }))
-                    }
-                    className="flex-1 sm:flex-none"
+                    disabled={pending}
+                    onClick={() => setConfirmRegenerate(true)}
+                    className="min-h-11 cursor-pointer px-4 text-sm"
                   >
-                    <Sparkles aria-hidden="true" className="size-4" />
-                    <span>{t("meals.plan.ai.entry")}</span>
+                    <RotateCcw aria-hidden="true" className="size-4" />
+                    <span>{t("meals.plan.actions.regenerate")}</span>
                   </Button>
-                ) : null}
-                <Button
-                  type="button"
-                  variant="outline"
-                  requiresOnline
-                  disabled={pending}
-                  onClick={() => setConfirmRegenerate(true)}
-                  className="flex-1 sm:flex-none"
-                >
-                  {t("meals.plan.actions.regenerate")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  requiresOnline
-                  disabled={pending}
-                  onClick={() => openSheet("options")}
-                >
-                  <SlidersHorizontal aria-hidden="true" className="size-4" />
-                  <span>{t("meals.plan.actions.options")}</span>
-                </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    requiresOnline
+                    disabled={pending}
+                    onClick={() => openSheet("options")}
+                    className="min-h-11 cursor-pointer px-4 text-sm"
+                  >
+                    <SlidersHorizontal aria-hidden="true" className="size-4" />
+                    <span>{t("meals.plan.actions.options")}</span>
+                  </Button>
+                </div>
+
                 <Button
                   type="button"
                   variant="outline"
                   requiresOnline
                   disabled={pending}
                   onClick={() => setConfirmDelete(true)}
-                  className="border-danger text-danger hover:bg-card-pink"
+                  className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
                 >
                   <Trash2 aria-hidden="true" className="size-4" />
                   <span>{t("meals.plan.actions.deletePlan")}</span>
                 </Button>
               </div>
               {!aiEnabled && recipes.length > 0 ? (
-                <p className="text-[0.8125rem] text-ink-secondary">
+                <p className="text-meta text-ink-secondary">
                   {t("meals.plan.ai.disabledHint")}
                 </p>
               ) : null}
-            </div>
+            </section>
           ) : null}
         </>
       )}
@@ -842,7 +932,9 @@ export function MealPlanView({
         planId={plan?.id}
         initialMode={plan?.mode ?? "simple_dinner"}
         initialWeekendComplex={plan?.weekendComplex ?? true}
-        initialPeople={plan?.people ?? (scope === "room" && room ? room.memberCount : 2)}
+        initialPeople={
+          plan?.people ?? (scope === "room" && room ? room.memberCount : 2)
+        }
         initialBusyDays={plan?.busyDays}
         onCompleted={refresh}
       />
@@ -857,7 +949,9 @@ export function MealPlanView({
         recipes={recipes}
         initialMode={plan?.mode ?? "simple_dinner"}
         initialWeekendComplex={plan?.weekendComplex ?? true}
-        initialPeople={plan?.people ?? (scope === "room" && room ? room.memberCount : 2)}
+        initialPeople={
+          plan?.people ?? (scope === "room" && room ? room.memberCount : 2)
+        }
         initialBusyDays={plan?.busyDays ?? DEFAULT_BUSY_DAYS}
         existingItemCount={plan?.items.length ?? 0}
         existingStatus={plan?.status ?? null}
@@ -922,7 +1016,7 @@ export function MealPlanView({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setServingsTarget(null)}
             >
               {t("meals.plan.servingsDialog.cancel")}
@@ -930,7 +1024,7 @@ export function MealPlanView({
             <Button
               type="button"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={handleSaveServings}
             >
               {t("meals.plan.servingsDialog.save")}
@@ -953,9 +1047,9 @@ export function MealPlanView({
             {weekDays.map((date) => (
               <div
                 key={date}
-                className="flex flex-col gap-1 rounded-xl border border-hairline p-2"
+                className="flex flex-col gap-1.5 rounded-control border border-hairline bg-surface-subtle p-2.5"
               >
-                <span className="text-xs font-semibold text-ink-secondary">
+                <span className="text-meta font-semibold text-ink-secondary">
                   {formatWeekdayDayMonth(date)}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -972,7 +1066,7 @@ export function MealPlanView({
                         onClick={() =>
                           moveTarget && handleMove(moveTarget, date, slot)
                         }
-                        className="min-h-11 flex-1"
+                        className="min-h-11 flex-1 cursor-pointer px-3 text-sm"
                       >
                         {t(`meals.plan.slots.${slot}` as const)}
                       </Button>
@@ -999,7 +1093,7 @@ export function MealPlanView({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setConfirmRegenerate(false)}
             >
               {t("meals.plan.confirm.keep")}
@@ -1008,7 +1102,7 @@ export function MealPlanView({
               type="button"
               variant="danger"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => {
                 setConfirmRegenerate(false);
                 openSheet("regenerate");
@@ -1031,7 +1125,7 @@ export function MealPlanView({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setConfirmDelete(false)}
             >
               {t("meals.plan.confirm.keep")}
@@ -1040,7 +1134,7 @@ export function MealPlanView({
               type="button"
               variant="danger"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={handleDeletePlan}
             >
               {t("meals.plan.confirm.deleteConfirm")}

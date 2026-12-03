@@ -1,0 +1,6 @@
+- Hiện trạng (quét tĩnh): khoảng 94 file trong `src/` dùng `h-11`/`h-12`/`min-h-11`/`size-11` hoặc tương đương; component nền cao 44–48px ở mọi độ rộng.
+- Đổi quy ước: UX-DR12 (`epics.md`), `DESIGN.md`, `EXPERIENCE.md`, `MASTER.md` đang ghi vùng chạm ≥ 44px. Người dùng chốt 36px cho màn dưới 640px; từ 640px vẫn 44px.
+- Trợ năng: 36px thấp hơn khuyến nghị 44pt (iOS) và 48dp (Android), vẫn trên mức 24px của WCAG 2.2 AA. Khoảng cách giữa các vùng chạm giữ như hiện tại (≥ 8px, trừ ngoại lệ đã ghi ở DESIGN.md).
+- Rủi ro: sửa nhiều file nên dễ sót; chữ 200% có thể bị cắt nếu dùng chiều cao cứng (dùng `min-height` theo rem cho nút, tab, hàng menu); `className` của nơi dùng có thể ghi đè cỡ nền; skeleton lệch cỡ gây xê dịch.
+- AD-7, AD-10 giữ nguyên: chỉ đổi kích thước, không đổi màu, không viết component mới.
+- Diễn giải cần người dùng xem khi duyệt (chưa hỏi riêng): textarea giảm chiều cao tối thiểu 88px xuống 72px; ô lưới có icon của nhóm chọn một giảm 76px xuống 56px; ô nhập số tiền cỡ lớn (64px) giữ nguyên vì cao theo chữ; trang đăng nhập, đăng ký cũng theo 36px.

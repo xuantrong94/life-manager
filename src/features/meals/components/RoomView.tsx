@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  ArrowLeft,
   CalendarDays,
+  ChevronLeft,
   Copy,
   Crown,
   KeyRound,
+  Loader2,
   LogOut,
   Plus,
   RefreshCw,
@@ -37,6 +38,8 @@ import {
   ROOM_MAX_MEMBERS,
   ROOM_NAME_MAX,
 } from "@/features/meals/room";
+import { FOCUS_RING_OFFSET } from "@/lib/active-style";
+import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { ConfirmDangerDialog } from "./ConfirmDangerDialog";
 import { RoomJoinSheet } from "./RoomJoinSheet";
@@ -170,55 +173,97 @@ export function RoomView({ overview }: Props) {
     !isInviteValid(new Date(overview.inviteExpiresAt), new Date());
 
   return (
-    <div className="RoomView mx-auto flex w-full max-w-[760px] flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <Link
-          href="/meals"
-          className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink-primary"
-        >
-          <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
-          <span>{t("meals.room.backToMeals")}</span>
-        </Link>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-[1.625rem] leading-[1.35] font-semibold tracking-[-0.01em] text-ink-primary">
-            {overview ? overview.name : t("meals.room.pageTitle")}
-          </h1>
-          {overview ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Badge variant="outline">
-                {t("meals.room.memberCount")
-                  .replace("{count}", String(overview.members.length))
-                  .replace("{max}", String(ROOM_MAX_MEMBERS))}
-              </Badge>
-              {overview.isOwner ? (
-                <Badge
-                  variant="outline"
-                  className="border-accent/40 bg-accent-soft text-accent"
-                >
-                  {t("meals.room.ownerBadge")}
+    <div className="RoomView flex w-full flex-col gap-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Link
+            href="/meals"
+            className={cn(
+              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              FOCUS_RING_OFFSET,
+            )}
+          >
+            <ChevronLeft
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={1.75}
+            />
+            <span>{t("meals.room.backToMeals")}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
+              {overview ? overview.name : t("meals.room.pageTitle")}
+            </h1>
+            {overview ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge className="bg-surface-subtle tabular-nums text-ink-secondary">
+                  {t("meals.room.memberCount")
+                    .replace("{count}", String(overview.members.length))
+                    .replace("{max}", String(ROOM_MAX_MEMBERS))}
                 </Badge>
-              ) : null}
-            </div>
-          ) : null}
+                {overview.isOwner ? (
+                  <Badge className="bg-card-green text-ink-green">
+                    {t("meals.room.ownerBadge")}
+                  </Badge>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <p className="text-meta text-ink-secondary">
+            {t("meals.room.pageDescription")}
+          </p>
         </div>
-        <p className="text-[0.9375rem] leading-normal text-ink-secondary">
-          {t("meals.room.pageDescription")}
-        </p>
-      </div>
+
+        {overview ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-11 rounded-pill px-4 text-sm"
+            >
+              <Link href="/meals/plan?scope=room">
+                <CalendarDays
+                  aria-hidden="true"
+                  className="size-4 text-ink-green"
+                  strokeWidth={1.75}
+                />
+                <span>{t("meals.room.openRoomPlan")}</span>
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="min-h-11 rounded-pill px-4 text-sm"
+            >
+              <Link href="/meals/shopping?scope=room">
+                <ShoppingBasket
+                  aria-hidden="true"
+                  className="size-4 text-ink-orange"
+                  strokeWidth={1.75}
+                />
+                <span>{t("meals.room.openRoomShopping")}</span>
+              </Link>
+            </Button>
+          </div>
+        ) : null}
+      </header>
 
       {!overview ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
-            <div className="flex items-center gap-2 text-ink-primary">
-              <Plus aria-hidden="true" className="size-5 text-accent" strokeWidth={1.75} />
-              <h2 className="text-lg font-semibold">
-                {t("meals.room.createPathTitle")}
-              </h2>
+          <section className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-5">
+            <div className="flex items-center gap-2.5 text-ink-primary">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-card-green text-ink-green">
+                <Plus aria-hidden="true" className="size-5" strokeWidth={1.75} />
+              </span>
+              <h2 className="text-title">{t("meals.room.createPathTitle")}</h2>
             </div>
-            <p className="text-sm leading-normal text-ink-secondary">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               {t("meals.room.createPathBody")}
             </p>
-            <form onSubmit={handleCreateRoom} className="mt-auto flex flex-col gap-3">
+            <form
+              onSubmit={handleCreateRoom}
+              className="mt-auto flex flex-col gap-3 pt-1"
+            >
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor={nameInputId}>
                   {t("meals.room.roomNameLabel")}
@@ -235,9 +280,14 @@ export function RoomView({ overview }: Props) {
                   aria-invalid={Boolean(createError)}
                   aria-describedby={createError ? nameErrorId : undefined}
                   disabled={isPending}
+                  className="bg-surface-subtle"
                 />
                 {createError ? (
-                  <p id={nameErrorId} role="alert" className="text-sm text-danger">
+                  <p
+                    id={nameErrorId}
+                    role="alert"
+                    className="text-meta text-danger"
+                  >
                     {createError}
                   </p>
                 ) : null}
@@ -246,27 +296,42 @@ export function RoomView({ overview }: Props) {
                 type="submit"
                 requiresOnline
                 disabled={isPending || roomName.trim().length === 0}
+                className="cursor-pointer"
               >
-                {isPending ? t("meals.room.creating") : t("meals.room.createAction")}
+                {isPending ? (
+                  <Loader2
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                ) : null}
+                <span>
+                  {isPending
+                    ? t("meals.room.creating")
+                    : t("meals.room.createAction")}
+                </span>
               </Button>
             </form>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
-            <div className="flex items-center gap-2 text-ink-primary">
-              <KeyRound aria-hidden="true" className="size-5 text-accent" strokeWidth={1.75} />
-              <h2 className="text-lg font-semibold">
-                {t("meals.room.joinPathTitle")}
-              </h2>
+          <section className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-5">
+            <div className="flex items-center gap-2.5 text-ink-primary">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-card-purple text-ink-purple">
+                <KeyRound
+                  aria-hidden="true"
+                  className="size-5"
+                  strokeWidth={1.75}
+                />
+              </span>
+              <h2 className="text-title">{t("meals.room.joinPathTitle")}</h2>
             </div>
-            <p className="text-sm leading-normal text-ink-secondary">
+            <p className="text-sm leading-relaxed text-ink-secondary">
               {t("meals.room.joinPathBody")}
             </p>
             <div className="mt-auto pt-2">
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="w-full cursor-pointer"
                 onClick={() => setJoinOpen(true)}
               >
                 {t("meals.room.openJoinSheet")}
@@ -277,58 +342,46 @@ export function RoomView({ overview }: Props) {
           <RoomJoinSheet open={joinOpen} onOpenChange={setJoinOpen} />
         </div>
       ) : (
-        <>
-          <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
-            <h2 className="text-base font-semibold text-ink-primary">
-              {t("meals.room.quickLinksTitle")}
-            </h2>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Link
-                href="/meals/plan?scope=room"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-field bg-surface-subtle px-4 py-2.5 text-sm font-medium text-ink-primary hover:bg-surface-base"
-              >
-                <CalendarDays aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
-                <span>{t("meals.room.openRoomPlan")}</span>
-              </Link>
-              <Link
-                href="/meals/shopping?scope=room"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-pill border border-field bg-surface-subtle px-4 py-2.5 text-sm font-medium text-ink-primary hover:bg-surface-base"
-              >
-                <ShoppingBasket aria-hidden="true" className="size-4 text-accent" strokeWidth={1.75} />
-                <span>{t("meals.room.openRoomShopping")}</span>
-              </Link>
-            </div>
-          </section>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+          {/* Cột trái: Mã mời & Rời/Xóa phòng */}
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            {overview.isOwner && overview.inviteCode ? (
+              <section className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-title text-ink-primary">
+                    {t("meals.room.inviteSectionTitle")}
+                  </h2>
+                  {inviteExpired ? (
+                    <Badge variant="danger">
+                      {t("meals.room.inviteExpiredBadge")}
+                    </Badge>
+                  ) : overview.inviteExpiresAt ? (
+                    <span className="text-meta tabular-nums text-ink-secondary">
+                      {t("meals.room.inviteExpires").replace(
+                        "{date}",
+                        formatViDate(overview.inviteExpiresAt),
+                      )}
+                    </span>
+                  ) : null}
+                </div>
 
-          {overview.isOwner && overview.inviteCode ? (
-            <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-ink-primary">
-                  {t("meals.room.inviteSectionTitle")}
-                </h2>
-                {inviteExpired ? (
-                  <Badge variant="danger">{t("meals.room.inviteExpiredBadge")}</Badge>
-                ) : overview.inviteExpiresAt ? (
-                  <span className="text-xs text-ink-secondary">
-                    {t("meals.room.inviteExpires").replace(
-                      "{date}",
-                      formatViDate(overview.inviteExpiresAt),
-                    )}
-                  </span>
-                ) : null}
-              </div>
+                <div className="flex items-center justify-between gap-3 rounded-control border border-hairline bg-surface-subtle px-4 py-3.5">
+                  <code className="font-mono text-2xl font-semibold tracking-widest text-accent">
+                    {formatInviteCode(overview.inviteCode)}
+                  </code>
+                </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-field bg-surface-subtle px-4 py-3">
-                <code className="font-mono text-xl font-semibold tracking-widest text-ink-primary">
-                  {formatInviteCode(overview.inviteCode)}
-                </code>
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
-                    variant="outline"
                     onClick={() => handleCopyInvite(overview.inviteCode!)}
+                    className="flex-1 cursor-pointer px-4 text-sm"
                   >
-                    <Copy aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                    <Copy
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.75}
+                    />
                     <span>{t("meals.room.copyInvite")}</span>
                   </Button>
                   <Button
@@ -339,43 +392,114 @@ export function RoomView({ overview }: Props) {
                       setModalError(null);
                       setDangerModal({ kind: "rotate" });
                     }}
+                    className="flex-1 cursor-pointer px-4 text-sm"
                   >
-                    <RefreshCw aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                    <RefreshCw
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.75}
+                    />
                     <span>{t("meals.room.rotateInvite")}</span>
                   </Button>
                 </div>
-              </div>
-            </section>
-          ) : null}
+              </section>
+            ) : null}
 
-          <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
-            <div className="flex items-center gap-2">
-              <Users aria-hidden="true" className="size-5 text-accent" strokeWidth={1.75} />
-              <h2 className="text-base font-semibold text-ink-primary">
-                {t("meals.room.membersTitle")}
-              </h2>
+            {overview.isOwner ? (
+              <section className="flex flex-col gap-3 rounded-card border border-danger/30 bg-surface-subtle p-5">
+                <h2 className="text-base font-semibold text-danger">
+                  {t("meals.room.dangerZoneTitle")}
+                </h2>
+                <p className="text-sm text-ink-secondary">
+                  {t("meals.room.leaveOwnerHint")}
+                </p>
+                <p className="text-sm text-ink-secondary">
+                  {t("meals.room.deleteRoomHint")}
+                </p>
+                <div className="pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    requiresOnline
+                    onClick={() => {
+                      setModalError(null);
+                      setDangerModal({ kind: "delete" });
+                    }}
+                    className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                  >
+                    <Trash2
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.75}
+                    />
+                    <span>{t("meals.room.deleteRoomAction")}</span>
+                  </Button>
+                </div>
+              </section>
+            ) : (
+              <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-subtle p-5">
+                <p className="text-sm text-ink-secondary">
+                  {t("meals.room.confirmLeaveBody")}
+                </p>
+                <div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    requiresOnline
+                    onClick={() => {
+                      setModalError(null);
+                      setDangerModal({ kind: "leave" });
+                    }}
+                    className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+                  >
+                    <LogOut
+                      aria-hidden="true"
+                      className="size-4"
+                      strokeWidth={1.75}
+                    />
+                    <span>{t("meals.room.leaveRoomAction")}</span>
+                  </Button>
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Cột phải: Danh sách thành viên */}
+          <section className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-7">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-card-purple text-ink-purple">
+                  <Users
+                    aria-hidden="true"
+                    className="size-4"
+                    strokeWidth={1.75}
+                  />
+                </span>
+                <h2 className="text-title text-ink-primary">
+                  {t("meals.room.membersTitle")} ({overview.members.length})
+                </h2>
+              </div>
             </div>
 
             <ul className="divide-y divide-hairline">
               {overview.members.map((member) => (
                 <li
                   key={member.userId}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
                 >
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <span className="font-medium text-ink-primary wrap-anywhere">
+                    <span className="font-semibold wrap-anywhere text-ink-primary">
                       {member.name}
                     </span>
                     {member.isOwner ? (
-                      <Badge
-                  variant="outline"
-                  className="border-accent/40 bg-accent-soft text-accent"
-                >
-                  {t("meals.room.ownerBadge")}
-                </Badge>
+                      <Badge className="bg-card-green text-ink-green">
+                        {t("meals.room.ownerBadge")}
+                      </Badge>
                     ) : null}
                     {member.isMe ? (
-                      <Badge variant="outline">{t("meals.room.meBadge")}</Badge>
+                      <Badge className="bg-surface-subtle text-ink-secondary">
+                        {t("meals.room.meBadge")}
+                      </Badge>
                     ) : null}
                   </div>
 
@@ -389,20 +513,30 @@ export function RoomView({ overview }: Props) {
                           setModalError(null);
                           setDangerModal({ kind: "transfer", member });
                         }}
+                        className="min-h-11 cursor-pointer px-3.5 text-sm"
                       >
-                        <Crown aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                        <Crown
+                          aria-hidden="true"
+                          className="size-4"
+                          strokeWidth={1.75}
+                        />
                         <span>{t("meals.room.transferOwnerAction")}</span>
                       </Button>
                       <Button
                         type="button"
-                        variant="danger"
+                        variant="outline"
                         requiresOnline
                         onClick={() => {
                           setModalError(null);
                           setDangerModal({ kind: "remove", member });
                         }}
+                        className="min-h-11 cursor-pointer border-danger/40 px-3.5 text-sm text-danger hover:bg-card-pink"
                       >
-                        <UserMinus aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                        <UserMinus
+                          aria-hidden="true"
+                          className="size-4"
+                          strokeWidth={1.75}
+                        />
                         <span>{t("meals.room.removeMemberAction")}</span>
                       </Button>
                     </div>
@@ -411,52 +545,6 @@ export function RoomView({ overview }: Props) {
               ))}
             </ul>
           </section>
-
-          {overview.isOwner ? (
-            <section className="flex flex-col gap-3 rounded-card border border-danger/40 bg-surface-base p-4">
-              <h2 className="text-base font-semibold text-danger">
-                {t("meals.room.dangerZoneTitle")}
-              </h2>
-              <p className="text-sm text-ink-secondary">
-                {t("meals.room.leaveOwnerHint")}
-              </p>
-              <p className="text-sm text-ink-secondary">
-                {t("meals.room.deleteRoomHint")}
-              </p>
-              <div>
-                <Button
-                  type="button"
-                  variant="danger"
-                  requiresOnline
-                  onClick={() => {
-                    setModalError(null);
-                    setDangerModal({ kind: "delete" });
-                  }}
-                >
-                  <Trash2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  <span>{t("meals.room.deleteRoomAction")}</span>
-                </Button>
-              </div>
-            </section>
-          ) : (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-hairline bg-surface-base p-4">
-              <p className="text-sm text-ink-secondary">
-                {t("meals.room.confirmLeaveBody")}
-              </p>
-              <Button
-                type="button"
-                variant="danger"
-                requiresOnline
-                onClick={() => {
-                  setModalError(null);
-                  setDangerModal({ kind: "leave" });
-                }}
-              >
-                <LogOut aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                <span>{t("meals.room.leaveRoomAction")}</span>
-              </Button>
-            </section>
-          )}
 
           {dangerModal?.kind === "rotate" ? (
             <ConfirmDangerDialog
@@ -538,17 +626,18 @@ export function RoomView({ overview }: Props) {
               description={t("meals.room.confirmDeleteBody")}
               confirmLabel={t("meals.room.confirmDeleteBtn")}
               requiredText={overview.name}
-              requiredInputLabel={t("meals.room.confirmDeleteInputLabel").replace(
-                "{name}",
-                overview.name,
+              requiredInputLabel={t(
+                "meals.room.confirmDeleteInputLabel",
+              ).replace("{name}", overview.name)}
+              requiredInputPlaceholder={t(
+                "meals.room.confirmDeleteInputPlaceholder",
               )}
-              requiredInputPlaceholder={t("meals.room.confirmDeleteInputPlaceholder")}
               busy={isPending}
               error={modalError}
               onConfirm={handleConfirmDanger}
             />
           ) : null}
-        </>
+        </div>
       )}
     </div>
   );

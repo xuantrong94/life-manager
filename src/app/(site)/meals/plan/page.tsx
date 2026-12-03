@@ -22,21 +22,28 @@ function PlanSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="PlanSkeleton mx-auto flex w-full max-w-[1200px] flex-col gap-3"
+      className="PlanSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <Skeleton className="h-6 w-28 rounded-md" />
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("meals.plan.title")}
-      </h1>
-      <Skeleton className="h-14 w-full rounded-xl" />
-      <div className="grid grid-cols-7 gap-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-28 rounded-md" />
+          <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+            {t("meals.plan.title")}
+          </h1>
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-36 rounded-pill" />
+          <Skeleton className="h-11 w-36 rounded-pill" />
+        </div>
+      </div>
+      <Skeleton className="h-20 w-full rounded-card" />
+      <div className="grid grid-cols-7 gap-2">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-          <Skeleton key={i} className="h-14 rounded-xl" />
+          <Skeleton key={i} className="h-16 rounded-card lg:h-64" />
         ))}
       </div>
-      <Skeleton className="h-32 w-full rounded-card" />
-      <Skeleton className="h-32 w-full rounded-card" />
+      <Skeleton className="h-16 w-full rounded-card" />
     </div>
   );
 }
@@ -51,15 +58,16 @@ async function PlanContent({ searchParams }: { searchParams: SearchParams }) {
   const requestedRoomMissing = requestedScope === "room" && room === null;
   const effectiveScope = requestedScope === "room" && room ? "room" : "private";
 
-  const [plan, recipes, targetKcal, aiRemaining, memberKcal] = await Promise.all([
-    getPlanForWeek(user.id, targetWeek, effectiveScope),
-    listPlanRecipes(),
-    getTargetKcal(user.id),
-    getAiQuota(user.id),
-    effectiveScope === "room" && room
-      ? listRoomMemberKcal(user.id, room.roomId)
-      : Promise.resolve([]),
-  ]);
+  const [plan, recipes, targetKcal, aiRemaining, memberKcal] =
+    await Promise.all([
+      getPlanForWeek(user.id, targetWeek, effectiveScope),
+      listPlanRecipes(),
+      getTargetKcal(user.id),
+      getAiQuota(user.id),
+      effectiveScope === "room" && room
+        ? listRoomMemberKcal(user.id, room.roomId)
+        : Promise.resolve([]),
+    ]);
 
   return (
     <MealPlanView

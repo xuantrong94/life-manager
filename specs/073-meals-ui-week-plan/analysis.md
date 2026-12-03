@@ -1,0 +1,9 @@
+- Làm sau task của Story 7.12.
+- Hồ sơ 071 (công thức tách bước, có ảnh) làm sau cả 3 task giao diện.
+- `MealPlanView` và `PlanWeekGrid` (khoảng 1.850 dòng): giữ kéo thả @dnd-kit, cặp bữa nấu gộp, tự về Nháp khi sửa tuần đã duyệt.
+- `ScopeSwitch` dùng chung với Đi chợ: kiểm cả trang Đi chợ sau khi sửa.
+- Phần điện thoại dựng theo đặc tả vì mockup thiếu nhiều: cần xem lại bằng ảnh thật.
+- Thiếu trong mockup: Desktop mockup chỉ có 4 ngày, chưa có menu món, nút thêm món, nhãn cảnh báo.
+- Thiếu trong mockup: Điện thoại: chế độ Cả tuần chỉ có 3 ngày tóm tắt; thiếu chuyển tuần, hành động tuần, menu món.
+- Thiếu trong mockup: Công thức đã xóa, Món lặp, chỉ xem, tuần rỗng, Hoàn tác xóa món.
+- Thiếu trong mockup: AI nháp: đang tạo, dải lỗi.

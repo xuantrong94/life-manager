@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -23,6 +24,7 @@ export function RoomJoinSheet({ open, onOpenChange }: Props) {
   const [isPending, startTransition] = useTransition();
   const inputId = useId();
   const errorId = useId();
+  const formId = useId();
 
   function handleOpenChange(next: boolean) {
     if (!next) {
@@ -55,15 +57,49 @@ export function RoomJoinSheet({ open, onOpenChange }: Props) {
       onOpenChange={handleOpenChange}
       title={t("meals.room.joinSheetTitle")}
       description={t("meals.room.joinSheetBody")}
-      className="RoomJoinSheet"
+      className="RoomJoinSheet md:w-[30rem]"
       dirty={code.trim().length > 0}
       onDiscard={() => {
         setCode("");
         setError(null);
       }}
+      footer={
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="flex-1 cursor-pointer"
+            disabled={isPending}
+            onClick={() => handleOpenChange(false)}
+          >
+            {t("common.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            requiresOnline
+            className="flex-1 cursor-pointer"
+            disabled={isPending || code.trim().length === 0}
+          >
+            {isPending ? (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : null}
+            <span>
+              {isPending ? t("meals.room.joining") : t("meals.room.joinAction")}
+            </span>
+          </Button>
+        </div>
+      }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
+      <form
+        id={formId}
+        onSubmit={handleSubmit}
+        className="flex flex-col gap-4 px-4 py-3"
+      >
+        <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-4">
           <Label htmlFor={inputId}>{t("meals.room.inviteCodeLabel")}</Label>
           <Input
             id={inputId}
@@ -77,34 +113,25 @@ export function RoomJoinSheet({ open, onOpenChange }: Props) {
             autoCapitalize="characters"
             spellCheck={false}
             maxLength={12}
-            className="font-mono text-lg tracking-widest uppercase"
+            data-autofocus=""
+            className="bg-surface-subtle font-mono text-lg tracking-widest uppercase"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
             disabled={isPending}
           />
           {error ? (
-            <p id={errorId} role="alert" className="text-sm text-danger">
-              {error}
-            </p>
+            <div
+              id={errorId}
+              role="alert"
+              className="flex items-start gap-2 rounded-control border border-danger/40 bg-card-pink px-3 py-2 text-meta text-danger"
+            >
+              <AlertCircle
+                aria-hidden="true"
+                className="mt-0.5 size-4 shrink-0"
+              />
+              <span>{error}</span>
+            </div>
           ) : null}
-        </div>
-
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isPending}
-            onClick={() => handleOpenChange(false)}
-          >
-            {t("common.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            requiresOnline
-            disabled={isPending || code.trim().length === 0}
-          >
-            {isPending ? t("meals.room.joining") : t("meals.room.joinAction")}
-          </Button>
         </div>
       </form>
     </Sheet>

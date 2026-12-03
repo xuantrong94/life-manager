@@ -252,6 +252,7 @@ Tạo, xem, sửa, xóa Công thức: tên Món ăn, số suất, nguyên liệu
 - Công thức đang nằm trong một Thực đơn thì chỉ ẩn khỏi thư viện, không xóa hẳn.
 - Công thức trùng link nguồn bị phát hiện trước khi lưu; có cách ẩn nội dung sai hoặc rác.
 - Công thức không đổi theo số người; app nhân lượng khi lập Thực đơn. Số suất lấy theo nguồn; nguồn không ghi thì người dùng nhập khi lưu.
+- **Quyết định (2026-12-03, feat-0076):** Cách làm lưu theo từng bước có cấu trúc (`title`, `text`, `imageIds`) kèm ảnh đại diện (`thumbnail_image_id`); người dùng thêm, sửa, xóa (có Hoàn tác) và đổi thứ tự bước bằng nút lên/xuống; không tải ảnh từ máy, ảnh chỉ lấy từ link công thức.
 
 #### FR-35: Thực đơn tuần
 Lập Thực đơn tuần từ Công thức đã lưu, theo hai phương án:
@@ -285,6 +286,7 @@ Người dùng dán link; app lấy thông tin thành bản nháp Công thức. 
 - HTML tải lên không được chạy hay hiển thị nguyên trạng.
 - App và AI không tự sáng tác Công thức.
 - Bản quyền: người dùng quyết định tạm bỏ qua vì app phi thương mại; phải xem lại trước khi mở cho người ngoài.
+- **Quyết định (2026-12-03, feat-0076):** Lấy từ link giữ tên bước (bỏ số thứ tự lặp), tách đoạn, ảnh từng bước và ảnh đại diện; ảnh xem trước ở bản nháp đi qua route máy chủ có ký HMAC (trình duyệt không gọi trang gốc); khi Lưu mới tải và lưu ảnh JPEG/PNG/WebP trong Postgres (≤ 2 MB/ảnh, ≤ 40 ảnh và 10 MB/công thức), ảnh lỗi thì vẫn lưu và báo số ảnh thiếu; nguyên liệu dạng "1 ít" được đọc thành "vừa đủ".
 
 #### FR-44: Ước tính calo
 Code tính calo cả món và mỗi suất từ nguyên liệu và Bảng thành phần thực phẩm Việt Nam (Viện Dinh dưỡng, 2007), có trừ tỷ lệ thải bỏ; không dùng calo ghi ở trang nguồn. Người tạo Công thức chọn được nguyên liệu tương ứng trong bảng, chọn không tính hoặc nhập số gam.

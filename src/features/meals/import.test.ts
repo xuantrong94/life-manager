@@ -63,8 +63,15 @@ describe("parseIngredientLine", () => {
     expect(canonicalSpoonUnit("thìa cfx")).toBeNull();
     expect(canonicalSpoonUnit("g")).toBeNull();
   });
-  it("vừa đủ", () => {
-    for (const line of ["Muối: vừa đủ", "Tiêu vừa ăn", "Dầu ăn (vừa đủ)"]) {
+  it("vừa đủ và 1 ít", () => {
+    for (const line of [
+      "Muối: vừa đủ",
+      "Tiêu vừa ăn",
+      "Dầu ăn (vừa đủ)",
+      "Dầu ăn 1 ít",
+      "Bột thì là: 1 ít",
+      "Tiêu (một ít)",
+    ]) {
       expect(parseIngredientLine(line), line).toMatchObject({
         toTaste: true,
         unparsed: false,
@@ -72,6 +79,7 @@ describe("parseIngredientLine", () => {
       });
     }
     expect(parseIngredientLine("Muối: vừa đủ").name).toBe("Muối");
+    expect(parseIngredientLine("Dầu ăn 1 ít").name).toBe("Dầu ăn");
   });
   it("dòng cực dài trả về nhanh", () => {
     const start = performance.now();
@@ -106,19 +114,36 @@ describe("findRecipeJsonLd", () => {
   const recipe = {
     "@type": ["Recipe"],
     name: "Th&#7883;t kho &amp; tr&#7913;ng",
+    image: ["https://cdn.example.com/thumb.jpg"],
     recipeYield: "4 người",
-    recipeIngredient: ["600g <b>thịt</b>", "Muối vừa đủ", ""],
+    recipeIngredient: ["600g <b>thịt</b>", "Muối vừa đủ", "Dầu ăn 1 ít", ""],
     recipeInstructions: [
       {
         "@type": "HowToSection",
-        itemListElement: [{ "@type": "HowToStep", text: "<p>Ướp thịt</p>" }],
+        itemListElement: [
+          {
+            "@type": "HowToStep",
+            name: "Bước 1: Sơ chế & ướp thịt",
+            text: "<p>Rửa sạch thịt.</p><p>Ướp thịt 20 phút.</p>",
+            image: [
+              { "@type": "ImageObject", url: "https://cdn.example.com/s1-1.jpg" },
+              "https://cdn.example.com/s1-2.jpg",
+            ],
+          },
+        ],
       },
       { "@type": "HowToStep", text: "Kho nhỏ lửa" },
+      {
+        "@type": "HowToStep",
+        name: "Bước 3: Thành phẩm",
+        text: "",
+        image: ["https://cdn.example.com/s3-1.jpg"],
+      },
     ],
     prepTime: "PT20M",
     cookTime: "PT1H",
   };
-  it("đọc trong @graph, bỏ thẻ, giải mã ký tự", () => {
+  it("đọc trong @graph, giữ tên bước, tách đoạn, ảnh bước và ảnh đại diện", () => {
     expect(
       findRecipeJsonLd(page({ "@graph": [{ "@type": "WebPage" }, recipe] })),
     ).toEqual({
@@ -127,8 +152,25 @@ describe("findRecipeJsonLd", () => {
       ingredients: [
         { name: "thịt", qty: 600, unit: "g", toTaste: false, unparsed: false },
         { name: "Muối", qty: null, unit: "", toTaste: true, unparsed: false },
+        { name: "Dầu ăn", qty: null, unit: "", toTaste: true, unparsed: false },
       ],
-      steps: "Ướp thịt\nKho nhỏ lửa",
+      thumbnailUrl: "https://cdn.example.com/thumb.jpg",
+      steps: [
+        {
+          title: "Sơ chế & ướp thịt",
+          text: "Rửa sạch thịt.\nƯớp thịt 20 phút.",
+          imageUrls: [
+            "https://cdn.example.com/s1-1.jpg",
+            "https://cdn.example.com/s1-2.jpg",
+          ],
+        },
+        { title: "", text: "Kho nhỏ lửa", imageUrls: [] },
+        {
+          title: "Thành phẩm",
+          text: "",
+          imageUrls: ["https://cdn.example.com/s3-1.jpg"],
+        },
+      ],
       totalMinutes: 80,
       truncated: false,
     });
@@ -146,7 +188,8 @@ describe("findRecipeJsonLd", () => {
     expect(draft).toMatchObject({
       servings: null,
       totalMinutes: null,
-      steps: "",
+      thumbnailUrl: null,
+      steps: [],
     });
   });
   it("không có công thức thì null; JSON hỏng, thẻ dở dang không làm lỗi", () => {
@@ -160,18 +203,32 @@ describe("findRecipeJsonLd", () => {
       expect(findRecipeJsonLd(html), html).toBeNull();
     }
   });
-  it("cắt theo giới hạn và báo đã cắt", () => {
+  it("cắt theo giới hạn bước/ảnh và báo đã cắt", () => {
     const draft = findRecipeJsonLd(
       page({
         "@type": "Recipe",
         name: "a".repeat(200),
+        image: "https://cdn.example.com/thumb.jpg",
         recipeIngredient: Array(60).fill("1 g muối"),
-        recipeInstructions: "b".repeat(6000),
+        recipeInstructions: [
+          {
+            "@type": "HowToStep",
+            name: "Bước 1",
+            text: "b".repeat(2500),
+            image: Array.from(
+              { length: 45 },
+              (_, i) => `https://cdn.example.com/img-${i}.jpg`,
+            ),
+          },
+        ],
       }),
     )!;
     expect(draft.name).toHaveLength(80);
     expect(draft.ingredients).toHaveLength(50);
-    expect(draft.steps).toHaveLength(5000);
+    expect(draft.steps).toHaveLength(1);
+    expect(draft.steps[0].text).toHaveLength(2000);
+    // 1 ảnh đại diện + 39 ảnh bước = 40 ảnh tối đa
+    expect(draft.steps[0].imageUrls).toHaveLength(39);
     expect(draft.truncated).toBe(true);
   });
   it("trang nhiều thẻ dở dang vẫn xong nhanh", () => {

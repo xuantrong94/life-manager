@@ -1,0 +1,14 @@
+- [ ] Commit xong phần thay đổi đang dang dở trước khi bắt đầu
+- [ ] Thêm token cỡ control và tab bar trong globals.css; khai token cho cn, có test đơn vị
+- [ ] Component nền trong components/ui: chiều cao, chữ, icon theo token
+- [ ] Segmented, tabs: mục 36px và khung co bán kính dưới 640px
+- [ ] Khung điều hướng: tab bar 56px, nút "+" 48px, chỗ chừa đáy và toast khớp
+- [ ] Chip, checkbox: giữ phần nhìn, vùng chạm 36px dưới 640px
+- [ ] Rà class viết tay trong features và app; giữ các ngoại lệ đã chốt
+- [ ] Skeleton, khối lỗi, trạng thái rỗng khớp cỡ mới
+- [ ] Sửa UX-DR12, DESIGN.md, EXPERIENCE.md, MASTER.md theo quy ước mới
+- [ ] Test Playwright đo chiều cao ở 390px và 768px
+- [ ] Kiểm chữ 200% và không tràn ngang ở 390px
+- [ ] Ảnh thật 390/768/1280 sáng và tối vào design/<id>/screens/
+- [ ] tsc, lint, Vitest, build xanh
+- [ ] Cập nhật registry (cmp:Chip, cmp:TabBar, fn:cn) và registry.py check xanh

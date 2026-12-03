@@ -1,0 +1,10 @@
+- Link xiên nướng cho đủ 6 bước, 18 ảnh bước và ảnh đại diện; sau khi lưu, xem được mà không gọi trang gốc (SC-001, FR-002, FR-004).
+- Bước chỉ có tên và ảnh vẫn còn; số thứ tự không lặp (FR-001, FR-002).
+- Ảnh hỏng, sai loại, quá lớn hoặc vượt tổng thì công thức vẫn lưu, báo đúng số thiếu (FR-006, FR-007).
+- Đường dẫn ảnh tự thêm hoặc trỏ địa chỉ nội bộ bị từ chối (SC-002, FR-004, FR-005).
+- Người khác xem được, không đổi được; bản sao có ảnh riêng; xóa rồi Hoàn tác còn đủ ảnh (FR-009).
+- Nguyên liệu "Dầu ăn 1 ít" thành "vừa đủ" (FR-010).
+- Sau migration không còn công thức cũ và bữa trỏ tới chúng (FR-011).
+- Đổi thứ tự bước bằng nút lên/xuống, xóa bước rồi Hoàn tác được; không có nút thêm ảnh (FR-014).
+- Trong lúc nháp, trình duyệt không gửi yêu cầu nào tới trang gốc để lấy ảnh; đường dẫn xem trước sai chữ ký bị từ chối (FR-015, SC-002).
+- Khớp mockup đã duyệt ở 390/768/1280 sáng và tối, 375px chữ 200%, dùng được bằng bàn phím (FR-013).

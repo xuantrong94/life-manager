@@ -2,8 +2,10 @@
 
 import {
   Check,
+  ChevronDown,
   ChevronLeft,
   Copy,
+  Info,
   MoreVertical,
   RefreshCw,
 } from "lucide-react";
@@ -60,7 +62,7 @@ function GroupIcon({ group }: { group: ShoppingGroup }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-block size-6 shrink-0 bg-ink-secondary"
+      className="inline-block size-5 shrink-0 bg-accent"
       style={{
         maskImage: url,
         WebkitMaskImage: url,
@@ -138,7 +140,10 @@ export function ShoppingListView({
   const pct = totalCount > 0 ? Math.round((boughtCount / totalCount) * 100) : 0;
 
   function handleToggle(item: ShoppingItemRecord) {
-    if (isRoomList && !canToggleBought(item.claimedBy, currentUserId, isRoomOwner)) {
+    if (
+      isRoomList &&
+      !canToggleBought(item.claimedBy, currentUserId, isRoomOwner)
+    ) {
       notifyInfo(
         item.claimedBy && item.claimedByName
           ? t("meals.room.claimedByOther").replace("{name}", item.claimedByName)
@@ -167,9 +172,7 @@ export function ShoppingListView({
         router.refresh();
         return;
       }
-      notifyInfo(
-        t("meals.room.toasts.claimed").replace("{name}", item.name),
-      );
+      notifyInfo(t("meals.room.toasts.claimed").replace("{name}", item.name));
       router.refresh();
     });
   }
@@ -182,9 +185,7 @@ export function ShoppingListView({
         router.refresh();
         return;
       }
-      notifyInfo(
-        t("meals.room.toasts.released").replace("{name}", item.name),
-      );
+      notifyInfo(t("meals.room.toasts.released").replace("{name}", item.name));
       router.refresh();
     });
   }
@@ -272,9 +273,11 @@ export function ShoppingListView({
         ? item.qty - item.boughtQty
         : null;
     const canTick =
-      !isRoomList || canToggleBought(item.claimedBy, currentUserId, isRoomOwner);
+      !isRoomList ||
+      canToggleBought(item.claimedBy, currentUserId, isRoomOwner);
     const isClaimedByMe = item.claimedBy === currentUserId;
-    const showClaimBtn = isRoomList && !item.bought && canClaimItem(item.claimedBy);
+    const showClaimBtn =
+      isRoomList && !item.bought && canClaimItem(item.claimedBy);
     const showReleaseBtn =
       isRoomList &&
       !item.bought &&
@@ -299,7 +302,7 @@ export function ShoppingListView({
     return (
       <li
         key={item.id}
-        className="flex min-h-14 items-center gap-2.5 border-t border-hairline py-2"
+        className="flex min-h-14 items-center gap-2.5 border-t border-hairline py-2.5 first:border-t-0"
       >
         <button
           type="button"
@@ -317,7 +320,7 @@ export function ShoppingListView({
         >
           <span
             className={cn(
-              "grid size-6 place-items-center rounded-md border",
+              "grid size-6 place-items-center rounded-md border transition-colors",
               item.bought
                 ? "border-accent bg-accent text-on-accent"
                 : "border-field bg-surface-base",
@@ -329,7 +332,7 @@ export function ShoppingListView({
           </span>
         </button>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={cn(
@@ -342,18 +345,17 @@ export function ShoppingListView({
               {item.name}
             </span>
             {item.source === "manual" ? (
-              <Badge variant="outline" className="text-xs">
+              <Badge className="bg-surface-subtle text-xs text-ink-secondary">
                 {t("meals.shopping.manualTag")}
               </Badge>
             ) : null}
             {claimChipText ? (
               <Badge
-                variant="outline"
                 className={cn(
                   "text-xs",
                   isClaimedByMe
-                    ? "border-accent/50 bg-accent-soft text-accent"
-                    : "border-field text-ink-secondary",
+                    ? "bg-card-green text-ink-green"
+                    : "bg-surface-subtle text-ink-secondary",
                 )}
               >
                 {claimChipText}
@@ -362,20 +364,20 @@ export function ShoppingListView({
           </div>
 
           {item.bought && item.boughtQty !== null ? (
-            <span className="text-[0.8125rem] text-ink-secondary">
+            <span className="text-meta tabular-nums text-ink-secondary">
               {t("meals.shopping.boughtQtyLabel").replace(
                 "{qty}",
                 formatShoppingQty(item.boughtQty, item.unit),
               )}
             </span>
           ) : qtyLabel ? (
-            <span className="text-[0.8125rem] text-ink-secondary">
+            <span className="text-meta tabular-nums text-ink-secondary">
               {qtyLabel}
             </span>
           ) : null}
 
           {shortfall !== null ? (
-            <span className="text-[0.8125rem] font-semibold text-domain-orange">
+            <span className="text-meta font-semibold tabular-nums text-ink-orange">
               {t("meals.shopping.shortfallLabel").replace(
                 "{qty}",
                 formatShoppingQty(shortfall, item.unit),
@@ -392,7 +394,7 @@ export function ShoppingListView({
                   requiresOnline
                   disabled={pending}
                   onClick={() => handleClaim(item)}
-                  className="min-h-11 rounded-pill px-3 text-xs"
+                  className="min-h-11 cursor-pointer rounded-pill border-accent/40 bg-card-green px-3.5 text-xs text-ink-green hover:opacity-90"
                 >
                   {t("meals.room.claimAction")}
                 </Button>
@@ -404,7 +406,7 @@ export function ShoppingListView({
                   requiresOnline
                   disabled={pending}
                   onClick={() => handleRelease(item)}
-                  className="min-h-11 rounded-pill px-3 text-xs"
+                  className="min-h-11 cursor-pointer rounded-pill px-3.5 text-xs"
                 >
                   {isClaimedByMe
                     ? t("meals.room.releaseAction")
@@ -425,7 +427,7 @@ export function ShoppingListView({
               )}
               disabled={!online || pending}
               className={cn(
-                "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
                 FOCUS_RING_OFFSET,
               )}
             >
@@ -453,131 +455,161 @@ export function ShoppingListView({
   }
 
   return (
-    <div className="ShoppingListView mx-auto flex w-full max-w-[640px] flex-col gap-3">
-      <Link
-        href={shoppingPageHref(isRoomList ? "room" : "private")}
-        className={cn(
-          "inline-flex min-h-11 items-center gap-1 self-start text-[0.9375rem] text-ink-primary hover:underline",
-          FOCUS_RING_OFFSET,
-        )}
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        <span>{t("meals.shopping.backLists")}</span>
-      </Link>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
-          {list.name}
-        </h1>
-        {isRoomList && room ? (
-          <Badge
-            variant="outline"
-            className="border-accent/40 bg-accent-soft text-accent"
+    <div className="ShoppingListView flex w-full flex-col gap-5">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <Link
+            href={shoppingPageHref(isRoomList ? "room" : "private")}
+            className={cn(
+              "inline-flex min-h-11 items-center gap-1 self-start rounded-control pr-2.5 text-[0.9375rem] font-medium text-ink-primary transition-colors hover:bg-surface-subtle",
+              FOCUS_RING_OFFSET,
+            )}
           >
-            {room.name}
-          </Badge>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[0.8125rem] text-ink-secondary tabular-nums">
-          {t("meals.shopping.progress")
-            .replace("{bought}", String(boughtCount))
-            .replace("{total}", String(totalCount))}
-        </span>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-hairline">
-          <div
-            className="h-full rounded-full bg-accent transition-all"
-            style={{ width: `${pct}%` }}
-          />
+            <ChevronLeft aria-hidden="true" className="size-5" />
+            <span>{t("meals.shopping.backLists")}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
+              {list.name}
+            </h1>
+            {isRoomList && room ? (
+              <Badge className="bg-card-purple text-ink-purple">
+                {room.name}
+              </Badge>
+            ) : null}
+          </div>
         </div>
-      </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            requiresOnline
+            disabled={pending}
+            onClick={() => handleRefresh(false)}
+            className="min-h-11 cursor-pointer px-4 text-sm"
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn(
+                "size-4",
+                pending && "animate-spin motion-reduce:animate-none",
+              )}
+            />
+            <span>
+              {pending
+                ? t("meals.shopping.refreshing")
+                : t("meals.shopping.refresh")}
+            </span>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleCopy}
+            className="min-h-11 cursor-pointer px-4 text-sm"
+          >
+            <Copy aria-hidden="true" className="size-4" />
+            <span>{t("meals.shopping.copy")}</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Thanh tiến độ tổng + nút chính Thêm món mua ngoài */}
+      <section className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex flex-1 flex-col gap-1.5">
+          <div className="flex items-center justify-between gap-2 text-sm font-semibold tabular-nums text-ink-green">
+            <span>
+              {t("meals.shopping.progress")
+                .replace("{bought}", String(boughtCount))
+                .replace("{total}", String(totalCount))}
+            </span>
+            <span>{pct}%</span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-hairline">
+            <div
+              className="h-full rounded-full bg-accent transition-all"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+
+        <Button
+          type="button"
+          requiresOnline
+          onClick={() =>
+            setItemSheet((s) => ({ open: true, item: null, key: s.key + 1 }))
+          }
+          className="w-full shrink-0 cursor-pointer px-5 text-sm sm:w-auto"
+        >
+          {t("meals.shopping.addItem")}
+        </Button>
+      </section>
 
       {warningParts.length > 0 ? (
         <div
           role="status"
-          className="rounded-lg border border-hairline bg-surface-subtle px-3 py-2 text-[0.8125rem] text-ink-primary"
+          className="flex items-start gap-2.5 rounded-card border border-hairline bg-card-orange px-4 py-3 text-meta text-ink-primary"
         >
-          {warningParts.join(" ")}
+          <Info
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-ink-orange"
+          />
+          <span>{warningParts.join(" ")}</span>
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          requiresOnline
-          disabled={pending}
-          onClick={() => handleRefresh(false)}
-          className="flex-1 sm:flex-none"
-        >
-          <RefreshCw aria-hidden="true" className="size-4" />
-          <span>
-            {pending
-              ? t("meals.shopping.refreshing")
-              : t("meals.shopping.refresh")}
-          </span>
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleCopy}
-          className="flex-1 sm:flex-none"
-        >
-          <Copy aria-hidden="true" className="size-4" />
-          <span>{t("meals.shopping.copy")}</span>
-        </Button>
-      </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        {/* Cột trái: Cần mua theo nhóm */}
+        <div className="flex flex-col gap-3.5 lg:col-span-7">
+          {groupedToBuy.length === 0 ? (
+            <p className="rounded-card border border-dashed border-field bg-surface-subtle p-6 text-center text-sm text-ink-secondary">
+              {t("meals.shopping.empty.noItems")}
+            </p>
+          ) : (
+            groupedToBuy.map(({ group, items }) => (
+              <section
+                key={group}
+                className="flex flex-col rounded-card border border-hairline bg-surface-base px-4 py-3"
+              >
+                <h2 className="flex items-center gap-2 pb-2 text-sm font-semibold text-accent">
+                  <GroupIcon group={group} />
+                  <span>{t(`meals.shopping.groups.${group}` as const)}</span>
+                </h2>
+                <ul>{items.map(renderItemRow)}</ul>
+              </section>
+            ))
+          )}
+        </div>
 
-      {/* Nhóm Cần mua */}
-      {groupedToBuy.length === 0 ? (
-        <p className="rounded-card border border-hairline bg-surface-subtle p-4 text-center text-sm text-ink-secondary">
-          {t("meals.shopping.empty.noItems")}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3">
-          {groupedToBuy.map(({ group, items }) => (
-            <section
-              key={group}
-              className="flex flex-col rounded-card border border-hairline bg-surface-base px-3.5 py-2.5"
+        {/* Cột phải: Đã mua (gập được) */}
+        <div className="lg:col-span-5">
+          {bought.length > 0 ? (
+            <details
+              open
+              className="group rounded-card border border-hairline bg-surface-base px-4 py-3"
             >
-              <h2 className="flex items-center gap-2 py-1.5 text-sm font-semibold text-ink-primary">
-                <GroupIcon group={group} />
-                <span>{t(`meals.shopping.groups.${group}` as const)}</span>
-              </h2>
-              <ul>{items.map(renderItemRow)}</ul>
-            </section>
-          ))}
+              <summary
+                className={cn(
+                  "flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-control font-semibold text-ink-primary [&::-webkit-details-marker]:hidden",
+                  FOCUS_RING_OFFSET,
+                )}
+              >
+                <span>
+                  {t("meals.shopping.boughtHeading").replace(
+                    "{n}",
+                    String(bought.length),
+                  )}
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <ul className="mt-1">{bought.map(renderItemRow)}</ul>
+            </details>
+          ) : null}
         </div>
-      )}
-
-      {/* Nhóm Đã mua (gập được) */}
-      {bought.length > 0 ? (
-        <details
-          open
-          className="rounded-card border border-hairline bg-surface-base px-3.5 py-2"
-        >
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink-primary">
-            {t("meals.shopping.boughtHeading").replace(
-              "{n}",
-              String(bought.length),
-            )}
-          </summary>
-          <ul>{bought.map(renderItemRow)}</ul>
-        </details>
-      ) : null}
-
-      <Button
-        type="button"
-        variant="outline"
-        requiresOnline
-        onClick={() =>
-          setItemSheet((s) => ({ open: true, item: null, key: s.key + 1 }))
-        }
-        className="w-full"
-      >
-        {t("meals.shopping.addItem")}
-      </Button>
+      </div>
 
       <ShoppingItemSheet
         key={itemSheet.key}
@@ -611,7 +643,7 @@ export function ShoppingListView({
             <Button
               type="button"
               variant="outline"
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => setStaleConfirm([])}
             >
               {t("meals.shopping.staleConfirm.keep")}
@@ -619,7 +651,7 @@ export function ShoppingListView({
             <Button
               type="button"
               requiresOnline
-              className="flex-1"
+              className="flex-1 cursor-pointer"
               onClick={() => handleRefresh(true)}
             >
               {t("meals.shopping.staleConfirm.remove").replace(

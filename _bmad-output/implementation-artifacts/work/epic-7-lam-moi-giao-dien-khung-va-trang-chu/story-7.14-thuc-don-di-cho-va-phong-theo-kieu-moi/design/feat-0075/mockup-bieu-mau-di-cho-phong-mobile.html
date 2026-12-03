@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="vi" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Manager — Biểu mẫu Đi chợ &amp; Phòng (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#7C3604',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A4D1C',
+        'light-on-primary-container': '#FFD6C3',
+        'light-secondary': '#276958',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#AEF0DA',
+        'light-on-secondary-container': '#2E6F5E',
+        'light-tertiary': '#00516A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006A8B',
+        'light-on-tertiary-container': '#B5E5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#EAE8E4',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#F7DDD1',
+        'light-on-surface-variant': '#54433A',
+        'light-outline': '#877369',
+        'light-outline-variant': '#DAC2B6',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB68F',
+        'dark-primary': '#FFB68F',
+        'dark-on-primary': '#542100',
+        'dark-primary-container': '#9A4D1C',
+        'dark-on-primary-container': '#FFD6C3',
+        'dark-secondary': '#92D3BF',
+        'dark-on-secondary': '#00382C',
+        'dark-secondary-container': '#035141',
+        'dark-on-secondary-container': '#81C2AE',
+        'dark-tertiary': '#85D0F5',
+        'dark-on-tertiary': '#003547',
+        'dark-tertiary-container': '#006A8B',
+        'dark-on-tertiary-container': '#B5E5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#54433A',
+        'dark-on-surface-variant': '#DAC2B6',
+        'dark-outline': '#A28C82',
+        'dark-outline-variant': '#54433A',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#954918',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <h1 class="font-title text-title-md truncate">Biểu mẫu Đi chợ &amp; Phòng</h1>
+      <button id="theme-toggle" type="button" aria-label="Đổi giao diện Sáng / Tối" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <!-- Switcher M9–M13 -->
+      <div class="flex gap-1 overflow-x-auto pb-1">
+        <button data-m="m9" type="button" class="m-tab min-h-[44px] px-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md shrink-0">Tạo DS</button>
+        <button data-m="m10" type="button" class="m-tab min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-md shrink-0">Đổi tên</button>
+        <button data-m="m11" type="button" class="m-tab min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-md shrink-0">Thêm món</button>
+        <button data-m="m12" type="button" class="m-tab min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-md shrink-0">Món thừa</button>
+        <button data-m="m13" type="button" class="m-tab min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-md shrink-0">Phòng</button>
+      </div>
+
+      <!-- M9: Tạo Danh sách đi chợ mới -->
+      <section id="panel-m9" class="m-panel bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Tạo danh sách đi chợ mới</h2>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tên danh sách</span>
+          <input type="text" value="Đi chợ tuần 02/12 – 06/12" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+        </label>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Từ ngày</span>
+            <input type="date" value="2026-12-02" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-sm">
+          </label>
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Đến ngày (tối đa 14d)</span>
+            <input type="date" value="2026-12-06" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-sm">
+          </label>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">Hệ thống chỉ tổng hợp nguyên liệu từ các ngày đã duyệt trong Thực đơn tuần.</p>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Hủy</button>
+          <button type="button" class="min-h-[44px] px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Tạo danh sách</button>
+        </div>
+      </section>
+
+      <!-- M10: Đổi tên Danh sách -->
+      <section id="panel-m10" class="m-panel hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Đổi tên danh sách đi chợ</h2>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tên danh sách mới</span>
+          <input type="text" value="Đi chợ tuần 02/12 – 06/12" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+        </label>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Hủy</button>
+          <button type="button" class="min-h-[44px] px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Lưu</button>
+        </div>
+      </section>
+
+      <!-- M11: Thêm / Sửa món trong Danh sách đi chợ -->
+      <section id="panel-m11" class="m-panel hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Thêm món mua ngoài</h2>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tên món (tự gợi ý nhóm hàng)</span>
+          <input type="text" value="Sữa tươi không đường" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+        </label>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Số lượng</span>
+            <input type="number" value="2" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-1 min-w-0">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Đơn vị</span>
+            <input type="text" value="lít" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Nhóm hàng</span>
+          <select class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+            <option>Rau củ</option>
+            <option>Thịt</option>
+            <option>Hải sản</option>
+            <option selected>Trứng &amp; sữa</option>
+            <option>Lương thực / đồ khô</option>
+            <option>Khác</option>
+          </select>
+        </label>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Hủy</button>
+          <button type="button" class="min-h-[44px] px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Lưu</button>
+        </div>
+      </section>
+
+      <!-- M12: Xác nhận xóa món thừa -->
+      <section id="panel-m12" class="m-panel hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Có 2 món không còn trong thực đơn</h2>
+        <ul class="list-disc pl-5 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant flex flex-col gap-1">
+          <li>Thịt ba chỉ (500 g)</li>
+          <li>Trứng cút (20 quả)</li>
+        </ul>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Giữ lại</button>
+          <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg">Xóa các món này</button>
+        </div>
+      </section>
+
+      <!-- M13: Tham gia Phòng & Xác nhận nguy hiểm -->
+      <section id="panel-m13" class="m-panel hidden flex-col gap-gutter-md">
+        <!-- Form Tham gia Phòng -->
+        <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg">Tham gia phòng bằng mã mời</h2>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Mã mời 8 ký tự</span>
+            <input type="text" maxlength="8" value="BEP8492K" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md uppercase tracking-widest">
+          </label>
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Hủy</button>
+            <button type="button" class="min-h-[44px] px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Tham gia</button>
+          </div>
+        </div>
+
+        <!-- Xác nhận xóa phòng (nhập lại tên) -->
+        <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-error dark:border-dark-error rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-light-error dark:text-dark-error">Xóa phòng “Bếp Nhà Mình”?</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-balance">Nhập chính xác tên phòng bên dưới để xác nhận xóa toàn bộ thực đơn và danh sách đi chợ chung.</p>
+          <input id="del-room-input" type="text" placeholder="Nhập: Bếp Nhà Mình" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <button type="button" class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Hủy</button>
+            <button id="del-room-btn" type="button" disabled class="min-h-[44px] px-gutter-md rounded bg-light-surface-container-highest dark:bg-dark-surface-container-highest text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg cursor-not-allowed">Xóa phòng</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = root.classList.toggle('dark');
+        root.classList.toggle('light', !isDark);
+        document.getElementById('theme-icon').textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+      const tabs = document.querySelectorAll('.m-tab');
+      const panels = document.querySelectorAll('.m-panel');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = 'panel-' + tab.dataset.m;
+          panels.forEach(p => {
+            const show = p.id === target;
+            p.classList.toggle('hidden', !show);
+            p.classList.toggle('flex', show);
+          });
+          tabs.forEach(t => {
+            const active = t === tab;
+            t.className = active
+              ? 'm-tab min-h-[44px] px-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md shrink-0'
+              : 'm-tab min-h-[44px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-md shrink-0';
+          });
+        });
+      });
+      const delInput = document.getElementById('del-room-input');
+      const delBtn = document.getElementById('del-room-btn');
+      delInput.addEventListener('input', () => {
+        const match = delInput.value.trim() === 'Bếp Nhà Mình';
+        delBtn.disabled = !match;
+        delBtn.classList.toggle('opacity-50', !match);
+        delBtn.classList.toggle('cursor-not-allowed', !match);
+      });
+    })();
+  </script>
+
+
+</body></html>

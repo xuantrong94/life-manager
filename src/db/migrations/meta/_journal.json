@@ -183,6 +183,13 @@
       "when": 1796266139228,
       "tag": "0025_add_fin_transactions_time",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796304600000,
+      "tag": "0026_recipe_steps_images",
+      "breakpoints": true
     }
   ]
 }

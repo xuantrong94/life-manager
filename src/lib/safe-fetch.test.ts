@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fetchPublicPage, isPublicAddress } from "./safe-fetch";
+import {
+  detectImageMime,
+  fetchPublicImage,
+  fetchPublicPage,
+  isPublicAddress,
+} from "./safe-fetch";
 
 const signal = () => AbortSignal.timeout(3000);
 type Options = Parameters<typeof fetchPublicPage>[1];
@@ -166,6 +171,13 @@ describe("fetchPublicPage", () => {
       status: 404,
       body: "",
     });
+    expect(
+      await run({ status: 204, contentType: "", body: Buffer.alloc(0) }),
+    ).toMatchObject({
+      ok: true,
+      status: 204,
+      body: "",
+    });
     expect(await run({})).toMatchObject({ ok: true, body: "<p>ok</p>" });
     expect(
       await fetchPublicPage("https://example.com/", {
@@ -185,5 +197,81 @@ describe("fetchPublicPage", () => {
       },
     });
     expect(result).toEqual({ ok: false, reason: "network" });
+  });
+});
+
+describe("detectImageMime & fetchPublicImage", () => {
+  const JPEG = Buffer.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01,
+  ]);
+  const PNG = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+  ]);
+  const WEBP = Buffer.from("RIFF\x24\x00\x00\x00WEBPVP8 ", "latin1");
+
+  it("nhận đúng magic bytes JPEG, PNG, WebP và từ chối HTML/SVG/GIF", () => {
+    expect(detectImageMime(JPEG)).toBe("image/jpeg");
+    expect(detectImageMime(PNG)).toBe("image/png");
+    expect(detectImageMime(WEBP)).toBe("image/webp");
+    expect(detectImageMime(Buffer.from("<html><body>hi</body></html>"))).toBeNull();
+    expect(detectImageMime(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"))).toBeNull();
+    expect(detectImageMime(Buffer.from("GIF89a0123456789"))).toBeNull();
+    expect(detectImageMime(Buffer.from([0xff, 0xd8]))).toBeNull();
+  });
+
+  it("tải ảnh hợp lệ, chặn SSRF, robots.txt, quá lớn và sai định dạng thực tế", async () => {
+    const okRes = await fetchPublicImage("https://cdn.example.com/a.jpg", {
+      signal: signal(),
+      transport: async () =>
+        reply({ contentType: "application/octet-stream", body: JPEG }),
+    });
+    expect(okRes).toMatchObject({ ok: true, mime: "image/jpeg", body: JPEG });
+
+    // Giả mạo header image/jpeg nhưng nội dung là HTML -> bị từ chối
+    const fakeRes = await fetchPublicImage("https://cdn.example.com/fake.jpg", {
+      signal: signal(),
+      transport: async () =>
+        reply({
+          contentType: "image/jpeg",
+          body: Buffer.from("<html>not an image</html>"),
+        }),
+    });
+    expect(fakeRes).toEqual({ ok: false, reason: "type" });
+
+    // Địa chỉ nội bộ bị chặn trước khi gọi mạng
+    expect(
+      await fetchPublicImage("http://127.0.0.1/secret.png", {
+        signal: signal(),
+        transport: () => {
+          throw new Error("không được gọi mạng");
+        },
+      }),
+    ).toEqual({ ok: false, reason: "blocked" });
+
+    // robots.txt từ chối
+    expect(
+      await fetchPublicImage("https://cdn.example.com/blocked.png", {
+        signal: signal(),
+        allow: async () => false,
+        transport: async () => reply({ body: PNG }),
+      }),
+    ).toEqual({ ok: false, reason: "denied" });
+
+    // Quá dung lượng
+    expect(
+      await fetchPublicImage("https://cdn.example.com/big.png", {
+        signal: signal(),
+        maxBytes: 8,
+        transport: async () => reply({ body: PNG }),
+      }),
+    ).toEqual({ ok: false, reason: "too_large" });
+
+    // 404 -> network
+    expect(
+      await fetchPublicImage("https://cdn.example.com/missing.png", {
+        signal: signal(),
+        transport: async () => reply({ status: 404, body: Buffer.alloc(0) }),
+      }),
+    ).toEqual({ ok: false, reason: "network" });
   });
 });

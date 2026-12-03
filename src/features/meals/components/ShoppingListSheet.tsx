@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertCircle, Loader2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Sheet } from "@/components/shared/Sheet";
@@ -60,13 +61,13 @@ export function ShoppingListSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={t("meals.shopping.createSheet.title")}
-      className="ShoppingListSheet"
+      className="ShoppingListSheet md:w-[32rem]"
       footer={
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={() => onOpenChange(false)}
             disabled={pending}
           >
@@ -75,68 +76,83 @@ export function ShoppingListSheet({
           <Button
             type="button"
             requiresOnline
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {pending
-              ? t("meals.shopping.createSheet.creating")
-              : t("meals.shopping.createSheet.submit")}
+            {pending ? (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : null}
+            <span>
+              {pending
+                ? t("meals.shopping.createSheet.creating")
+                : t("meals.shopping.createSheet.submit")}
+            </span>
           </Button>
         </div>
       }
     >
       <div className="flex flex-col gap-4 px-4 py-3">
         {error ? (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-danger px-3 py-2 text-sm text-danger"
+            className="flex items-start gap-2 rounded-control border border-danger/40 bg-card-pink px-3.5 py-2.5 text-sm text-danger"
           >
-            {error}
-          </p>
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
+            />
+            <span>{error}</span>
+          </div>
         ) : null}
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="shopping-list-name">
-            {t("meals.shopping.createSheet.nameLabel")}
-          </Label>
-          <Input
-            id="shopping-list-name"
-            type="text"
-            value={name}
-            maxLength={80}
-            placeholder={t("meals.shopping.createSheet.namePlaceholder")}
-            onChange={(e) => setName(e.target.value)}
-            data-autofocus=""
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-3.5 rounded-card border border-hairline bg-surface-base p-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="shopping-date-from">
-              {t("meals.shopping.createSheet.fromLabel")}
+            <Label htmlFor="shopping-list-name">
+              {t("meals.shopping.createSheet.nameLabel")}
             </Label>
-            <DatePicker
-              id="shopping-date-from"
-              value={dateFrom}
-              onChange={setDateFrom}
+            <Input
+              id="shopping-list-name"
+              type="text"
+              value={name}
+              maxLength={80}
+              placeholder={t("meals.shopping.createSheet.namePlaceholder")}
+              onChange={(e) => setName(e.target.value)}
+              data-autofocus=""
+              className="bg-surface-subtle"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="shopping-date-to">
-              {t("meals.shopping.createSheet.toLabel")}
-            </Label>
-            <DatePicker
-              id="shopping-date-to"
-              value={dateTo}
-              onChange={setDateTo}
-            />
-          </div>
-        </div>
 
-        <p className="text-[0.8125rem] text-ink-secondary">
-          {t("meals.shopping.createSheet.hint")}
-        </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="shopping-date-from">
+                {t("meals.shopping.createSheet.fromLabel")}
+              </Label>
+              <DatePicker
+                id="shopping-date-from"
+                value={dateFrom}
+                onChange={setDateFrom}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="shopping-date-to">
+                {t("meals.shopping.createSheet.toLabel")}
+              </Label>
+              <DatePicker
+                id="shopping-date-to"
+                value={dateTo}
+                onChange={setDateTo}
+              />
+            </div>
+          </div>
+
+          <p className="text-meta text-ink-secondary">
+            {t("meals.shopping.createSheet.hint")}
+          </p>
+        </div>
       </div>
     </Sheet>
   );

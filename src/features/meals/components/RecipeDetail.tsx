@@ -2,10 +2,14 @@
 
 import {
   ChevronLeft,
+  Clock,
   Copy,
   EllipsisVertical,
   ExternalLink,
+  ImageIcon,
+  Loader2,
   Pencil,
+  Refrigerator,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,7 +32,6 @@ import { estimateRecipeCalories } from "@/features/meals/calories";
 import {
   type RecipeIngredient,
   type RecipeRecord,
-  splitSteps,
 } from "@/features/meals/logic";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
@@ -51,37 +54,57 @@ const amountText = (item: RecipeIngredient) =>
     ? t("meals.toTaste")
     : `${amount.format(item.qty ?? 0)} ${item.unit}`;
 
-function Ingredients({
-  title,
-  items,
+type Props = { recipe: RecipeRecord; usedTags: string[] };
+
+function RecipePhoto({
+  src,
+  alt,
+  priority = false,
+  className,
 }: {
-  title: string;
-  items: RecipeIngredient[];
+  src: string;
+  alt: string;
+  priority?: boolean;
+  className?: string;
 }) {
-  if (items.length === 0) return null;
+  const [state, setState] = useState<"loading" | "loaded" | "error">("loading");
   return (
-    <section>
-      <h2 className="mb-1 text-lg font-semibold text-ink-primary">{title}</h2>
-      <ul>
-        {items.map((item, i) => (
-          <li
-            key={i}
-            className="flex flex-wrap justify-between gap-x-3 border-t border-hairline py-2 text-ink-primary"
-          >
-            <span className="min-w-0 wrap-anywhere">{item.name}</span>
-            <span className="ml-auto tabular-nums wrap-anywhere">
-              {amountText(item)}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div
+      className={cn(
+        "relative aspect-4/3 w-full overflow-hidden rounded-control border border-hairline bg-surface-subtle",
+        className,
+      )}
+    >
+      {state === "loading" ? (
+        <div
+          aria-label={t("meals.detail.imageLoading")}
+          className="absolute inset-0 animate-pulse bg-surface-subtle motion-reduce:animate-none"
+        />
+      ) : null}
+      {state === "error" ? (
+        <div className="flex size-full flex-col items-center justify-center gap-1.5 p-3 text-center text-meta text-ink-secondary">
+          <ImageIcon aria-hidden="true" className="size-5" strokeWidth={1.75} />
+          <span>{t("meals.detail.imageError")}</span>
+        </div>
+      ) : (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={src}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          onLoad={() => setState("loaded")}
+          onError={() => setState("error")}
+          className={cn(
+            "size-full object-cover transition-opacity duration-200 motion-reduce:transition-none",
+            state === "loaded" ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
+    </div>
   );
 }
 
-type Props = { recipe: RecipeRecord; usedTags: string[] };
-
-/** Trang chi tiết Công thức: ai cũng xem và sao chép được, người tạo sửa và xóa (Story 5.1). */
+/** Trang chi tiết Công thức: ai cũng xem và sao chép được, người tạo sửa và xóa. */
 export function RecipeDetail({ recipe, usedTags }: Props) {
   const router = useRouter();
   const [sheet, setSheet] = useState({ open: false, copy: false, key: 0 });
@@ -144,14 +167,18 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
   ]
     .filter(Boolean)
     .join(" · ");
+  const mainIngredients = recipe.ingredients.filter((x) => x.kind === "main");
+  const seasonings = recipe.ingredients.filter((x) => x.kind === "seasoning");
+  const steps = recipe.steps;
+  const KeepsIcon = recipe.keeps === "keeps" ? Refrigerator : Clock;
 
   return (
-    <article className="RecipeDetail mx-auto flex w-full max-w-[640px] flex-col gap-2.5">
-      <div className="flex min-h-11 items-center justify-between gap-2">
+    <article className="RecipeDetail flex w-full flex-col gap-5">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-2">
         <Link
           href="/meals"
           className={cn(
-            "inline-flex min-h-11 items-center gap-1 rounded-md pr-2 text-[0.9375rem] whitespace-nowrap text-ink-primary hover:underline",
+            "inline-flex min-h-11 items-center gap-1 rounded-control pr-2.5 text-[0.9375rem] font-medium whitespace-nowrap text-ink-primary transition-colors hover:bg-surface-subtle",
             FOCUS_RING_OFFSET,
           )}
         >
@@ -162,111 +189,298 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
           />
           {t("meals.backToList")}
         </Link>
+
         {recipe.isMine ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                ref={menuRef}
+          <>
+            <div className="hidden items-center gap-2 sm:flex">
+              <Button
                 type="button"
+                variant="outline"
                 disabled={pending}
-                aria-label={t("meals.detail.options")}
-                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+                onClick={() => openSheet(false)}
+                className="min-h-11 cursor-pointer px-4 text-sm"
               >
-                <EllipsisVertical
-                  aria-hidden="true"
-                  className="size-5"
-                  strokeWidth={1.75}
-                />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onSelect={() => openSheet(false)}>
-                <Pencil aria-hidden="true" className={icon} />
+                <Pencil aria-hidden="true" className="size-4" />
                 <span>{t("meals.detail.edit")}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => openSheet(true)}>
-                <Copy aria-hidden="true" className={icon} />
-                <span>{t("meals.detail.copy")}</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                variant="danger"
-                aria-disabled={blocked || undefined}
-                onSelect={remove}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={pending}
+                onClick={() => openSheet(true)}
+                className="min-h-11 cursor-pointer px-4 text-sm"
               >
-                <Trash2 aria-hidden="true" className="size-[18px]" />
+                <Copy aria-hidden="true" className="size-4" />
+                <span>{t("meals.detail.copy")}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                requiresOnline
+                disabled={pending}
+                onClick={remove}
+                className="min-h-11 cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
+              >
+                {pending ? (
+                  <Loader2
+                    aria-hidden="true"
+                    className="size-4 animate-spin motion-reduce:animate-none"
+                  />
+                ) : (
+                  <Trash2 aria-hidden="true" className="size-4" />
+                )}
                 <span>{t("meals.detail.delete")}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+              </Button>
+            </div>
+
+            <div className="sm:hidden">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    ref={menuRef}
+                    type="button"
+                    disabled={pending}
+                    aria-label={t("meals.detail.options")}
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary outline-none hover:bg-surface-subtle hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
+                  >
+                    <EllipsisVertical
+                      aria-hidden="true"
+                      className="size-5"
+                      strokeWidth={1.75}
+                    />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => openSheet(false)}>
+                    <Pencil aria-hidden="true" className={icon} />
+                    <span>{t("meals.detail.edit")}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => openSheet(true)}>
+                    <Copy aria-hidden="true" className={icon} />
+                    <span>{t("meals.detail.copy")}</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="danger"
+                    aria-disabled={blocked || undefined}
+                    onSelect={remove}
+                  >
+                    <Trash2 aria-hidden="true" className="size-[18px]" />
+                    <span>{t("meals.detail.delete")}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </>
         ) : null}
       </div>
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
-        {recipe.name}
-      </h1>
-      <p className="text-[0.8125rem] text-ink-secondary">{meta}</p>
-      <div className="flex flex-wrap gap-1.5">
-        <Badge>{t(`meals.keeps.${recipe.keeps}` as const)}</Badge>
-        {recipe.tags.map((tag) => (
-          <Badge
-            key={tag}
-            className="max-w-full whitespace-normal wrap-anywhere"
-          >
-            {tag}
-          </Badge>
-        ))}
-      </div>
-      <CalorieCard
-        estimate={estimateRecipeCalories(recipe.ingredients, recipe.servings)}
-        servings={recipe.servings}
-        amountText={amountText}
-      />
-      <Ingredients
-        title={t("meals.detail.mainIngredients")}
-        items={recipe.ingredients.filter((x) => x.kind === "main")}
-      />
-      <Ingredients
-        title={t("meals.detail.seasonings")}
-        items={recipe.ingredients.filter((x) => x.kind === "seasoning")}
-      />
-      <section>
-        <h2 className="mb-1 text-lg font-semibold text-ink-primary">
-          {t("meals.detail.steps")}
-        </h2>
-        <ol className="flex list-decimal flex-col gap-1 pl-6 text-ink-primary">
-          {splitSteps(recipe.steps).map((step, i) => (
-            <li key={i} className="wrap-anywhere">
-              {step}
-            </li>
-          ))}
-        </ol>
-      </section>
-      {recipe.sourceUrl ? (
-        <p className="wrap-anywhere text-ink-primary">
-          {t("meals.detail.source")}{" "}
-          <a
-            href={recipe.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 max-w-full items-center gap-1 text-accent underline underline-offset-2"
-          >
-            <span className="min-w-0 wrap-anywhere">
-              {recipe.sourceUrl.replace(/^https?:\/\//, "")}
-            </span>
-            <ExternalLink aria-hidden="true" className="size-4 shrink-0" />
-            <span className="sr-only">{t("meals.detail.newTab")}</span>
-          </a>
+
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] wrap-anywhere text-ink-primary">
+            {recipe.name}
+          </h1>
+          {recipe.isMine ? (
+            <Badge className="bg-card-green text-ink-green">
+              {t("meals.mine")}
+            </Badge>
+          ) : null}
+        </div>
+        <p className="text-[0.9375rem] tabular-nums text-ink-secondary">
+          {meta}
         </p>
-      ) : null}
-      {recipe.isMine ? null : (
-        <Button
-          type="button"
-          requiresOnline
-          onClick={() => openSheet(true)}
-          className="cursor-pointer"
-        >
-          {t("meals.detail.copy")}
-        </Button>
-      )}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <Badge className="inline-flex items-center gap-1 bg-surface-subtle text-ink-secondary">
+            <KeepsIcon
+              aria-hidden="true"
+              className="size-3.5 shrink-0"
+              strokeWidth={1.75}
+            />
+            {t(`meals.keeps.${recipe.keeps}` as const)}
+          </Badge>
+          {recipe.tags.map((tag) => (
+            <Badge
+              key={tag}
+              className="max-w-full bg-surface-subtle whitespace-normal wrap-anywhere text-ink-secondary"
+            >
+              {tag}
+            </Badge>
+          ))}
+        </div>
+      </header>
+
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          {recipe.thumbnailImageId ? (
+            <RecipePhoto
+              src={`/api/meals/images/${recipe.thumbnailImageId}`}
+              alt={t("meals.detail.thumbnailAlt").replace("{name}", recipe.name)}
+              priority
+              className="rounded-card"
+            />
+          ) : null}
+
+          <CalorieCard
+            estimate={estimateRecipeCalories(
+              recipe.ingredients,
+              recipe.servings,
+            )}
+            servings={recipe.servings}
+            amountText={amountText}
+          />
+
+          <section className="flex flex-col gap-4 rounded-card border border-hairline bg-surface-base p-5">
+            {mainIngredients.length > 0 ? (
+              <div>
+                <h2 className="mb-2 text-title text-ink-primary">
+                  {t("meals.detail.mainIngredients")}
+                </h2>
+                <ul className="divide-y divide-hairline">
+                  {mainIngredients.map((item, i) => (
+                    <li
+                      key={i}
+                      className="flex flex-wrap justify-between gap-x-3 py-2.5 text-[0.9375rem] text-ink-primary"
+                    >
+                      <span className="min-w-0 wrap-anywhere">{item.name}</span>
+                      <span className="ml-auto font-medium tabular-nums wrap-anywhere text-ink-secondary">
+                        {amountText(item)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {seasonings.length > 0 ? (
+              <div
+                className={
+                  mainIngredients.length > 0
+                    ? "border-t border-hairline pt-4"
+                    : undefined
+                }
+              >
+                <h2 className="mb-2 text-base font-semibold text-ink-primary">
+                  {t("meals.detail.seasonings")}
+                </h2>
+                <ul className="divide-y divide-hairline">
+                  {seasonings.map((item, i) => (
+                    <li
+                      key={i}
+                      className="flex flex-wrap justify-between gap-x-3 py-2.5 text-[0.9375rem] text-ink-primary"
+                    >
+                      <span className="min-w-0 wrap-anywhere">{item.name}</span>
+                      <span className="ml-auto font-medium tabular-nums wrap-anywhere text-ink-secondary">
+                        {amountText(item)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="flex flex-col gap-4 lg:col-span-7">
+          <section className="flex flex-col gap-4 rounded-card border border-hairline bg-surface-base p-5">
+            <h2 className="text-title text-ink-primary">
+              {t("meals.detail.steps")}
+            </h2>
+            <ol className="flex flex-col gap-6">
+              {steps.map((step, i) => {
+                const paragraphs = step.text
+                  ? step.text
+                      .split("\n")
+                      .map((p) => p.trim())
+                      .filter(Boolean)
+                  : [];
+                return (
+                  <li key={i} className="flex items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-surface-subtle text-sm font-semibold tabular-nums text-ink-primary"
+                    >
+                      {i + 1}
+                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5 pt-0.5">
+                      {step.title ? (
+                        <h3 className="text-[0.9375rem] font-semibold wrap-anywhere text-ink-primary">
+                          {step.title}
+                        </h3>
+                      ) : null}
+                      {paragraphs.map((para, pIdx) => (
+                        <p
+                          key={pIdx}
+                          className="text-[0.9375rem] leading-relaxed wrap-anywhere text-ink-primary"
+                        >
+                          {para}
+                        </p>
+                      ))}
+                      {step.imageIds.length > 0 ? (
+                        <div
+                          className={cn(
+                            "mt-1.5 grid gap-2",
+                            step.imageIds.length === 1
+                              ? "max-w-[360px] grid-cols-1"
+                              : "grid-cols-1 sm:grid-cols-2",
+                          )}
+                        >
+                          {step.imageIds.map((imgId, imgIdx) => (
+                            <RecipePhoto
+                              key={imgId}
+                              src={`/api/meals/images/${imgId}`}
+                              alt={t("meals.detail.stepImageAlt")
+                                .replace("{step}", String(i + 1))
+                                .replace("{img}", String(imgIdx + 1))}
+                            />
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {recipe.sourceUrl ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-4 text-meta text-ink-secondary">
+                <span>{t("meals.detail.source")}</span>
+                <a
+                  href={recipe.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-control font-medium text-accent underline underline-offset-2",
+                    FOCUS_RING_OFFSET,
+                  )}
+                >
+                  <span className="min-w-0 wrap-anywhere">
+                    {recipe.sourceUrl.replace(/^https?:\/\//, "")}
+                  </span>
+                  <ExternalLink
+                    aria-hidden="true"
+                    className="size-4 shrink-0"
+                  />
+                  <span className="sr-only">{t("meals.detail.newTab")}</span>
+                </a>
+              </div>
+            ) : null}
+          </section>
+
+          {recipe.isMine ? null : (
+            <div className="flex justify-end">
+              <Button
+                type="button"
+                requiresOnline
+                onClick={() => openSheet(true)}
+                className="w-full cursor-pointer sm:w-auto"
+              >
+                <Copy aria-hidden="true" className="size-4" />
+                <span>{t("meals.detail.copy")}</span>
+              </Button>
+            </div>
+          )}
+        </div>
+      </div>
+
       <RecipeSheet
         key={sheet.key}
         open={sheet.open}

@@ -6,7 +6,7 @@ vi.mock("@/lib/auth", async () => {
   return { requireUser: h.requireUserMock };
 });
 
-import { mealRecipes, users } from "@/db/schema";
+import { mealPlanItems, mealRecipes, users } from "@/db/schema";
 import {
   createRecipeAction,
   deleteRecipeAction,
@@ -30,7 +30,10 @@ const input = (patch: Record<string, unknown> = {}) => ({
     { name: "Thịt", qty: 1.5, unit: "kg", toTaste: false, kind: "main" },
     { name: "Đường", qty: null, unit: "", toTaste: true, kind: "seasoning" },
   ],
-  steps: "Ướp\nKho",
+  steps: [
+    { title: "Ướp", text: "Ướp thịt", imageIds: [] },
+    { title: "", text: "Kho", imageIds: [] },
+  ],
   totalMinutes: 60,
   activeMinutes: 20,
   effort: "medium",
@@ -51,6 +54,7 @@ const list = (userId: string, raw: Record<string, string> = {}) =>
   listRecipes(userId, parseRecipeView(raw));
 
 beforeEach(async () => {
+  await db.delete(mealPlanItems);
   await db.delete(mealRecipes);
   A = await createUser("meals-a");
   B = await createUser("meals-b");
@@ -272,7 +276,7 @@ describe("thư viện", () => {
       servings: 1,
       dishType: "soup",
       ingredients: [],
-      steps: "x",
+      steps: [{ title: "", text: "x", imageIds: [] }],
       effort: "quick",
       keeps: "keeps",
     };

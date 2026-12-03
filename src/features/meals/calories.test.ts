@@ -239,7 +239,7 @@ describe("recipeSchema với lựa chọn calo", () => {
     servings: 4,
     dishType: "savory",
     ingredients: [{ ...line("Thịt", 500, "g"), ...patch }],
-    steps: "Kho.",
+    steps: [{ title: "", text: "Kho.", imageIds: [] }],
     totalMinutes: null,
     activeMinutes: null,
     effort: "medium",

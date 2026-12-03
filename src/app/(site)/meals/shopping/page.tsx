@@ -18,16 +18,26 @@ function ShoppingListsSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="ShoppingListsSkeleton mx-auto flex w-full max-w-[640px] flex-col gap-3"
+      className="ShoppingListsSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <Skeleton className="h-6 w-24 rounded-md" />
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("meals.shopping.title")}
-      </h1>
-      <Skeleton className="h-24 w-full rounded-card" />
-      <Skeleton className="h-24 w-full rounded-card" />
-      <Skeleton className="h-12 w-full rounded-pill" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-28 rounded-md" />
+          <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+            {t("meals.shopping.title")}
+          </h1>
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-36 rounded-pill" />
+          <Skeleton className="h-12 w-44 rounded-pill" />
+        </div>
+      </div>
+      <Skeleton className="h-12 w-64 max-w-full rounded-pill" />
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <Skeleton className="h-32 w-full rounded-card" />
+        <Skeleton className="h-32 w-full rounded-card" />
+      </div>
     </div>
   );
 }

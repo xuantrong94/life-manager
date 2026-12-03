@@ -1,0 +1,10 @@
+- **Token cỡ (một nơi):** thêm vào `src/app/globals.css` hai spacing token `control` (36px dưới 640px, 44px từ 640px) và `control-lg` (36px dưới 640px, 48px từ 640px) qua biến CSS đổi theo media query; thêm biến chiều cao tab bar (56px dưới 640px, 64px từ 640px). Giá trị theo rem.
+- **`fn:cn` (`src/lib/cn.ts`):** khai hai token mới cho `tailwind-merge` (`extendTailwindMerge`) để `h-control` và `h-11` ghi đè nhau đúng; thêm test đơn vị.
+- **Component nền (`src/components/ui/`):** `button`, `input`, `select`, `tabs`, `dropdown-menu`, `textarea`, `radio-group`, `checkbox`, `calendar`/date picker (chỉ nút mở và nút chuyển tháng, không đổi ô ngày), `sidebar`/`sheet`/`drawer` nếu có nút đóng hoặc hàng bấm.
+- **Component dùng chung:** `Segmented`, `Chip`, `Sheet`, `DatePicker`, `PasswordField`, `MobileHeader`, `TabBar`, `QuickAddButton`, `QuickAddSheet`, `AccountDrawer`, `ThemeToggle`, `Skeleton`; chỗ chừa đáy cho tab bar (`AppShell`, `AppToaster`, `QuickAddButton`) dùng biến mới.
+- **Class viết tay trong `src/features/` và `src/app/`:** thay `h-11`, `min-h-11`, `size-11`, `h-12`, `min-h-12` của control một dòng bằng token; giữ nguyên hàng hai dòng, ô lịch, biểu đồ nhiệt, ô nhập số tiền cỡ lớn.
+- **Chữ và icon dưới 640px:** input, textarea 16px; nút, tab, mục menu 14px; icon trong nút 18px.
+- **Bo góc:** `rounded-full`/`rounded-pill` của nút giữ nguyên; khung tabs `1.75rem` còn `1.375rem` và khung lưới `14px` còn `12px` dưới 640px.
+- **Tài liệu:** sửa quy ước vùng chạm ở UX-DR12 (`epics.md`), `DESIGN.md`, `EXPERIENCE.md`, `design-system/life-manager/MASTER.md`: 36px dưới 640px, 44px từ 640px.
+- Không bảng, migration, Server Action, route hay component mới.
+- **Điều kiện bắt đầu:** commit xong các thay đổi đang dang dở trong working tree rồi mới chuyển task sang `in-progress`.

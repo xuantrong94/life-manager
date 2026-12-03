@@ -1,0 +1,10 @@
+- Phụ thuộc: feat-0046 (lấy từ link), feat-0044 (công thức). Thư viện `sharp` có sẵn trong node_modules, cần khai báo trong package.json.
+- Thử ngày 2026-12-03 với link xiên nướng bằng bộ tải của app: robots.txt cho phép, trang trả 200 (khoảng 884 nghìn ký tự, dưới trần 2 MB), 6 bước, 18 ảnh bước (khoảng 2,3 MB, JPEG) và ảnh đại diện (khoảng 96 KB); mới kiểm đầu mục ảnh, chưa tải ảnh về lưu. Bước 5 không có chữ; bộ đọc hiện tại làm mất bước này. 4/7 nguyên liệu dạng "1 ít" không tách được.
+- Rủi ro dữ liệu: migration xóa hẳn công thức của mọi người dùng và bữa trong thực đơn (cả Phòng) ở mọi môi trường; người dùng đã xác nhận. Nên sao lưu DB trước khi chạy. Danh sách đi chợ đã sinh không bị task này xóa.
+- DB dev trong container (xem 2026-12-03) mới chạy 20 migration trong khi repo có hơn 25; kiểm DATABASE_URL trước khi migrate.
+- Rủi ro bản quyền và điều khoản trang: ghi deferred-work, rà trước khi mở app cho người ngoài; luôn hiện link nguồn.
+- Rủi ro an toàn: máy chủ tải thêm nhiều địa chỉ do trang khai; phải qua cùng lớp chống SSRF, kiểm loại theo nội dung, giới hạn dung lượng và số pixel khi giải mã.
+- Rủi ro dung lượng: ảnh trong Postgres làm DB và bản sao lưu lớn nhanh; trần 10 MB mỗi công thức, tối đa 500 công thức mỗi người.
+- Xem trước ở bản nháp đi qua máy chủ app (đã chốt): thêm một đường dẫn tải hộ, phải ký, cần đăng nhập và giới hạn để không thành proxy mở.
+- Thời gian lưu: tới 40 ảnh, cần tải song song có trần và hạn thời gian chung.
+- Đối chiếu AD-1 (công thức loại dùng chung), AD-8 (migration), AD-11 (nội dung ngoài, SSRF).

@@ -65,7 +65,8 @@ Tài liệu đồng hành của [ARCHITECTURE-SPINE.md](ARCHITECTURE-SPINE.md). 
 
 Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể chốt trong task của từng story. Loại truy cập theo AD-1.
 
-- **`meal_recipes`** *(dùng chung; `user_id` là người tạo)*: name, servings int, ingredients jsonb (`[{name, qty null, unit, to_taste bool, kind: main|seasoning}]`), steps text, total_minutes int null, active_minutes int null, effort (`quick|medium|elaborate`), dish_type (`starch|savory|soup|vegetable|one_bowl|snack`), keeps (`keeps|eat_fresh`), tags text[], source_url text null (chống trùng theo link đã chuẩn hóa), source_kcal int null, copied_from_id fk null, hidden_at null. Cách cascade khi xóa người tạo phải giữ được công thức đang có người dùng (chốt ở Story 5.1).
+- **`meal_recipes`** *(dùng chung; `user_id` là người tạo; cập nhật Story 5.13 migration 0026)*: name, servings int, ingredients jsonb (`[{name, qty null, unit, to_taste bool, kind: main|seasoning}]`), `steps` jsonb (`[{title, text, imageIds}]`), `thumbnail_image_id` uuid null (FK `meal_recipe_images` set null), total_minutes int null, active_minutes int null, effort (`quick|medium|elaborate`), dish_type (`starch|savory|soup|vegetable|one_bowl|snack`), keeps (`keeps|eat_fresh`), tags text[], source_url text null (chống trùng theo link đã chuẩn hóa), copied_from_id fk null, `deleted_at` timestamptz null.
+- **`meal_recipe_images`** *(Story 5.13, migration 0026)*: `id` uuid PK, `recipe_id` (FK `meal_recipes` cascade), `data` bytea not null, `thumb` bytea null (320px WebP), `mime` (`image/jpeg|image/png|image/webp`), `width` int, `height` int, `bytes` int (> 0), `created_at` timestamptz; chỉ mục `(recipe_id)`. Truy vấn danh sách công thức không chọn cột bytea.
 - **`meal_plans`** *(riêng tư hoặc theo Phòng; Story 5.2 migration 0021, mở rộng Story 5.12 migration 0024)*: `id`, `user_id` (FK `users` cascade), `room_id` (FK `meal_rooms` cascade, null = riêng tư), `week_start` date (CHECK Thứ Hai `isodow = 1`), `mode` (`simple_dinner|simple_morning|complex`), `weekend_complex` bool mặc định true, `people` smallint (1–20), `busy_days` smallint[] (mặc định `{1,2,3,4,5}`), `status` (`draft|approved`), `created_at`, `updated_at`; hai chỉ mục duy nhất một phần `(user_id, week_start) WHERE room_id IS NULL` và `(room_id, week_start) WHERE room_id IS NOT NULL`.
 - **`meal_plan_items`** *(Story 5.2, migration 0021)*: `id`, `user_id` (FK `users` cascade), `plan_id` (FK `meal_plans` cascade), `date` date, `slot` (`lunch|dinner|snack`), `recipe_id` (FK `meal_recipes` not null), `servings` smallint (1–100), `cook_group` text null (khóa `"ngày:bữa"` của bữa nấu cho cặp dùng chung), `position` smallint; chỉ mục `(plan_id, date, slot)` và `(user_id)`. Trưa Thứ Hai tự nấu, không nối tối Chủ nhật tuần trước; bữa phụ chỉ xếp tay.
 - **`meal_shopping_lists`** *(riêng tư hoặc theo Phòng; Story 5.3 migration 0023, mở rộng Story 5.12 migration 0024)*: `id`, `user_id` (FK `users` cascade), `room_id` (FK `meal_rooms` cascade, null = riêng tư), `name` (1–80 ký tự), `date_from` date, `date_to` date (CHECK `date_to >= date_from` và tối đa 14 ngày), `created_at`, `updated_at`; chỉ mục `(user_id, created_at)` và `(room_id, created_at)`. Tối đa 10 danh sách mỗi phạm vi.
@@ -105,6 +106,7 @@ erDiagram
   habits ||--o{ habit_notes : annotates
   habit_items ||--o{ habit_notes : annotates
   users ||--o{ meal_recipes : creates
+  meal_recipes ||--o{ meal_recipe_images : stores
   users ||--o| meal_health_profiles : has
   users ||--o{ meal_ai_attempts : asks
   meal_rooms ||--o{ meal_room_members : has

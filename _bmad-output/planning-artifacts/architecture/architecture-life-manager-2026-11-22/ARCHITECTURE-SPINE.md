@@ -109,7 +109,7 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 
 - **Binds:** FR-43, FR-46, FR-47
 - **Prevents:** công thức bịa, lộ dữ liệu cá nhân, phụ thuộc một nhà cung cấp, nội dung ngoài chạy được trong app
-- **Rule:** chỉ gọi AI từ máy chủ, qua một lớp riêng trong `features/meals` để đổi được nhà cung cấp; mặc định Google Gemini `gemini-3.5-flash-lite` qua gói trả phí (đổi ngày 2026-12-01; gói miễn phí cho Google dùng nội dung gửi lên nên không dùng), không đạt bộ 10 mẫu thì thử `gemini-3.8-flash`; Story 5.7 phải thử mẫu thật (tiếng Việt, ảnh) trước khi làm. Khóa API ở biến môi trường. Chỉ gửi dữ liệu cần cho việc đang làm, không gửi tên, email. Kết quả AI được kiểm bằng Zod; tham chiếu công thức ngoài danh sách đã gửi bị loại; không ghi vào DB khi người dùng chưa xác nhận. Trang web và tệp người dùng gửi là dữ liệu không tin cậy: không làm theo chỉ dẫn trong đó, không chạy hay hiển thị HTML nguyên trạng; máy chủ tải link phải chặn địa chỉ nội bộ (SSRF) và giới hạn kích thước, thời gian. Giới hạn lượt gọi mỗi người: gợi ý tên món (FR-46) 10 lượt mỗi 24 giờ, đếm ở máy chủ bằng bảng `meal_ai_attempts` (chỉ lưu thời điểm); các tính năng AI khác chốt khi làm. Chờ tối đa 30 giây, không tự gọi lại.
+- **Rule:** chỉ gọi AI từ máy chủ, qua một lớp riêng trong `features/meals` để đổi được nhà cung cấp; mặc định Google Gemini `gemini-3.5-flash-lite` qua gói trả phí (đổi ngày 2026-12-01; gói miễn phí cho Google dùng nội dung gửi lên nên không dùng), không đạt bộ 10 mẫu thì thử `gemini-3.8-flash`; Story 5.7 phải thử mẫu thật (tiếng Việt, ảnh) trước khi làm. Khóa API ở biến môi trường. Chỉ gửi dữ liệu cần cho việc đang làm, không gửi tên, email. Kết quả AI được kiểm bằng Zod; tham chiếu công thức ngoài danh sách đã gửi bị loại; không ghi vào DB khi người dùng chưa xác nhận. Trang web và tệp người dùng gửi là dữ liệu không tin cậy: không làm theo chỉ dẫn trong đó, không chạy hay hiển thị HTML nguyên trạng; máy chủ tải link và tải ảnh ngoài (`fetchPublicPage`, `fetchPublicImage`) phải chặn địa chỉ nội bộ (SSRF), kiểm `robots.txt`, kiểm định dạng ảnh bằng magic bytes (JPEG/PNG/WebP), giới hạn kích thước (≤ 2 MB/ảnh, ≤ 40 ảnh và 10 MB/công thức) và số pixel đầu vào qua `sharp`. Đường dẫn ảnh trong bản nháp phải ký HMAC theo người dùng, xem trước qua `/api/meals/images/preview` có giới hạn tần suất; ảnh đã lưu nằm trong bảng `meal_recipe_images` (bytea) và phục vụ qua `/api/meals/images/[id]` có xác thực. Giới hạn lượt gọi mỗi người: gợi ý tên món (FR-46) 10 lượt mỗi 24 giờ, đếm ở máy chủ bằng bảng `meal_ai_attempts` (chỉ lưu thời điểm); các tính năng AI khác chốt khi làm. Chờ tối đa 30 giây, không tự gọi lại.
 
 ## Consistency Conventions
 
@@ -148,6 +148,7 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 | ESLint, Prettier | ESLint 9.x (eslint-config-next 16.4.6), Prettier 3.10.1 |
 | Font | Be Vietnam Pro (qua `next/font`) |
 | Biểu tượng | lucide-react 1.77.0 |
+| Xử lý ảnh | sharp 0.35.5 (kiểm pixel đầu vào, tạo bản thu nhỏ WebP 320px) |
 
 ## Structural Seed
 

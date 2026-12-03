@@ -1,0 +1,9 @@
+- [ ] Kiểu bước, bộ đọc JSON-LD giữ tên và ảnh, quy tắc "1 ít"; Vitest dữ liệu tự viết
+- [ ] Tải ảnh an toàn: SSRF, robots.txt, loại, dung lượng; Vitest
+- [ ] Schema, migration xóa công thức cũ, bảng ảnh; test:db
+- [ ] Lưu kèm ảnh, bản thu nhỏ, sao chép, dọn ảnh thừa, route xem ảnh; test:db quyền hai tài khoản
+- [ ] Form soạn từng bước (lên/xuống, xóa có Hoàn tác), bản nháp có ảnh xem trước qua máy chủ, trang chi tiết, thư viện theo mockup; chuỗi ở vi.ts
+- [ ] Sửa PRD, epics, kiến trúc, data-model, deferred-work; khai báo sharp
+- [ ] Nghiệm thu import thật link xiên nướng
+- [ ] Kiểm trình duyệt, chữ 200%, bàn phím; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

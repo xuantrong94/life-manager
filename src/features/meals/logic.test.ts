@@ -4,7 +4,7 @@ import {
   isSeasoningName,
   normalizeSourceUrl,
   parseQuantity,
-  splitSteps,
+  stripLeadingStepNumber,
   toRecipeSearchKey,
 } from "./logic";
 import { parseRecipeView, recipeListHref, recipeSchema } from "./schema";
@@ -16,7 +16,10 @@ const input = {
   ingredients: [
     { name: "Thịt", qty: 600, unit: "g", toTaste: false, kind: "main" },
   ],
-  steps: "Ướp\r\nKho",
+  steps: [
+    { title: "Ướp thịt", text: "Ướp 20 phút", imageIds: [] },
+    { title: "", text: "Kho nhỏ lửa", imageIds: [] },
+  ],
   totalMinutes: 60,
   activeMinutes: 20,
   effort: "medium",
@@ -45,7 +48,11 @@ describe("gia vị, tìm kiếm, bước làm", () => {
     expect(parseQuantity(" 1,5 ")).toBe(1.5);
     expect(parseQuantity("1/2")).toBeNaN();
     expect(parseQuantity("")).toBeNaN();
-    expect(splitSteps("a\n\n  b \n")).toEqual(["a", "b"]);
+    expect(stripLeadingStepNumber("Bước 1: Sơ chế nguyên liệu")).toBe(
+      "Sơ chế nguyên liệu",
+    );
+    expect(stripLeadingStepNumber("2. Ướp thịt")).toBe("Ướp thịt");
+    expect(stripLeadingStepNumber("Bước 3")).toBe("");
   });
 });
 
@@ -80,7 +87,15 @@ describe("recipeSchema", () => {
   it("chuẩn hóa chữ, bước và thẻ trùng", () => {
     const out = recipeSchema.parse(input);
     expect(out.name).toBe("Thịt kho");
-    expect(out.steps).toBe("Ướp\nKho");
+    expect(out.steps).toEqual([
+      {
+        title: "Ướp thịt",
+        text: "Ướp 20 phút",
+        imageIds: [],
+        pendingImageTokens: [],
+      },
+      { title: "", text: "Kho nhỏ lửa", imageIds: [], pendingImageTokens: [] },
+    ]);
     expect(out.tags).toEqual(["món Việt", "dễ làm"]);
     expect(out.copiedFromId).toBeNull();
   });
@@ -113,7 +128,8 @@ describe("recipeSchema", () => {
       { servings: 1.5 },
       { ingredients: [] },
       { ingredients: Array(51).fill(input.ingredients[0]) },
-      { steps: " " },
+      { steps: [] },
+      { steps: [{ title: "  ", text: " ", imageIds: [] }] },
       { totalMinutes: 1441 },
       { activeMinutes: 61 },
       { tags: many(11) },

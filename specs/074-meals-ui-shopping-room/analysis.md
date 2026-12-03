@@ -1,0 +1,9 @@
+- Làm sau task của Story 7.12 và 7.13.
+- Hồ sơ 071 (công thức tách bước, có ảnh) làm sau cả 3 task giao diện.
+- Giữ khóa tick trong Phòng khi chưa nhận mua và quyền Chủ phòng.
+- Chi tiết đi chợ dùng thật trên điện thoại: vùng chạm ô đánh dấu và nút nhận mua đủ lớn.
+- `ScopeSwitch` do task 7.13 làm mới; task này chỉ dùng lại.
+- Thiếu trong mockup: Phòng: chưa có phòng; góc nhìn thành viên với Rời phòng.
+- Thiếu trong mockup: Menu Đổi tên/Xóa, rỗng, ghi chú nút tạo bị khóa, Hoàn tác.
+- Thiếu trong mockup: Menu Sửa/Xóa dòng, Hủy nhận, dải cảnh báo, Còn thiếu X.
+- Thiếu trong mockup: Xác nhận đổi mã, xóa thành viên, chuyển chủ, rời phòng; lỗi khi nhập mã.

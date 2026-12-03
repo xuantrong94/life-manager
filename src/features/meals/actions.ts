@@ -10,6 +10,7 @@ import {
   isNull,
   lt,
   ne,
+  notInArray,
   sql,
 } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -20,6 +21,7 @@ import {
   mealImportAttempts,
   mealPlanItems,
   mealPlans,
+  mealRecipeImages,
   mealRecipes,
   mealRoomMembers,
   mealRooms,
@@ -56,9 +58,11 @@ import {
   type Keeps,
   normalizeSourceUrl,
   type RecipeDraft,
+  type RecipeStep,
   robotsAllows,
   toRecipeSearchKey,
 } from "./logic";
+import { downloadSignedImages, signImageToken } from "./images";
 import {
   AI_PLAN_MIN_RECIPES,
   AI_PLAN_MIN_VALID_RATIO,
@@ -136,9 +140,9 @@ import {
   updateRecipeSchema,
 } from "./schema";
 
-/** Lưu được thì có `id`; link nguồn đã có thì trả công thức đang giữ link. */
+/** Lưu được thì có `id` và số ảnh bỏ qua (nếu có); link nguồn đã có thì trả công thức đang giữ link. */
 export type SaveRecipeData =
-  | { saved: true; id: string }
+  | { saved: true; id: string; droppedImages: number }
   | { saved: false; duplicate: { id: string; name: string } };
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -163,7 +167,7 @@ async function findByLink(tx: Tx, sourceKey: string, exceptId?: string) {
   return row;
 }
 
-/** Cột dùng chung cho tạo và sửa. */
+/** Cột cơ bản dùng chung cho tạo và sửa (chưa gồm `steps` và `thumbnailImageId` đã ghép ảnh). */
 function columns(data: Omit<z.output<typeof updateRecipeSchema>, "id">) {
   const link = data.sourceUrl ? normalizeSourceUrl(data.sourceUrl) : null;
   return {
@@ -172,7 +176,6 @@ function columns(data: Omit<z.output<typeof updateRecipeSchema>, "id">) {
     servings: data.servings,
     dishType: data.dishType,
     ingredients: data.ingredients,
-    steps: data.steps,
     totalMinutes: data.totalMinutes,
     activeMinutes: data.activeMinutes,
     effort: data.effort,
@@ -181,6 +184,30 @@ function columns(data: Omit<z.output<typeof updateRecipeSchema>, "id">) {
     sourceUrl: link?.url ?? null,
     sourceKey: link?.key ?? null,
   };
+}
+
+function collectPendingTokens(data: {
+  steps: { pendingImageTokens: string[] }[];
+  pendingThumbnailToken: string | null;
+}): string[] {
+  const tokens: string[] = [];
+  if (data.pendingThumbnailToken) tokens.push(data.pendingThumbnailToken);
+  for (const step of data.steps) {
+    for (const token of step.pendingImageTokens) tokens.push(token);
+  }
+  return tokens;
+}
+
+function collectExistingImageIds(data: {
+  steps: { imageIds: string[] }[];
+  thumbnailImageId: string | null;
+}): string[] {
+  const ids = new Set<string>();
+  if (data.thumbnailImageId) ids.add(data.thumbnailImageId);
+  for (const step of data.steps) {
+    for (const id of step.imageIds) ids.add(id);
+  }
+  return [...ids];
 }
 
 function inputError(issues: { message: string }[]) {
@@ -202,7 +229,7 @@ function revalidateRecipePages() {
   }
 }
 
-/** Tạo Công thức (cũng là đường lưu của "Tạo bản sao"). */
+/** Tạo Công thức (cũng là đường lưu của "Tạo bản sao" và bản nháp lấy từ link). */
 export async function createRecipeAction(
   input: unknown,
 ): Promise<ActionResult<SaveRecipeData>> {
@@ -211,6 +238,31 @@ export async function createRecipeAction(
     if (!parsed.success) return inputError(parsed.error.issues);
     const { copiedFromId, ...data } = parsed.data;
     const values = columns(data);
+    const requestedExistingIds = collectExistingImageIds(data);
+    if (requestedExistingIds.length > 0 && !copiedFromId) {
+      return fail(t("common.errors.notFound"));
+    }
+
+    const pendingTokens = collectPendingTokens(data);
+    const downloaded = await downloadSignedImages(user.id, pendingTokens, {
+      existingCount: requestedExistingIds.length,
+    });
+    if (!downloaded.ok) {
+      return fail(t("meals.errors.invalidImageToken"));
+    }
+
+    // Kiểm tra trước khi mở transaction xem sau khi bỏ ảnh lỗi còn ít nhất 1 bước hợp lệ không.
+    const hasAnyStep = data.steps.some(
+      (s) =>
+        s.title.length > 0 ||
+        s.text.length > 0 ||
+        s.imageIds.length > 0 ||
+        s.pendingImageTokens.some((tok) => downloaded.images.has(tok)),
+    );
+    if (!hasAnyStep) {
+      return fail(t("meals.errors.steps"));
+    }
+
     try {
       const result = await db.transaction(async (tx) => {
         await lock(tx, `${user.id}:recipes`);
@@ -239,15 +291,106 @@ export async function createRecipeAction(
                 ),
               )
           : [];
+
+        const originImages =
+          origin && requestedExistingIds.length > 0
+            ? await tx
+                .select()
+                .from(mealRecipeImages)
+                .where(
+                  and(
+                    eq(mealRecipeImages.recipeId, origin.id),
+                    inArray(mealRecipeImages.id, requestedExistingIds),
+                  ),
+                )
+            : [];
+        if (
+          requestedExistingIds.length > 0 &&
+          (!origin || originImages.length !== requestedExistingIds.length)
+        ) {
+          return fail(t("common.errors.notFound"));
+        }
+
         const [created] = await tx
           .insert(mealRecipes)
           .values({
             ...values,
+            steps: [],
+            thumbnailImageId: null,
             userId: user.id,
             copiedFromId: origin?.id ?? null,
           })
           .returning({ id: mealRecipes.id });
-        return ok({ saved: true as const, id: created.id });
+
+        // Chép ảnh từ bản gốc (mỗi bản sao giữ ảnh riêng).
+        const copiedIdMap = new Map<string, string>();
+        for (const img of originImages) {
+          const [inserted] = await tx
+            .insert(mealRecipeImages)
+            .values({
+              recipeId: created.id,
+              data: img.data,
+              thumb: img.thumb,
+              mime: img.mime,
+              width: img.width,
+              height: img.height,
+              bytes: img.bytes,
+            })
+            .returning({ id: mealRecipeImages.id });
+          copiedIdMap.set(img.id, inserted.id);
+        }
+
+        // Lưu ảnh vừa tải từ bản nháp.
+        const tokenIdMap = new Map<string, string>();
+        for (const [token, img] of downloaded.images) {
+          const [inserted] = await tx
+            .insert(mealRecipeImages)
+            .values({
+              recipeId: created.id,
+              data: img.data,
+              thumb: img.thumb,
+              mime: img.mime,
+              width: img.width,
+              height: img.height,
+              bytes: img.bytes,
+            })
+            .returning({ id: mealRecipeImages.id });
+          tokenIdMap.set(token, inserted.id);
+        }
+
+        const finalSteps: RecipeStep[] = data.steps
+          .map((s) => ({
+            title: s.title,
+            text: s.text,
+            imageIds: [
+              ...s.imageIds
+                .map((oldId) => copiedIdMap.get(oldId))
+                .filter((v): v is string => Boolean(v)),
+              ...s.pendingImageTokens
+                .map((tok) => tokenIdMap.get(tok))
+                .filter((v): v is string => Boolean(v)),
+            ],
+          }))
+          .filter(
+            (s) => s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
+          );
+
+        const finalThumbId = data.pendingThumbnailToken
+          ? (tokenIdMap.get(data.pendingThumbnailToken) ?? null)
+          : data.thumbnailImageId
+            ? (copiedIdMap.get(data.thumbnailImageId) ?? null)
+            : null;
+
+        await tx
+          .update(mealRecipes)
+          .set({ steps: finalSteps, thumbnailImageId: finalThumbId })
+          .where(eq(mealRecipes.id, created.id));
+
+        return ok({
+          saved: true as const,
+          id: created.id,
+          droppedImages: downloaded.droppedCount,
+        });
       });
       if (result.ok && result.data.saved) revalidateRecipePages();
       return result;
@@ -270,9 +413,52 @@ export async function updateRecipeAction(
       ownedById(mealRecipes, user.id, id),
       isNull(mealRecipes.deletedAt),
     );
+
+    // Kiểm quyền và ảnh hiện có trước khi tải ảnh mới ngoài transaction.
+    const [ownCheck] = await db
+      .select({ id: mealRecipes.id })
+      .from(mealRecipes)
+      .where(mine);
+    if (!ownCheck) return fail(t("common.errors.notFound"));
+
+    const existingRows = await db
+      .select({ id: mealRecipeImages.id, bytes: mealRecipeImages.bytes })
+      .from(mealRecipeImages)
+      .where(eq(mealRecipeImages.recipeId, id));
+    const existingById = new Map(existingRows.map((r) => [r.id, r.bytes]));
+    const keptIds = collectExistingImageIds(parsed.data);
+    for (const keptId of keptIds) {
+      if (!existingById.has(keptId)) {
+        return fail(t("common.errors.notFound"));
+      }
+    }
+    const existingBytes = keptIds.reduce(
+      (sum, keptId) => sum + (existingById.get(keptId) ?? 0),
+      0,
+    );
+
+    const pendingTokens = collectPendingTokens(parsed.data);
+    const downloaded = await downloadSignedImages(user.id, pendingTokens, {
+      existingCount: keptIds.length,
+      existingBytes,
+    });
+    if (!downloaded.ok) {
+      return fail(t("meals.errors.invalidImageToken"));
+    }
+
+    const hasAnyStep = parsed.data.steps.some(
+      (s) =>
+        s.title.length > 0 ||
+        s.text.length > 0 ||
+        s.imageIds.length > 0 ||
+        s.pendingImageTokens.some((tok) => downloaded.images.has(tok)),
+    );
+    if (!hasAnyStep) {
+      return fail(t("meals.errors.steps"));
+    }
+
     try {
       const result = await db.transaction(async (tx) => {
-        // Kiểm quyền trước khi tra link để người khác không dò được gì qua action sửa.
         const [own] = await tx
           .select({ id: mealRecipes.id })
           .from(mealRecipes)
@@ -282,13 +468,82 @@ export async function updateRecipeAction(
           const duplicate = await findByLink(tx, values.sourceKey, id);
           if (duplicate) return ok({ saved: false as const, duplicate });
         }
+
+        const tokenIdMap = new Map<string, string>();
+        for (const [token, img] of downloaded.images) {
+          const [inserted] = await tx
+            .insert(mealRecipeImages)
+            .values({
+              recipeId: id,
+              data: img.data,
+              thumb: img.thumb,
+              mime: img.mime,
+              width: img.width,
+              height: img.height,
+              bytes: img.bytes,
+            })
+            .returning({ id: mealRecipeImages.id });
+          tokenIdMap.set(token, inserted.id);
+        }
+
+        const finalSteps: RecipeStep[] = parsed.data.steps
+          .map((s) => ({
+            title: s.title,
+            text: s.text,
+            imageIds: [
+              ...s.imageIds,
+              ...s.pendingImageTokens
+                .map((tok) => tokenIdMap.get(tok))
+                .filter((v): v is string => Boolean(v)),
+            ],
+          }))
+          .filter(
+            (s) => s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
+          );
+
+        const finalThumbId = parsed.data.pendingThumbnailToken
+          ? (tokenIdMap.get(parsed.data.pendingThumbnailToken) ?? null)
+          : parsed.data.thumbnailImageId;
+
+        const usedIds = new Set<string>();
+        if (finalThumbId) usedIds.add(finalThumbId);
+        for (const step of finalSteps) {
+          for (const imgId of step.imageIds) usedIds.add(imgId);
+        }
+
         const rows = await tx
           .update(mealRecipes)
-          .set(values)
+          .set({
+            ...values,
+            steps: finalSteps,
+            thumbnailImageId: finalThumbId,
+          })
           .where(mine)
           .returning({ id: mealRecipes.id });
         if (rows.length === 0) return fail(t("common.errors.notFound"));
-        return ok({ saved: true as const, id });
+
+        // Dọn các ảnh không còn được dùng trong công thức này.
+        const keepList = [...usedIds];
+        if (keepList.length > 0) {
+          await tx
+            .delete(mealRecipeImages)
+            .where(
+              and(
+                eq(mealRecipeImages.recipeId, id),
+                notInArray(mealRecipeImages.id, keepList),
+              ),
+            );
+        } else {
+          await tx
+            .delete(mealRecipeImages)
+            .where(eq(mealRecipeImages.recipeId, id));
+        }
+
+        return ok({
+          saved: true as const,
+          id,
+          droppedImages: downloaded.droppedCount,
+        });
       });
       if (result.ok && result.data.saved) revalidateRecipePages();
       return result;
@@ -361,9 +616,22 @@ export async function restoreRecipeAction(
   });
 }
 
+/** Bước trong bản nháp đã ký HMAC ảnh để trình duyệt xem trước qua máy chủ app. */
+export type SignedDraftStep = {
+  title: string;
+  text: string;
+  imageTokens: string[];
+};
+
+/** Bản nháp lấy từ link trả về cho biểu mẫu (chỉ chứa token đã ký, không gửi URL thô để trình duyệt tự tải). */
+export type SignedRecipeDraft = Omit<RecipeDraft, "steps" | "thumbnailUrl"> & {
+  steps: SignedDraftStep[];
+  thumbnailToken: string | null;
+};
+
 /** Kết quả lấy công thức từ link. Mọi nhánh kèm số lượt còn lại; không nhánh nào lưu công thức. */
 export type ImportRecipeData = { remaining: number } & (
-  | { status: "ok"; draft: RecipeDraft; sourceUrl: string; host: string }
+  | { status: "ok"; draft: SignedRecipeDraft; sourceUrl: string; host: string }
   | { status: "duplicate"; duplicate: { id: string; name: string } }
   | { status: "no_data" | "fetch_failed" | "robots" | "quota" }
 );
@@ -473,9 +741,24 @@ export async function importRecipeAction(
       }
       const draft = findRecipeJsonLd(page.body);
       if (!draft) return ok({ status: "no_data" as const, remaining });
+      const signedDraft: SignedRecipeDraft = {
+        name: draft.name,
+        servings: draft.servings,
+        ingredients: draft.ingredients,
+        totalMinutes: draft.totalMinutes,
+        truncated: draft.truncated,
+        thumbnailToken: draft.thumbnailUrl
+          ? signImageToken(user.id, draft.thumbnailUrl)
+          : null,
+        steps: draft.steps.map((s) => ({
+          title: s.title,
+          text: s.text,
+          imageTokens: s.imageUrls.map((u) => signImageToken(user.id, u)),
+        })),
+      };
       return ok({
         status: "ok" as const,
-        draft,
+        draft: signedDraft,
         // Giữ link người dùng dán, không phải địa chỉ sau chuyển hướng.
         sourceUrl: link.url,
         host: new URL(link.url).hostname.replace(/^www\./, ""),

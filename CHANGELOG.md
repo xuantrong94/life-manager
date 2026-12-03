@@ -5,6 +5,10 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: lấy công thức từ link giữ tên bước, ảnh từng bước và ảnh đại diện lưu trong Postgres kèm bản thu nhỏ, soạn/xem Cách làm theo từng bước (migration 0026) (feat-0076)
+- Thực đơn: làm mới giao diện Đi chợ (danh sách, chi tiết 2 cột, sheet tạo/thêm món) và Phòng nấu chung cùng hộp thoại xác nhận theo mockup (feat-0075)
+- Thực đơn: làm mới giao diện Thực đơn tuần (lưới tuần, hôm nay, công tắc Riêng tư/Phòng, các sheet lập tuần/chọn món/AI nháp) theo mockup (feat-0074)
+- Thực đơn: làm mới giao diện Thư viện, Chi tiết, biểu mẫu Công thức, Gợi ý món và Hồ sơ sức khỏe theo mockup (feat-0073)
 - Thu chi: thêm cột giờ giao dịch tùy chọn (migration 0025), ô giờ trong TransactionSheet và sắp xếp trong ngày theo giờ giảm dần (không giờ xếp cuối) (feat-0071)
 - Tạo DatePicker dùng chung (shadcn Popover + Calendar) và thay toàn bộ 11 ô input ngày gốc trên toàn app (feat-0070)
 - Thu chi: chuyển 4 mục Hóa đơn, Tiết kiệm, Ví, Danh mục cùng 6 sheet sang component shadcn (Card, Button, Input, Label, RadioGroup, Select) (feat-0069)

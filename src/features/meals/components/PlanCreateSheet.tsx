@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame, Moon, Soup, Sun, Utensils } from "lucide-react";
+import { AlertCircle, Flame, Loader2, Moon, Soup, Sun, Utensils } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
@@ -150,13 +150,13 @@ export function PlanCreateSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      className="PlanCreateSheet"
+      className="PlanCreateSheet md:w-[34rem]"
       footer={
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={() => onOpenChange(false)}
             disabled={pending}
           >
@@ -165,126 +165,145 @@ export function PlanCreateSheet({
           <Button
             type="button"
             requiresOnline
-            className="flex-1"
+            className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {submitLabel}
+            {pending ? (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 animate-spin motion-reduce:animate-none"
+              />
+            ) : null}
+            <span>{submitLabel}</span>
           </Button>
         </div>
       }
     >
       <div className="flex flex-col gap-4 px-4 py-3">
         {error ? (
-          <p
+          <div
             role="alert"
-            className="rounded-lg border border-danger px-3 py-2 text-sm text-danger"
+            className="flex items-start gap-2 rounded-control border border-danger/40 bg-card-pink px-3.5 py-2.5 text-sm text-danger"
           >
-            {error}
-          </p>
-        ) : null}
-
-        <div className="flex flex-col gap-1.5">
-          <Label>{t("meals.plan.sheet.modeLabel")}</Label>
-          <SegmentedField
-            label={t("meals.plan.sheet.modeLabel")}
-            value={mode}
-            onChange={(v) => setMode(v)}
-            options={[
-              {
-                value: "simple_dinner",
-                label: t("meals.plan.modesShort.simple_dinner"),
-                icon: <Moon aria-hidden="true" strokeWidth={1.75} />,
-              },
-              {
-                value: "simple_morning",
-                label: t("meals.plan.modesShort.simple_morning"),
-                icon: <Sun aria-hidden="true" strokeWidth={1.75} />,
-              },
-              {
-                value: "complex",
-                label: t("meals.plan.modesShort.complex"),
-                icon: <Flame aria-hidden="true" strokeWidth={1.75} />,
-              },
-            ]}
-          />
-          <p className="text-[0.8125rem] text-ink-secondary">
-            {t(`meals.plan.modes.${mode}` as const)}
-          </p>
-        </div>
-
-        {purpose !== "options" ? (
-          <div className="flex flex-col gap-1.5">
-            <Label>{t("meals.plan.templates.label")}</Label>
-            <SegmentedField
-              label={t("meals.plan.templates.label")}
-              value={template}
-              onChange={(v) => setTemplate(v)}
-              options={[
-                {
-                  value: "full",
-                  label: t("meals.plan.templates.full"),
-                  icon: <Utensils aria-hidden="true" strokeWidth={1.75} />,
-                },
-                {
-                  value: "single",
-                  label: t("meals.plan.templates.single"),
-                  icon: <Soup aria-hidden="true" strokeWidth={1.75} />,
-                },
-              ]}
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-4 shrink-0"
             />
+            <span>{error}</span>
           </div>
         ) : null}
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="plan-people">{t("meals.plan.sheet.peopleLabel")}</Label>
-          <Input
-            id="plan-people"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={PLAN_PEOPLE_MAX}
-            value={peopleText}
-            onChange={(e) => setPeopleText(e.target.value)}
-            data-autofocus=""
-          />
+        <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
+          <div className="flex flex-col gap-1.5">
+            <Label>{t("meals.plan.sheet.modeLabel")}</Label>
+            <SegmentedField
+              label={t("meals.plan.sheet.modeLabel")}
+              value={mode}
+              onChange={(v) => setMode(v)}
+              options={[
+                {
+                  value: "simple_dinner",
+                  label: t("meals.plan.modesShort.simple_dinner"),
+                  icon: <Moon aria-hidden="true" strokeWidth={1.75} />,
+                },
+                {
+                  value: "simple_morning",
+                  label: t("meals.plan.modesShort.simple_morning"),
+                  icon: <Sun aria-hidden="true" strokeWidth={1.75} />,
+                },
+                {
+                  value: "complex",
+                  label: t("meals.plan.modesShort.complex"),
+                  icon: <Flame aria-hidden="true" strokeWidth={1.75} />,
+                },
+              ]}
+            />
+            <p className="text-meta text-ink-secondary">
+              {t(`meals.plan.modes.${mode}` as const)}
+            </p>
+          </div>
+
+          {purpose !== "options" ? (
+            <div className="flex flex-col gap-1.5">
+              <Label>{t("meals.plan.templates.label")}</Label>
+              <SegmentedField
+                label={t("meals.plan.templates.label")}
+                value={template}
+                onChange={(v) => setTemplate(v)}
+                options={[
+                  {
+                    value: "full",
+                    label: t("meals.plan.templates.full"),
+                    icon: <Utensils aria-hidden="true" strokeWidth={1.75} />,
+                  },
+                  {
+                    value: "single",
+                    label: t("meals.plan.templates.single"),
+                    icon: <Soup aria-hidden="true" strokeWidth={1.75} />,
+                  },
+                ]}
+              />
+            </div>
+          ) : null}
         </div>
 
-        {mode !== "complex" ? (
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
-            <input
-              type="checkbox"
-              checked={weekendComplex}
-              onChange={(e) => setWeekendComplex(e.target.checked)}
-              className="size-5 rounded border-field accent-accent"
+        <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="plan-people">
+              {t("meals.plan.sheet.peopleLabel")}
+            </Label>
+            <Input
+              id="plan-people"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={PLAN_PEOPLE_MAX}
+              value={peopleText}
+              onChange={(e) => setPeopleText(e.target.value)}
+              data-autofocus=""
+              className="bg-surface-subtle sm:max-w-40"
             />
-            <span>{t("meals.plan.sheet.weekendComplexLabel")}</span>
-          </label>
-        ) : null}
+          </div>
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-sm font-semibold text-ink-primary">
-            {t("meals.plan.sheet.busyDaysLabel")}
-          </legend>
-          <ChipRow label={t("meals.plan.sheet.busyDaysLabel")}>
-            {WEEKDAY_SHORT.map(({ day, label }) => {
-              const isBusy = busyDays.includes(day);
-              const chipText = isBusy
-                ? t("meals.plan.sheet.dayBusyChip").replace("{day}", label)
-                : t("meals.plan.sheet.dayFreeChip").replace("{day}", label);
-              return (
-                <Chip
-                  key={day}
-                  selected={isBusy}
-                  onSelect={() => toggleBusyDay(day)}
-                  className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
-                >
-                  {chipText}
-                </Chip>
-              );
-            })}
-          </ChipRow>
-        </fieldset>
+          {mode !== "complex" ? (
+            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[0.9375rem] text-ink-primary">
+              <input
+                type="checkbox"
+                checked={weekendComplex}
+                onChange={(e) => setWeekendComplex(e.target.checked)}
+                className="size-5 rounded border-field accent-accent"
+              />
+              <span>{t("meals.plan.sheet.weekendComplexLabel")}</span>
+            </label>
+          ) : null}
+
+          <div className="border-t border-hairline pt-3">
+            <fieldset className="flex flex-col gap-2 border-0 p-0">
+              <legend className="mb-1.5 text-sm font-semibold text-ink-primary">
+                {t("meals.plan.sheet.busyDaysLabel")}
+              </legend>
+              <ChipRow label={t("meals.plan.sheet.busyDaysLabel")}>
+                {WEEKDAY_SHORT.map(({ day, label }) => {
+                  const isBusy = busyDays.includes(day);
+                  const chipText = isBusy
+                    ? t("meals.plan.sheet.dayBusyChip").replace("{day}", label)
+                    : t("meals.plan.sheet.dayFreeChip").replace("{day}", label);
+                  return (
+                    <Chip
+                      key={day}
+                      selected={isBusy}
+                      onSelect={() => toggleBusyDay(day)}
+                      className="h-11 px-3.5 text-[0.9375rem] whitespace-nowrap before:inset-0"
+                    >
+                      {chipText}
+                    </Chip>
+                  );
+                })}
+              </ChipRow>
+            </fieldset>
+          </div>
+        </div>
       </div>
     </Sheet>
   );

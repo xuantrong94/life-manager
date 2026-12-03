@@ -10,15 +10,29 @@ function RoomSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="RoomSkeleton mx-auto flex w-full max-w-[760px] flex-col gap-4"
+      className="RoomSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <Skeleton className="h-6 w-24 rounded-md" />
-      <h1 className="text-[1.625rem] leading-[1.35] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("meals.room.pageTitle")}
-      </h1>
-      <Skeleton className="h-28 w-full rounded-card" />
-      <Skeleton className="h-44 w-full rounded-card" />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-5 w-28 rounded-md" />
+          <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+            {t("meals.room.pageTitle")}
+          </h1>
+          <Skeleton className="h-4 w-72 max-w-full rounded-md" />
+        </div>
+        <div className="flex gap-2">
+          <Skeleton className="h-11 w-40 rounded-pill" />
+          <Skeleton className="h-11 w-40 rounded-pill" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          <Skeleton className="h-44 w-full rounded-card" />
+          <Skeleton className="h-36 w-full rounded-card" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-card lg:col-span-7" />
+      </div>
     </div>
   );
 }

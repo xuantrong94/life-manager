@@ -136,3 +136,8 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 
 - **Thẻ Ghi chú trên Dashboard (`fn:getSummary@notes`)**: chưa hiển thị vì Story 5.4–5.6 (Ghi chú) chưa triển khai; sẽ bổ sung bằng task phụ ngay sau khi hoàn thành Ghi chú.
 - **Dòng "số sách đã đọc / mục tiêu năm" trong thẻ Thói quen**: chưa hiển thị vì Story 4.6 (Sách) chưa triển khai; sẽ bổ sung bằng task phụ ngay sau khi hoàn thành Story 4.6.
+
+## Từ feat-0076 (Story 5.13, Cách làm tách bước, có ảnh)
+- **Bản quyền ảnh lấy từ trang ngoài:** cần rà soát điều khoản trang nguồn và quyền sao chép ảnh trước khi mở app cho người dùng ngoài (hiện luôn giữ và hiển thị link nguồn trên trang chi tiết).
+- **Dung lượng Postgres:** lưu ảnh nhị phân (`bytea`) trong bảng `meal_recipe_images` làm DB và bản sao lưu lớn dần (đã chặn trần 2 MB/ảnh, 40 ảnh và 10 MB/công thức, 500 công thức/người); cân nhắc chuyển sang object storage (S3/R2) khi số công thức tăng mạnh.
+- **Migration 0026 phá hủy dữ liệu công thức cũ:** đã được người dùng xác nhận; cần chạy `db:migrate` (hoặc `drizzle-kit migrate`) trên DB dev/production trước khi dùng tính năng mới.

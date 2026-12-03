@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="vi" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Manager — Gợi ý món AI (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#7C3604',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A4D1C',
+        'light-on-primary-container': '#FFD6C3',
+        'light-secondary': '#276958',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#AEF0DA',
+        'light-on-secondary-container': '#2E6F5E',
+        'light-tertiary': '#00516A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006A8B',
+        'light-on-tertiary-container': '#B5E5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#EAE8E4',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#F7DDD1',
+        'light-on-surface-variant': '#54433A',
+        'light-outline': '#877369',
+        'light-outline-variant': '#DAC2B6',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB68F',
+        'dark-primary': '#FFB68F',
+        'dark-on-primary': '#542100',
+        'dark-primary-container': '#9A4D1C',
+        'dark-on-primary-container': '#FFD6C3',
+        'dark-secondary': '#92D3BF',
+        'dark-on-secondary': '#00382C',
+        'dark-secondary-container': '#035141',
+        'dark-on-secondary-container': '#81C2AE',
+        'dark-tertiary': '#85D0F5',
+        'dark-on-tertiary': '#003547',
+        'dark-tertiary-container': '#006A8B',
+        'dark-on-tertiary-container': '#B5E5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#54433A',
+        'dark-on-surface-variant': '#DAC2B6',
+        'dark-outline': '#A28C82',
+        'dark-outline-variant': '#54433A',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#954918',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+      <a href="#thu-vien" class="inline-flex items-center gap-gutter-xs min-h-[44px] text-light-on-surface dark:text-dark-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Thư viện</span>
+      </a>
+      <button id="theme-toggle" type="button" aria-label="Chuyển chế độ sáng hoặc tối" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface">Gợi ý món bằng AI</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tìm ý tưởng món ăn theo mục tiêu và nguyên liệu sẵn có</p>
+      </section>
+
+      <!-- Form nhập nhu cầu -->
+      <section aria-label="Nhu cầu gợi ý món" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Mục tiêu bữa ăn</span>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <button type="button" aria-pressed="true" class="goal-chip min-h-[36px] px-gutter-sm rounded-full font-label text-label-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">Nhanh gọn</button>
+            <button type="button" aria-pressed="true" class="goal-chip min-h-[36px] px-gutter-sm rounded-full font-label text-label-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">Ít dầu mỡ</button>
+            <button type="button" aria-pressed="false" class="goal-chip min-h-[36px] px-gutter-sm rounded-full font-label text-label-md bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Giàu đạm</button>
+            <button type="button" aria-pressed="false" class="goal-chip min-h-[36px] px-gutter-sm rounded-full font-label text-label-md bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant">Tiết kiệm</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="other-goal" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Mục tiêu khác</label>
+          <input id="other-goal" type="text" placeholder="Ví dụ: Dễ tiêu cho bữa tối..." class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="avail-ing" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Nguyên liệu sẵn có</label>
+          <input id="avail-ing" type="text" value="Ức gà, bông cải xanh, trứng" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+        </div>
+
+        <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded p-gutter-sm flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-light-tertiary dark:text-dark-tertiary shrink-0" aria-hidden="true">info</span>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            Chỉ gửi mục tiêu &amp; nguyên liệu bạn nhập · Còn 4/5 lượt hỏi AI hôm nay.
+          </p>
+        </div>
+
+        <button id="suggest-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Gợi ý món</span>
+        </button>
+      </section>
+
+      <!-- Kết quả gợi ý (tối đa 6 món) -->
+      <section aria-labelledby="ai-results-heading" class="flex flex-col gap-gutter-sm">
+        <div>
+          <h2 id="ai-results-heading" data-design-text-token="title-lg" class="font-title text-title-lg">Kết quả gợi ý (3 món)</h2>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Gợi ý do AI tạo mang tính tham khảo · Tự lưu tạm trong phiên</p>
+        </div>
+
+        <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md">Ức gà áp chảo bông cải xanh</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Chế biến trong 15 phút, ít dầu mỡ và tận dụng hết nguyên liệu sẵn có.</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary dark:text-dark-secondary">Nguyên liệu chính: Ức gà, bông cải xanh, tỏi</p>
+          <div class="flex flex-wrap gap-gutter-xs pt-1">
+            <button type="button" class="ai-action min-h-[40px] px-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Dán link lấy công thức</button>
+            <a href="#thu-vien" class="inline-flex items-center min-h-[40px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Tìm trong Thư viện</a>
+            <a href="#google" class="inline-flex items-center min-h-[40px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Tìm trên Google</a>
+          </div>
+        </article>
+
+        <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <h3 data-design-text-token="title-md" class="font-title text-title-md">Trứng hấp bông cải nấm hương</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Thanh nhẹ, không dùng dầu chiên, phù hợp bữa tối nhẹ bụng.</p>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary dark:text-dark-secondary">Nguyên liệu chính: Trứng gà, bông cải xanh</p>
+          <div class="flex flex-wrap gap-gutter-xs pt-1">
+            <button type="button" class="ai-action min-h-[40px] px-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Dán link lấy công thức</button>
+            <a href="#thu-vien" class="inline-flex items-center min-h-[40px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Tìm trong Thư viện</a>
+            <a href="#google" class="inline-flex items-center min-h-[40px] px-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">Tìm trên Google</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite" class="hidden fixed top-16 inset-x-gutter-md z-50 bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface px-gutter-md py-gutter-sm rounded flex items-center justify-between">
+      <span id="toast-message" class="font-body text-body-md">Đã mở biểu mẫu lấy từ link</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    </div>
+
+    <nav aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-1">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#trang-chu" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-md">Trang chủ</span></a>
+        <a href="#lich" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span><span class="font-label text-label-md">Lịch</span></a>
+        <a href="#todo" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span><span class="font-label text-label-md">To-do</span></a>
+        <a href="#thu-chi" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span><span class="font-label text-label-md">Thu chi</span></a>
+        <button type="button" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary dark:text-dark-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">menu</span><span class="font-label text-label-md">Thêm</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const t = document.getElementById('theme-toggle');
+      const i = document.getElementById('theme-icon');
+      t.addEventListener('click', () => { i.textContent = document.documentElement.classList.toggle('dark') ? 'light_mode' : 'dark_mode'; });
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      function showToast(m) { msg.textContent = m; toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 2200); }
+      document.getElementById('suggest-btn').addEventListener('click', () => showToast('Đã cập nhật gợi ý món từ AI'));
+      document.querySelectorAll('.ai-action').forEach(b => b.addEventListener('click', () => showToast('Đã mở biểu mẫu Lấy công thức từ link')));
+    })();
+  </script>
+
+
+</body></html>

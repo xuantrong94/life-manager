@@ -32,6 +32,18 @@ export type RecipeIngredient = {
   grams?: number;
 };
 
+/** Một bước làm có cấu trúc (Story 5.13). */
+export type RecipeStep = {
+  title: string;
+  text: string;
+  imageIds: string[];
+};
+
+export const RECIPE_STEPS_MAX_COUNT = 50;
+export const RECIPE_STEP_TITLE_MAX = 120;
+export const RECIPE_STEP_TEXT_MAX = 2000;
+export const RECIPE_MAX_IMAGES = 40;
+
 /** Công thức trả cho giao diện: không có id người tạo, chỉ có cờ `isMine`. */
 export type RecipeRecord = {
   id: string;
@@ -39,7 +51,8 @@ export type RecipeRecord = {
   servings: number;
   dishType: DishType;
   ingredients: RecipeIngredient[];
-  steps: string;
+  steps: RecipeStep[];
+  thumbnailImageId: string | null;
   totalMinutes: number | null;
   activeMinutes: number | null;
   effort: Effort;
@@ -142,15 +155,25 @@ export function parseQuantity(value: string): number {
   return /^\d+(\.\d+)?$/.test(text) ? Number(text) : Number.NaN;
 }
 
-/** Cách làm: mỗi dòng có chữ là một bước. */
-export function splitSteps(steps: string): string[] {
-  return steps
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+/** Bỏ tiền tố đánh số lặp ở đầu tên bước ("Bước 1: Sơ chế" -> "Sơ chế", "1. Ướp" -> "Ướp"). */
+export function stripLeadingStepNumber(title: string): string {
+  const cleaned = normalizeRecipeText(title);
+  if (!cleaned) return "";
+  const stripped = cleaned
+    .replace(/^(?:bước|step)\s*\d+\s*(?:[:.\-–—)\s]+|$)/iu, "")
+    .replace(/^\d+\s*[:.\-–—)]\s*/u, "")
+    .trim();
+  return stripped;
 }
 
-// ===== Lấy công thức từ link (Story 5.7) =====
+// ===== Lấy công thức từ link (Story 5.7 & 5.13) =====
+
+/** Một bước trong bản nháp lấy từ link (trước khi ký URL ảnh). */
+export type DraftStep = {
+  title: string;
+  text: string;
+  imageUrls: string[];
+};
 
 /** Nguyên liệu đọc từ một dòng chữ; `unparsed` là dòng người dùng phải tự bổ sung. */
 export type DraftIngredient = {
@@ -166,7 +189,8 @@ export type RecipeDraft = {
   name: string;
   servings: number | null;
   ingredients: DraftIngredient[];
-  steps: string;
+  steps: DraftStep[];
+  thumbnailUrl: string | null;
   totalMinutes: number | null;
   /** Có phần bị cắt bớt cho vừa giới hạn của biểu mẫu. */
   truncated: boolean;
@@ -179,7 +203,10 @@ const DRAFT_LIMITS = {
   unit: 20,
   qty: 100_000,
   servings: 100,
-  steps: 5000,
+  stepsCount: RECIPE_STEPS_MAX_COUNT,
+  stepTitle: RECIPE_STEP_TITLE_MAX,
+  stepText: RECIPE_STEP_TEXT_MAX,
+  images: RECIPE_MAX_IMAGES,
   minutes: 1440,
 };
 
@@ -281,7 +308,8 @@ const NAME_FIRST = new RegExp(
   `^(\\D+?)(?:\\s*[:–-]\\s*|\\s+)${QTY}\\s*${UNIT}$`,
   "iu",
 );
-const TO_TASTE = /^(.*?)[\s:,(–-]+vừa (?:đủ|ăn)\)?\.?$/iu;
+const TO_TASTE =
+  /^(.*?)[\s:,(–-]+(?:vừa (?:đủ|ăn)|(?:1|một)\s+ít)\)?\.?$/iu;
 
 /** "1,5", "1.000" (phân cách nghìn), "1/2", "1 1/2". */
 function draftNumber(text: string): number {
@@ -431,24 +459,81 @@ function findRecipeNode(value: unknown, depth = 0): Node | null {
   );
 }
 
-/** Các bước làm từ chuỗi, danh sách, HowToStep hoặc HowToSection. */
-function stepLines(value: unknown, depth = 0): string[] {
-  if (depth > 6) return [];
+/** Chuẩn hóa nội dung bước: giữ các đoạn cách nhau bằng \n, bỏ khoảng trắng thừa từng dòng. */
+function normalizeStepParagraphs(raw: string): string {
+  return raw
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => normalizeRecipeText(line))
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Rút danh sách URL ảnh http(s) từ chuỗi, mảng hoặc ImageObject của JSON-LD. */
+function extractImageUrls(value: unknown, depth = 0): string[] {
+  if (depth > 4 || value == null) return [];
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^https?:\/\//i.test(trimmed)) {
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return [parsed.href];
+        }
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  }
+  if (Array.isArray(value)) {
+    const out: string[] = [];
+    const seen = new Set<string>();
+    for (const child of value) {
+      for (const u of extractImageUrls(child, depth + 1)) {
+        if (!seen.has(u)) {
+          seen.add(u);
+          out.push(u);
+        }
+      }
+    }
+    return out;
+  }
+  if (isNode(value)) {
+    const candidate = value.url ?? value.contentUrl;
+    if (candidate !== undefined) return extractImageUrls(candidate, depth + 1);
+  }
+  return [];
+}
+
+/** Các bước làm từ chuỗi, danh sách, HowToStep hoặc HowToSection; giữ tên, đoạn và ảnh từng bước. */
+function extractSteps(value: unknown, depth = 0): DraftStep[] {
+  if (depth > 6 || value == null) return [];
   if (typeof value === "string") {
     return plainText(value)
       .split("\n")
       .map(normalizeRecipeText)
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((line) => ({ title: "", text: line, imageUrls: [] }));
   }
   if (Array.isArray(value)) {
-    return value.flatMap((child) => stepLines(child, depth + 1));
+    return value.flatMap((child) => extractSteps(child, depth + 1));
   }
   if (!isNode(value)) return [];
   if (value.itemListElement !== undefined) {
-    return stepLines(value.itemListElement, depth + 1);
+    return extractSteps(value.itemListElement, depth + 1);
   }
-  const text = normalizeRecipeText(plainText(value.text ?? value.name));
-  return text ? [text] : [];
+  const rawTitle = normalizeRecipeText(plainText(value.name));
+  const title = stripLeadingStepNumber(rawTitle);
+  const text = normalizeStepParagraphs(plainText(value.text));
+  const imageUrls = extractImageUrls(value.image);
+  // Nếu text trùng hệt tên bước thì giữ ở phần text, tránh lặp.
+  const finalTitle =
+    title && text && title.toLocaleLowerCase("vi-VN") === text.toLocaleLowerCase("vi-VN")
+      ? ""
+      : title;
+  if (!finalTitle && !text && imageUrls.length === 0) return [];
+  return [{ title: finalTitle, text, imageUrls }];
 }
 
 /** Thời lượng ISO 8601 ("PT1H30M") thành phút; ngoài 1–1440 hoặc không đọc được là null. */
@@ -492,14 +577,41 @@ export function findRecipeJsonLd(html: string): RecipeDraft | null {
       .map((v) => normalizeRecipeText(plainText(v)))
       .filter(Boolean);
     if (!rawName || lines.length === 0) continue;
-    const allSteps = stepLines(node.recipeInstructions).join("\n");
+
+    const rawThumb = extractImageUrls(node.image)[0] ?? null;
+    const rawSteps = extractSteps(node.recipeInstructions);
+
+    let stepTruncated = rawSteps.length > DRAFT_LIMITS.stepsCount;
+    let remainingImages = DRAFT_LIMITS.images - (rawThumb ? 1 : 0);
+    const steps: DraftStep[] = [];
+    for (const step of rawSteps.slice(0, DRAFT_LIMITS.stepsCount)) {
+      if (
+        [...step.title].length > DRAFT_LIMITS.stepTitle ||
+        [...step.text].length > DRAFT_LIMITS.stepText
+      ) {
+        stepTruncated = true;
+      }
+      const allowedCount = Math.max(0, remainingImages);
+      if (step.imageUrls.length > allowedCount) {
+        stepTruncated = true;
+      }
+      const keptImages = step.imageUrls.slice(0, allowedCount);
+      remainingImages -= keptImages.length;
+      steps.push({
+        title: cut(step.title, DRAFT_LIMITS.stepTitle),
+        text: cut(step.text, DRAFT_LIMITS.stepText),
+        imageUrls: keptImages,
+      });
+    }
+
     return {
       name: cut(rawName, DRAFT_LIMITS.name),
       servings: readServings(node.recipeYield),
       ingredients: lines
         .slice(0, DRAFT_LIMITS.ingredients)
         .map(parseIngredientLine),
-      steps: cut(allSteps, DRAFT_LIMITS.steps),
+      steps,
+      thumbnailUrl: rawThumb,
       totalMinutes:
         isoMinutes(node.totalTime) ??
         (isoMinutes(node.prepTime) !== null &&
@@ -511,7 +623,7 @@ export function findRecipeJsonLd(html: string): RecipeDraft | null {
       truncated:
         [...rawName].length > DRAFT_LIMITS.name ||
         lines.length > DRAFT_LIMITS.ingredients ||
-        [...allSteps].length > DRAFT_LIMITS.steps ||
+        stepTruncated ||
         lines.some((line) => [...line].length > DRAFT_LIMITS.name + 25),
     };
   }

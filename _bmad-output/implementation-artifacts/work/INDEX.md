@@ -278,6 +278,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0055](epic-5-thuc-don-va-ghi-chu/story-5.12-nau-cung-nhau/feat-0055-thuc-don-nau-cung-nhau-phong-ma-moi-thuc-don-tuan-.md) | feat | done | 10/10 | FR-48 | Thực đơn: Nấu cùng nhau — Phòng, mã mời, Thực đơn tuần và Đi chợ chung, nhận mua, thẻ calo thành viên |
 
+### Story 5.13 — Cách làm tách bước, có ảnh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0076](epic-5-thuc-don-va-ghi-chu/story-5.13-cach-lam-tach-buoc-co-anh/feat-0076-thuc-don-lay-cong-thuc-tu-link-co-anh-va-tach-buoc.md) | feat | done | 9/9 | FR-34, FR-43 | Thực đơn: lấy công thức từ link có ảnh và tách bước rõ ràng |
+
 ## Epic 6 — Dashboard và Hoàn thiện
 
 ### Story 6.1 — Dashboard: khung và lời chào
@@ -384,3 +390,27 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0071](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.11-thu-chi-gio-giao-dich-va-thu-tu-trong-ngay/feat-0071-thu-chi-them-gio-giao-dich-va-xep-theo-thoi-diem-g.md) | feat | done | 11/11 | AR6, AR12, UX-DR4 | Thu chi: thêm giờ giao dịch và xếp theo thời điểm giao dịch |
+
+### Story 7.12 — Thực đơn: Công thức, Gợi ý món, Hồ sơ sức khỏe theo kiểu mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0073](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.12-thuc-don-cong-thuc-goi-y-mon-va-ho-so-suc-khoe-the/feat-0073-thuc-don-cong-thuc-goi-y-mon-ho-so-suc-khoe-theo-k.md) | feat | done | 13/13 | AR10, UX-DR3, UX-DR10, UX-DR12 | Thực đơn: Công thức, Gợi ý món, Hồ sơ sức khỏe theo kiểu mới |
+
+### Story 7.13 — Thực đơn: Thực đơn tuần theo kiểu mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0074](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.13-thuc-don-thuc-don-tuan-theo-kieu-moi/feat-0074-thuc-don-thuc-don-tuan-theo-kieu-moi.md) | feat | done | 14/14 | AR10, UX-DR3, UX-DR10, UX-DR11, UX-DR12, UX-DR13 | Thực đơn: Thực đơn tuần theo kiểu mới |
+
+### Story 7.14 — Thực đơn: Đi chợ và Phòng nấu chung theo kiểu mới
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0075](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.14-thuc-don-di-cho-va-phong-theo-kieu-moi/feat-0075-thuc-don-di-cho-va-phong-nau-chung-theo-kieu-moi.md) | feat | done | 14/14 | AR10, UX-DR3, UX-DR7, UX-DR9, UX-DR10, UX-DR12 | Thực đơn: Đi chợ và Phòng nấu chung theo kiểu mới |
+
+### Story 7.15 — Cỡ control gọn trên điện thoại
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0077](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.15-co-control-gon-tren-dien-thoai/feat-0077-co-control-gon-36px-tren-dien-thoai.md) | feat | ready | 0/14 | AR9, AR10, UX-DR2, UX-DR12 | Cỡ control gọn 36px trên điện thoại |

@@ -11,21 +11,27 @@ function HealthSkeleton() {
     <div
       role="status"
       aria-busy="true"
-      className="HealthSkeleton mx-auto flex w-full max-w-[640px] flex-col gap-3"
+      className="HealthSkeleton flex w-full flex-col gap-5"
     >
       <span className="sr-only">{t("common.loading")}</span>
-      <Skeleton className="h-6 w-24 rounded-md" />
-      <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
-        {t("meals.health.title")}
-      </h1>
-      <Skeleton className="h-4 w-4/5 rounded-md" />
-      <Skeleton className="h-12 w-full rounded-pill" />
-      <div className="flex flex-col gap-2 rounded-card border border-hairline bg-surface-base p-3.5">
-        <Skeleton className="h-4 w-3/4 rounded-md" />
-        <Skeleton className="h-3.5 w-2/3 rounded-md" />
-        <Skeleton className="h-3.5 w-1/2 rounded-md" />
-        <Skeleton className="mt-2 h-11 w-48 rounded-md" />
-        <Skeleton className="h-11 w-24 rounded-md" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-5 w-28 rounded-md" />
+        <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
+          {t("meals.health.title")}
+        </h1>
+        <Skeleton className="h-4 w-80 max-w-full rounded-md" />
+      </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <Skeleton className="h-44 rounded-card lg:col-span-4" />
+        <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-8">
+          <Skeleton className="h-12 w-72 max-w-full rounded-pill" />
+          <Skeleton className="h-28 w-full rounded-control" />
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-16 rounded-control" />
+            <Skeleton className="h-16 rounded-control" />
+          </div>
+          <Skeleton className="h-12 w-36 self-end rounded-pill" />
+        </div>
       </div>
     </div>
   );

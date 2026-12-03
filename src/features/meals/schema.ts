@@ -15,6 +15,10 @@ import {
   KEEPS,
   normalizeRecipeText,
   normalizeSourceUrl,
+  RECIPE_MAX_IMAGES,
+  RECIPE_STEP_TEXT_MAX,
+  RECIPE_STEP_TITLE_MAX,
+  RECIPE_STEPS_MAX_COUNT,
 } from "./logic";
 import {
   AI_PLAN_MAX_RECIPES,
@@ -40,6 +44,7 @@ export const RECIPE_UNIT_MAX = 20;
 export const RECIPE_QTY_MAX = 100_000;
 export const RECIPE_SERVINGS_MAX = 100;
 export const RECIPE_STEPS_MAX = 5000;
+export const RECIPE_IMAGE_TOKEN_MAX = 4096;
 export const RECIPE_MINUTES_MAX = 1440;
 export const RECIPE_TAGS_MAX = 10;
 export const RECIPE_TAG_MAX = 30;
@@ -133,6 +138,36 @@ const sourceUrl = z
     msg("meals.errors.url"),
   );
 
+const recipeStep = z
+  .object({
+    title: z
+      .string(msg("meals.errors.steps"))
+      .transform(normalizeRecipeText)
+      .refine((v) => chars(v) <= RECIPE_STEP_TITLE_MAX, msg("meals.errors.steps"))
+      .default(""),
+    text: z
+      .string(msg("meals.errors.steps"))
+      .transform((v) => v.normalize("NFC").replace(/\r\n/g, "\n").trim())
+      .refine((v) => chars(v) <= RECIPE_STEP_TEXT_MAX, msg("meals.errors.steps"))
+      .default(""),
+    imageIds: z
+      .array(idSchema)
+      .max(RECIPE_MAX_IMAGES, msg("meals.errors.steps"))
+      .default([]),
+    pendingImageTokens: z
+      .array(z.string().min(1).max(RECIPE_IMAGE_TOKEN_MAX))
+      .max(RECIPE_MAX_IMAGES, msg("meals.errors.steps"))
+      .default([]),
+  })
+  .refine(
+    (s) =>
+      s.title.length > 0 ||
+      s.text.length > 0 ||
+      s.imageIds.length > 0 ||
+      s.pendingImageTokens.length > 0,
+    msg("meals.errors.steps"),
+  );
+
 const recipeFields = z.object({
   name: text(RECIPE_NAME_MAX, "meals.errors.name"),
   servings: z
@@ -146,12 +181,17 @@ const recipeFields = z.object({
     .min(1, msg("meals.errors.noIngredient"))
     .max(RECIPE_INGREDIENTS_MAX, msg("meals.errors.ingredientLimit")),
   steps: z
-    .string(msg("meals.errors.steps"))
-    .transform((v) => v.normalize("NFC").replace(/\r\n/g, "\n").trim())
-    .refine(
-      (v) => v.length >= 1 && chars(v) <= RECIPE_STEPS_MAX,
-      msg("meals.errors.steps"),
-    ),
+    .array(recipeStep, msg("meals.errors.steps"))
+    .min(1, msg("meals.errors.steps"))
+    .max(RECIPE_STEPS_MAX_COUNT, msg("meals.errors.steps")),
+  thumbnailImageId: idSchema.nullable().optional().default(null),
+  pendingThumbnailToken: z
+    .string()
+    .min(1)
+    .max(RECIPE_IMAGE_TOKEN_MAX)
+    .nullable()
+    .optional()
+    .default(null),
   totalMinutes: minutes,
   activeMinutes: minutes,
   effort: z.enum(EFFORTS),

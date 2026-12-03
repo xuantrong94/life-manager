@@ -76,7 +76,7 @@ async function seedRecipes() {
       servings: 2,
       dishType: s.dishType,
       ingredients: [...s.ingredients],
-      steps: "Nấu chín.",
+      steps: [{ title: "", text: "Nấu chín.", imageIds: [] }],
       totalMinutes: 20,
       activeMinutes: 10,
       effort: "quick",

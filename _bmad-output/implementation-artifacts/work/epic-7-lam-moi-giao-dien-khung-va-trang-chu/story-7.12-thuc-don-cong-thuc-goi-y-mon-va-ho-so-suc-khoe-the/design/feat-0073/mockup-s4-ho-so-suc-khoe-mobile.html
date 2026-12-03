@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="vi" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Manager — Hồ sơ sức khỏe (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#7C3604',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A4D1C',
+        'light-on-primary-container': '#FFD6C3',
+        'light-secondary': '#276958',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#AEF0DA',
+        'light-on-secondary-container': '#2E6F5E',
+        'light-tertiary': '#00516A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006A8B',
+        'light-on-tertiary-container': '#B5E5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#EAE8E4',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#F7DDD1',
+        'light-on-surface-variant': '#54433A',
+        'light-outline': '#877369',
+        'light-outline-variant': '#DAC2B6',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB68F',
+        'dark-primary': '#FFB68F',
+        'dark-on-primary': '#542100',
+        'dark-primary-container': '#9A4D1C',
+        'dark-on-primary-container': '#FFD6C3',
+        'dark-secondary': '#92D3BF',
+        'dark-on-secondary': '#00382C',
+        'dark-secondary-container': '#035141',
+        'dark-on-secondary-container': '#81C2AE',
+        'dark-tertiary': '#85D0F5',
+        'dark-on-tertiary': '#003547',
+        'dark-tertiary-container': '#006A8B',
+        'dark-on-tertiary-container': '#B5E5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#54433A',
+        'dark-on-surface-variant': '#DAC2B6',
+        'dark-outline': '#A28C82',
+        'dark-outline-variant': '#54433A',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#954918',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col pb-32" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between">
+      <a href="#thu-vien" class="inline-flex items-center gap-gutter-xs min-h-[44px] text-light-on-surface dark:text-dark-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Thư viện</span>
+      </a>
+      <button id="theme-toggle" type="button" aria-label="Chuyển chế độ sáng hoặc tối" class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <section class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile">Hồ sơ sức khỏe</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Thiết lập mức calo mục tiêu/ngày cho Thực đơn tuần</p>
+      </section>
+
+      <!-- Thẻ tóm tắt hồ sơ hiện tại -->
+      <section aria-label="Hồ sơ hiện tại" class="bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div>
+          <span data-design-text-token="label-md" class="font-label text-label-md block">Mục tiêu hiện tại</span>
+          <p data-design-text-token="headline-md" class="font-mono text-headline-md tabular-nums">1.850 kcal / ngày</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm block">Nguồn: Tự tính · Cập nhật 01/12/2026</span>
+        </div>
+        <span class="material-symbols-outlined text-[28px] shrink-0" aria-hidden="true">monitor_heart</span>
+      </section>
+
+      <!-- Bộ chọn chế độ thiết lập -->
+      <div role="tablist" aria-label="Chế độ thiết lập calo" class="grid grid-cols-2 gap-1 p-1 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+        <button type="button" role="tab" aria-selected="true" data-mode="auto" class="health-mode-btn min-h-[44px] px-gutter-xs rounded font-label text-label-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">Tự tính theo chỉ số</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="manual" class="health-mode-btn min-h-[44px] px-gutter-xs rounded font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant border border-transparent">Tự nhập mức calo</button>
+      </div>
+
+      <!-- Chế độ Tự tính -->
+      <section id="panel-auto" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+        <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded p-gutter-sm flex flex-col gap-gutter-xs">
+          <p data-design-text-token="label-md" class="font-label text-label-md">Bạn có đang mang thai, cho con bú hoặc có chỉ định ăn kiêng y tế đặc biệt không?</p>
+          <div class="flex items-center gap-gutter-md">
+            <label class="inline-flex items-center gap-gutter-xs min-h-[40px]"><input type="radio" name="screen-q" value="no" checked class="text-light-secondary focus:ring-light-primary"><span class="font-body text-body-md">Không</span></label>
+            <label class="inline-flex items-center gap-gutter-xs min-h-[40px]"><input type="radio" name="screen-q" value="yes" class="text-light-secondary focus:ring-light-primary"><span class="font-body text-body-md">Có</span></label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <label for="birth-year" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Năm sinh</label>
+            <input id="birth-year" type="number" value="1996" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md tabular-nums">
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <label for="gender" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Giới tính</label>
+            <select id="gender" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+              <option value="female" selected>Nữ</option>
+              <option value="male">Nam</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <label for="height" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Chiều cao (cm)</label>
+            <input id="height" type="number" value="162" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md tabular-nums">
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0">
+            <label for="weight" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Cân nặng (kg)</label>
+            <input id="weight" type="number" value="54" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md tabular-nums">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="activity" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Mức độ vận động</label>
+          <select id="activity" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md">
+            <option>Ít vận động (văn phòng)</option>
+            <option selected>Vận động nhẹ (1–3 buổi/tuần)</option>
+            <option>Vận động vừa (3–5 buổi/tuần)</option>
+            <option>Vận động nhiều (6–7 buổi/tuần)</option>
+            <option>Vận động rất nhiều</option>
+          </select>
+        </div>
+
+        <div class="bg-light-surface-container-low dark:bg-dark-surface-container-low rounded p-gutter-sm flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Xem trước mức khuyến nghị</span>
+          <span class="font-mono text-title-md text-light-secondary dark:text-dark-secondary tabular-nums">1.850 kcal</span>
+        </div>
+      </section>
+
+      <!-- Chế độ Nhập tay -->
+      <section id="panel-manual" class="hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+        <label for="manual-kcal" class="font-label text-label-lg">Mức calo mục tiêu mỗi ngày (kcal)</label>
+        <input id="manual-kcal" type="number" value="1850" class="min-h-[44px] w-full rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-mono text-mono-md tabular-nums">
+        <p class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Ngưỡng hợp lệ: 1.000 – 4.500 kcal/ngày</p>
+      </section>
+
+      <!-- Hành động -->
+      <div class="flex flex-col gap-gutter-sm">
+        <button id="save-health-btn" type="button" class="w-full min-h-[44px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">Lưu hồ sơ</button>
+        <button id="delete-health-btn" type="button" class="w-full min-h-[44px] rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-lg">Xóa hồ sơ</button>
+      </div>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite" class="hidden fixed top-16 inset-x-gutter-md z-50 bg-light-inverse-surface dark:bg-dark-inverse-surface text-light-inverse-on-surface dark:text-dark-inverse-on-surface px-gutter-md py-gutter-sm rounded flex items-center justify-between">
+      <span id="toast-message" class="font-body text-body-md">Đã lưu hồ sơ sức khỏe</span>
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    </div>
+
+    <nav aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-xs py-1">
+      <div class="grid grid-cols-5 items-center">
+        <a href="#trang-chu" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span><span class="font-label text-label-md">Trang chủ</span></a>
+        <a href="#lich" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_month</span><span class="font-label text-label-md">Lịch</span></a>
+        <a href="#todo" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">check_circle</span><span class="font-label text-label-md">To-do</span></a>
+        <a href="#thu-chi" class="flex flex-col items-center justify-center min-h-[48px] text-light-on-surface-variant dark:text-dark-on-surface-variant"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span><span class="font-label text-label-md">Thu chi</span></a>
+        <button type="button" class="flex flex-col items-center justify-center min-h-[48px] text-light-primary dark:text-dark-primary"><span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">menu</span><span class="font-label text-label-md">Thêm</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const t = document.getElementById('theme-toggle');
+      const i = document.getElementById('theme-icon');
+      t.addEventListener('click', () => { i.textContent = document.documentElement.classList.toggle('dark') ? 'light_mode' : 'dark_mode'; });
+      const modeBtns = document.querySelectorAll('.health-mode-btn');
+      const pAuto = document.getElementById('panel-auto');
+      const pManual = document.getElementById('panel-manual');
+      const act = ['bg-light-surface-container-lowest', 'dark:bg-dark-surface-container-lowest', 'text-light-primary', 'dark:text-dark-primary', 'border-light-outline-variant', 'dark:border-dark-outline-variant'];
+      const inact = ['text-light-on-surface-variant', 'dark:text-dark-on-surface-variant', 'border-transparent'];
+      modeBtns.forEach(b => b.addEventListener('click', () => {
+        modeBtns.forEach(x => { x.setAttribute('aria-selected', 'false'); x.classList.remove(...act); x.classList.add(...inact); });
+        b.setAttribute('aria-selected', 'true'); b.classList.remove(...inact); b.classList.add(...act);
+        if (b.dataset.mode === 'manual') { pAuto.classList.add('hidden'); pManual.classList.remove('hidden'); }
+        else { pManual.classList.add('hidden'); pAuto.classList.remove('hidden'); }
+      }));
+      const toast = document.getElementById('toast');
+      const msg = document.getElementById('toast-message');
+      function showToast(m) { msg.textContent = m; toast.classList.remove('hidden'); setTimeout(() => toast.classList.add('hidden'), 2200); }
+      document.getElementById('save-health-btn').addEventListener('click', () => showToast('Đã lưu hồ sơ sức khỏe'));
+      document.getElementById('delete-health-btn').addEventListener('click', () => showToast('Đã mở xác nhận xóa hồ sơ'));
+    })();
+  </script>
+
+
+</body></html>

@@ -49,7 +49,7 @@ async function seedRecipes() {
       ingredients: [
         { name: "Thịt lợn nạc", qty: 200, unit: "g", toTaste: false, kind: "main" },
       ],
-      steps: "Nấu chín",
+      steps: [{ title: "", text: "Nấu chín", imageIds: [] }],
       totalMinutes: 20,
       activeMinutes: 10,
       effort: s.effort,

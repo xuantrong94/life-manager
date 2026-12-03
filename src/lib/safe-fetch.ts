@@ -9,6 +9,45 @@ export const RECIPE_BOT_AGENT = "LifeManagerRecipeBot/1.0";
 
 const MAX_REDIRECTS = 3;
 const DEFAULT_MAX_BYTES = 2 * 1024 * 1024;
+export const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+
+export type AllowedImageMime = "image/jpeg" | "image/png" | "image/webp";
+
+/** Nhận diện định dạng ảnh qua magic bytes thực tế (không tin Content-Type từ máy chủ ngoài). */
+export function detectImageMime(body: Buffer): AllowedImageMime | null {
+  if (body.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff) {
+    return "image/jpeg";
+  }
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    body[0] === 0x89 &&
+    body[1] === 0x50 &&
+    body[2] === 0x4e &&
+    body[3] === 0x47 &&
+    body[4] === 0x0d &&
+    body[5] === 0x0a &&
+    body[6] === 0x1a &&
+    body[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  // WebP: RIFF....WEBP
+  if (
+    body[0] === 0x52 &&
+    body[1] === 0x49 &&
+    body[2] === 0x46 &&
+    body[3] === 0x46 &&
+    body[8] === 0x57 &&
+    body[9] === 0x45 &&
+    body[10] === 0x42 &&
+    body[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
 
 const blockedV4 = new BlockList();
 for (const [net, prefix] of [
@@ -109,10 +148,18 @@ type RawResponse = {
 
 type Transport = (
   url: URL,
-  options: { signal: AbortSignal; maxBytes: number; lookup: LookupFunction },
+  options: {
+    signal: AbortSignal;
+    maxBytes: number;
+    lookup: LookupFunction;
+    accept?: string;
+  },
 ) => Promise<RawResponse>;
 
-const nodeTransport: Transport = (url, { signal, maxBytes, lookup }) =>
+const nodeTransport: Transport = (
+  url,
+  { signal, maxBytes, lookup, accept },
+) =>
   new Promise((resolve, reject) => {
     const send = url.protocol === "https:" ? httpsRequest : httpRequest;
     const req = send(
@@ -124,7 +171,7 @@ const nodeTransport: Transport = (url, { signal, maxBytes, lookup }) =>
         agent: false,
         headers: {
           "user-agent": RECIPE_BOT_AGENT,
-          accept: "text/html,application/xhtml+xml,text/plain;q=0.8",
+          accept: accept ?? "text/html,application/xhtml+xml,text/plain;q=0.8",
           "accept-encoding": "identity",
         },
       },
@@ -229,6 +276,14 @@ export async function fetchPublicPage(
     if (res.tooLarge || res.body.length > maxBytes) {
       return { ok: false, reason: "too_large" };
     }
+    if (res.status === 204) {
+      return {
+        ok: true,
+        status: 204,
+        url: url.href,
+        body: "",
+      };
+    }
     const success = res.status >= 200 && res.status < 300;
     if (
       success &&
@@ -244,6 +299,99 @@ export async function fetchPublicPage(
       status: res.status,
       url: url.href,
       body: success ? decode(res.body, res.contentType) : "",
+    };
+  }
+  return { ok: false, reason: "redirects" };
+}
+
+export type PublicImageResult =
+  | {
+      ok: true;
+      status: number;
+      url: string;
+      body: Buffer;
+      mime: AllowedImageMime;
+    }
+  | {
+      ok: false;
+      reason:
+        | "blocked"
+        | "denied"
+        | "redirects"
+        | "too_large"
+        | "type"
+        | "network";
+    };
+
+/**
+ * Tải ảnh công khai (JPEG, PNG, WebP) dùng chung lớp chống SSRF, kiểm chuyển hướng,
+ * robots.txt (`allow`), giới hạn dung lượng (mặc định 2 MB) và kiểm định dạng qua magic bytes.
+ */
+export async function fetchPublicImage(
+  address: string,
+  options: {
+    signal: AbortSignal;
+    maxBytes?: number;
+    allow?: (url: URL) => Promise<boolean>;
+    transport?: Transport;
+    resolve?: Resolve;
+  },
+): Promise<PublicImageResult> {
+  const transport = options.transport ?? nodeTransport;
+  const lookup = guardedLookup(options.resolve ?? resolveAll);
+  const maxBytes = options.maxBytes ?? IMAGE_MAX_BYTES;
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return { ok: false, reason: "blocked" };
+  }
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    if (!allowedUrl(url)) return { ok: false, reason: "blocked" };
+    if (options.allow && !(await options.allow(url))) {
+      return { ok: false, reason: "denied" };
+    }
+    let res: RawResponse;
+    try {
+      res = await transport(url, {
+        signal: options.signal,
+        maxBytes,
+        lookup,
+        accept: "image/jpeg,image/png,image/webp,*/*;q=0.1",
+      });
+    } catch (error) {
+      return {
+        ok: false,
+        reason: error instanceof BlockedAddressError ? "blocked" : "network",
+      };
+    }
+    if ([301, 302, 303, 307, 308].includes(res.status) && res.location) {
+      try {
+        url = new URL(res.location, url);
+      } catch {
+        return { ok: false, reason: "network" };
+      }
+      continue;
+    }
+    if (res.tooLarge || res.body.length > maxBytes) {
+      return { ok: false, reason: "too_large" };
+    }
+    if (res.status < 200 || res.status >= 300) {
+      return { ok: false, reason: "network" };
+    }
+    if (!["", "identity"].includes(res.contentEncoding.toLowerCase())) {
+      return { ok: false, reason: "type" };
+    }
+    const mime = detectImageMime(res.body);
+    if (!mime) {
+      return { ok: false, reason: "type" };
+    }
+    return {
+      ok: true,
+      status: res.status,
+      url: url.href,
+      body: res.body,
+      mime,
     };
   }
   return { ok: false, reason: "redirects" };

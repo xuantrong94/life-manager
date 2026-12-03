@@ -1,0 +1,8 @@
+- **Cho** màn 390px, **khi** đo nút, ô nhập, ô chọn, ô ngày, tab, nút biểu tượng tròn, hàng menu một dòng, **thì** cao 36px cả phần nhìn và vùng chạm.
+- **Cho** màn 390px, **khi** xem khung điều hướng, **thì** tab bar cao 56px cộng safe-area, nút "+" 48px, toast và nội dung cuối trang không bị che.
+- **Cho** màn 768px và 1280px, **khi** đo cùng các control, **thì** kích thước như trước task.
+- **Cho** chip lọc và checkbox ở 390px, **thì** chip giữ cao 32px, hộp giữ 24px, vùng chạm của cả hai 36px.
+- **Cho** hàng hai dòng, ô lịch, biểu đồ nhiệt, **thì** không bị ép chiều cao.
+- **Cho** chữ phóng 200% ở 390px, **thì** chữ trong nút, tab, menu không bị cắt và không tràn ngang.
+- **Cho** chế độ sáng và tối, **thì** màu và chữ hiển thị không đổi.
+- Phạm vi loại trừ: không đổi hành vi, dữ liệu, màu, chuỗi giao diện, ảnh; không chuyển thêm component viết tay sang shadcn.

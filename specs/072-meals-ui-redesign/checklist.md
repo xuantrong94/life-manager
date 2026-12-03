@@ -1,0 +1,13 @@
+- [ ] RecipeLibrary theo mockup, đủ rỗng và không có kết quả
+- [ ] RecipeDetail, CalorieCard theo mockup, đúng góc nhìn người tạo và người khác
+- [ ] RecipeSheet, RecipeImportPanel, IngredientCalorie theo mockup; kiểm tóm tắt lỗi, ghi đè, rời biểu mẫu, trùng link
+- [ ] DishSuggest đủ các trạng thái; thẻ dùng liên kết chữ
+- [ ] HealthProfileForm theo mockup; kiểm lưu, xóa, lỗi
+- [ ] Khung xương, đang xử lý, rỗng, lỗi, mất mạng cho các màn của task
+- [ ] className gốc mang tên component (AD-10); chuỗi ở vi.ts; chỉ dùng token màu
+- [ ] Vùng chạm >= 44px; bàn phím và trình đọc màn hình dùng được; chữ 200% không vỡ; giảm chuyển động
+- [ ] Cách ly người dùng: test:db hiện có xanh, quyền người tạo và Phòng không đổi
+- [ ] tsc, eslint, vitest, test:db, build, e2e liên quan đạt
+- [ ] Ảnh 390/768/1280 sáng và tối trong design/<id>/screens/
+- [ ] Report liệt kê hành vi trong đặc tả mà app chưa có
+- [ ] Cập nhật registry; validate.py khớp

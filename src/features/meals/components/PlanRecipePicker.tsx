@@ -1,9 +1,11 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { Sheet } from "@/components/shared/Sheet";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -55,13 +57,18 @@ export function PlanRecipePicker({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      className="PlanRecipePicker"
+      className="PlanRecipePicker md:w-[36rem]"
     >
       <div className="flex flex-col gap-3 px-4 py-3">
-        <div>
-          <Label htmlFor="plan-recipe-search" className="mb-1.5 block">
+        <div className="relative">
+          <Label htmlFor="plan-recipe-search" className="sr-only">
             {t("meals.plan.picker.searchLabel")}
           </Label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-secondary"
+            strokeWidth={1.75}
+          />
           <Input
             id="plan-recipe-search"
             type="search"
@@ -70,6 +77,7 @@ export function PlanRecipePicker({
             placeholder={t("meals.plan.picker.searchPlaceholder")}
             autoComplete="off"
             data-autofocus=""
+            className="min-h-11 bg-surface-subtle pl-11"
           />
         </div>
 
@@ -93,12 +101,12 @@ export function PlanRecipePicker({
           ))}
         </ChipRow>
 
-        <p className="text-[0.8125rem] text-ink-secondary">
+        <p className="text-meta text-ink-secondary">
           {t("meals.plan.picker.hint")}
         </p>
 
         {filtered.length === 0 ? (
-          <p className="rounded-card border border-hairline bg-surface-subtle p-4 text-center text-sm text-ink-secondary">
+          <p className="rounded-card border border-dashed border-field bg-surface-subtle p-6 text-center text-sm text-ink-secondary">
             {t("meals.plan.picker.empty")}
           </p>
         ) : (
@@ -114,7 +122,6 @@ export function PlanRecipePicker({
               const meta = [
                 t(`meals.efforts.${recipe.effort}` as const),
                 t(`meals.keeps.${recipe.keeps}` as const),
-                kcalLabel,
               ].join(" · ");
               return (
                 <li key={recipe.id}>
@@ -123,16 +130,21 @@ export function PlanRecipePicker({
                     disabled={disabled}
                     onClick={() => onSelect(recipe)}
                     className={cn(
-                      "flex min-h-14 w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl border border-hairline bg-surface-base px-3.5 py-2.5 text-left hover:bg-surface-subtle disabled:opacity-60",
+                      "flex min-h-14 w-full cursor-pointer items-center justify-between gap-3 rounded-control border border-hairline bg-surface-base px-4 py-3 text-left transition-colors hover:border-accent hover:bg-surface-subtle disabled:opacity-60",
                       FOCUS_RING_OFFSET,
                     )}
                   >
-                    <span className="font-semibold wrap-anywhere text-ink-primary">
-                      {recipe.name}
-                    </span>
-                    <span className="text-[0.8125rem] text-ink-secondary">
-                      {meta}
-                    </span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="font-semibold wrap-anywhere text-ink-primary">
+                        {recipe.name}
+                      </span>
+                      <span className="text-meta text-ink-secondary">
+                        {meta}
+                      </span>
+                    </div>
+                    <Badge className="shrink-0 bg-surface-subtle tabular-nums text-ink-secondary">
+                      {kcalLabel}
+                    </Badge>
                   </button>
                 </li>
               );

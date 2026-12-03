@@ -19,6 +19,7 @@ import {
   mealImportAttempts,
   mealPlanItems,
   mealPlans,
+  mealRecipeImages,
   mealRecipes,
   mealRoomMembers,
   mealRooms,
@@ -71,6 +72,7 @@ function toRecord(row: Row, userId: string): RecipeRecord {
     dishType: row.dishType as RecipeRecord["dishType"],
     ingredients: row.ingredients,
     steps: row.steps,
+    thumbnailImageId: row.thumbnailImageId,
     totalMinutes: row.totalMinutes,
     activeMinutes: row.activeMinutes,
     effort: row.effort as RecipeRecord["effort"],
@@ -141,6 +143,25 @@ export async function getRecipe(
     .from(mealRecipes)
     .where(and(eq(mealRecipes.id, id), isNull(mealRecipes.deletedAt)));
   return row ? toRecord(row, userId) : null;
+}
+
+/** Lấy dữ liệu nhị phân một ảnh công thức; ẩn ảnh của công thức đã xóa với người khác người tạo (AD-1). */
+export async function getRecipeImage(userId: string, id: string) {
+  if (!idSchema.safeParse(id).success) return null;
+  const [row] = await db
+    .select({
+      data: mealRecipeImages.data,
+      thumb: mealRecipeImages.thumb,
+      mime: mealRecipeImages.mime,
+      recipeUserId: mealRecipes.userId,
+      recipeDeletedAt: mealRecipes.deletedAt,
+    })
+    .from(mealRecipeImages)
+    .innerJoin(mealRecipes, eq(mealRecipeImages.recipeId, mealRecipes.id))
+    .where(eq(mealRecipeImages.id, id));
+  if (!row) return null;
+  if (row.recipeDeletedAt !== null && row.recipeUserId !== userId) return null;
+  return { data: row.data, thumb: row.thumb, mime: row.mime };
 }
 
 /** Số lượt lấy từ link còn lại trong 24 giờ gần nhất của chính người dùng. */

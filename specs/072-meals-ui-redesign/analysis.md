@@ -1,0 +1,9 @@
+- Làm đầu tiên.
+- Hồ sơ 071 (công thức tách bước, có ảnh) làm sau cả 3 task giao diện.
+- `RecipeSheet` (khoảng 1.150 dòng) còn được mở từ Gợi ý món; giữ bảo vệ dữ liệu nhập dở và lịch sử Back.
+- Mockup biểu mẫu trên điện thoại chia 4 tab: tóm tắt lỗi phải chuyển đúng tab và đưa tiêu điểm tới ô sai.
+- Mockup chi tiết có ảnh bước: dựng bố cục không ảnh.
+- Thiếu trong mockup: Góc nhìn không phải người tạo ở trang chi tiết trên điện thoại.
+- Thiếu trong mockup: Thư viện rỗng; đang tải và đang xử lý.
+- Thiếu trong mockup: Gợi ý món: đang hỏi, AI tắt, hết lượt, không có kết quả, lỗi.
+- Thiếu trong mockup: Hồ sơ trống, tóm tắt lỗi, xác nhận xóa hồ sơ; tóm tắt lỗi biểu mẫu Công thức.

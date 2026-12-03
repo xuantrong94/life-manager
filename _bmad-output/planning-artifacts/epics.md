@@ -67,7 +67,7 @@ inputs:
 | FR-10 | 2.7 | FR-31 | 4.6 |
 | FR-11 | 3.8, 4.9, 5.3 | FR-32 | 4.7 |
 | FR-12 | 2.6 | FR-33 | 4.8 |
-| FR-13 | 2.1 | FR-34 | 5.1 |
+| FR-13 | 2.1 | FR-34 | 5.1, 5.13 |
 | FR-14 | 2.2 | FR-35 | 5.2 |
 | FR-15 | 2.3 | FR-36 | 5.3 |
 | FR-16 | 3.8, 4.9 | FR-37 | 5.4 |
@@ -76,7 +76,7 @@ inputs:
 | FR-19 | 3.1 | FR-40 | 6.5 |
 | FR-20 | 3.4 | FR-41 | 6.6 |
 | FR-21 | 3.3 | FR-42 | 6.7 |
-| FR-43 | 5.7 | FR-44 | 5.8 |
+| FR-43 | 5.7, 5.13 | FR-44 | 5.8 |
 | FR-45 | 5.9 | FR-46 | 5.10 |
 | FR-47 | 5.11 | FR-48 | 5.12 |
 
@@ -101,23 +101,23 @@ inputs:
 | AR6 | 1.2, 4.3, 7.11 |
 | AR7 | 2.1, 2.2, 3.8, 4.9, 6.2, 7.2 |
 | AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3 |
-| AR9 | 1.5 |
-| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9, 7.10 |
+| AR9 | 1.5, 7.15 |
+| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 7.15 |
 | AR11 | 1.3, 6.11 |
 | AR12 | 1.1, 1.3, 7.11 |
 | UX-DR1 | 1.5 |
-| UX-DR2 | 1.5, 7.1 |
-| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9, 7.10 |
+| UX-DR2 | 1.5, 7.1, 7.15 |
+| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14 |
 | UX-DR4 | 2.1, 7.8, 7.9, 7.11 |
 | UX-DR5 | 2.3, 2.6 |
 | UX-DR6 | 2.3, 3.3, 5.2 |
-| UX-DR7 | 1.5, 2.2, 3.4, 7.3, 7.7, 7.8, 7.9 |
+| UX-DR7 | 1.5, 2.2, 3.4, 7.3, 7.7, 7.8, 7.9, 7.14 |
 | UX-DR8 | 3.2 |
-| UX-DR9 | 2.1, 2.5, 4.8 |
-| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7 |
-| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4 |
-| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5, 7.10 |
-| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4, 7.7 |
+| UX-DR9 | 2.1, 2.5, 4.8, 7.14 |
+| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7, 7.12, 7.13, 7.14 |
+| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4, 7.13 |
+| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5, 7.10, 7.12, 7.13, 7.14, 7.15 |
+| UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4, 7.7, 7.13 |
 | UX-DR14 | 1.3, 6.1, 7.2, 7.6 |
 
 ---
@@ -400,6 +400,12 @@ Là người nấu chung, tôi cùng xem, sửa thực đơn và chia nhau đi c
 
 ---
 
+### Story 5.13 — Cách làm tách bước, có ảnh *(FR-34, FR-43; feat-0076)*
+Là người dùng, tôi lấy công thức từ link và thấy từng bước rõ ràng kèm ảnh để dễ làm theo.
+- **Cho** link có khai bước và ảnh, **khi** lấy rồi lưu, **thì** công thức có ảnh đại diện, từng bước có tên, nội dung và ảnh; ảnh xem trước ở bản nháp đi qua route máy chủ có ký HMAC và được lưu trong Postgres (kèm bản thu nhỏ 320px WebP) khi Lưu.
+- **Cho** vài ảnh không tải được, **khi** lưu, **thì** công thức vẫn lưu và báo số ảnh thiếu; bản sao chép ảnh sang dòng riêng, sửa bỏ ảnh thì dọn dòng thừa.
+- **Cho** công thức nhập tay hoặc sửa, **khi** soạn Cách làm, **thì** thêm, sửa, xóa (có Hoàn tác), đổi thứ tự từng bước bằng nút lên/xuống; không có tải ảnh từ máy.
+
 ## Epic 6 — Dashboard và Hoàn thiện
 **Mục tiêu:** trang chủ tổng hợp, các chức năng toàn cục, rồi kiểm chứng chất lượng và triển khai. **Phụ thuộc:** Epic 1–5.
 
@@ -467,7 +473,7 @@ Là chủ sản phẩm, tôi có website chạy thật trên hạ tầng đã ch
 ---
 
 ## Epic 7 — Làm mới giao diện khung và trang chủ
-**Mục tiêu:** áp dụng bố cục mockup trong `specs/057-ui-shadcn-survey/design/` bằng token màu của dự án, component shadcn và animation nhẹ (`docs/tham-khao/dashboard-crm-v10-adaptation.md` mục 4). **Phụ thuộc:** Epic 6 (story 6.1–6.4). Màn hình khác chỉ đổi phần khung dùng chung, riêng trang Thu chi được làm lại ở story 7.7–7.9 theo mockup lưu cạnh task của các story đó.
+**Mục tiêu:** áp dụng bố cục mockup trong `specs/057-ui-shadcn-survey/design/` bằng token màu của dự án, component shadcn và animation nhẹ (`docs/tham-khao/dashboard-crm-v10-adaptation.md` mục 4). **Phụ thuộc:** Epic 6 (story 6.1–6.4). Màn hình khác chỉ đổi phần khung dùng chung, riêng trang Thu chi được làm lại ở story 7.7–7.9 và module Thực đơn ở story 7.12–7.14 theo mockup lưu cạnh task của các story đó.
 
 ### Story 7.1 — Khung giao diện dùng chung mới *(không FR)*
 Là người dùng, tôi điều hướng bằng khung mới trên mọi trang. *Phủ: AR10, UX-DR2, UX-DR12.*
@@ -523,6 +529,25 @@ Là người dùng, tôi chọn ngày bằng cùng một lịch ở mọi biểu
 Là người dùng, tôi thấy giao dịch xếp theo thời điểm giao dịch, không theo lúc nhập. *Phủ: AR6, AR12, UX-DR4.*
 - **Cho** một giao dịch, **khi** thêm hoặc sửa, **thì** có ô giờ tùy chọn cạnh ô ngày (thêm mới điền sẵn giờ hiện tại).
 - **Cho** danh sách giao dịch, **khi** xem, **thì** xếp theo ngày rồi giờ, mới nhất ở trên; khoản không có giờ nằm cuối ngày.
+
+### Story 7.12 — Thực đơn: Công thức, Gợi ý món, Hồ sơ sức khỏe theo kiểu mới *(không FR)*
+Là người dùng, tôi tra cứu, soạn công thức, hỏi gợi ý món và đặt mục tiêu calo trên giao diện đồng nhất. *Phủ: AR10, UX-DR3, UX-DR10, UX-DR12.*
+- **Cho** các trang Công thức, Gợi ý món, Hồ sơ sức khỏe và biểu mẫu của chúng, **khi** dùng, **thì** giao diện theo mockup, đủ trạng thái tải, rỗng, lỗi, hành vi giữ nguyên.
+
+### Story 7.13 — Thực đơn: Thực đơn tuần theo kiểu mới *(không FR)*
+Là người dùng, tôi lập và chỉnh thực đơn tuần dễ dàng trên cả điện thoại lẫn máy tính. *Phủ: AR10, UX-DR3, UX-DR10, UX-DR11, UX-DR12, UX-DR13.*
+- **Cho** trang Thực đơn tuần và các hộp thoại của nó, **khi** dùng, **thì** giao diện theo mockup và đặc tả, kéo thả có cách thay thế, hành vi giữ nguyên.
+
+### Story 7.14 — Thực đơn: Đi chợ và Phòng nấu chung theo kiểu mới *(không FR)*
+Là người dùng, tôi đi chợ và quản lý phòng nấu chung trên giao diện đồng nhất. *Phủ: AR10, UX-DR3, UX-DR7, UX-DR9, UX-DR10, UX-DR12.*
+- **Cho** các trang Đi chợ, Phòng và hộp thoại của chúng, **khi** dùng, **thì** giao diện theo mockup và đặc tả, hành vi giữ nguyên.
+
+### Story 7.15 — Cỡ control gọn trên điện thoại *(không FR)*
+Là người dùng điện thoại, tôi thấy nút, tab, ô nhập gọn lại để mỗi màn hình chứa được nhiều nội dung hơn. *Phủ: AR9, AR10, UX-DR2, UX-DR12.*
+- **Cho** màn dưới 640px, **khi** xem, **thì** nút, ô nhập, ô chọn, tab, nút biểu tượng tròn và hàng menu một dòng cao 36px (cả phần nhìn và vùng chạm); khung bao tabs giảm bán kính tương ứng, nút dạng viên thuốc giữ bo tròn hẳn.
+- **Cho** màn dưới 640px, **khi** xem khung điều hướng, **thì** tab bar cao 56px, nút "+" 48px và không che nội dung.
+- **Cho** màn từ 640px, **khi** xem, **thì** kích thước giữ như trước.
+- **Cho** hàng hai dòng, ô lịch và biểu đồ nhiệt, **khi** xem, **thì** vẫn cao theo nội dung.
 
 ---
 

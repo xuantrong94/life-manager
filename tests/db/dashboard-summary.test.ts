@@ -259,7 +259,7 @@ describe("Dashboard getSummary — Thu chi, Thói quen, Thực đơn", () => {
       ingredients: [
         { name: "Cá diêu hồng", qty: 500, unit: "g", toTaste: false, kind: "main" },
       ],
-      steps: "Chiên vàng.",
+      steps: [{ title: "", text: "Chiên vàng.", imageIds: [] }],
       totalMinutes: 25,
       activeMinutes: 15,
       effort: "quick",

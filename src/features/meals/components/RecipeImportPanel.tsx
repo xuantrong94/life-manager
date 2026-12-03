@@ -1,12 +1,17 @@
 "use client";
 
+import { AlertCircle, Info, Link2, Loader2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { importRecipeAction } from "@/features/meals/actions";
-import { normalizeSourceUrl, type RecipeDraft } from "@/features/meals/logic";
+import {
+  importRecipeAction,
+  type SignedRecipeDraft,
+} from "@/features/meals/actions";
+import { normalizeSourceUrl } from "@/features/meals/logic";
 import { MAX_IMPORTS_PER_DAY, RECIPE_URL_MAX } from "@/features/meals/schema";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyOffline } from "@/lib/notify";
@@ -29,7 +34,7 @@ const FAILURE_TEXT = {
 } as const;
 
 export type ImportedRecipe = {
-  draft: RecipeDraft;
+  draft: SignedRecipeDraft;
   sourceUrl: string;
   host: string;
 };
@@ -106,7 +111,7 @@ export function useRecipeImport({
 
 type ImportState = ReturnType<typeof useRecipeImport>;
 
-/** Tab "Lấy từ link" trong sheet thêm Công thức (Story 5.7). */
+/** Tab "Lấy từ link" trong sheet thêm Công thức. */
 export function RecipeImportPanel({
   state,
   remaining,
@@ -131,12 +136,23 @@ export function RecipeImportPanel({
         e.preventDefault();
         submit();
       }}
-      className="RecipeImportPanel flex flex-col gap-2 px-4 py-2"
+      className="RecipeImportPanel flex flex-col gap-3 px-4 py-3"
     >
-      <div>
-        <Label htmlFor={inputId} className="mb-1.5 block">
-          {t("meals.import.urlLabel")}
-        </Label>
+      <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-control bg-card-green text-ink-green">
+              <Link2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            </span>
+            <Label htmlFor={inputId} className="text-base font-semibold">
+              {t("meals.import.urlLabel")}
+            </Label>
+          </div>
+          <Badge className="bg-card-green tabular-nums text-ink-green">
+            {remaining}/{MAX_IMPORTS_PER_DAY}
+          </Badge>
+        </div>
+
         <Input
           id={inputId}
           type="url"
@@ -148,43 +164,77 @@ export function RecipeImportPanel({
           onChange={(e) => setUrl(e.target.value)}
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? errorId : undefined}
+          className="bg-surface-subtle"
         />
-        {urlError || duplicate ? (
+
+        {urlError ? (
           <p
             id={errorId}
             role="alert"
-            className="mt-1.5 text-[0.8125rem] wrap-anywhere text-danger"
+            className="text-meta wrap-anywhere text-danger"
           >
-            {duplicate
-              ? t("meals.sheet.duplicate").replace("{name}", duplicate.name)
-              : urlError}
+            {urlError}
+          </p>
+        ) : null}
+
+        {!pending && !result ? (
+          <p className="text-meta text-ink-secondary">
+            {t("meals.import.hint")
+              .replace("{n}", String(remaining))
+              .replace("{max}", String(MAX_IMPORTS_PER_DAY))}
           </p>
         ) : null}
       </div>
-      <div aria-live="polite">
+
+      <div aria-live="polite" className="flex flex-col gap-2">
         {pending ? (
-          <p className="text-[0.8125rem] text-ink-secondary">
-            {t("meals.import.loadingStatus")}
-          </p>
+          <div className="flex items-center gap-2.5 rounded-card border border-hairline bg-surface-subtle p-3.5 text-meta text-ink-secondary">
+            <Loader2
+              aria-hidden="true"
+              className="size-4 shrink-0 animate-spin text-accent motion-reduce:animate-none"
+            />
+            <span>{t("meals.import.loadingStatus")}</span>
+          </div>
         ) : null}
-        {failure ? (
-          <div role="alert" className="rounded-lg border border-danger p-3">
-            <p className="font-semibold text-ink-primary">
-              {t(FAILURE_TEXT[failure][0])}
-            </p>
-            <p className="text-sm text-ink-primary">
-              {t(FAILURE_TEXT[failure][1])}
+
+        {duplicate ? (
+          <div
+            id={errorId}
+            role="alert"
+            className="flex items-start gap-2.5 rounded-card border border-hairline bg-surface-subtle p-4"
+          >
+            <Info
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-accent"
+              strokeWidth={1.75}
+            />
+            <p className="min-w-0 text-sm wrap-anywhere text-ink-primary">
+              {t("meals.sheet.duplicate").replace("{name}", duplicate.name)}
             </p>
           </div>
         ) : null}
+
+        {failure ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-card border border-danger/40 bg-card-pink p-4"
+          >
+            <AlertCircle
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-danger"
+              strokeWidth={1.75}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-ink-primary">
+                {t(FAILURE_TEXT[failure][0])}
+              </p>
+              <p className="mt-0.5 text-sm text-ink-secondary">
+                {t(FAILURE_TEXT[failure][1])}
+              </p>
+            </div>
+          </div>
+        ) : null}
       </div>
-      {!pending && !result ? (
-        <p className="text-[0.8125rem] text-ink-secondary">
-          {t("meals.import.hint")
-            .replace("{n}", String(remaining))
-            .replace("{max}", String(MAX_IMPORTS_PER_DAY))}
-        </p>
-      ) : null}
     </form>
   );
 }
@@ -245,7 +295,13 @@ export function RecipeImportFooter({
       aria-disabled={blocked || undefined}
       className="w-full cursor-pointer"
     >
-      {pending ? t("meals.import.loading") : t("meals.import.submit")}
+      {pending ? (
+        <Loader2
+          aria-hidden="true"
+          className="size-4 animate-spin motion-reduce:animate-none"
+        />
+      ) : null}
+      <span>{pending ? t("meals.import.loading") : t("meals.import.submit")}</span>
     </Button>
   );
 }
