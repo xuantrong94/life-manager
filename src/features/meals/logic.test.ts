@@ -145,14 +145,35 @@ describe("recipeSchema", () => {
 
 describe("tham số URL", () => {
   it("rơi về mặc định và dựng lại được", () => {
-    expect(parseRecipeView({ page: "-2", mine: "x", q: ["a"] })).toEqual({
+    expect(
+      parseRecipeView({
+        page: "-2",
+        mine: "x",
+        q: ["a"],
+        type: "bogus,vegetable,soup,soup",
+        effort: "quick,invalid",
+        keeps: "eat_fresh,keeps",
+      }),
+    ).toEqual({
       q: "",
       tag: "",
       mine: false,
+      types: ["soup", "vegetable"],
+      efforts: ["quick"],
+      keeps: ["keeps", "eat_fresh"],
       page: 1,
     });
-    expect(recipeListHref({ q: "thit kho", tag: "chay", mine: true })).toBe(
-      "/meals?q=thit+kho&tag=chay&mine=1",
+    expect(
+      recipeListHref({
+        q: "thit kho",
+        tag: "chay",
+        mine: true,
+        types: ["vegetable", "soup"],
+        efforts: ["quick"],
+        keeps: ["keeps"],
+      }),
+    ).toBe(
+      "/meals?q=thit+kho&tag=chay&mine=1&type=soup%2Cvegetable&effort=quick&keeps=keeps",
     );
     expect(recipeListHref({ page: 1 })).toBe("/meals");
   });

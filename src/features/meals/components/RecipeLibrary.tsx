@@ -3,6 +3,7 @@
 import {
   ArrowRight,
   CalendarRange,
+  Check,
   ChefHat,
   ChevronDown,
   Clock,
@@ -14,8 +15,10 @@ import {
   Search,
   SearchX,
   ShoppingBasket,
+  SlidersHorizontal,
   Sparkles,
   Users,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,6 +45,10 @@ import {
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
+import {
+  RecipeFilterSheet,
+  type RecipeFilterSelection,
+} from "./RecipeFilterSheet";
 import { RecipeSheet } from "./RecipeSheet";
 import { useSheetNavigate } from "./useSheetNavigate";
 
@@ -142,6 +149,7 @@ export function RecipeLibrary({
     }
   }
   const [sheet, setSheet] = useState({ open: false, key: 0 });
+  const [filterSheet, setFilterSheet] = useState({ open: false, key: 0 });
   const [remaining, setRemaining] = useState(importRemaining);
   const [seenRemaining, setSeenRemaining] = useState(importRemaining);
   // Máy chủ gửi số mới (ví dụ sau khi lượt cũ hết hạn) thì dùng số đó.
@@ -153,7 +161,16 @@ export function RecipeLibrary({
   const navigate = useSheetNavigate(() =>
     setSheet((s) => ({ ...s, open: false })),
   );
-  const filtered = Boolean(view.q || view.tag || view.mine);
+  const filtered = Boolean(
+    view.q ||
+      view.tag ||
+      view.mine ||
+      view.types.length > 0 ||
+      view.efforts.length > 0 ||
+      view.keeps.length > 0,
+  );
+  const activeFilterCount =
+    next.types.length + next.efforts.length + next.keeps.length;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -172,6 +189,16 @@ export function RecipeLibrary({
     });
   }
 
+  /** Đóng bảng Bộ lọc (để Sheet hoàn tất history.back()) rồi mới cập nhật URL lọc. */
+  function applyFilters(selection: RecipeFilterSelection) {
+    window.addEventListener(
+      "popstate",
+      () => setTimeout(() => go(selection), 0),
+      { once: true },
+    );
+    setFilterSheet((s) => ({ ...s, open: false }));
+  }
+
   function search(value: string) {
     setQuery(value);
     clearTimeout(timer.current);
@@ -183,7 +210,14 @@ export function RecipeLibrary({
 
   function clear() {
     setQuery("");
-    go({ q: "", tag: "", mine: false });
+    go({
+      q: "",
+      tag: "",
+      mine: false,
+      types: [],
+      efforts: [],
+      keeps: [],
+    });
   }
 
   const addButton = (
@@ -319,35 +353,64 @@ export function RecipeLibrary({
         <>
           <section
             aria-label={t("meals.filtersLabel")}
-            className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4 lg:flex-row lg:items-center lg:justify-between"
+            className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4"
           >
-            <form
-              role="search"
-              onSubmit={(e) => {
-                e.preventDefault();
-                go({});
-              }}
-              className="relative flex-1 lg:max-w-md"
-            >
-              <Label htmlFor="recipe-search" className="sr-only">
-                {t("meals.searchLabel")}
-              </Label>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-secondary"
-                strokeWidth={1.75}
-              />
-              <Input
-                id="recipe-search"
-                type="search"
-                value={query}
-                maxLength={RECIPE_NAME_MAX}
-                autoComplete="off"
-                placeholder={t("meals.searchPlaceholder")}
-                onChange={(e) => search(e.target.value)}
-                className="min-h-control bg-surface-subtle pl-11"
-              />
-            </form>
+            <div className="flex items-center gap-2">
+              <form
+                role="search"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  go({});
+                }}
+                className="relative min-w-0 flex-1"
+              >
+                <Label htmlFor="recipe-search" className="sr-only">
+                  {t("meals.searchLabel")}
+                </Label>
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-ink-secondary"
+                  strokeWidth={1.75}
+                />
+                <Input
+                  id="recipe-search"
+                  type="search"
+                  value={query}
+                  maxLength={RECIPE_NAME_MAX}
+                  autoComplete="off"
+                  placeholder={t("meals.searchPlaceholder")}
+                  onChange={(e) => search(e.target.value)}
+                  className="min-h-control bg-surface-subtle pl-11"
+                />
+              </form>
+
+              <Button
+                type="button"
+                variant="outline"
+                aria-label={
+                  activeFilterCount > 0
+                    ? t("meals.filter.buttonActiveLabel").replace(
+                        "{n}",
+                        String(activeFilterCount),
+                      )
+                    : t("meals.filter.button")
+                }
+                onClick={() =>
+                  setFilterSheet((s) => ({ open: true, key: s.key + 1 }))
+                }
+                className="min-h-control shrink-0 cursor-pointer px-3 sm:px-4"
+              >
+                <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
+                <span className="hidden sm:inline">
+                  {t("meals.filter.button")}
+                </span>
+                {activeFilterCount > 0 ? (
+                  <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold tabular-nums text-on-accent">
+                    {activeFilterCount}
+                  </span>
+                ) : null}
+              </Button>
+            </div>
 
             <ChipRow label={t("meals.filtersLabel")}>
               <Chip
@@ -355,28 +418,156 @@ export function RecipeLibrary({
                 onSelect={() => go({ mine: false, tag: "" })}
                 className={chip}
               >
-                {t("meals.all")}
+                {!next.mine && !next.tag ? (
+                  <Check
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0"
+                    strokeWidth={2.25}
+                  />
+                ) : null}
+                <span>{t("meals.all")}</span>
               </Chip>
               <Chip
                 selected={next.mine}
                 onSelect={() => go({ mine: !next.mine })}
                 className={chip}
               >
-                {t("meals.mine")}
+                {next.mine ? (
+                  <Check
+                    aria-hidden="true"
+                    className="size-3.5 shrink-0"
+                    strokeWidth={2.25}
+                  />
+                ) : null}
+                <span>{t("meals.mine")}</span>
               </Chip>
-              {chipTags.map((tag) => (
-                <Chip
-                  key={tag}
-                  selected={sameTag(tag, next.tag)}
-                  onSelect={() =>
-                    go({ tag: sameTag(tag, next.tag) ? "" : tag })
-                  }
-                  className={chip}
-                >
-                  {tag}
-                </Chip>
-              ))}
+              {chipTags.map((tag) => {
+                const selected = sameTag(tag, next.tag);
+                return (
+                  <Chip
+                    key={tag}
+                    selected={selected}
+                    onSelect={() => go({ tag: selected ? "" : tag })}
+                    className={chip}
+                  >
+                    {selected ? (
+                      <Check
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0"
+                        strokeWidth={2.25}
+                      />
+                    ) : null}
+                    <span>{tag}</span>
+                  </Chip>
+                );
+              })}
             </ChipRow>
+
+            {activeFilterCount > 0 ? (
+              <div
+                role="group"
+                aria-label={t("meals.filter.appliedGroupLabel")}
+                className="flex flex-wrap items-center gap-2"
+              >
+                {next.types.map((item) => {
+                  const label = t(`meals.dishTypes.${item}` as const);
+                  return (
+                    <button
+                      key={`type:${item}`}
+                      type="button"
+                      aria-label={t("meals.filter.removeChip").replace(
+                        "{label}",
+                        label,
+                      )}
+                      onClick={() =>
+                        go({
+                          types: next.types.filter((x) => x !== item),
+                        })
+                      }
+                      className={cn(
+                        "inline-flex min-h-control shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-card-green px-3.5 text-sm whitespace-nowrap text-ink-primary transition-opacity hover:opacity-85",
+                        FOCUS_RING_OFFSET,
+                      )}
+                    >
+                      <span>{label}</span>
+                      <X
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0"
+                        strokeWidth={2}
+                      />
+                    </button>
+                  );
+                })}
+                {next.efforts.map((item) => {
+                  const label = t(`meals.efforts.${item}` as const);
+                  return (
+                    <button
+                      key={`effort:${item}`}
+                      type="button"
+                      aria-label={t("meals.filter.removeChip").replace(
+                        "{label}",
+                        label,
+                      )}
+                      onClick={() =>
+                        go({
+                          efforts: next.efforts.filter((x) => x !== item),
+                        })
+                      }
+                      className={cn(
+                        "inline-flex min-h-control shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-card-green px-3.5 text-sm whitespace-nowrap text-ink-primary transition-opacity hover:opacity-85",
+                        FOCUS_RING_OFFSET,
+                      )}
+                    >
+                      <span>{label}</span>
+                      <X
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0"
+                        strokeWidth={2}
+                      />
+                    </button>
+                  );
+                })}
+                {next.keeps.map((item) => {
+                  const label = t(`meals.keeps.${item}` as const);
+                  return (
+                    <button
+                      key={`keeps:${item}`}
+                      type="button"
+                      aria-label={t("meals.filter.removeChip").replace(
+                        "{label}",
+                        label,
+                      )}
+                      onClick={() =>
+                        go({
+                          keeps: next.keeps.filter((x) => x !== item),
+                        })
+                      }
+                      className={cn(
+                        "inline-flex min-h-control shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-card-green px-3.5 text-sm whitespace-nowrap text-ink-primary transition-opacity hover:opacity-85",
+                        FOCUS_RING_OFFSET,
+                      )}
+                    >
+                      <span>{label}</span>
+                      <X
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0"
+                        strokeWidth={2}
+                      />
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => go({ types: [], efforts: [], keeps: [] })}
+                  className={cn(
+                    "inline-flex min-h-control shrink-0 cursor-pointer items-center rounded-control px-1.5 text-sm font-semibold whitespace-nowrap text-accent underline underline-offset-3",
+                    FOCUS_RING_OFFSET,
+                  )}
+                >
+                  {t("meals.filter.clearGroups")}
+                </button>
+              </div>
+            ) : null}
           </section>
 
           <section
@@ -393,7 +584,9 @@ export function RecipeLibrary({
                 {t("meals.listTitle")}
               </h2>
               <span className="text-meta tabular-nums text-ink-secondary">
-                {t("meals.listCount").replace("{n}", String(items.length))}
+                {loading
+                  ? t("meals.filter.loading")
+                  : t("meals.listCount").replace("{n}", String(items.length))}
               </span>
             </div>
 
@@ -410,7 +603,12 @@ export function RecipeLibrary({
                 }
               />
             ) : (
-              <ul className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2">
+              <ul
+                className={cn(
+                  "grid grid-cols-1 items-stretch gap-3 transition-opacity md:grid-cols-2",
+                  loading && "opacity-55",
+                )}
+              >
                 {items.map((recipe) => {
                   const KeepsIcon =
                     recipe.keeps === "keeps" ? Refrigerator : Clock;
@@ -495,8 +693,20 @@ export function RecipeLibrary({
         </>
       )}
 
+      <RecipeFilterSheet
+        key={`filter-${filterSheet.key}`}
+        open={filterSheet.open}
+        onOpenChange={(open) => setFilterSheet((s) => ({ ...s, open }))}
+        value={{
+          types: next.types,
+          efforts: next.efforts,
+          keeps: next.keeps,
+        }}
+        onApply={applyFilters}
+      />
+
       <RecipeSheet
-        key={sheet.key}
+        key={`recipe-${sheet.key}`}
         open={sheet.open}
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         recipe={null}

@@ -10,9 +10,12 @@ import {
 } from "./health";
 import {
   DISH_TYPES,
+  type DishType,
   EFFORTS,
+  type Effort,
   INGREDIENT_KINDS,
   KEEPS,
+  type Keeps,
   normalizeRecipeText,
   normalizeSourceUrl,
   RECIPE_MAX_IMAGES,
@@ -243,6 +246,9 @@ export type RecipeView = {
   q: string;
   tag: string;
   mine: boolean;
+  types: DishType[];
+  efforts: Effort[];
+  keeps: Keeps[];
   page: number;
 };
 
@@ -251,13 +257,30 @@ type Raw = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) =>
   typeof v === "string" ? v : "";
 
-/** Đọc ?q=&tag=&mine=1&page= trên /meals; giá trị hỏng rơi về mặc định. */
+/** Đọc danh sách giá trị enum cách nhau bằng dấu phẩy; bỏ giá trị lạ/lặp, sắp theo thứ tự hằng. */
+function parseEnumList<T extends string>(
+  raw: string | string[] | undefined,
+  allowed: readonly T[],
+): T[] {
+  const parts = (Array.isArray(raw) ? raw : [raw ?? ""])
+    .flatMap((v) => v.split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return [];
+  const chosen = new Set(parts);
+  return allowed.filter((item) => chosen.has(item));
+}
+
+/** Đọc ?q=&tag=&mine=1&type=&effort=&keeps=&page= trên /meals; giá trị hỏng rơi về mặc định. */
 export function parseRecipeView(raw: Raw): RecipeView {
   const page = Number(one(raw.page));
   return {
     q: normalizeRecipeText(one(raw.q)).slice(0, RECIPE_NAME_MAX),
     tag: normalizeRecipeText(one(raw.tag)).slice(0, RECIPE_TAG_MAX),
     mine: one(raw.mine) === "1",
+    types: parseEnumList(raw.type, DISH_TYPES),
+    efforts: parseEnumList(raw.effort, EFFORTS),
+    keeps: parseEnumList(raw.keeps, KEEPS),
     page:
       Number.isInteger(page) && page > 1 ? Math.min(page, RECIPE_PAGE_MAX) : 1,
   };
@@ -268,6 +291,16 @@ export function recipeListHref(view: Partial<RecipeView>): string {
   if (view.q) params.set("q", view.q);
   if (view.tag) params.set("tag", view.tag);
   if (view.mine) params.set("mine", "1");
+  const types = view.types
+    ? DISH_TYPES.filter((x) => view.types!.includes(x))
+    : [];
+  if (types.length > 0) params.set("type", types.join(","));
+  const efforts = view.efforts
+    ? EFFORTS.filter((x) => view.efforts!.includes(x))
+    : [];
+  if (efforts.length > 0) params.set("effort", efforts.join(","));
+  const keeps = view.keeps ? KEEPS.filter((x) => view.keeps!.includes(x)) : [];
+  if (keeps.length > 0) params.set("keeps", keeps.join(","));
   if (view.page && view.page > 1) params.set("page", String(view.page));
   const query = params.toString();
   return query ? `/meals?${query}` : "/meals";

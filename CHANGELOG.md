@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thực đơn: thêm bộ lọc Loại món, Công sức, Bảo quản ở thư viện Công thức (/meals) (feat-0078)
 - Giao diện điện thoại: hạ cỡ nút, ô nhập, tab, nút tròn, hàng menu xuống 36px, tab bar 56px, nút '+' 48px và co bán kính khung dưới 640px; từ 640px giữ nguyên (feat-0077)
 - Thực đơn: lấy công thức từ link giữ tên bước, ảnh từng bước và ảnh đại diện lưu trong Postgres kèm bản thu nhỏ, soạn/xem Cách làm theo từng bước (migration 0026) (feat-0076)
 - Thực đơn: làm mới giao diện Đi chợ (danh sách, chi tiết 2 cột, sheet tạo/thêm món) và Phòng nấu chung cùng hộp thoại xác nhận theo mockup (feat-0075)

@@ -81,17 +81,20 @@ flowchart TD
    - Hồ sơ sức khỏe (`S4`)
    - Gợi ý món (`S3`)
 3. **Khu vực Tìm kiếm & Lọc** *(ẩn khi thư viện chưa có công thức nào)*:
-   - Ô tìm kiếm theo tên món (tự lọc sau 300ms khi gõ, hoặc submit ngay).
+   - Ô tìm kiếm theo tên món (tự lọc sau 300ms khi gõ, hoặc submit ngay) nằm cùng hàng với nút **Bộ lọc** (hiện số tiêu chí đang lọc khi > 0; dưới 640px chỉ hiện icon + huy hiệu số).
+   - **Bảng Bộ lọc** (Sheet bottom trên mobile, drawer phải trên desktop): cho phép chọn nhiều giá trị trong 3 nhóm *Loại món* (Cơm, tinh bột; Món mặn; Canh; Rau; Món một tô; Ăn phụ), *Công sức* (Nhanh, Vừa, Cầu kỳ), *Bảo quản* (Để dành được, Nên ăn ngay); có nút **Bỏ chọn hết** (chỉ bỏ chọn trên bản nháp) và **Áp dụng** (đóng bảng rồi cập nhật URL `?type=...&effort=...&keeps=...`; đóng không bấm Áp dụng sẽ hủy bản nháp).
    - Bộ lọc nhanh: *Tất cả*, *Của tôi*, và danh sách *Thẻ (Tags)* đang có (thẻ đang được lọc luôn phải hiển thị để user có thể bỏ chọn).
+   - **Hàng chip đang lọc** *(chỉ hiện khi có ít nhất 1 giá trị trong 3 nhóm Bộ lọc)*: mỗi chip bấm để gỡ ngay giá trị đó, kèm nút **Xóa lọc** (chỉ xóa 3 nhóm Bộ lọc, giữ nguyên từ khóa tìm, *Của tôi* và *Thẻ*).
 4. **Danh sách Công thức:** mỗi mục gồm:
+   - Ảnh thu nhỏ đại diện (nếu có).
    - Tên món.
    - Dòng tóm tắt: *Loại món · Số suất · Thời gian tổng & đứng bếp · Độ cầu kỳ*.
    - Nhãn phụ: *Của tôi* (nếu do user tạo), *Khả năng bảo quản* (Để được / Ăn ngay), các *Thẻ*.
 5. **Phân trang:** Nút **Xem thêm** *(hiển thị khi còn dữ liệu)*.
 6. **Các trạng thái đặc biệt:**
-   - *Đang tải (Loading/Skeleton)*.
+   - *Đang tải*: làm mờ nhẹ danh sách kèm thông báo "Đang tải…".
    - *Thư viện trống*: thông báo + nút **Thêm công thức**.
-   - *Không tìm thấy kết quả*: thông báo + nút **Xóa bộ lọc**.
+   - *Không tìm thấy kết quả*: thông báo + nút **Xóa bộ lọc** (xóa toàn bộ tìm kiếm, *Của tôi*, *Thẻ* và 3 nhóm Bộ lọc).
 
 **User Flow:**
 - Click **Thêm công thức** → mở `M1` (chế độ thêm mới, có 2 chế độ *Nhập tay* & *Lấy từ link*).

@@ -1,0 +1,6 @@
+- [ ] Đọc và ghi địa chỉ lọc (RecipeView) kèm Vitest
+- [ ] Truy vấn listRecipes lọc ba nhóm kèm test:db
+- [ ] Bảng Bộ lọc, nút, chip đang lọc, Xóa lọc trong thư viện; chuỗi ở vi.ts
+- [ ] Sửa epics và đặc tả userflow mục thư viện
+- [ ] Kiểm trình duyệt, bàn phím, Back; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

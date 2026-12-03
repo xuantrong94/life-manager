@@ -293,4 +293,49 @@ describe("thư viện", () => {
       error: { message: t("meals.errors.limitReached") },
     });
   });
+
+  it("lọc theo loại món, công sức, bảo quản (hoặc trong nhóm, và giữa các nhóm) kết hợp tìm và thẻ (feat-0078)", async () => {
+    await create({
+      name: "Canh chua cá lóc",
+      dishType: "soup",
+      effort: "medium",
+      keeps: "eat_fresh",
+      tags: ["miền Tây"],
+    });
+    await create({
+      name: "Rau cải xào nấm",
+      dishType: "vegetable",
+      effort: "quick",
+      keeps: "eat_fresh",
+      tags: ["chay"],
+    });
+    await create({
+      name: "Thịt kho trứng",
+      dishType: "savory",
+      effort: "elaborate",
+      keeps: "keeps",
+      tags: ["món Việt"],
+    });
+
+    const names = async (raw: Record<string, string>) =>
+      (await list(A.id, raw)).items.map((x) => x.name).sort();
+
+    // HOẶC trong nhóm Loại món
+    expect(await names({ type: "soup,vegetable" })).toEqual([
+      "Canh chua cá lóc",
+      "Rau cải xào nấm",
+    ]);
+    // VÀ giữa Loại món và Công sức
+    expect(await names({ type: "soup,vegetable", effort: "quick" })).toEqual([
+      "Rau cải xào nấm",
+    ]);
+    // Bảo quản
+    expect(await names({ keeps: "keeps" })).toEqual(["Thịt kho trứng"]);
+    // Kết hợp với q và tag
+    expect(
+      await names({ keeps: "eat_fresh", tag: "chay", q: "rau" }),
+    ).toEqual(["Rau cải xào nấm"]);
+    // Giá trị lạ bị bỏ qua -> trả cả 3
+    expect(await names({ type: "khong-ton-tai" })).toHaveLength(3);
+  });
 });

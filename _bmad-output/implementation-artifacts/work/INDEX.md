@@ -284,6 +284,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0076](epic-5-thuc-don-va-ghi-chu/story-5.13-cach-lam-tach-buoc-co-anh/feat-0076-thuc-don-lay-cong-thuc-tu-link-co-anh-va-tach-buoc.md) | feat | done | 9/9 | FR-34, FR-43 | Thực đơn: lấy công thức từ link có ảnh và tách bước rõ ràng |
 
+### Story 5.14 — Bộ lọc thư viện Công thức
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0078](epic-5-thuc-don-va-ghi-chu/story-5.14-bo-loc-thu-vien-cong-thuc/feat-0078-thuc-don-them-bo-loc-loai-mon-cong-suc-bao-quan-o-.md) | feat | done | 6/6 | FR-34 | Thực đơn: thêm bộ lọc loại món, công sức, bảo quản ở thư viện |
+
 ## Epic 6 — Dashboard và Hoàn thiện
 
 ### Story 6.1 — Dashboard: khung và lời chào

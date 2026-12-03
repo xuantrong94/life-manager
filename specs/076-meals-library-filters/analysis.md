@@ -1,0 +1,6 @@
+- Phụ thuộc: feat-0073 (giao diện thư viện), feat-0076 (ảnh thu nhỏ trên thẻ), feat-0077 (cỡ control gọn); tất cả đã done.
+- Không đổi dữ liệu. `dish_type`, `effort`, `keeps` đã có trên `meal_recipes`; thư viện tối đa vài nghìn dòng nên chưa thêm chỉ mục.
+- Rủi ro điều hướng: `Sheet` dùng chung tự đẩy mục lịch sử để Back đóng bảng; bấm Áp dụng vừa đóng bảng vừa đổi địa chỉ phải không bị `history.back()` hoàn tác (xem `useSheetNavigate`).
+- Bộ lọc lạc quan hiện có (`useOptimistic`) phải gồm ba nhóm mới để bấm nhanh hai chip không mất cái trước.
+- Cờ "đang lọc" (phân biệt thư viện rỗng với không có kết quả) phải tính cả ba nhóm mới.
+- Đối chiếu AD-1: công thức dùng chung, chỉ "Của tôi" dùng userId; AD-6 token màu; AD-7 chuỗi ở vi.ts.

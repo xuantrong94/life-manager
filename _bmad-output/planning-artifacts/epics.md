@@ -67,7 +67,7 @@ inputs:
 | FR-10 | 2.7 | FR-31 | 4.6 |
 | FR-11 | 3.8, 4.9, 5.3 | FR-32 | 4.7 |
 | FR-12 | 2.6 | FR-33 | 4.8 |
-| FR-13 | 2.1 | FR-34 | 5.1, 5.13 |
+| FR-13 | 2.1 | FR-34 | 5.1, 5.13, 5.14 |
 | FR-14 | 2.2 | FR-35 | 5.2 |
 | FR-15 | 2.3 | FR-36 | 5.3 |
 | FR-16 | 3.8, 4.9 | FR-37 | 5.4 |
@@ -405,6 +405,11 @@ Là người dùng, tôi lấy công thức từ link và thấy từng bước 
 - **Cho** link có khai bước và ảnh, **khi** lấy rồi lưu, **thì** công thức có ảnh đại diện, từng bước có tên, nội dung và ảnh; ảnh xem trước ở bản nháp đi qua route máy chủ có ký HMAC và được lưu trong Postgres (kèm bản thu nhỏ 320px WebP) khi Lưu.
 - **Cho** vài ảnh không tải được, **khi** lưu, **thì** công thức vẫn lưu và báo số ảnh thiếu; bản sao chép ảnh sang dòng riêng, sửa bỏ ảnh thì dọn dòng thừa.
 - **Cho** công thức nhập tay hoặc sửa, **khi** soạn Cách làm, **thì** thêm, sửa, xóa (có Hoàn tác), đổi thứ tự từng bước bằng nút lên/xuống; không có tải ảnh từ máy.
+
+### Story 5.14 — Bộ lọc thư viện Công thức *(FR-34; feat-0078)*
+Là người dùng, tôi lọc thư viện theo loại món, công sức và cách bảo quản để tìm món nhanh hơn.
+- **Cho** thư viện có công thức, **khi** chọn nhiều giá trị trong bảng Bộ lọc rồi Áp dụng, **thì** danh sách đúng "hoặc" trong nhóm và "và" giữa các nhóm, cùng chữ tìm, thẻ và Của tôi.
+- **Cho** đang lọc, **khi** bấm chip đang lọc hoặc Xóa lọc, **thì** bỏ lọc ngay; bộ lọc nằm trên địa chỉ trang, giá trị lạ bị bỏ qua.
 
 ## Epic 6 — Dashboard và Hoàn thiện
 **Mục tiêu:** trang chủ tổng hợp, các chức năng toàn cục, rồi kiểm chứng chất lượng và triển khai. **Phụ thuộc:** Epic 1–5.

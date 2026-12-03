@@ -1,0 +1,6 @@
+- Mở Bộ lọc, chọn nhiều giá trị, Áp dụng: danh sách đúng "hoặc" trong nhóm, "và" giữa các nhóm cùng chữ tìm, thẻ, Của tôi (FR-001..003, SC-001).
+- Đóng bảng không Áp dụng thì không đổi; Bỏ chọn hết rồi Áp dụng thì hết lọc nhóm (FR-002).
+- Địa chỉ giữ bộ lọc; mở link và Back cho kết quả đúng; giá trị lạ bị bỏ (FR-004).
+- Chip đang lọc bỏ được ngay; Xóa lọc chỉ bỏ ba nhóm; Xóa bộ lọc ở trạng thái rỗng bỏ hết (FR-005, FR-007).
+- Đổi lọc về trang đầu; Xem thêm giữ lọc (FR-006).
+- Khớp mockup ở 390/768/1280 sáng và tối, không cuộn ngang, dùng được bằng bàn phím, Back đóng bảng (FR-008, SC-002).

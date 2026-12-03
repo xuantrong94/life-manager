@@ -100,6 +100,11 @@ export async function listRecipes(userId: string, view: RecipeView) {
     );
   }
   if (view.mine) where.push(ownedBy(mealRecipes, userId));
+  if (view.types.length > 0) where.push(inArray(mealRecipes.dishType, view.types));
+  if (view.efforts.length > 0) {
+    where.push(inArray(mealRecipes.effort, view.efforts));
+  }
+  if (view.keeps.length > 0) where.push(inArray(mealRecipes.keeps, view.keeps));
   const limit = view.page * RECIPE_PAGE_SIZE;
   const [rows, tagRows] = await Promise.all([
     db
