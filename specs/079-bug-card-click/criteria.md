@@ -1,0 +1,5 @@
+- Ở `/notes` và danh sách đi chợ, rê vào padding, khoảng trống, dòng phụ của thẻ thì con trỏ thành bàn tay; bấm thì mở đúng chi tiết (FR-001).
+- Bấm nút menu, chọn Xóa hoặc Đổi tên không chuyển trang; Hoàn tác vẫn chạy; trạng thái vô hiệu khi mất mạng giữ nguyên (FR-002).
+- Mỗi thẻ chỉ có một điểm dừng Tab cho liên kết, rồi tới nút menu; vòng focus thấy rõ.
+- Cmd/Ctrl+click hoặc chuột giữa ở vùng trống mở tab mới.
+- Giao diện không đổi ở 390 và 1280px.

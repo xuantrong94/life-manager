@@ -128,14 +128,14 @@ export function NoteList({ initialNotes, nowIso }: Props) {
             return (
               <article
                 key={note.id}
-                className="flex h-full flex-col justify-between gap-3 rounded-card border border-hairline bg-surface-base p-4 transition-colors duration-150 hover:border-ink-pink"
+                className="relative flex h-full flex-col justify-between gap-3 rounded-card border border-hairline bg-surface-base p-4 transition-colors duration-150 hover:border-ink-pink"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/notes/${note.id}`}
                       className={cn(
-                        "min-w-0 flex-1 rounded-control",
+                        "min-w-0 flex-1 rounded-control after:absolute after:inset-0 after:rounded-card",
                         FOCUS_RING_OFFSET,
                       )}
                     >
@@ -145,18 +145,14 @@ export function NoteList({ initialNotes, nowIso }: Props) {
                     </Link>
                     <NoteRowMenu
                       onDelete={() => handleDelete(note)}
-                      triggerClassName="-mt-1 -mr-1.5"
+                      triggerClassName="relative z-10 -mt-1 -mr-1.5"
                     />
                   </div>
 
                   {excerpt ? (
-                    <Link
-                      href={`/notes/${note.id}`}
-                      tabIndex={-1}
-                      className="line-clamp-2 text-sm text-pretty break-words text-ink-secondary md:line-clamp-3"
-                    >
+                    <p className="line-clamp-2 text-sm text-pretty break-words text-ink-secondary md:line-clamp-3">
                       {excerpt}
-                    </Link>
+                    </p>
                   ) : null}
                 </div>
 

@@ -1,0 +1,4 @@
+- [ ] Sửa vùng bấm thẻ ghi chú trong NoteList
+- [ ] Sửa vùng bấm thẻ Danh sách đi chợ trong ShoppingListsView
+- [ ] Kiểm tay: padding, khoảng trống, dòng phụ, menu, Xóa, Hoàn tác, Tab, Cmd+click ở 390 và 1280px
+- [ ] vitest, tsc, eslint, build đạt; validate.py đạt

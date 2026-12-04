@@ -1,0 +1,3 @@
+- `features/notes/components/NoteList.tsx`: `article` thêm `relative`; `Link` tiêu đề thêm lớp phủ `after:absolute after:inset-0 after:rounded-card` (không đặt `relative` trên chính liên kết); đoạn trích đổi từ `Link` thành `p`; nút menu thêm `relative z-10`.
+- `features/meals/components/ShoppingListsView.tsx`: cùng cách cho `li` thẻ danh sách; khối tiến độ đổi từ `Link` thành khối thường, giữ chữ tiến độ cho trình đọc màn hình; nút menu `relative z-10`; số đã mua nằm dưới lớp phủ.
+- Không thêm hàm, hằng, route, bảng hay chuỗi mới.

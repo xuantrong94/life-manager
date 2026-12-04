@@ -10,7 +10,7 @@ Bản mô tả hiện trạng của Life Manager cho **dev và agent**: có gì,
 
 ## Số liệu
 <!-- stats:start -->
-_Cập nhật 2026-12-04 10:44 · đóng feat-0080 (script sinh, không sửa tay)._
+_Cập nhật 2026-12-04 19:56 · đóng bug-0081 (script sinh, không sửa tay)._
 
 | Loại | planned | in-progress | partial | active | deprecated | removed | Đang có (không tính removed) |
 |---|---|---|---|---|---|---|---|

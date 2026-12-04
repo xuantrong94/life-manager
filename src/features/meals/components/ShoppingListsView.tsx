@@ -256,13 +256,13 @@ export function ShoppingListsView({
               return (
                 <li
                   key={list.id}
-                  className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 transition-colors hover:border-accent"
+                  className="relative flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 transition-colors hover:border-accent"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/meals/shopping/${list.id}`}
                       className={cn(
-                        "flex min-w-0 flex-1 flex-col gap-1 rounded-control",
+                        "flex min-w-0 flex-1 flex-col gap-1 rounded-control after:absolute after:inset-0 after:rounded-card",
                         FOCUS_RING_OFFSET,
                       )}
                     >
@@ -293,7 +293,7 @@ export function ShoppingListsView({
                             )}
                             disabled={!online || pending}
                             className={cn(
-                              "grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
+                              "relative z-10 grid size-control shrink-0 cursor-pointer place-items-center rounded-full text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary disabled:opacity-50",
                               FOCUS_RING_OFFSET,
                             )}
                           >
@@ -323,11 +323,7 @@ export function ShoppingListsView({
                     </div>
                   </div>
 
-                  <Link
-                    href={`/meals/shopping/${list.id}`}
-                    tabIndex={-1}
-                    className="flex flex-col gap-1.5"
-                  >
+                  <div className="flex flex-col gap-1.5">
                     <div className="h-2 w-full overflow-hidden rounded-full bg-hairline">
                       <div
                         className="h-full rounded-full bg-accent transition-all"
@@ -339,7 +335,7 @@ export function ShoppingListsView({
                         .replace("{bought}", String(list.boughtItems))
                         .replace("{total}", String(list.totalItems))}
                     </span>
-                  </Link>
+                  </div>
                 </li>
               );
             })}

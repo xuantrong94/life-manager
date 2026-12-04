@@ -1,0 +1,5 @@
+- **Đã làm:** liên kết tiêu đề phủ cả thẻ ở `NoteList` (`/notes`) và `ShoppingListsView` (danh sách đi chợ); nút menu nằm trên lớp phủ; đoạn trích và khối tiến độ không còn là liên kết riêng.
+- **Kiểm thử:** vitest 352/352, tsc, eslint, build, validate.py đạt; thử `elementFromPoint` trên bản dựng thử cùng lớp CSS (bốn cạnh padding là liên kết, nút menu vẫn bấm được); người dùng báo đã tự kiểm xong ngày 2026-12-04.
+- **Lệch kế hoạch:** không.
+- **Hạn chế:** khó bôi đen chữ trong thẻ (đã chấp nhận); chưa chạy rà soát độc lập `bmad-code-review`.
+- **Việc còn lại:** không.

@@ -1,0 +1,5 @@
+- Nguyên nhân: thẻ là `article`/`li` đổi viền khi rê nhưng chỉ vài khối con là `Link`; padding, khoảng trống và dòng phụ nằm ngoài liên kết. Ở `NoteList` là tiêu đề và đoạn trích; ở `ShoppingListsView` là khối tên và khối tiến độ (số đã mua cạnh menu cũng không bấm được).
+- Trái `DESIGN.md` (toàn thẻ là vùng chạm) và `EXPERIENCE.md` (chạm vào hàng để mở chi tiết).
+- Không bọc cả thẻ trong `Link` vì nút menu không được lồng trong liên kết.
+- Đánh đổi đã chấp nhận: lớp phủ khiến khó bôi đen chữ trong thẻ.
+- Rà soát: `HabitToday`, `TodoAggregateRow` không đổi viền cả hàng; `EventList` dòng hóa đơn đã bấm trọn. Ô món `PlanWeekGrid` đổi viền nhưng có tay kéo và menu, người dùng chọn giữ nguyên.
