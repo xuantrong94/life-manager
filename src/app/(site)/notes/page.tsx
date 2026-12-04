@@ -1,14 +1,20 @@
-import { NotebookPen } from "lucide-react";
-import { EmptyState } from "@/components/shared/EmptyState";
-import { t } from "@/lib/i18n/vi";
+import { NoteList } from "@/features/notes/components/NoteList";
+import { listNotes } from "@/features/notes/queries";
 
-export default function Page() {
+export default async function NotesPage() {
+  const rows = await listNotes();
+  const nowIso = new Date().toISOString();
+
   return (
-    <EmptyState
-      icon={NotebookPen}
-      title={t("nav.notes")}
-      message={t("common.comingSoon")}
-      titleAs="h1"
+    <NoteList
+      initialNotes={rows.map((row) => ({
+        id: row.id,
+        title: row.title,
+        contentMd: row.contentMd,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      }))}
+      nowIso={nowIso}
     />
   );
 }

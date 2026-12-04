@@ -807,3 +807,29 @@ export const mealShoppingItems = pgTable(
     ),
   ],
 );
+
+/** Ghi chú markdown riêng tư của người dùng; xóa mềm để Hoàn tác khôi phục đúng `id`. */
+export const notes = pgTable(
+  "notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    contentMd: text("content_md").notNull().default(""),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("notes_user_updated_idx").on(table.userId, table.updatedAt),
+    check(
+      "notes_title_length",
+      sql`char_length(${table.title}) between 1 and 200`,
+    ),
+    check(
+      "notes_content_length",
+      sql`char_length(${table.contentMd}) <= 20000`,
+    ),
+  ],
+);

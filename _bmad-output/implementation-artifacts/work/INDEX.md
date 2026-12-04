@@ -241,6 +241,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0054](epic-5-thuc-don-va-ghi-chu/story-5.3-danh-sach-di-cho/feat-0054-thuc-don-danh-sach-di-cho-sinh-tu-cac-bua-da-duyet.md) | feat | done | 10/10 | FR-36 | Thực đơn: Danh sách đi chợ sinh từ các bữa đã duyệt trong khoảng ngày chọn |
 
+### Story 5.4 — Soạn Ghi chú
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0080](epic-5-thuc-don-va-ghi-chu/story-5.4-soan-ghi-chu/feat-0080-ghi-chu-soan-markdown-co-xem-truoc-va-tu-luu.md) | feat | done | 12/12 | FR-37 | Ghi chú: soạn markdown có xem trước và tự lưu |
+
 ### Story 5.7 — Lấy Công thức từ link hoặc tệp
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

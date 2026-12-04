@@ -1,15 +1,14 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { ReactNode } from "react";
 import {
   Drawer,
   DrawerContent,
@@ -18,6 +17,7 @@ import {
 } from "@/components/ui/drawer";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
+import { DiscardDialog } from "./DiscardDialog";
 
 function useDesktop(): boolean {
   return useSyncExternalStore(
@@ -47,6 +47,8 @@ type Props = {
   onDiscard?: () => void;
   /** Nơi nhận tiêu điểm khi nút mở không còn trên trang (ví dụ mục menu đã đóng). */
   fallbackFocus?: () => HTMLElement | null;
+  /** Bỏ qua history.back() khi đóng để điều hướng thay thế mục lịch sử của sheet. */
+  suppressHistoryBack?: boolean;
 };
 
 let activeSheetCount = 0;
@@ -69,13 +71,17 @@ export function Sheet({
   dirty = false,
   onDiscard,
   fallbackFocus,
+  suppressHistoryBack = false,
 }: Props) {
   const desktop = useDesktop();
   const [confirming, setConfirming] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const beforeConfirmRef = useRef<HTMLElement | null>(null);
-  const discardingRef = useRef(false);
+  const suppressBackRef = useRef(suppressHistoryBack);
+  useLayoutEffect(() => {
+    suppressBackRef.current = suppressHistoryBack;
+  }, [suppressHistoryBack]);
   const requestClose = () =>
     dirty ? setConfirming(true) : onOpenChange(false);
   // Giữ bản mới nhất cho trình nghe popstate mà không đăng ký lại mỗi lần render.
@@ -114,8 +120,10 @@ export function Sheet({
       setTimeout(() => {
         if (activeSheetCount === 0 && sheetHistoryPushed) {
           sheetHistoryPushed = false;
-          suppressNextPopState += 1;
-          window.history.back();
+          if (!suppressBackRef.current && window.history.state?.sheet) {
+            suppressNextPopState += 1;
+            window.history.back();
+          }
         }
       }, 0);
     };
@@ -147,6 +155,7 @@ export function Sheet({
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
+            if (suppressBackRef.current) return;
             const opener = openerRef.current;
             const gone = !opener?.isConnected || opener === document.body;
             const target = gone ? (fallbackFocus?.() ?? opener) : opener;
@@ -190,44 +199,15 @@ export function Sheet({
           ) : null}
         </DrawerContent>
       </Drawer>
-      <Dialog open={confirming} onOpenChange={setConfirming}>
-        <DialogContent
-          role="alertdialog"
-          onCloseAutoFocus={(e) => {
-            // Esc hoặc "Tiếp tục chỉnh sửa": trả tiêu điểm về chỗ đang nhập trong sheet.
-            e.preventDefault();
-            const target = beforeConfirmRef.current;
-            if (!discardingRef.current) setTimeout(() => target?.focus(), 0);
-            discardingRef.current = false;
-          }}
-        >
-          <DialogTitle>{t("sheet.discardTitle")}</DialogTitle>
-          <DialogDescription>{t("sheet.discardBody")}</DialogDescription>
-          <div className="mt-1 flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              className="flex-[1_0_auto]"
-              onClick={() => setConfirming(false)}
-            >
-              {t("sheet.keepEditing")}
-            </Button>
-            <Button
-              type="button"
-              variant="danger"
-              className="flex-[1_0_auto]"
-              onClick={() => {
-                discardingRef.current = true;
-                setConfirming(false);
-                onDiscard?.();
-                onOpenChange(false);
-              }}
-            >
-              {t("sheet.discard")}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <DiscardDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        returnFocusTo={() => beforeConfirmRef.current}
+        onDiscard={() => {
+          onDiscard?.();
+          onOpenChange(false);
+        }}
+      />
     </>
   );
 }

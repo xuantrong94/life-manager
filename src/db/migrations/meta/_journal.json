@@ -190,6 +190,13 @@
       "when": 1796304600000,
       "tag": "0026_recipe_steps_images",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796354503305,
+      "tag": "0027_notes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EventSheet } from "@/features/calendar/components/EventSheet";
 import { parseCalendarDate } from "@/features/calendar/schema";
@@ -75,16 +76,27 @@ export function QuickAddSheet({
   wallets?: readonly WalletRecord[];
   categories?: readonly CategoryRecord[];
 }) {
+  const router = useRouter();
   const { blocked, guard } = useRequireOnline();
   // Đọc đường dẫn lúc bấm: sheet nằm trong layout, usePathname làm hỏng prerender của route động.
   const [todoOpen, setTodoOpen] = useState(false);
   const [eventOpen, setEventOpen] = useState(false);
   const [transactionOpen, setTransactionOpen] = useState(false);
+  const [navigating, setNavigating] = useState(false);
   const [defaultDate, setDefaultDate] = useState("");
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange} title={t("nav.quickAdd")}>
+      <Sheet
+        open={open}
+        onOpenChange={(next) => {
+          if (next) setNavigating(false);
+          onOpenChange(next);
+        }}
+        title={t("nav.quickAdd")}
+        className="QuickAddSheet"
+        suppressHistoryBack={navigating}
+      >
         <ul className="mx-4 my-2 overflow-hidden rounded-card border border-hairline">
           {QUICK_ADD_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -97,7 +109,13 @@ export function QuickAddSheet({
                   type="button"
                   aria-disabled={blocked || undefined}
                   onClick={guard(() => {
+                    const isNote = item.key === "note";
+                    setNavigating(isNote);
                     onOpenChange(false);
+                    if (isNote) {
+                      router.replace("/notes/new");
+                      return;
+                    }
                     if (item.key === "todo") {
                       setDefaultDate(
                         resolveTodoDefaultDate(window.location.pathname),

@@ -1,0 +1,12 @@
+- [ ] Bảng `notes` và migration (drizzle-kit generate); sửa data-model mục 7
+- [ ] Hằng, schema Zod, logic thuần kèm Vitest
+- [ ] Queries và actions (lưu upsert, xóa mềm, khôi phục) kèm test:db cách ly người dùng
+- [ ] Trang danh sách với thẻ, menu ⋯, Hoàn tác, skeleton, rỗng, lỗi tải
+- [ ] Trình soạn: tự lưu, bộ đếm, thiếu tiêu đề, lỗi lưu, mất mạng, không tìm thấy
+- [ ] Chặn rời trang và tách DiscardDialog; kiểm lại hành vi Sheet
+- [ ] Xem trước markdown (react-markdown + remark-gfm), kiểm an toàn và pnpm-lock
+- [ ] Mục "Ghi chú" ở menu "+"; ẩn tab bar và nút "+" ở trang soạn trên điện thoại
+- [ ] hasAnyUserData tính cả notes
+- [ ] Chuỗi ở vi.ts; chỉ dùng token màu
+- [ ] Kiểm tay trình duyệt, bàn phím, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

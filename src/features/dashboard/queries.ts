@@ -8,6 +8,7 @@ import {
   habits,
   mealPlans,
   mealRecipes,
+  notes,
   todos,
 } from "@/db/schema";
 import { getMyRoom } from "@/features/meals/access";
@@ -33,6 +34,7 @@ export async function hasAnyUserData(userId: string): Promise<boolean> {
           or exists (select 1 from ${habits} where ${ownedBy(habits, userId)})
           or exists (select 1 from ${mealPlans} where ${ownedBy(mealPlans, userId)})
           or exists (select 1 from ${mealRecipes} where ${ownedBy(mealRecipes, userId)})
+          or exists (select 1 from ${notes} where ${ownedBy(notes, userId)})
         )`,
       })
       .from(sql`(select 1) as _probe`),

@@ -1,0 +1,10 @@
+- `/notes` chỉ liệt kê ghi chú chưa xóa của người đang đăng nhập, sửa gần nhất đứng đầu; có đủ đang tải, rỗng, lỗi tải + "Thử lại" (FR-001, FR-007).
+- Gõ ghi chú mới có tiêu đề, ngừng 800ms: hiện "Đang lưu…" rồi "Đã lưu"; đúng một dòng trong `notes`; địa chỉ thành `/notes/[id]` mà không mất tiêu điểm hay chữ (FR-002, FR-004).
+- Thiếu tiêu đề thì không lưu và hiện "Thêm tiêu đề để lưu ghi chú"; rời trang khi đã gõ nội dung thì hỏi "Bỏ thay đổi?"; trống cả hai thì rời im lặng.
+- Còn chữ chưa lưu mà đủ tiêu đề: rời trang thì lưu nốt; lưu lỗi hoặc mất mạng thì giữ chữ, hiện "Chưa lưu · Thử lại", tự lưu khi có mạng, cảnh báo khi rời hoặc đóng tab (FR-005).
+- Xóa ở thẻ và ở trình soạn không hỏi xác nhận, toast Hoàn tác 6 giây; xóa ở trình soạn thì về `/notes`.
+- Xem trước đúng tiêu đề 1–3, đậm, nghiêng, danh sách, ô đánh dấu, bảng, trích dẫn, mã, liên kết; HTML thô và liên kết `javascript:` không chạy; xem trước trống có thông báo (FR-003).
+- Tiêu đề tối đa 200, nội dung 20.000 ký tự, có bộ đếm; máy chủ từ chối khi vượt.
+- Người khác không đọc, sửa, xóa được ghi chú; id lạ, id của người khác hoặc bản đã xóa hiện "Không tìm thấy ghi chú".
+- Menu "+" → "Ghi chú" mở `/notes/new`, ô tiêu đề có tiêu điểm; Quay lại về trang trước (FR-006).
+- Khớp thiết kế đã duyệt ở 390/768/1280, sáng và tối; dưới 1024px dùng tab, từ 1024px hai cột; không cuộn ngang cả trang; chữ 200% không vỡ; đi hết bằng bàn phím; trạng thái lưu có icon, chữ, `role=status`.

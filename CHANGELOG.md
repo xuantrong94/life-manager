@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Ghi chú: trang danh sách, trình soạn markdown có xem trước an toàn, tự lưu 800ms, Hoàn tác 6 giây và mục Ghi chú ở menu thêm nhanh (feat-0080)
 - Thực đơn: thêm bộ lọc Loại món, Công sức, Bảo quản ở thư viện Công thức (/meals) (feat-0078)
 - Giao diện điện thoại: hạ cỡ nút, ô nhập, tab, nút tròn, hàng menu xuống 36px, tab bar 56px, nút '+' 48px và co bán kính khung dưới 640px; từ 640px giữ nguyên (feat-0077)
 - Thực đơn: lấy công thức từ link giữ tên bước, ảnh từng bước và ảnh đại diện lưu trong Postgres kèm bản thu nhỏ, soạn/xem Cách làm theo từng bước (migration 0026) (feat-0076)

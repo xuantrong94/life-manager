@@ -28,6 +28,9 @@ function ActiveTabBar() {
 }
 
 function TabBarView({ pathname }: { pathname: string | null }) {
+  if (pathname !== null && pathname.startsWith("/notes/")) {
+    return null;
+  }
   const items = [...NAV_ITEMS.primary, NAV_ITEMS.more];
   return (
     <nav

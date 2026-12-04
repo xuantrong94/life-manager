@@ -1,0 +1,8 @@
+- Phạm vi: FR-37 và UX-DR11 (tự lưu). Loại trừ ghim, thẻ, tìm kiếm (5.5), Câu nói hay và thanh chuyển tab khu vực (5.6), màu riêng, rich-text, `getSummary@notes`, e2e (6.10).
+- Ngoại lệ FR-40: chọn "Ghi chú" ở menu "+" chuyển tới `/notes/new` (người dùng chọn); story 6.5 không phải làm lại mục này.
+- Rủi ro tự lưu: hai lần tạo chồng nhau sinh ghi chú trùng; giải bằng id do máy khách sinh, lưu kiểu upsert, mỗi lúc một yêu cầu, xong thì gửi bản mới nhất.
+- Rủi ro đổi địa chỉ: lần lưu đầu ở `/notes/new` đổi sang `/notes/[id]` không được dựng lại trình soạn (mất tiêu điểm, mất chữ đang gõ).
+- Rủi ro rời trang: App Router không có hàm chặn điều hướng; phải xử lý nút Quay lại, Back của trình duyệt, liên kết trên thanh bên và `beforeunload`. Đọc tài liệu trong `node_modules/next/dist/docs/` trước khi làm.
+- Hai tab cùng sửa: lần lưu sau thắng (chấp nhận).
+- Markdown: `react-markdown` + `remark-gfm` (hai phụ thuộc mới); không bật HTML thô; bảng và khối mã cuộn ngang trong khung, trang không cuộn ngang; kiểm cỡ bundle và `pnpm-lock` (xem bug-0079).
+- AD: mọi truy vấn và action lọc `user_id` qua `ownedBy`/`ownedById`; thời điểm `timestamptz`; chuỗi ở `vi.ts`; chỉ token màu; migration qua `drizzle-kit generate`.

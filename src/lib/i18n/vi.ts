@@ -2049,6 +2049,68 @@ export const vi = {
       },
     },
   },
+  notes: {
+    title: "Ghi chú",
+    subtitle: "Sắp xếp theo thời gian sửa gần nhất",
+    newButton: "Viết ghi chú mới",
+    listLabel: "Danh sách ghi chú",
+    loadingLabel: "Đang tải danh sách ghi chú",
+    emptyTitle: "Chưa có ghi chú nào",
+    emptyMessage:
+      "Lưu lại ý tưởng, danh sách việc riêng tư hoặc ghi chép nhanh bằng markdown để không lo bị quên.",
+    emptyAction: "Viết ghi chú đầu tiên",
+    errorTitle: "Không tải được danh sách ghi chú",
+    errorMessage: "Đã có sự cố khi kết nối dữ liệu. Bạn hãy thử tải lại nhé.",
+    retry: "Thử lại",
+    menuLabel: "Tùy chọn ghi chú",
+    deleteAction: "Xóa",
+    notFoundTitle: "Không tìm thấy ghi chú",
+    notFoundMessage:
+      "Ghi chú này có thể đã bị xóa hoặc đường dẫn không còn hợp lệ.",
+    backToList: "Quay lại danh sách",
+    editor: {
+      back: "Quay lại",
+      backToNotes: "Quay lại Ghi chú",
+      headerTitle: "Soạn & xem trước Markdown",
+      modeLabel: "Chế độ trình soạn",
+      tabWrite: "Soạn",
+      tabPreview: "Xem trước",
+      writeColumn: "Soạn Markdown",
+      previewColumn: "Xem trước trực tiếp",
+      titleLabel: "Tiêu đề ghi chú",
+      titlePlaceholder: "Tiêu đề",
+      titleHint: "Thêm tiêu đề để lưu ghi chú",
+      bodyLabel: "Nội dung markdown",
+      bodyPlaceholder: "Viết gì đó… (hỗ trợ markdown)",
+      bodyHint: "Hỗ trợ Markdown · Tự lưu sau 800ms",
+      previewEmpty: "Chưa có nội dung để xem trước",
+      statusSaved: "Đã lưu",
+      statusSaving: "Đang lưu…",
+      statusUnsaved: "Chưa lưu",
+      statusRetryInline: "Chưa lưu · Thử lại",
+      errorBanner: "Chưa lưu · Không thể đồng bộ thay đổi lên máy chủ.",
+      offlineBanner:
+        "Chưa lưu · Không có kết nối. Ghi chú sẽ tự lưu lại khi có mạng.",
+      discardBody:
+        "Ghi chú chưa có tiêu đề hoặc chưa lưu xong. Nếu rời trang, nội dung vừa gõ sẽ bị mất.",
+    },
+    toasts: {
+      deleted: "Đã xóa ghi chú",
+      deleteFailed: "Không xóa được ghi chú, thử lại",
+      restoreFailed: "Không hoàn tác được",
+    },
+    errors: {
+      titleRequired: "Thêm tiêu đề để lưu ghi chú",
+      titleMax: "Tiêu đề tối đa 200 ký tự",
+      contentMax: "Nội dung tối đa 20.000 ký tự",
+    },
+    updatedAt: {
+      justNow: "Vừa xong",
+      minutesAgo: "Sửa {n} phút trước",
+      today: "Hôm nay · {time}",
+      yesterday: "Hôm qua · {time}",
+    },
+  },
 } as const;
 
 type Path<T, P extends string = ""> = {

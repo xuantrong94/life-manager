@@ -2,7 +2,8 @@
 
 import { Search, Sprout } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useRef, useState } from "react";
 import { initialLetter } from "@/features/settings/logic";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
@@ -17,13 +18,30 @@ type Props = {
 };
 
 /** Thanh đầu dính trên điện thoại (< 768px): logo, ngày ngắn, tìm kiếm, Sáng/Tối và avatar mở ngăn kéo. */
-export function MobileHeader({
+export function MobileHeader(props: Props) {
+  return (
+    <Suspense fallback={<MobileHeaderContent {...props} pathname={null} />}>
+      <ActiveMobileHeader {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveMobileHeader(props: Props) {
+  return <MobileHeaderContent {...props} pathname={usePathname()} />;
+}
+
+function MobileHeaderContent({
   user = null,
   dateLabel = "",
   readingHref = "/habits",
-}: Props) {
+  pathname,
+}: Props & { pathname: string | null }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+
+  if (pathname !== null && pathname.startsWith("/notes/")) {
+    return null;
+  }
 
   return (
     <>
