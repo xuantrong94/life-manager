@@ -282,6 +282,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
+| [bug-0079](epic-5-thuc-don-va-ghi-chu/story-5.13-cach-lam-tach-buoc-co-anh/bug-0079-sua-pnpm-lock-khien-vercel-khong-cai-duoc-sharp.md) | bug | done | 6/6 | FR-34, FR-43 | Sửa pnpm-lock khiến Vercel không cài được sharp |
 | [feat-0076](epic-5-thuc-don-va-ghi-chu/story-5.13-cach-lam-tach-buoc-co-anh/feat-0076-thuc-don-lay-cong-thuc-tu-link-co-anh-va-tach-buoc.md) | feat | done | 9/9 | FR-34, FR-43 | Thực đơn: lấy công thức từ link có ảnh và tách bước rõ ràng |
 
 ### Story 5.14 — Bộ lọc thư viện Công thức

@@ -1,0 +1,4 @@
+- `pnpm-lock.yaml`, mục `importers` → `.` → `dependencies` → `sharp`: đổi `version: 0.35.5` thành `version: 0.35.5(@types/node@20.19.43)`. Không đổi dòng nào khác.
+- Thêm `tests/unit/lockfile.test.ts`: đọc `pnpm-lock.yaml`, mỗi dependency và devDependency trong `importers` phải có mục tương ứng trong `snapshots` (bỏ qua `link:`, `file:`; xử lý alias). Không thêm thư viện.
+- Không đổi `package.json`, `pnpm-workspace.yaml` (giữ `sharp: false`), mã nguồn trong `src/`.
+- Đóng task xong: commit đúng các file của bug này và push `origin/main`.

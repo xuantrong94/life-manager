@@ -1,0 +1,5 @@
+- Tái hiện: cài sạch `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml` của HEAD bằng pnpm 12.3.4 `--frozen-lockfile --ignore-scripts`: lệnh báo xong nhưng `require('sharp')` báo `Cannot find module 'sharp'`.
+- Nguyên nhân: commit e163f37 thêm `sharp` vào `importers` với `version: 0.35.5`, trong khi `snapshots` chỉ có `sharp@0.35.5(@types/node@20.19.43)`.
+- Bản thử đã sửa đúng dòng đó: `require('sharp')` chạy được (macOS; chưa thử trên Linux của Vercel).
+- Local không lỗi, nhiều khả năng vì `node_modules` có sẵn liên kết đúng.
+- Rủi ro: sau khi cài được `sharp`, `next build` trên Vercel có thể lộ lỗi khác chưa thấy.

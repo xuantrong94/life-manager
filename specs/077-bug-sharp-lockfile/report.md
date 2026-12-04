@@ -1,0 +1,5 @@
+- Đã làm: sửa `version` của `sharp` trong `importers` của `pnpm-lock.yaml` thành `0.35.5(@types/node@20.19.43)`; thêm `tests/unit/lockfile.test.ts`.
+- Kiểm thử: test mới đỏ trên lockfile cũ (nêu `sharp@0.35.5`), xanh sau khi sửa. Bản sạch ở thư mục tạm: `pnpm install --frozen-lockfile` đạt, `require('sharp')` chạy được, `pnpm build` đạt (biến môi trường giả, không có database). Vitest 338/338 đạt; `registry.py check` xanh.
+- Rà soát: agent tự đọc diff (một dòng lockfile và một file test), không dùng reviewer phụ; không còn phát hiện.
+- Lệch kế hoạch: không.
+- Việc còn lại: theo dõi Vercel build sau khi push; bản sạch chạy trên macOS, chưa kiểm trên Linux.

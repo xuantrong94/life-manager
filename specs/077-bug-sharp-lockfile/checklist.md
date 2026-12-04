@@ -1,0 +1,6 @@
+- [ ] Test lockfile đỏ trên lockfile hiện tại
+- [ ] Sửa dòng version của sharp trong pnpm-lock.yaml; test xanh
+- [ ] Cài sạch frozen-lockfile ở thư mục tạm và nạp được sharp
+- [ ] next build trên bản sạch thành công
+- [ ] Vitest toàn bộ xanh
+- [ ] registry.py check xanh (không đổi registry)

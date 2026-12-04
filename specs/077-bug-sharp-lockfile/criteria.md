@@ -1,0 +1,4 @@
+- **Cho** bản sạch, **khi** chạy `pnpm install --frozen-lockfile`, **thì** `require('sharp')` chạy được.
+- **Cho** bản sạch đã cài, **khi** chạy `next build`, **thì** thành công, không còn `Can't resolve 'sharp'`.
+- **Cho** lockfile cũ (thiếu đuôi), **khi** chạy test mới, **thì** test đỏ và nêu tên `sharp`; lockfile đã sửa thì xanh.
+- Phạm vi loại trừ: không nâng phiên bản thư viện, không đổi cấu hình build.
