@@ -53,7 +53,20 @@ type Props = {
 
 let activeSheetCount = 0;
 let sheetHistoryPushed = false;
-let suppressNextPopState = 0;
+/** Sự kiện popstate do chính Sheet tạo ra khi tự lùi lịch sử. */
+const ownPopEvents = new WeakSet<Event>();
+
+/**
+ * Lùi mục lịch sử của sheet vừa đóng và đánh dấu đúng sự kiện sinh ra, để sheet mở ngay sau đó bỏ qua nó.
+ * Pha capture chạy trước trình nghe của sheet; đánh dấu theo sự kiện nên không còn gì sót lại cho lần Back sau.
+ */
+function popSheetEntry() {
+  window.addEventListener("popstate", (e) => ownPopEvents.add(e), {
+    capture: true,
+    once: true,
+  });
+  window.history.back();
+}
 
 /**
  * Bottom sheet (dưới 768px) / hộp thoại giữa màn hình (từ 768px) cho thêm/sửa nhanh (UX-DR3).
@@ -101,11 +114,8 @@ export function Sheet({
       window.history.pushState({ ...window.history.state, sheet: true }, "");
       sheetHistoryPushed = true;
     }
-    const onPop = () => {
-      if (suppressNextPopState > 0) {
-        suppressNextPopState -= 1;
-        return;
-      }
+    const onPop = (e: PopStateEvent) => {
+      if (ownPopEvents.has(e)) return;
       sheetHistoryPushed = false;
       closeRef.current();
       if (dirtyRef.current) {
@@ -121,8 +131,7 @@ export function Sheet({
         if (activeSheetCount === 0 && sheetHistoryPushed) {
           sheetHistoryPushed = false;
           if (!suppressBackRef.current && window.history.state?.sheet) {
-            suppressNextPopState += 1;
-            window.history.back();
+            popSheetEntry();
           }
         }
       }, 0);

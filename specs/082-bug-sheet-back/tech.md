@@ -1,0 +1,2 @@
+- Chỉ sửa `src/components/shared/Sheet.tsx`: bỏ bộ đếm `suppressNextPopState`; khi Sheet tự gọi `history.back()`, gắn một trình nghe `popstate` một lần ở pha capture để đánh dấu đúng sự kiện đó (WeakSet), trình nghe của sheet bỏ qua sự kiện đã đánh dấu.
+- Không đổi props, giao diện, hay các nơi dùng Sheet. Không thêm thư viện, hàm dùng chung, route, bảng.

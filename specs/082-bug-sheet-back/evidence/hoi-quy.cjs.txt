@@ -1,0 +1,79 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const B = 'http://localhost:3100';
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  const results = []; global.R = results; 
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, baseURL: B });
+    const page = await ctx.newPage(); page.setDefaultTimeout(12000); global.P = page;
+    const wait = (ms = 900) => page.waitForTimeout(ms);
+    const pw = require('crypto').randomUUID();
+    await page.goto('/register', { waitUntil: 'networkidle' });
+    await page.fill('#name', 'Minh Anh'); await page.fill('#email', `bugsheet-${Date.now()}@example.com`); await page.fill('#password', pw);
+    if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+    await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'), { timeout: 20000 });
+    await page.addInitScript(() => {
+      window.__log = [];
+      const back = history.back.bind(history);
+      history.back = () => { window.__log.push('back()'); back(); };
+      window.addEventListener('popstate', () => window.__log.push('popstate'), true);
+    });
+    const dlg = page.locator('[data-slot=drawer-content]');
+    const confirm = page.getByRole('alertdialog');
+    const path = () => page.url().replace(B, '');
+    const check = (n, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${w} ${n} ${extra}`);
+    // lịch sử có trang trước để phát hiện Back làm rời trang
+    await page.goto('/calendar', { waitUntil: 'networkidle' });
+    await page.goto('/todo', { waitUntil: 'networkidle' });
+    const todoOpener = page.getByRole('button', { name: /Thêm việc/ }).first();
+    const openTodo = async () => { await todoOpener.click(); await dlg.waitFor(); await wait(); };
+    const backCloses = async (name, opener, url) => { await opener(); await page.goBack(); await wait(); check(`Back đóng sheet sau ${name}`, await dlg.count() === 0 && path() === url, path()); };
+    await backCloses('lần mở đầu', openTodo, '/todo');
+    await openTodo(); await dlg.getByRole('button', { name: 'Đóng', exact: true }).click(); await wait(1200);
+    check('đóng bằng nút không rời trang', await dlg.count() === 0 && path() === '/todo', path());
+    await backCloses('đóng bằng nút Đóng', openTodo, '/todo');
+    await openTodo(); await page.keyboard.press('Escape'); await wait(1200);
+    await backCloses('Esc', openTodo, '/todo');
+    // nhập dở
+    await openTodo(); await dlg.locator('input[type=text], input:not([type])').first().fill('Dở dang'); await page.goBack(); await wait();
+    check('nhập dở: Back hỏi Bỏ thay đổi', await confirm.isVisible() && path() === '/todo');
+    await page.getByRole('button', { name: 'Tiếp tục chỉnh sửa' }).click(); await wait();
+    await page.goBack(); await wait();
+    check('tiếp tục rồi Back vẫn hỏi', await confirm.isVisible() && path() === '/todo');
+    await confirm.getByRole('button', { name: 'Bỏ', exact: true }).click(); await wait(1200);
+    check('Bỏ đóng sheet, ở lại trang', await dlg.count() === 0 && path() === '/todo', path());
+    await backCloses('Bỏ thay đổi', openTodo, '/todo');
+    await page.goBack(); await wait(1500);
+    check('không có sheet thì Back rời trang bình thường (tối đa 2 lần)', path() === '/calendar' || (await page.goBack(), await wait(1500), path() === '/calendar'), path());
+    // Hủy (sheet câu nói hay)
+    await page.goto('/notes?tab=quotes', { waitUntil: 'networkidle' });
+    const openQuote = async () => { await page.getByRole('button', { name: 'Thêm câu', exact: true }).click(); await dlg.waitFor(); await wait(); };
+    await openQuote(); await dlg.getByRole('button', { name: 'Hủy', exact: true }).click(); await wait(1200);
+    await backCloses('Hủy', openQuote, '/notes?tab=quotes');
+    await openQuote(); await dlg.getByRole('textbox', { name: 'Nội dung' }).fill('Câu thử'); await dlg.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await dlg.waitFor({ state: 'detached' }); await wait(2000);
+    check('Lưu không rời trang', path() === '/notes?tab=quotes', path());
+    await backCloses('Lưu', openQuote, '/notes?tab=quotes');
+    // menu +: sheet nối tiếp và sang Ghi chú mới
+    await page.goto('/todo', { waitUntil: 'networkidle' });
+    const plus = page.getByRole('button', { name: 'Thêm nhanh' }).filter({ visible: true }).first();
+    await plus.click(); await dlg.waitFor(); await wait();
+    await dlg.getByRole('button', { name: /^Việc/ }).click(); await wait(2500);
+    check('menu + → Việc: sheet mới không tự đóng', await dlg.filter({ visible: true }).count() === 1 && await dlg.getByRole('textbox').count() > 0);
+    await page.goBack(); await wait(1200);
+    check('Back đóng sheet nối tiếp', await dlg.count() === 0 && path() === '/todo', path());
+    await plus.click(); await dlg.waitFor(); await wait();
+    await dlg.getByRole('button', { name: /Ghi chú/ }).click(); await page.waitForURL(/notes\/new/); await wait(2000);
+    check('menu + → Ghi chú mới tới đúng địa chỉ', path() === '/notes/new', path());
+    // lọc Công thức
+    await page.goto('/meals', { waitUntil: 'networkidle' });
+    const openFilter = async () => { await page.getByRole('button', { name: /^Bộ lọc/ }).first().click(); await dlg.waitFor(); await wait(); };
+    await openFilter(); await dlg.getByRole('button', { name: 'Canh', exact: true }).or(dlg.getByRole('checkbox', { name: 'Canh' })).first().click(); await dlg.getByRole('button', { name: /Áp dụng/ }).click(); await wait(2500);
+    const filtered = path();
+    check('áp dụng lọc Công thức tới đúng địa chỉ', /soup/.test(filtered) && await dlg.count() === 0, filtered);
+    await backCloses('áp dụng bộ lọc', openFilter, filtered);
+    await ctx.close();
+  }
+  console.log(results.join('\n'));
+  await browser.close();
+})().catch(async e => { console.log(global.R.join('\n')); console.error(e.message.slice(0, 500)); await global.P.screenshot({path: __dirname + '/fail.png'}); console.log((await global.P.getByRole('button').allInnerTexts()).join(' / ').slice(0,600), global.P.url()); process.exit(1); });

@@ -84,6 +84,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [bug-0020](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/bug-0020-sua-loi-modal-desktop-keo-xuong-day-va-dong-hai-nh.md) | bug | done | 10/10 | UX-DR3 | Sửa lỗi modal desktop: kéo xuống đáy và đóng hai nhịp |
+| [bug-0084](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/bug-0084-sheet-nuot-lan-back-sau-khi-dong-bang-nut.md) | bug | done | 4/4 | UX-DR3 | Sheet nuốt lần Back sau khi đóng bằng nút |
 | [feat-0014](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0014-khung-dieu-huong-di-dong-truoc-token-va-banner-mat.md) | feat | done | 11/11 | UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR10, UX-DR12, UX-DR13, AR9, NFR-1, NFR-4, NFR-7 | Khung điều hướng di động trước, token và banner mất mạng |
 | [feat-0015](epic-1-nen-tang-va-tai-khoan/story-1.5-khung-giao-dien-di-dong-truoc/feat-0015-thanh-phan-dung-chung-card-chip-progressbar-skelet.md) | feat | done | 12/12 | UX-DR3, UX-DR7, UX-DR10, UX-DR12, NFR-1, NFR-4, NFR-7 | Thành phần dùng chung: Card, Chip, ProgressBar, Skeleton, Sheet, Toast, QuickAddSheet |
 

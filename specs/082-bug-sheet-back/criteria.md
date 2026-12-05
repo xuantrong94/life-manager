@@ -1,0 +1,4 @@
+- Ở 390 và 1280px: sau khi một sheet đóng bằng nút Đóng, Esc, Hủy hoặc Lưu, sheet mở tiếp theo đóng được ngay bằng một lần Back và trang không đổi.
+- Đang nhập dở, Back vẫn hỏi "Bỏ thay đổi?"; chọn tiếp tục thì Back lần nữa vẫn hỏi.
+- Đóng sheet không làm rời trang; sheet đóng rồi sheet khác mở ngay không tự đóng.
+- Menu + chuyển sang Ghi chú mới và áp dụng bộ lọc Công thức vẫn tới đúng địa chỉ.

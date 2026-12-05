@@ -1,0 +1,4 @@
+- [ ] Sửa Sheet.tsx theo nguyên nhân đã đo
+- [ ] Kiểm trình duyệt 390 và 1280: nút Đóng, Esc, Hủy, Lưu rồi Back
+- [ ] Kiểm nhập dở, sheet nối tiếp, menu + và lọc Công thức
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

@@ -1,0 +1,5 @@
+Đo trên localhost (production build, Cốc Cốc, Playwright) ngày 2026-12-05, trang /todo, trước khi sửa:
+390 Back lần đầu đóng: true
+390 Back sau khi đóng bằng nút đóng được: false · log=["popstate"] · state.sheet=false · url=/todo
+1280 Back lần đầu đóng: true
+1280 Back sau khi đóng bằng nút đóng được: false · log=["popstate"] · state.sheet=false · url=/todo

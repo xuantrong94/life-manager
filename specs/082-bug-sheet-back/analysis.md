@@ -1,0 +1,5 @@
+- Tái hiện ở 390 và 1280px (`evidence/truoc-khi-sua.txt`): sau một lần đóng bằng nút, lần Back kế tiếp làm mất mục lịch sử của sheet mới nhưng sheet vẫn mở.
+- Nguyên nhân: cleanup của effect trong `Sheet.tsx` tăng `suppressNextPopState` rồi gọi `history.back()` sau khi trình nghe `popstate` đã gỡ. Không còn sheet nào thì bộ đếm không bị trừ, lần Back của người dùng ở sheet sau bị coi là sự kiện tự tạo. Cờ `sheetHistoryPushed` cũng còn `true` sai.
+- Nguồn gốc: xử lý lịch sử của Sheet dùng chung (thành phần từ feat-0015); các task trước chỉ kiểm Back ở lần mở đầu tiên.
+- Nơi dựa vào sự kiện `popstate` khi Sheet đóng: `useSheetNavigate`, lọc ở `RecipeLibrary`, `suppressHistoryBack` của `QuickAddSheet`: phải giữ nguyên.
+- Rủi ro: sheet đóng rồi sheet khác mở ngay (trước khi popstate tới) không được tự đóng. Trình soạn Ghi chú có xử lý Back riêng, không đổi.
