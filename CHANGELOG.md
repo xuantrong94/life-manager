@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Menu +: ghi nhận thói quen qua sheet chọn, có Hoàn tác (feat-0085) (feat-0085)
 - Ghi chú: thêm tab Câu nói hay và thẻ câu ngẫu nhiên (feat-0083) (feat-0083)
 - Ghi chú: ghim, gắn thẻ, tìm bỏ dấu và lọc theo thẻ (feat-0082)
 - Ghi chú: trang danh sách, trình soạn markdown có xem trước an toàn, tự lưu 800ms, Hoàn tác 6 giây và mục Ghi chú ở menu thêm nhanh (feat-0080)

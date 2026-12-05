@@ -1,0 +1,157 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const { execFileSync } = require('child_process');
+const B = 'http://localhost:3100';
+const OUT = '/Users/trong/Projects/life-manager/_bmad-output/implementation-artifacts/work/epic-6-dashboard-va-hoan-thien/story-6.5-them-nhanh/design/feat-0085/screens';
+const sql = q => execFileSync('docker', ['exec', 'life-manager-db-1', 'psql', '-U', 'life_manager', '-d', 'life_manager', '-tAc', q]).toString().trim();
+let fails = 0; const check = (n, ok, x = '') => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', n, x); };
+(async () => {
+  require('fs').mkdirSync(OUT, { recursive: true });
+  for (let i = 0; i < 40; i++) { try { await fetch(B + '/login'); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    console.log('== ', w);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, baseURL: B });
+    const page = await ctx.newPage(); page.setDefaultTimeout(15000);
+    const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && !/ERR_FAILED|Failed to load resource|INTERNET_DISCONNECTED/.test(m.text()) && errors.push(m.text().slice(0, 200)));
+    const wait = (ms = 900) => page.waitForTimeout(ms);
+    const email = `feat0085-${w}-${Date.now()}@example.com`; const pw = require('crypto').randomUUID();
+    await page.goto('/register', { waitUntil: 'networkidle' });
+    await page.fill('#name', 'Minh Anh'); await page.fill('#email', email); await page.fill('#password', pw);
+    if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+    await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'));
+    const uid = sql(`select id from users where email='${email}'`);
+    const dlg = page.locator('[data-slot=drawer-content]');
+    const plus = () => page.locator('button.QuickAddButton:visible').first();
+    const path = () => page.url().replace(B, '');
+    const menu = async label => { await plus().click(); await dlg.waitFor(); await wait(600); await dlg.getByRole('button', { name: label }).click(); await wait(); };
+    const picker = page.locator('.HabitPickerSheet'); const logSheet = page.locator('.HabitLogSheet');
+    const closeAll = async () => { await page.keyboard.press('Escape'); await wait(); };
+    const focusOnPlus = () => page.evaluate(() => document.activeElement?.classList.contains('QuickAddButton'));
+
+    // rỗng
+    await page.goto('/calendar', { waitUntil: 'networkidle' }); await page.goto('/todo', { waitUntil: 'networkidle' });
+    await menu('Ghi nhận thói quen');
+    check('rỗng có câu và liên kết', await picker.getByText('Chưa có thói quen nào.').isVisible());
+    await picker.getByRole('link', { name: 'Tạo ở trang Thói quen' }).click(); await page.waitForURL(/\/habits$/); await wait();
+    check('liên kết sang /habits, đóng sheet', await dlg.count() === 0, path());
+    await page.goBack(); await wait();
+    check('Back về trang trước đó', !path().startsWith('/habits'), path());
+
+    const add = (name, kind, preset, target, unit, color, icon) => sql(`insert into habits(user_id,name,kind,preset,period,target_value,unit,color,icon,created_at) values('${uid}','${name}','${kind}','${preset}','day',${target},'${unit}','${color}','${icon}', clock_timestamp()) returning id`).split('\n')[0];
+    const study = add('Học tiếng Anh', 'duration', 'study', 60, 'phút', 'purple', 'book-open');
+    const water = add('Uống nước', 'count', 'custom', 8, 'ly', 'blue', 'droplet');
+    const gym = add('Tập thể dục', 'check', 'custom', 1, 'lần', 'green', 'dumbbell');
+    const total = id => Number(sql(`select coalesce(sum(value),0) from habit_logs where habit_id='${id}'`));
+
+    // ghi số lần từ /calendar, Hoàn tác
+    await page.goto('/calendar', { waitUntil: 'networkidle' });
+    await menu('Ghi nhận thói quen');
+    check('liệt kê 3 thói quen', await picker.locator('li button').count() === 3);
+    check('dòng ghi cho hôm nay', await picker.getByText(/Ghi cho hôm nay, /).isVisible());
+    await picker.getByRole('button', { name: /Uống nước/ }).click(); await logSheet.waitFor(); await wait();
+    check('mở biểu mẫu ghi nhận', await logSheet.isVisible() && await dlg.count() === 1);
+    await logSheet.locator('input').first().fill('3'); await logSheet.getByRole('button', { name: 'Lưu' }).click(); await wait(1500);
+    check('lưu: ở nguyên trang, ghi 3', path() === '/calendar' && total(water) === 3 && await dlg.count() === 0, `${path()} ${total(water)}`);
+    check('trả tiêu điểm về nút + sau khi lưu', await focusOnPlus());
+    await page.getByRole('button', { name: 'Hoàn tác' }).click(); await wait(1500);
+    check('Hoàn tác xóa lần ghi', total(water) === 0);
+
+    // Back và Escape
+    await menu('Ghi nhận thói quen'); await page.goBack(); await wait();
+    check('Back đóng sheet chọn', await dlg.count() === 0 && path() === '/calendar', path());
+    await menu('Ghi nhận thói quen'); await picker.getByRole('button', { name: /Uống nước/ }).click(); await logSheet.waitFor(); await wait();
+    await page.goBack(); await wait();
+    check('Back đóng biểu mẫu, không rời trang', await dlg.count() === 0 && path() === '/calendar', path());
+    await menu('Ghi nhận thói quen'); await closeAll();
+    check('Escape đóng, tiêu điểm về +', await dlg.count() === 0 && await focusOnPlus());
+
+    // bàn phím
+    await plus().focus(); await page.keyboard.press('Enter'); await wait();
+    await dlg.getByRole('button', { name: 'Ghi nhận thói quen' }).focus(); await page.keyboard.press('Enter'); await wait(1200);
+    await picker.getByRole('button', { name: /Tập thể dục/ }).focus(); await page.keyboard.press('Enter'); await wait();
+    await logSheet.getByRole('button', { name: 'Lưu' }).focus(); await page.keyboard.press('Enter'); await wait(1500);
+    check('đi hết bằng bàn phím, đánh dấu được', total(gym) === 1);
+    await menu('Ghi nhận thói quen');
+    check('đã xong hôm nay', await picker.getByRole('button', { name: /Tập thể dục.*Đã xong hôm nay/ }).isVisible());
+    await picker.getByRole('button', { name: /Tập thể dục/ }).click(); await logSheet.waitFor(); await wait();
+    await logSheet.locator('textarea').fill('nhẹ'); await logSheet.getByRole('button', { name: 'Lưu' }).click(); await wait(1500);
+    check('sửa ghi chú, không ghi thêm', total(gym) === 1 && sql(`select note from habit_logs where habit_id='${gym}'`) === 'nhẹ');
+
+    // trang đang đứng cập nhật
+    await page.goto('/habits', { waitUntil: 'networkidle' });
+    await menu('Ghi nhận thói quen'); await picker.getByRole('button', { name: /Uống nước/ }).click(); await logSheet.waitFor(); await wait();
+    await logSheet.locator('input').first().fill('2'); await logSheet.getByRole('button', { name: 'Lưu' }).click(); await wait(2000);
+    check('tab Hôm nay đổi số ngay', await page.locator('.HabitToday').getByText('2/8 ly hôm nay').first().isVisible());
+    await page.getByRole('button', { name: 'Hoàn tác' }).first().click(); await wait(2000);
+    check('Hoàn tác đổi lại số trên trang', await page.locator('.HabitToday').getByText('0/8 ly hôm nay').first().isVisible() && total(water) === 0);
+    await page.locator('.HabitToday').getByRole('button', { name: /\+1 ly, Uống nước/ }).click(); await wait(1500);
+    check('tab Hôm nay: ghi nhanh còn chạy', total(water) === 1);
+    await page.getByRole('button', { name: 'Hoàn tác' }).first().click(); await wait(1500);
+    check('tab Hôm nay: Hoàn tác còn chạy', total(water) === 0);
+    await page.goto(`/habits/${water}`, { waitUntil: 'networkidle' });
+    await menu('Ghi nhận thói quen'); await picker.getByRole('button', { name: /Uống nước/ }).click(); await logSheet.waitFor(); await wait();
+    await logSheet.locator('input').first().fill('4'); await logSheet.getByRole('button', { name: 'Lưu' }).click(); await wait(2000);
+    check('trang chi tiết đổi số', (await page.locator('main').innerText()).includes('4/8'));
+    await page.goto('/', { waitUntil: 'networkidle' }); await wait();
+    const before = await page.locator('main').innerText();
+    await menu('Ghi nhận thói quen'); await picker.getByRole('button', { name: /Học tiếng Anh/ }).click(); await logSheet.waitFor(); await wait();
+    await logSheet.locator('input').first().fill('45'); await logSheet.getByRole('button', { name: 'Lưu' }).click(); await wait(3000);
+    const after = await page.locator('main').innerText();
+    check('trang chủ đổi số', before !== after, path()); console.log('TRƯỚC', before.split('\n').filter(l=>/Học|phút|giờ|%/.test(l)).join(' | ')); console.log('SAU', after.split('\n').filter(l=>/Học|phút|giờ|%/.test(l)).join(' | ')); console.log('DB', total(study)); await page.reload({ waitUntil: 'networkidle' }); await wait(); console.log('RELOAD', (await page.locator('main').innerText()).split('\n').filter(l=>/Học|phút|giờ|%/.test(l)).join(' | '));
+
+    // đang tải, lỗi, thử lại
+    await page.goto('/notes', { waitUntil: 'networkidle' });
+    let mode = 'slow';
+    await page.route('**/*', async r => { if (!r.request().headers()['next-action']) return r.continue(); if (mode === 'fail') return r.abort(); if (mode === 'slow') await new Promise(s => setTimeout(s, 2500)); return r.continue(); });
+    await menu('Ghi nhận thói quen');
+    check('khung chờ aria-busy', await picker.locator('[aria-busy=true]').isVisible());
+    await wait(2800); await closeAll(); mode = 'fail';
+    await menu('Ghi nhận thói quen');
+    check('lỗi tải role=alert', await picker.getByRole('alert').filter({ hasText: 'Không tải được' }).isVisible());
+    mode = 'ok'; await picker.getByRole('button', { name: 'Thử lại' }).click(); await wait(1500);
+    check('Thử lại tải được', await picker.locator('li button').count() === 3);
+    await closeAll(); await page.unroute('**/*');
+
+    // mất mạng
+    await ctx.setOffline(true); await wait(500);
+    await plus().click({ force: true }); await wait();
+    check('mất mạng: không mở menu', await dlg.count() === 0);
+    await ctx.setOffline(false); await wait(500);
+
+    // ngày mặc định và các mục khác
+    const dates = async () => dlg.evaluate(d => d.innerText + ' | ' + [...d.querySelectorAll('input')].map(i => i.value).join(','));
+    for (const [url, item] of [['/calendar?date=2026-11-20', 'Việc'], ['/calendar?date=2026-11-20', 'Sự kiện'], ['/todo?date=2026-11-18', 'Giao dịch']]) {
+      await page.goto(url, { waitUntil: 'networkidle' }); await menu(item);
+      const txt = await dates(); const d = url.slice(-2); 
+      check(`ngày mặc định ${item} từ ${url}`, new RegExp(`${d}/11/2026|2026-11-${d}`).test(txt), txt.match(/\d{1,2}\/\d{2}\/\d{4}|\d{4}-\d{2}-\d{2}/)?.[0]);
+      check('ở nguyên trang', path() === url, path()); await closeAll();
+    }
+    await page.goto('/finance', { waitUntil: 'networkidle' }); await menu('Ghi chú'); await page.waitForURL(/\/notes\/new/);
+    check('Ghi chú sang /notes/new', true);
+
+    // ảnh và chữ 200%
+    for (const sw of w === 390 ? [390, 768] : [1280]) {
+      await page.setViewportSize({ width: sw, height: sw === 390 ? 844 : 900 });
+      for (const theme of ['light', 'dark']) {
+        await page.goto('/notes', { waitUntil: 'networkidle' });
+        await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
+        await menu('Ghi nhận thói quen'); await wait(800);
+        await page.screenshot({ path: `${OUT}/chon-thoi-quen-${sw}-${theme}.png` });
+        const o = await picker.evaluate(e => Math.max(e.scrollWidth - e.clientWidth, ...[...e.querySelectorAll('li button')].map(b => b.scrollWidth - b.clientWidth)));
+        check(`không tràn ${sw} ${theme}`, o <= 1, o);
+        const hs = await picker.locator('li button').evaluateAll(l => Math.min(...l.map(b => b.getBoundingClientRect().height)));
+        check(`dòng cao ≥44 ${sw}`, hs >= 44, hs);
+        await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; }); await wait(500);
+        const o2 = await picker.evaluate(e => Math.max(e.scrollWidth - e.clientWidth, ...[...e.querySelectorAll('li button')].map(b => b.scrollWidth - b.clientWidth)));
+        check(`chữ 200% ${sw} ${theme}`, o2 <= 1, o2);
+        if (theme === 'light') await page.screenshot({ path: `${OUT}/chon-thoi-quen-200-${sw}-light.png` });
+        await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+        await closeAll();
+      }
+    }
+    check('không lỗi console', errors.length === 0, errors.slice(0, 5).join(' || '));
+    await ctx.close();
+  }
+  console.log('FAILS', fails);
+  await browser.close();
+})().catch(e => { console.error(e.message.slice(0, 1200)); process.exit(1); });

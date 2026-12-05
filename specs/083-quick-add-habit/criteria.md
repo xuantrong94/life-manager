@@ -1,0 +1,8 @@
+- Ở mọi khu vực, "+" → "Ghi nhận thói quen" mở sheet liệt kê thói quen chưa lưu trữ kèm tiến độ kỳ; kiểu đánh dấu đã xong ghi "Đã xong hôm nay" (FR-001).
+- Chạm một thói quen mở biểu mẫu ghi nhận; lưu xong ở nguyên trang, số liệu đang hiện cập nhật, có toast Hoàn tác xóa đúng lần ghi (FR-002).
+- Đang tải có khung chờ; chưa có thói quen có liên kết sang trang Thói quen; tải lỗi có "Thử lại"; mất mạng không ghi được (FR-003).
+- Việc, Sự kiện, Giao dịch mở từ "+" lấy ngày đang xem ở `/todo`, `/calendar`, nơi khác lấy hôm nay; Bản ghi thói quen luôn cho hôm nay; Ghi chú vẫn sang `/notes/new` (FR-004).
+- Bấm "+" sớm ở `/habits` không còn lỗi hydration trên console, hoặc có ghi nhận tái hiện kèm task bug tách riêng (FR-005).
+- Người dùng này không thấy và không ghi được thói quen của người khác.
+- Tab Hôm nay giữ nguyên hành vi ghi nhanh và Hoàn tác.
+- Khớp thiết kế ở 390/768/1280, sáng và tối; chữ 200% không vỡ; đi hết bằng bàn phím, đóng sheet trả tiêu điểm về "+"; Back đóng sheet đúng.

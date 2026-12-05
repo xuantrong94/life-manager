@@ -25,7 +25,7 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - Dự án chưa có `error.tsx` cho lỗi tải danh sách.
 - `IconPicker`/`ColorPicker` chưa có test bấm và phím mũi tên (cần môi trường DOM).
 - `components/ui/badge.tsx` dùng chữ 12px, dưới mức 13px của DESIGN.
-- Console báo lỗi hydration ở `QuickAddButton` khi mở sheet trước lúc phần này tải xong (thấy ở `/habits`, chưa kiểm trang khác).
+- Console báo lỗi hydration ở `QuickAddButton` khi mở sheet trước lúc phần này tải xong (thấy ở `/habits`, chưa kiểm trang khác). feat-0085 (2026-12-05) không tái hiện được; thấy lỗi khác: sheet "+" mở ở khung chờ trên desktop tự đóng khi dữ liệu tải xong, trên 390 nút "+" chưa phản hồi trong lúc chờ (`specs/083-quick-add-habit/evidence/hydration.md`).
 
 ## Deferred from: code review of feat-0039 (2026-11-29)
 

@@ -22,12 +22,13 @@ import { CARD_COLORS } from "@/lib/card-colors";
 import { cn } from "@/lib/cn";
 import { formatWeekdayDayMonth } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { notifyError, notifyInfo } from "@/lib/notify";
 import {
-  notifyError,
-  notifyInfo,
-  notifyOffline,
-  notifyUndo,
-} from "@/lib/notify";
+  fill,
+  habitCheckMessage,
+  habitLoggedMessage,
+  offerHabitUndo,
+} from "./habit-log-feedback";
 import { HabitLogSheet, type HabitLogSaved } from "./HabitLogSheet";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
 import { HabitTabs } from "./HabitTabs";
@@ -42,16 +43,6 @@ type Row = HabitTodayRow & { saving?: boolean };
 const ACTION_CLASS =
   "min-h-control cursor-pointer px-4 text-[0.9375rem] font-normal";
 const WRAPPING_CLASS = "h-auto max-w-full py-1.5 whitespace-normal";
-
-const fill = (template: string, values: Record<string, string>) =>
-  template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
-
-/** "+30 phút", "+1 ly": phần số lượng sau dấu cộng. */
-function amountText(habit: HabitTodayRow, value: number): string {
-  const unit =
-    habit.kind === "duration" ? t("habits.units.minutes") : habit.unit;
-  return `${value.toLocaleString("vi-VN")} ${unit}`;
-}
 
 /** Nút ghi nhanh của một hàng: đang lưu thì khóa nhưng giữ tiêu điểm. */
 function QuickButton({
@@ -156,17 +147,6 @@ export function HabitToday({ habits, today }: Props) {
     });
   }
 
-  /** Toast Hoàn tác; mất mạng thì chặn như mọi thao tác ghi. */
-  function offerUndo(message: string, undo: () => void) {
-    notifyUndo(message, () => {
-      if (!navigator.onLine) {
-        notifyOffline();
-        return;
-      }
-      undo();
-    });
-  }
-
   function announce(habit: HabitTodayRow, total: number) {
     setAnnouncement(
       fill(t("habits.today.progressFor"), {
@@ -191,12 +171,8 @@ export function HabitToday({ habits, today }: Props) {
   }
 
   function offerLogUndo(habit: HabitTodayRow, logId: string, value: number) {
-    offerUndo(
-      fill(t("habits.log.toasts.logged"), {
-        amount: amountText(habit, value),
-        name: habit.name,
-      }),
-      () => undoLog(habit, logId, value),
+    offerHabitUndo(habitLoggedMessage(habit, value), () =>
+      undoLog(habit, logId, value),
     );
   }
 
@@ -245,17 +221,12 @@ export function HabitToday({ habits, today }: Props) {
       total: habit.total + (done ? 1 : -1),
       doneToday: done,
     };
-    offerUndo(
-      fill(
-        t(done ? "habits.log.toasts.checked" : "habits.log.toasts.unchecked"),
-        { name: habit.name },
-      ),
-      () =>
-        setCheck(after, !done, {
-          // Khôi phục đánh dấu thì trả lại cả ghi chú vừa xóa.
-          note: done ? undefined : (note ?? ""),
-          isUndo: true,
-        }),
+    offerHabitUndo(habitCheckMessage(habit, done), () =>
+      setCheck(after, !done, {
+        // Khôi phục đánh dấu thì trả lại cả ghi chú vừa xóa.
+        note: done ? undefined : (note ?? ""),
+        isUndo: true,
+      }),
     );
   }
 

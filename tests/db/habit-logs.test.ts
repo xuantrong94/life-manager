@@ -9,6 +9,7 @@ vi.mock("@/lib/auth", async () => {
 import { habitLogs, habits } from "@/db/schema";
 import {
   createHabitAction,
+  listHabitsTodayAction,
   logHabitAction,
   setHabitCheckAction,
   undoHabitLogAction,
@@ -251,5 +252,30 @@ describe("cách ly người dùng", () => {
     asUser(null);
     expect((await logHabitAction({ habitId: id, value: 1 })).ok).toBe(false);
     expect(await logs(id)).toHaveLength(0);
+  });
+});
+
+describe("danh sách chọn của menu +", () => {
+  it("chỉ trả Thói quen chưa lưu trữ của người đăng nhập, kèm tiến độ hôm nay", async () => {
+    const mine = await habit("Uống nước");
+    const archived = await habit("Cũ");
+    await db
+      .update(habits)
+      .set({ archivedAt: new Date() })
+      .where(eq(habits.id, archived));
+    await logHabitAction({ habitId: mine, value: 2 });
+    asUser(B);
+    await habit("Của B");
+    asUser(A);
+    const res = await listHabitsTodayAction();
+    if (!res.ok) throw new Error(res.error.message);
+    expect(res.data.today).toBe(today());
+    expect(res.data.habits.map((h) => h.id)).toEqual([mine]);
+    expect(res.data.habits[0]).toMatchObject({ total: 2, doneToday: true });
+  });
+
+  it("chưa đăng nhập thì không đọc được", async () => {
+    asUser(null);
+    expect((await listHabitsTodayAction()).ok).toBe(false);
   });
 });

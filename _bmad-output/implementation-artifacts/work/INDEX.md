@@ -337,6 +337,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0059](epic-6-dashboard-va-hoan-thien/story-6.4-lich-thang-tren-dashboard/feat-0059-dashboard-khoi-lich-thang-thu-gon-42-o-cham-mau-th.md) | feat | done | 6/6 | FR-7 | Dashboard: khối Lịch tháng thu gọn 42 ô, chấm màu theo loại, chạm ngày mở Lịch |
 
+### Story 6.5 — Thêm nhanh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0085](epic-6-dashboard-va-hoan-thien/story-6.5-them-nhanh/feat-0085-them-nhanh-ghi-nhan-thoi-quen-va-ra-menu.md) | feat | done | 9/9 | FR-40, UX-DR3, UX-DR11 | Thêm nhanh: ghi nhận thói quen và rà menu + |
+
 ### Story 6.8 — Kiểm chứng hiệu năng
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

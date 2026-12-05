@@ -1,0 +1,9 @@
+- [ ] Tái hiện lỗi hydration ở nút "+" và ghi bằng chứng; sửa nếu trong phạm vi
+- [ ] resolveQuickAddDate kèm Vitest; QuickAddSheet dùng hàm này
+- [ ] listHabitsTodayAction kèm test:db (cách ly hai người dùng, bỏ thói quen lưu trữ)
+- [ ] Tách toast Hoàn tác dùng chung; tab Hôm nay không đổi hành vi
+- [ ] HabitPickerSheet: danh sách, đang tải, rỗng, lỗi + Thử lại, mất mạng
+- [ ] Nối mục "Ghi nhận thói quen" với HabitLogSheet; trang đang đứng cập nhật
+- [ ] Chuỗi ở vi.ts; chỉ token màu
+- [ ] Kiểm trình duyệt cả 5 mục menu, bàn phím, Back, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

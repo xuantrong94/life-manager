@@ -12,8 +12,10 @@ import {
   type HabitItem,
   type HabitKind,
   type HabitRow,
+  type HabitTodayRow,
   validateHabitLogValue,
 } from "./logic";
+import { listHabitsToday } from "./queries";
 import {
   habitCheckSchema,
   habitItemIdSchema,
@@ -66,6 +68,8 @@ function inputError(issues: { message: string }[]) {
 function revalidateHabitPages() {
   try {
     revalidatePath("/habits");
+    // Ghi từ menu "+" ngay tại trang chủ: thẻ Thói quen phải đổi số.
+    revalidatePath("/");
     // Trang động phải ghi đúng đường dẫn file, gồm cả nhóm route, thì tag mới khớp.
     revalidatePath("/(site)/habits/[id]", "page");
   } catch {
@@ -174,6 +178,20 @@ async function findActiveHabitKind(
     .from(habits)
     .where(and(ownedById(habits, userId, habitId), isNull(habits.archivedAt)));
   return (row?.kind as HabitKind | undefined) ?? null;
+}
+
+/** Chỉ đọc: Thói quen kèm tiến độ hôm nay cho sheet chọn của menu "+", tải khi mở (Story 6.5, FR-40). */
+export async function listHabitsTodayAction(): Promise<
+  ActionResult<{ today: string; habits: HabitTodayRow[] }>
+> {
+  return safeAction(async (user) => {
+    try {
+      const today = toLocalDate(new Date());
+      return ok({ today, habits: await listHabitsToday(user.id, today) });
+    } catch {
+      return fail(t("habits.picker.loadFailed"));
+    }
+  });
 }
 
 /** Ghi một lần thực hiện cho hôm nay với Kiểu duration, count, progress (Story 4.2, FR-27). */

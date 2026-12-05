@@ -811,6 +811,15 @@ export const vi = {
   habits: {
     title: "Thói quen",
     addButton: "Thêm thói quen",
+    picker: {
+      title: "Ghi nhận thói quen",
+      today: "Ghi cho hôm nay, {date}",
+      done: "Đã xong hôm nay",
+      empty: "Chưa có thói quen nào.",
+      emptyLink: "Tạo ở trang Thói quen",
+      loadFailed: "Không tải được danh sách thói quen.",
+      retry: "Thử lại",
+    },
     emptyTitle: "Chưa có thói quen nào",
     emptyMessage: "Thêm một thói quen bạn muốn duy trì.",
     editAction: "Sửa thói quen",

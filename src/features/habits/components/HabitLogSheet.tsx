@@ -30,6 +30,8 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   habit: HabitTodayRow | null;
   onSaved: (habit: HabitTodayRow, saved: HabitLogSaved) => void;
+  /** Nơi nhận tiêu điểm khi nút mở không còn trên trang (mở từ menu "+"). */
+  fallbackFocus?: () => HTMLElement | null;
 };
 
 function initialForm(habit: HabitTodayRow | null) {
@@ -40,7 +42,13 @@ function initialForm(habit: HabitTodayRow | null) {
 }
 
 /** Sheet Ghi chú: số lượng và ghi chú của một Bản ghi; Kiểu đánh dấu chỉ có ghi chú (Story 4.2, FR-27). */
-export function HabitLogSheet({ open, onOpenChange, habit, onSaved }: Props) {
+export function HabitLogSheet({
+  open,
+  onOpenChange,
+  habit,
+  onSaved,
+  fallbackFocus,
+}: Props) {
   const baseId = useId();
   const [init, setInit] = useState(() => initialForm(habit));
   const [form, setForm] = useState(init);
@@ -135,6 +143,7 @@ export function HabitLogSheet({ open, onOpenChange, habit, onSaved }: Props) {
     <Sheet
       className="HabitLogSheet"
       open={open}
+      fallbackFocus={fallbackFocus}
       // Đang lưu thì không đóng: hàng phía sau chưa khóa, và lượt lưu cũ không được đóng sheet mở sau.
       onOpenChange={(next) => {
         if (!pending) onOpenChange(next);

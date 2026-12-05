@@ -1,0 +1,9 @@
+- Phạm vi: FR-40 (story 6.5). Menu "+" và các mục Việc, Sự kiện, Giao dịch, Ghi chú đã có từ story trước; phần thiếu là Ghi nhận thói quen. Loại trừ: ghi bù ngày cũ, tạo thói quen trong sheet, sheet ghi chú nhanh, tìm kiếm chung (6.6), xuất dữ liệu (6.7), thói quen trên To-do và Lịch (4.9), thẻ Ghi chú trên Dashboard, e2e (6.10).
+- Ngoại lệ được duyệt so với FR-40: mục Ghi chú vẫn chuyển sang `/notes/new`.
+- Ngày mặc định: `QuickAddSheet` đã đọc ngày đang xem ở `/todo` và `/calendar`; cần rà lại, đưa logic thành hàm thuần để test. Bản ghi thói quen luôn do máy chủ tính ngày (AD-4).
+- Danh sách chỉ tải khi mở mục (AD-1: lọc `user_id` ở máy chủ); đóng rồi mở lại phải lấy số mới, kết quả của lượt tải cũ không đè lượt mới.
+- Toast Hoàn tác của tab Hôm nay nằm trong `HabitToday`; tách phần dùng chung mà không đổi hành vi tab Hôm nay (cập nhật lạc quan, chặn chạm hai lần).
+- Ghi khi đang đứng ở `/`, `/habits`, `/habits/[id]` phải thấy số mới; `revalidateHabitPages` hiện chưa liệt kê `/`, cần kiểm trên trình duyệt.
+- Rủi ro: sheet mở chồng sheet (chọn → ghi) đụng cơ chế lịch sử Back (bug-0084); cần kiểm Back và trả tiêu điểm.
+- Rủi ro: lỗi hydration chưa rõ nguyên nhân (nghi do fallback Suspense của `QuickAddSlot` bị thay khi sheet đang mở, chưa kiểm chứng). Tái hiện trước; không tái hiện được hoặc phải sửa lớn khung trang thì ghi kết quả và tách task bug.
+- AD: không bảng, không migration; chuỗi ở `vi.ts`; chỉ token màu.

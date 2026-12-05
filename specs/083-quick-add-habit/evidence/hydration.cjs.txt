@@ -1,0 +1,39 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const { spawn } = require('child_process');
+const B = 'http://localhost:3101';
+(async () => {
+  for (let i = 0; i < 60; i++) { try { await fetch('http://localhost:3101/login'); break; } catch { await new Promise(r => setTimeout(r, 1000)); } }
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, baseURL: B });
+  const page = await ctx.newPage(); page.setDefaultTimeout(90000);
+  const pw = require('crypto').randomUUID();
+  await page.goto('/register', { waitUntil: 'networkidle' });
+  await page.fill('#name', 'Minh Anh'); await page.fill('#email', `hyd-${Date.now()}@example.com`); await page.fill('#password', pw);
+  if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+  await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'));
+  await page.goto('/habits', { waitUntil: 'networkidle' });
+  for (const [w, h] of [[390, 844], [1280, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = [];
+    const on = m => (m.type() === 'error' || /hydrat/i.test(m.text())) && errors.push(m.text().slice(0, 1500));
+    const onE = e => errors.push('pageerror ' + e.message.slice(0, 300));
+    page.on('console', on); page.on('pageerror', onE);
+    // khóa bảng wallets để QuickAddSlot còn đang tải trong khi phần còn lại đã hiện
+    const t0 = Date.now(); const lock = spawn('docker', ['exec', 'life-manager-db-1', 'psql', '-U', 'life_manager', '-d', 'life_manager', '-c', 'begin; lock table fin_accounts, fin_categories in access exclusive mode; select pg_sleep(12); commit;']);
+    let lockOut=''; lock.stderr.on('data', d => lockOut += d); await page.waitForTimeout(1500);
+    console.log('khóa:', lockOut || 'ok');
+    await page.goto('/habits', { waitUntil: 'commit' });
+    await page.waitForTimeout(6000);
+    const btn = page.getByRole('button', { name: 'Thêm nhanh' }).locator('visible=true').first();
+    await btn.click();
+    await page.waitForTimeout(800);
+    const early = await page.evaluate(() => document.readyState); console.log('readyState khi bấm:', early);
+    const openEarly = await page.locator('[data-slot=drawer-content]').count();
+    await page.waitForTimeout(14000);
+    const openLate = await page.locator('[data-slot=drawer-content]').count();
+    console.log(w, 'sheet mở sớm:', openEarly, '| sau khi tải xong:', openLate, '| lỗi:', errors.length ? errors : 'không');
+    page.off('console', on); page.off('pageerror', onE);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+  }
+  await browser.close();
+})().catch(e => { console.error(e.message.slice(0, 800)); process.exit(1); });
