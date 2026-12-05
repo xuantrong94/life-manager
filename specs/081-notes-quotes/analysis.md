@@ -1,0 +1,9 @@
+- Phạm vi: FR-39. Loại trừ lọc, tìm, thẻ, ghim câu, nhập hàng loạt, chia sẻ, câu có sẵn, câu trên Dashboard, mục trong menu + chung, tìm kiếm chung (6.6), xuất dữ liệu (6.7), e2e.
+- Chọn câu ngẫu nhiên phải làm ở máy chủ cho lần mở đầu (tránh lệch hydration); "Câu khác" đổi ở máy khách, dùng được cả khi mất mạng.
+- Trang `/notes` phải đọc lại mỗi lần mở để câu thật sự đổi; kiểm không bị cache.
+- Thêm tab vào trang 5.5: `?tab=quotes` không được làm hỏng `?q=`, `?tag=`; đang tìm hoặc lọc thì ẩn thẻ câu.
+- Tải câu lỗi ở tab Ghi chú: ẩn thẻ, danh sách ghi chú vẫn hiện.
+- Chưa có ghi chú nhưng đã có câu: thẻ vẫn hiện trên trạng thái rỗng của ghi chú.
+- Xóa mềm rồi Hoàn tác giữ yêu thích và vị trí; xóa câu đang hiện trên thẻ thì lần mở sau chọn câu khác.
+- Rủi ro: thao tác trên câu đã xóa (hai tab trình duyệt) phải trả lỗi, không tạo lại.
+- AD: lọc `user_id` ở mọi truy vấn và action; migration `drizzle-kit generate`; chuỗi ở `vi.ts`; chỉ token màu. Database thật cần chạy migration.

@@ -256,3 +256,23 @@ export function listNoteTags(
     a.localeCompare(b, "vi"),
   );
 }
+
+/** Một câu nói hay của người dùng. */
+export type QuoteRecord = {
+  id: string;
+  text: string;
+  source: string | null;
+  favorite: boolean;
+  createdAt: Date;
+};
+
+/** Chọn đều một câu, tránh câu đang hiện (`excludeId`) khi còn câu khác; danh sách rỗng trả null. */
+export function pickRandomQuote<T extends { id: string }>(
+  quotes: readonly T[],
+  excludeId: string | null = null,
+  random: () => number = Math.random,
+): T | null {
+  const others = quotes.filter((quote) => quote.id !== excludeId);
+  const pool = others.length > 0 ? others : quotes;
+  return pool[Math.floor(random() * pool.length)] ?? null;
+}

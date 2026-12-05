@@ -15,3 +15,9 @@ export const NOTE_TAG_MAX = 30;
 
 /** Độ dài tối đa từ khóa tìm ghi chú đọc từ địa chỉ (ký tự). */
 export const NOTE_QUERY_MAX = 200;
+
+/** Độ dài tối đa nội dung một câu nói hay (ký tự). */
+export const QUOTE_TEXT_MAX = 500;
+
+/** Độ dài tối đa nguồn của câu nói hay (ký tự). */
+export const QUOTE_SOURCE_MAX = 100;

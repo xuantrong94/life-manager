@@ -204,6 +204,13 @@
       "when": 1796398828834,
       "tag": "0028_note_pin_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796478309975,
+      "tag": "0029_quotes",
+      "breakpoints": true
     }
   ]
 }

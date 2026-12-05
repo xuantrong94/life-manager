@@ -2,14 +2,19 @@
 
 import { and, asc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { notes, noteTags } from "@/db/schema";
+import { notes, noteTags, quotes } from "@/db/schema";
 import { fail, ok, safeAction } from "@/lib/action-result";
 import { db } from "@/lib/db";
-import { t } from "@/lib/i18n/vi";
+import { t, type ViKey } from "@/lib/i18n/vi";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
 import { NOTE_CONTENT_MAX, NOTE_TAGS_MAX, NOTE_TITLE_MAX } from "./constants";
-import { normalizeNoteTags, type NoteRecord } from "./logic";
-import { saveNoteSchema, setNotePinnedSchema } from "./schema";
+import { normalizeNoteTags, type NoteRecord, type QuoteRecord } from "./logic";
+import {
+  saveNoteSchema,
+  saveQuoteSchema,
+  setNotePinnedSchema,
+  setQuoteFavoriteSchema,
+} from "./schema";
 
 const noteReturning = {
   id: notes.id,
@@ -186,5 +191,106 @@ export async function restoreNoteAction(input: unknown) {
     revalidatePath("/notes");
     revalidatePath(`/notes/${parsed.data}`);
     return ok(rows[0]);
+  });
+}
+
+const quoteReturning = {
+  id: quotes.id,
+  text: quotes.text,
+  source: quotes.source,
+  favorite: quotes.favorite,
+  createdAt: quotes.createdAt,
+};
+
+/** Thêm hoặc sửa câu nói hay (upsert theo id máy khách); không đụng câu của người khác và không hồi sinh câu đã xóa. */
+export async function saveQuoteAction(input: unknown) {
+  return safeAction<QuoteRecord>(async (user) => {
+    const parsed = saveQuoteSchema.safeParse(input);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      if (issue?.path[0] === "id") return fail(t("common.errors.invalidId"));
+      return fail(
+        issue?.message.startsWith("notes.")
+          ? t(issue.message as ViKey)
+          : t("common.errors.generic"),
+      );
+    }
+    const { id, text, source } = parsed.data;
+
+    const [row] = await db
+      .insert(quotes)
+      .values({ id, userId: user.id, text, source })
+      .onConflictDoUpdate({
+        target: quotes.id,
+        set: { text, source, updatedAt: new Date() },
+        where: and(ownedBy(quotes, user.id), isNull(quotes.deletedAt)),
+      })
+      .returning(quoteReturning);
+    if (!row) return fail(t("common.errors.notFound"));
+
+    revalidatePath("/notes");
+    return ok(row);
+  });
+}
+
+/** Đánh dấu hoặc bỏ yêu thích một câu nói hay chưa xóa. */
+export async function setQuoteFavoriteAction(input: unknown) {
+  return safeAction<{ id: string; favorite: boolean }>(async (user) => {
+    const parsed = setQuoteFavoriteSchema.safeParse(input);
+    if (!parsed.success) return fail(t("common.errors.invalidId"));
+    const { id, favorite } = parsed.data;
+
+    const [row] = await db
+      .update(quotes)
+      .set({ favorite })
+      .where(and(ownedById(quotes, user.id, id), isNull(quotes.deletedAt)))
+      .returning({ id: quotes.id, favorite: quotes.favorite });
+    if (!row) return fail(t("common.errors.notFound"));
+
+    revalidatePath("/notes");
+    return ok(row);
+  });
+}
+
+/** Xóa mềm câu nói hay để Hoàn tác trong 6 giây. */
+export async function deleteQuoteAction(input: unknown) {
+  return safeAction<{ id: string }>(async (user) => {
+    const parsed = idSchema.safeParse(input);
+    if (!parsed.success) return fail(t("common.errors.invalidId"));
+
+    const [row] = await db
+      .update(quotes)
+      .set({ deletedAt: new Date() })
+      .where(
+        and(ownedById(quotes, user.id, parsed.data), isNull(quotes.deletedAt)),
+      )
+      .returning({ id: quotes.id });
+    if (!row) return fail(t("common.errors.notFound"));
+
+    revalidatePath("/notes");
+    return ok(row);
+  });
+}
+
+/** Khôi phục câu nói hay vừa xóa mềm (Hoàn tác). */
+export async function restoreQuoteAction(input: unknown) {
+  return safeAction<{ id: string }>(async (user) => {
+    const parsed = idSchema.safeParse(input);
+    if (!parsed.success) return fail(t("common.errors.invalidId"));
+
+    const [row] = await db
+      .update(quotes)
+      .set({ deletedAt: null })
+      .where(
+        and(
+          ownedById(quotes, user.id, parsed.data),
+          isNotNull(quotes.deletedAt),
+        ),
+      )
+      .returning({ id: quotes.id });
+    if (!row) return fail(t("common.errors.notFound"));
+
+    revalidatePath("/notes");
+    return ok(row);
   });
 }

@@ -6,6 +6,8 @@ import {
   NOTE_TAG_MAX,
   NOTE_TAGS_MAX,
   NOTE_TITLE_MAX,
+  QUOTE_SOURCE_MAX,
+  QUOTE_TEXT_MAX,
 } from "./constants";
 import { normalizeNoteTags, type NoteView } from "./logic";
 
@@ -29,6 +31,28 @@ export const setNotePinnedSchema = z.object({
   pinned: z.boolean(),
 });
 
+export const saveQuoteSchema = z.object({
+  id: idSchema,
+  text: z
+    .string()
+    .trim()
+    .min(1, "notes.quotes.errors.textRequired")
+    .max(QUOTE_TEXT_MAX, "notes.quotes.errors.textMax"),
+  source: z
+    .string()
+    .trim()
+    .max(QUOTE_SOURCE_MAX, "notes.quotes.errors.sourceMax")
+    .default("")
+    .transform((value) => value || null),
+});
+
+export const setQuoteFavoriteSchema = z.object({
+  id: idSchema,
+  favorite: z.boolean(),
+});
+
+export type NotesTab = "notes" | "quotes";
+
 export type SaveNoteInput = z.infer<typeof saveNoteSchema>;
 
 type Raw = Record<string, string | string[] | undefined>;
@@ -45,6 +69,11 @@ export function parseNoteView(raw: Raw): NoteView {
     q: clean(one(raw.q), NOTE_QUERY_MAX),
     tag: clean(one(raw.tag), NOTE_TAG_MAX),
   };
+}
+
+/** Đọc `?tab=` của /notes; giá trị lạ về tab Ghi chú. */
+export function parseNotesTab(raw: Raw): NotesTab {
+  return one(raw.tab) === "quotes" ? "quotes" : "notes";
 }
 
 /** Địa chỉ danh sách ghi chú theo điều kiện xem. */

@@ -81,7 +81,7 @@ Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể 
 
 - **`notes`**: `id` uuid pk, `user_id` (fk → `users.id`, `on delete cascade`, not null), `title` text not null (1–200 ký tự), `content_md` text not null mặc định `""` (tối đa 20.000 ký tự), `deleted_at` timestamptz null (xóa mềm để Hoàn tác 6 giây khôi phục đúng `id`), `created_at` timestamptz, `updated_at` timestamptz; chỉ mục `(user_id, updated_at)`. `pinned` bool not null mặc định `false` (ghim hoặc bỏ ghim không đổi `updated_at`). Không có cột `color`.
 - **`note_tags`**: `id` uuid pk, `user_id` (fk → `users.id`, `on delete cascade`), `note_id` (fk → `notes.id`, `on delete cascade`), `tag` text (1–30 ký tự), `created_at` timestamptz (giữ thứ tự gắn). Unique `(user_id, note_id, lower(tag))`; chỉ mục `(note_id)`. Tối đa 10 thẻ mỗi ghi chú (kiểm ở máy chủ).
-- **`quotes`**: text, source text null, favorite bool.
+- **`quotes`**: `id` uuid pk, `user_id` (fk → `users.id`, `on delete cascade`, not null), `text` text not null (1–500 ký tự), `source` text null (1–100 ký tự), `favorite` bool not null mặc định `false`, `deleted_at` timestamptz null (xóa mềm để Hoàn tác), `created_at` timestamptz (thứ tự hiển thị), `updated_at` timestamptz; chỉ mục `(user_id, created_at)`.
 - Tìm kiếm: `ILIKE` trên `title`/`content_md`; thêm chỉ mục `pg_trgm` khi cần (xem Deferred).
 
 ## 8. Tìm kiếm & xuất dữ liệu (FR-41, FR-42)

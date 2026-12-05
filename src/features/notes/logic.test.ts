@@ -9,9 +9,16 @@ import {
   listNoteTags,
   normalizeNoteTags,
   noteCounterState,
+  pickRandomQuote,
   shouldWarnBeforeUnload,
 } from "./logic";
-import { noteListHref, parseNoteView, saveNoteSchema } from "./schema";
+import {
+  noteListHref,
+  parseNotesTab,
+  parseNoteView,
+  saveNoteSchema,
+  saveQuoteSchema,
+} from "./schema";
 
 describe("extractNoteExcerpt", () => {
   it("trả về chuỗi rỗng khi nội dung trống hoặc chỉ có khoảng trắng", () => {
@@ -290,5 +297,62 @@ describe("thẻ, tìm kiếm và ghim", () => {
         ),
       ),
     ).toEqual({ q: "a&b", tag: "Đọc sách" });
+  });
+});
+
+describe("pickRandomQuote", () => {
+  const list = [{ id: "a" }, { id: "b" }, { id: "c" }];
+
+  it("trả null khi chưa có câu nào", () => {
+    expect(pickRandomQuote([])).toBeNull();
+  });
+
+  it("chọn theo hàm ngẫu nhiên trên toàn bộ danh sách", () => {
+    expect(pickRandomQuote(list, null, () => 0)?.id).toBe("a");
+    expect(pickRandomQuote(list, null, () => 0.99)?.id).toBe("c");
+  });
+
+  it("không lặp câu đang hiện khi còn câu khác", () => {
+    for (const r of [0, 0.5, 0.99]) {
+      expect(pickRandomQuote(list, "a", () => r)?.id).not.toBe("a");
+    }
+  });
+
+  it("chỉ có một câu thì vẫn trả câu đó", () => {
+    expect(pickRandomQuote([{ id: "a" }], "a")?.id).toBe("a");
+  });
+});
+
+describe("saveQuoteSchema và parseNotesTab", () => {
+  const id = "3f6c2a0e-8d4b-4c1e-9a57-1b2c3d4e5f60";
+
+  it("cắt khoảng trắng hai đầu, giữ xuống dòng, nguồn trống thành null", () => {
+    expect(
+      saveQuoteSchema.parse({ id, text: "  dòng 1\ndòng 2  ", source: "  " }),
+    ).toEqual({ id, text: "dòng 1\ndòng 2", source: null });
+  });
+
+  it("chặn nội dung rỗng, quá 500 và nguồn quá 100 ký tự", () => {
+    expect(saveQuoteSchema.safeParse({ id, text: "  " }).success).toBe(false);
+    expect(
+      saveQuoteSchema.safeParse({ id, text: "a".repeat(501) }).success,
+    ).toBe(false);
+    expect(
+      saveQuoteSchema.safeParse({ id, text: "a", source: "b".repeat(101) })
+        .success,
+    ).toBe(false);
+    expect(
+      saveQuoteSchema.safeParse({
+        id,
+        text: "a".repeat(500),
+        source: "b".repeat(100),
+      }).success,
+    ).toBe(true);
+  });
+
+  it("chỉ nhận tab quotes, còn lại về notes", () => {
+    expect(parseNotesTab({ tab: "quotes" })).toBe("quotes");
+    expect(parseNotesTab({ tab: "x" })).toBe("notes");
+    expect(parseNotesTab({})).toBe("notes");
   });
 });

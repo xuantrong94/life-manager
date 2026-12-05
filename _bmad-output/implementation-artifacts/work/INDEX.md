@@ -254,6 +254,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 |---|---|---|---|---|---|
 | [feat-0082](epic-5-thuc-don-va-ghi-chu/story-5.5-ghim-the-tim-kiem-ghi-chu/feat-0082-ghi-chu-ghim-gan-the-va-tim-kiem.md) | feat | done | 10/10 | FR-38 | Ghi chú: ghim, gắn thẻ và tìm kiếm |
 
+### Story 5.6 — Câu nói hay
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0083](epic-5-thuc-don-va-ghi-chu/story-5.6-cau-noi-hay/feat-0083-ghi-chu-cau-noi-hay-va-cau-ngau-nhien.md) | feat | done | 10/10 | FR-39 | Ghi chú: Câu nói hay và câu ngẫu nhiên |
+
 ### Story 5.7 — Lấy Công thức từ link hoặc tệp
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

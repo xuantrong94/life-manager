@@ -1,5 +1,5 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
-import { notes, noteTags } from "@/db/schema";
+import { notes, noteTags, quotes } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
@@ -8,6 +8,7 @@ import {
   listNoteTags,
   type NoteRecord,
   type NoteView,
+  type QuoteRecord,
 } from "./logic";
 
 const noteColumns = {
@@ -81,4 +82,20 @@ export async function getNote(id: string): Promise<NoteRecord | null> {
     .where(and(ownedBy(noteTags, user.id), eq(noteTags.noteId, row.id)))
     .orderBy(asc(noteTags.createdAt));
   return { ...row, tags: tagRows.map((x) => x.tag) };
+}
+
+/** Câu nói hay chưa xóa của người đang đăng nhập, mới thêm đứng đầu. */
+export async function listQuotes(): Promise<QuoteRecord[]> {
+  const user = await requireUser();
+  return db
+    .select({
+      id: quotes.id,
+      text: quotes.text,
+      source: quotes.source,
+      favorite: quotes.favorite,
+      createdAt: quotes.createdAt,
+    })
+    .from(quotes)
+    .where(and(ownedBy(quotes, user.id), isNull(quotes.deletedAt)))
+    .orderBy(desc(quotes.createdAt), desc(quotes.id));
 }

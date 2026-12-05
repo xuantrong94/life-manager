@@ -1,0 +1,10 @@
+- [ ] Bảng quotes, migration; sửa data-model mục 7
+- [ ] Hằng, schema, logic chọn ngẫu nhiên kèm Vitest
+- [ ] Queries và actions kèm test:db (thêm, sửa, yêu thích, xóa, khôi phục, cách ly hai người dùng)
+- [ ] Tab Ghi chú / Câu nói hay giữ trên địa chỉ
+- [ ] Danh sách câu: tim, menu ⋯, rỗng, đang tải, lỗi tải, mất mạng, hoàn lại khi lỗi
+- [ ] Sheet thêm/sửa: bộ đếm, lỗi, đang lưu, Bỏ thay đổi?
+- [ ] Thẻ câu ngẫu nhiên: Câu khác, rỗng, tải, ẩn khi lỗi hoặc đang tìm/lọc
+- [ ] Chuỗi ở vi.ts; chỉ token màu
+- [ ] Kiểm tay trình duyệt, bàn phím, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

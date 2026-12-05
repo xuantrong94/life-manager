@@ -832,6 +832,30 @@ export const notes = pgTable(
   ],
 );
 
+/** Câu nói hay của người dùng; xóa mềm để Hoàn tác. */
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    source: text("source"),
+    favorite: boolean("favorite").notNull().default(false),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    ...timestamps,
+  },
+  (table) => [
+    index("quotes_user_created_idx").on(table.userId, table.createdAt),
+    check("quotes_text_length", sql`char_length(${table.text}) between 1 and 500`),
+    check(
+      "quotes_source_length",
+      sql`${table.source} is null or char_length(${table.source}) between 1 and 100`,
+    ),
+  ],
+);
+
 /** Thẻ tự do gắn trên ghi chú; mỗi ghi chú không trùng thẻ (không phân biệt hoa thường). */
 export const noteTags = pgTable(
   "note_tags",

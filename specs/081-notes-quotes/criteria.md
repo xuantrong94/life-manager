@@ -1,0 +1,10 @@
+- Thêm và sửa câu bằng sheet (điện thoại) / hộp thoại (màn rộng): nội dung bắt buộc 1–500, giữ xuống dòng; nguồn ≤ 100, để trống được; câu trùng được lưu; máy chủ kiểm lại (FR-001).
+- Đóng biểu mẫu khi đang sửa dở thì hỏi "Bỏ thay đổi?"; lỗi hiện cạnh ô; đang lưu thì không gửi hai lần.
+- Xóa từ menu "⋯" kèm toast Hoàn tác 6 giây, khôi phục đúng câu, đúng vị trí, giữ yêu thích.
+- Bấm tim đổi yêu thích ngay, câu không đổi chỗ; lỗi thì hoàn lại kèm toast (FR-002).
+- Tab "Câu nói hay" ở `/notes?tab=quotes`, mới thêm trước; rỗng, đang tải, lỗi tải đúng mockup.
+- Tab Ghi chú hiện một câu ngẫu nhiên mỗi lần mở; "Câu khác" luôn ra câu khác; chỉ một câu thì ẩn; chưa có câu thì thẻ rỗng có "Thêm câu đầu tiên" (FR-003).
+- Đang tìm hoặc lọc thẻ thì ẩn thẻ câu; tải câu lỗi thì ẩn thẻ, ghi chú vẫn hiện; tìm, lọc, ghim của 5.5 không đổi.
+- Người khác không đọc, sửa, xóa, yêu thích được (FR-004).
+- Mất mạng khóa thêm, sửa, xóa, yêu thích; "Câu khác" vẫn dùng được.
+- Khớp thiết kế ở 390/768/1280, sáng và tối; chữ 200% không vỡ; đi hết bằng bàn phím; nút tim có nhãn và aria-pressed.

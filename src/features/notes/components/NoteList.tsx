@@ -22,9 +22,12 @@ import {
   groupPinnedNotes,
   type NoteRecord,
   type NoteView,
+  type QuoteRecord,
 } from "../logic";
 import { NoteFilters } from "./NoteFilters";
 import { NoteRowMenu } from "./NoteRowMenu";
+import { NotesTabs } from "./NotesTabs";
+import { RandomQuoteCard } from "./RandomQuoteCard";
 
 type SerializedNote = {
   id: string;
@@ -44,6 +47,10 @@ type Props = {
   tags: readonly string[];
   /** Số ghi chú chưa tính điều kiện xem. */
   total: number;
+  /** Câu nói hay cho thẻ ngẫu nhiên; null khi không đọc được thì ẩn thẻ. */
+  quotes: readonly QuoteRecord[] | null;
+  /** Câu máy chủ chọn cho lần mở trang này. */
+  initialQuoteId: string | null;
 };
 
 const revive = (list: readonly SerializedNote[]): NoteRecord[] =>
@@ -91,7 +98,15 @@ function CardTags({ tags }: { tags: readonly string[] }) {
 }
 
 /** Danh sách ghi chú: tìm, lọc thẻ, nhóm "Đã ghim" lên đầu; thẻ có đoạn trích, thẻ gắn, menu ghim và xóa kèm Hoàn tác 6 giây. */
-export function NoteList({ initialNotes, nowIso, view, tags, total }: Props) {
+export function NoteList({
+  initialNotes,
+  nowIso,
+  view,
+  tags,
+  total,
+  quotes,
+  initialQuoteId,
+}: Props) {
   const router = useRouter();
   const online = useOnline();
   const [items, setItems] = useState(() => revive(initialNotes));
@@ -257,6 +272,12 @@ export function NoteList({ initialNotes, nowIso, view, tags, total }: Props) {
           </Link>
         </Button>
       </header>
+
+      <NotesTabs activeTab="notes" />
+
+      {quotes && !filtered ? (
+        <RandomQuoteCard quotes={quotes} initialId={initialQuoteId} />
+      ) : null}
 
       {isEmpty ? (
         <div className="mx-auto w-full max-w-[520px] pt-2">

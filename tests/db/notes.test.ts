@@ -11,16 +11,20 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
-import { notes, noteTags } from "@/db/schema";
+import { notes, noteTags, quotes } from "@/db/schema";
 import { hasAnyUserData } from "@/features/dashboard/queries";
 import {
   deleteNoteAction,
+  deleteQuoteAction,
   restoreNoteAction,
+  restoreQuoteAction,
   saveNoteAction,
+  saveQuoteAction,
   setNotePinnedAction,
+  setQuoteFavoriteAction,
 } from "@/features/notes/actions";
 import { NOTE_CONTENT_MAX, NOTE_TITLE_MAX } from "@/features/notes/constants";
-import { getNote, listNotes } from "@/features/notes/queries";
+import { getNote, listNotes, listQuotes } from "@/features/notes/queries";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { asUser, createUser, type TestUser } from "./harness";
@@ -275,5 +279,130 @@ describe("Ghi chú — queries, actions và cách ly người dùng", () => {
 
     asUser(A);
     expect((await getNote(id))?.pinned).toBe(false);
+  });
+});
+
+describe("Câu nói hay — actions và cách ly người dùng", () => {
+  beforeEach(async () => {
+    await db.delete(quotes);
+  });
+
+  it("thêm, sửa theo id, cho trùng nội dung và xếp mới thêm trước", async () => {
+    const first = randomUUID();
+    const second = randomUUID();
+    asUser(A);
+    const added = await saveQuoteAction({
+      id: first,
+      text: "  Câu một\ndòng hai ",
+      source: "",
+    });
+    expect(added.ok).toBe(true);
+    if (added.ok) {
+      expect(added.data.text).toBe("Câu một\ndòng hai");
+      expect(added.data.source).toBeNull();
+      expect(added.data.favorite).toBe(false);
+    }
+    await db
+      .update(quotes)
+      .set({ createdAt: new Date("2026-01-01T00:00:00Z") })
+      .where(eq(quotes.id, first));
+    expect(
+      (await saveQuoteAction({ id: second, text: "Câu một\ndòng hai" })).ok,
+    ).toBe(true);
+    expect(
+      (
+        await saveQuoteAction({
+          id: first,
+          text: "Đã sửa",
+          source: " Tác giả ",
+        })
+      ).ok,
+    ).toBe(true);
+
+    const list = await listQuotes();
+    expect(list.map((q) => q.id)).toEqual([second, first]);
+    expect(list[1]).toMatchObject({ text: "Đã sửa", source: "Tác giả" });
+  });
+
+  it("máy chủ chặn nội dung rỗng, quá dài và nguồn quá dài", async () => {
+    asUser(A);
+    const empty = await saveQuoteAction({ id: randomUUID(), text: "   " });
+    const long = await saveQuoteAction({
+      id: randomUUID(),
+      text: "a".repeat(501),
+    });
+    const source = await saveQuoteAction({
+      id: randomUUID(),
+      text: "a",
+      source: "b".repeat(101),
+    });
+    expect(empty).toMatchObject({
+      ok: false,
+      error: { message: t("notes.quotes.errors.textRequired") },
+    });
+    expect(long).toMatchObject({
+      ok: false,
+      error: { message: t("notes.quotes.errors.textMax") },
+    });
+    expect(source).toMatchObject({
+      ok: false,
+      error: { message: t("notes.quotes.errors.sourceMax") },
+    });
+    expect(await listQuotes()).toEqual([]);
+  });
+
+  it("yêu thích không đổi thứ tự; xóa rồi Hoàn tác giữ yêu thích; câu đã xóa không sửa hay hồi sinh bằng lưu", async () => {
+    const first = randomUUID();
+    const second = randomUUID();
+    asUser(A);
+    await saveQuoteAction({ id: first, text: "Một" });
+    await db
+      .update(quotes)
+      .set({ createdAt: new Date("2026-01-01T00:00:00Z") })
+      .where(eq(quotes.id, first));
+    await saveQuoteAction({ id: second, text: "Hai" });
+
+    expect(
+      (await setQuoteFavoriteAction({ id: first, favorite: true })).ok,
+    ).toBe(true);
+    expect((await listQuotes()).map((q) => q.id)).toEqual([second, first]);
+
+    expect((await deleteQuoteAction(first)).ok).toBe(true);
+    expect((await listQuotes()).map((q) => q.id)).toEqual([second]);
+    expect((await saveQuoteAction({ id: first, text: "Hồi sinh" })).ok).toBe(
+      false,
+    );
+    expect(
+      (await setQuoteFavoriteAction({ id: first, favorite: false })).ok,
+    ).toBe(false);
+    expect((await deleteQuoteAction(first)).ok).toBe(false);
+
+    expect((await restoreQuoteAction(first)).ok).toBe(true);
+    const list = await listQuotes();
+    expect(list.map((q) => q.id)).toEqual([second, first]);
+    expect(list[1]).toMatchObject({ text: "Một", favorite: true });
+  });
+
+  it("người khác không đọc, sửa, xóa, khôi phục hay yêu thích được", async () => {
+    const id = randomUUID();
+    asUser(A);
+    await saveQuoteAction({ id, text: "Của A" });
+
+    asUser(B);
+    expect(await listQuotes()).toEqual([]);
+    expect((await saveQuoteAction({ id, text: "B ghi đè" })).ok).toBe(false);
+    expect((await setQuoteFavoriteAction({ id, favorite: true })).ok).toBe(
+      false,
+    );
+    expect((await deleteQuoteAction(id)).ok).toBe(false);
+
+    asUser(A);
+    expect((await deleteQuoteAction(id)).ok).toBe(true);
+    asUser(B);
+    expect((await restoreQuoteAction(id)).ok).toBe(false);
+
+    const [row] = await db.select().from(quotes).where(eq(quotes.id, id));
+    expect(row).toMatchObject({ text: "Của A", favorite: false });
+    expect(row?.deletedAt).not.toBeNull();
   });
 });

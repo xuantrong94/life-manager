@@ -1,0 +1,15 @@
+~ tbl:quotes
++ const:QUOTE_TEXT_MAX
++ const:QUOTE_SOURCE_MAX
++ fn:pickRandomQuote
++ fn:parseNotesTab
++ fn:listQuotes
++ act:saveQuoteAction
++ act:setQuoteFavoriteAction
++ act:deleteQuoteAction
++ act:restoreQuoteAction
++ cmp:NotesTabs
++ cmp:RandomQuoteCard
++ cmp:QuoteList
++ cmp:QuoteSheet
+~ cmp:NoteList
