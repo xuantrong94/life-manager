@@ -5,6 +5,7 @@ import {
   CloudCheck,
   CloudOff,
   LoaderCircle,
+  Pin,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,7 +18,12 @@ import { FOCUS_RING_OFFSET, segmentStateClass } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyUndo } from "@/lib/notify";
-import { deleteNoteAction, restoreNoteAction, saveNoteAction } from "../actions";
+import {
+  deleteNoteAction,
+  restoreNoteAction,
+  saveNoteAction,
+  setNotePinnedAction,
+} from "../actions";
 import {
   NOTE_AUTOSAVE_MS,
   NOTE_CONTENT_MAX,
@@ -32,36 +38,66 @@ import {
 } from "../logic";
 import { NotePreview } from "./NotePreview";
 import { NoteRowMenu } from "./NoteRowMenu";
+import { NoteTagEditor } from "./NoteTagEditor";
 
 type InitialNote = {
   id: string;
   title: string;
   contentMd: string;
+  pinned: boolean;
+  tags: string[];
 };
 
 type Props = {
   initialNote: InitialNote | null;
+  /** Thẻ đang dùng ở các ghi chú, để gợi ý. */
+  tagSuggestions: readonly string[];
 };
+
+type DraftState = {
+  title: string;
+  contentMd: string;
+  tags: string[];
+  lastSaved: {
+    title: string | null;
+    contentMd: string | null;
+    tags: string[];
+  };
+  isPersisted: boolean;
+};
+
+/** Đầu vào chung cho các hàm đánh giá bản nháp. */
+const draftInput = (s: DraftState) => ({
+  title: s.title,
+  contentMd: s.contentMd,
+  tags: s.tags,
+  lastSavedTitle: s.lastSaved.title,
+  lastSavedContentMd: s.lastSaved.contentMd,
+  lastSavedTags: s.lastSaved.tags,
+  isPersisted: s.isPersisted,
+});
 
 type PendingNav = { type: "back" } | { type: "href"; href: string };
 
 /** Trình soạn ghi chú markdown: tự lưu 800ms, xem trước trực tiếp (tab < 1024px, 2 cột ≥ 1024px) và chặn rời khi chưa lưu. */
-export function NoteEditor({ initialNote }: Props) {
+export function NoteEditor({ initialNote, tagSuggestions }: Props) {
   const router = useRouter();
   const online = useOnline();
 
-  const [noteId] = useState<string>(() => initialNote?.id ?? crypto.randomUUID());
+  const [noteId] = useState<string>(
+    () => initialNote?.id ?? crypto.randomUUID(),
+  );
   const [isPersisted, setIsPersisted] = useState<boolean>(Boolean(initialNote));
   const [title, setTitle] = useState<string>(initialNote?.title ?? "");
   const [contentMd, setContentMd] = useState<string>(
     initialNote?.contentMd ?? "",
   );
-  const [lastSaved, setLastSaved] = useState<{
-    title: string | null;
-    contentMd: string | null;
-  }>({
+  const [tags, setTags] = useState<string[]>(initialNote?.tags ?? []);
+  const [pinned, setPinned] = useState<boolean>(initialNote?.pinned ?? false);
+  const [lastSaved, setLastSaved] = useState<DraftState["lastSaved"]>({
     title: initialNote?.title ?? null,
     contentMd: initialNote?.contentMd ?? null,
+    tags: initialNote?.tags ?? [],
   });
   const [saveStatus, setSaveStatus] = useState<NoteSaveState>(
     initialNote ? "saved" : "idle",
@@ -83,6 +119,8 @@ export function NoteEditor({ initialNote }: Props) {
   const stateRef = useRef({
     title,
     contentMd,
+    tags,
+    pinned,
     lastSaved,
     isPersisted,
     saveStatus,
@@ -92,6 +130,8 @@ export function NoteEditor({ initialNote }: Props) {
     stateRef.current = {
       title,
       contentMd,
+      tags,
+      pinned,
       lastSaved,
       isPersisted,
       saveStatus,
@@ -109,6 +149,34 @@ export function NoteEditor({ initialNote }: Props) {
     }
   }, [initialNote]);
 
+  /** Gửi trạng thái ghim của ghi chú đã lưu; lỗi thì trả lại như cũ. */
+  const applyPin = useCallback(
+    async (next: boolean) => {
+      const revert = (message: string) => {
+        setPinned(!next);
+        stateRef.current = { ...stateRef.current, pinned: !next };
+        notifyError(message);
+      };
+      try {
+        const res = await setNotePinnedAction({ id: noteId, pinned: next });
+        if (!res.ok) {
+          revert(res.error.message || t("notes.toasts.pinFailed"));
+        }
+      } catch {
+        revert(t("notes.toasts.pinFailed"));
+      }
+    },
+    [noteId],
+  );
+
+  function togglePin() {
+    const next = !stateRef.current.pinned;
+    setPinned(next);
+    stateRef.current = { ...stateRef.current, pinned: next };
+    // Chưa lưu: giữ ở trình soạn, gửi cùng lần tự lưu đầu.
+    if (stateRef.current.isPersisted) void applyPin(next);
+  }
+
   const flushSave = useCallback(async (): Promise<boolean> => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -116,17 +184,11 @@ export function NoteEditor({ initialNote }: Props) {
     }
 
     const current = stateRef.current;
-    const draft = evaluateNoteDraft({
-      title: current.title,
-      contentMd: current.contentMd,
-      lastSavedTitle: current.lastSaved.title,
-      lastSavedContentMd: current.lastSaved.contentMd,
-      isPersisted: current.isPersisted,
-    });
+    const draft = evaluateNoteDraft(draftInput(current));
 
     if (!draft.hasTitle) {
       setSaveStatus(
-        draft.hasContent || current.isPersisted ? "missing-title" : "idle",
+        !draft.isEmpty || current.isPersisted ? "missing-title" : "idle",
       );
       return false;
     }
@@ -152,17 +214,11 @@ export function NoteEditor({ initialNote }: Props) {
       while (true) {
         queuedRef.current = false;
         const snap = stateRef.current;
-        const snapDraft = evaluateNoteDraft({
-          title: snap.title,
-          contentMd: snap.contentMd,
-          lastSavedTitle: snap.lastSaved.title,
-          lastSavedContentMd: snap.lastSaved.contentMd,
-          isPersisted: snap.isPersisted,
-        });
+        const snapDraft = evaluateNoteDraft(draftInput(snap));
 
         if (!snapDraft.hasTitle) {
           setSaveStatus(
-            snapDraft.hasContent || snap.isPersisted ? "missing-title" : "idle",
+            !snapDraft.isEmpty || snap.isPersisted ? "missing-title" : "idle",
           );
           lastOk = false;
           break;
@@ -184,6 +240,9 @@ export function NoteEditor({ initialNote }: Props) {
             id: noteId,
             title: snapDraft.trimmedTitle,
             contentMd: snap.contentMd,
+            tags: snap.tags,
+            // Ghim chỉ gửi khi tạo; ghi chú đã có đổi ghim bằng thao tác riêng.
+            ...(snap.isPersisted ? {} : { pinned: snap.pinned }),
           });
           if (!res.ok) {
             setSaveStatus(stateRef.current.online ? "error" : "offline");
@@ -191,15 +250,24 @@ export function NoteEditor({ initialNote }: Props) {
             break;
           }
 
-          const savedTitle = res.data.title;
-          const savedContent = res.data.contentMd;
-          setLastSaved({ title: savedTitle, contentMd: savedContent });
+          const saved = {
+            title: res.data.title,
+            contentMd: res.data.contentMd,
+            tags: res.data.tags,
+          };
+          setLastSaved(saved);
           setIsPersisted(true);
           stateRef.current = {
             ...stateRef.current,
-            lastSaved: { title: savedTitle, contentMd: savedContent },
+            lastSaved: saved,
             isPersisted: true,
           };
+
+          // Người dùng đổi ghim trong lúc lần tạo đang gửi đi.
+          const wantedPin = stateRef.current.pinned;
+          if (!snap.isPersisted && wantedPin !== res.data.pinned) {
+            void applyPin(wantedPin);
+          }
 
           // Đổi URL từ /notes/new sang /notes/[id] bằng replaceState để không dựng lại trình soạn.
           if (
@@ -215,9 +283,7 @@ export function NoteEditor({ initialNote }: Props) {
 
           // Kiểm tra xem người dùng có gõ thêm trong lúc đang lưu không.
           const after = stateRef.current;
-          const stillDirty =
-            after.title.trim() !== savedTitle ||
-            after.contentMd !== savedContent;
+          const stillDirty = evaluateNoteDraft(draftInput(after)).isDirty;
           if (!stillDirty && !queuedRef.current) {
             setSaveStatus("saved");
             lastOk = true;
@@ -238,23 +304,24 @@ export function NoteEditor({ initialNote }: Props) {
     } finally {
       inFlightRef.current = null;
     }
-  }, [noteId]);
+  }, [noteId, applyPin]);
 
   const scheduleAutosave = useCallback(
-    (nextTitle: string, nextContent: string) => {
+    (nextTitle: string, nextContent: string, nextTags: string[]) => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
 
       const current = stateRef.current;
-      const draft = evaluateNoteDraft({
-        title: nextTitle,
-        contentMd: nextContent,
-        lastSavedTitle: current.lastSaved.title,
-        lastSavedContentMd: current.lastSaved.contentMd,
-        isPersisted: current.isPersisted,
-      });
+      const draft = evaluateNoteDraft(
+        draftInput({
+          ...current,
+          title: nextTitle,
+          contentMd: nextContent,
+          tags: nextTags,
+        }),
+      );
 
       if (draft.isEmpty && !current.isPersisted) {
         setSaveStatus("idle");
@@ -291,13 +358,7 @@ export function NoteEditor({ initialNote }: Props) {
   useEffect(() => {
     if (!online) {
       const s = stateRef.current;
-      const draft = evaluateNoteDraft({
-        title: s.title,
-        contentMd: s.contentMd,
-        lastSavedTitle: s.lastSaved.title,
-        lastSavedContentMd: s.lastSaved.contentMd,
-        isPersisted: s.isPersisted,
-      });
+      const draft = evaluateNoteDraft(draftInput(s));
       if (draft.isDirty && draft.hasTitle) {
         setSaveStatus("offline");
       }
@@ -305,13 +366,7 @@ export function NoteEditor({ initialNote }: Props) {
     }
 
     const s = stateRef.current;
-    const draft = evaluateNoteDraft({
-      title: s.title,
-      contentMd: s.contentMd,
-      lastSavedTitle: s.lastSaved.title,
-      lastSavedContentMd: s.lastSaved.contentMd,
-      isPersisted: s.isPersisted,
-    });
+    const draft = evaluateNoteDraft(draftInput(s));
     if (
       draft.canSave &&
       (s.saveStatus === "offline" || s.saveStatus === "error")
@@ -350,11 +405,7 @@ export function NoteEditor({ initialNote }: Props) {
     async (nav: PendingNav) => {
       const s = stateRef.current;
       const decision = decideNoteLeave({
-        title: s.title,
-        contentMd: s.contentMd,
-        lastSavedTitle: s.lastSaved.title,
-        lastSavedContentMd: s.lastSaved.contentMd,
-        isPersisted: s.isPersisted,
+        ...draftInput(s),
         saveStatus: s.saveStatus,
         online: s.online,
       });
@@ -379,11 +430,7 @@ export function NoteEditor({ initialNote }: Props) {
   );
 
   const shouldWarn = shouldWarnBeforeUnload({
-    title,
-    contentMd,
-    lastSavedTitle: lastSaved.title,
-    lastSavedContentMd: lastSaved.contentMd,
-    isPersisted,
+    ...draftInput({ title, contentMd, tags, lastSaved, isPersisted }),
     saveStatus,
     online,
   });
@@ -431,11 +478,7 @@ export function NoteEditor({ initialNote }: Props) {
 
       const s = stateRef.current;
       const decision = decideNoteLeave({
-        title: s.title,
-        contentMd: s.contentMd,
-        lastSavedTitle: s.lastSaved.title,
-        lastSavedContentMd: s.lastSaved.contentMd,
-        isPersisted: s.isPersisted,
+        ...draftInput(s),
         saveStatus: s.saveStatus,
         online: s.online,
       });
@@ -487,11 +530,7 @@ export function NoteEditor({ initialNote }: Props) {
 
       const s = stateRef.current;
       const decision = decideNoteLeave({
-        title: s.title,
-        contentMd: s.contentMd,
-        lastSavedTitle: s.lastSaved.title,
-        lastSavedContentMd: s.lastSaved.contentMd,
-        isPersisted: s.isPersisted,
+        ...draftInput(s),
         saveStatus: s.saveStatus,
         online: s.online,
       });
@@ -537,7 +576,10 @@ export function NoteEditor({ initialNote }: Props) {
   }
 
   const titleCountState = noteCounterState(title.length, NOTE_TITLE_MAX);
-  const contentCountState = noteCounterState(contentMd.length, NOTE_CONTENT_MAX);
+  const contentCountState = noteCounterState(
+    contentMd.length,
+    NOTE_CONTENT_MAX,
+  );
   const showMissingTitleHint = saveStatus === "missing-title";
   const showErrorBar = saveStatus === "error" || saveStatus === "offline";
 
@@ -566,7 +608,11 @@ export function NoteEditor({ initialNote }: Props) {
           aria-live="polite"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-card-green px-3 text-sm font-medium text-ink-green"
         >
-          <CloudCheck aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <CloudCheck
+            aria-hidden="true"
+            className="size-4"
+            strokeWidth={1.75}
+          />
           <span>{t("notes.editor.statusSaved")}</span>
         </div>
       );
@@ -583,7 +629,11 @@ export function NoteEditor({ initialNote }: Props) {
               FOCUS_RING_OFFSET,
             )}
           >
-            <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            <CloudOff
+              aria-hidden="true"
+              className="size-4"
+              strokeWidth={1.75}
+            />
             <span>{t("notes.editor.statusRetryInline")}</span>
           </button>
         </div>
@@ -642,7 +692,7 @@ export function NoteEditor({ initialNote }: Props) {
         onChange={(e) => {
           const next = e.target.value;
           setContentMd(next);
-          scheduleAutosave(title, next);
+          scheduleAutosave(title, next, tags);
         }}
         className={cn(
           "min-h-[300px] w-full flex-1 resize-y rounded-card border border-field bg-surface-base p-4 text-base leading-relaxed text-ink-primary placeholder:text-ink-secondary lg:min-h-[440px]",
@@ -685,7 +735,7 @@ export function NoteEditor({ initialNote }: Props) {
   return (
     <div className="NoteEditor -mx-4 -mt-5 flex min-h-[calc(100dvh-2rem)] flex-col md:mx-0 md:mt-0 md:min-h-0">
       {/* Thanh đầu trình soạn: dính mép trên trên điện thoại, đầy đủ trên desktop */}
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-hairline bg-surface-base px-3 py-2 md:-mx-6 md:px-6 md:py-3 lg:-mx-8 lg:px-8">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-surface-base px-3 py-2 md:-mx-6 md:px-6 md:py-3 lg:-mx-8 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 md:gap-3">
           <button
             type="button"
@@ -695,7 +745,11 @@ export function NoteEditor({ initialNote }: Props) {
               FOCUS_RING_OFFSET,
             )}
           >
-            <ArrowLeft aria-hidden="true" className="size-5" strokeWidth={1.75} />
+            <ArrowLeft
+              aria-hidden="true"
+              className="size-5"
+              strokeWidth={1.75}
+            />
             <span className="md:hidden">{t("notes.editor.back")}</span>
             <span className="hidden whitespace-nowrap md:inline">
               {t("notes.editor.backToNotes")}
@@ -707,14 +761,24 @@ export function NoteEditor({ initialNote }: Props) {
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+        <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
+          {pinned ? (
+            <span className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-card-pink px-2 text-sm font-medium text-ink-pink sm:px-3">
+              <Pin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <span className="sr-only sm:not-sr-only">
+                {t("notes.pinnedBadge")}
+              </span>
+            </span>
+          ) : null}
           {statusBadge}
           <div className="md:hidden">
             <ThemeToggle variant="icon" />
           </div>
-          {isPersisted ? (
-            <NoteRowMenu onDelete={() => void handleDelete()} />
-          ) : null}
+          <NoteRowMenu
+            pinned={pinned}
+            onTogglePin={togglePin}
+            onDelete={isPersisted ? () => void handleDelete() : undefined}
+          />
         </div>
       </header>
 
@@ -753,14 +817,16 @@ export function NoteEditor({ initialNote }: Props) {
             value={title}
             placeholder={t("notes.editor.titlePlaceholder")}
             aria-invalid={showMissingTitleHint || undefined}
-            aria-describedby={showMissingTitleHint ? "note-title-hint" : undefined}
+            aria-describedby={
+              showMissingTitleHint ? "note-title-hint" : undefined
+            }
             onFocus={(e) => {
               lastFocusedRef.current = e.currentTarget;
             }}
             onChange={(e) => {
               const next = e.target.value;
               setTitle(next);
-              scheduleAutosave(next, contentMd);
+              scheduleAutosave(next, contentMd, tags);
             }}
             className={cn(
               "min-h-12 w-full rounded-control border bg-surface-base px-4 text-title text-ink-primary placeholder:text-ink-secondary md:min-h-[52px] md:text-xl",
@@ -770,7 +836,10 @@ export function NoteEditor({ initialNote }: Props) {
           />
           <div className="flex min-h-5 items-center justify-between gap-2">
             {showMissingTitleHint ? (
-              <p id="note-title-hint" className="text-sm font-medium text-danger">
+              <p
+                id="note-title-hint"
+                className="text-sm font-medium text-danger"
+              >
                 {t("notes.editor.titleHint")}
               </p>
             ) : (
@@ -790,6 +859,16 @@ export function NoteEditor({ initialNote }: Props) {
             </span>
           </div>
         </div>
+
+        <NoteTagEditor
+          tags={tags}
+          suggestions={tagSuggestions}
+          onChange={(next) => {
+            setTags(next);
+            stateRef.current = { ...stateRef.current, tags: next };
+            scheduleAutosave(title, contentMd, next);
+          }}
+        />
 
         {/* Dưới 1024px: thanh tab Soạn / Xem trước */}
         <div className="lg:hidden">

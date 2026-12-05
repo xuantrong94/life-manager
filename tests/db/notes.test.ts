@@ -11,12 +11,13 @@ vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
 }));
 
-import { notes } from "@/db/schema";
+import { notes, noteTags } from "@/db/schema";
 import { hasAnyUserData } from "@/features/dashboard/queries";
 import {
   deleteNoteAction,
   restoreNoteAction,
   saveNoteAction,
+  setNotePinnedAction,
 } from "@/features/notes/actions";
 import { NOTE_CONTENT_MAX, NOTE_TITLE_MAX } from "@/features/notes/constants";
 import { getNote, listNotes } from "@/features/notes/queries";
@@ -65,7 +66,7 @@ describe("Ghi chú — queries, actions và cách ly người dùng", () => {
     });
     expect(r1Update.ok).toBe(true);
 
-    const listA = await listNotes();
+    const { notes: listA } = await listNotes();
     expect(listA.map((n) => n.id)).toEqual([id1, id2]);
     expect(listA[0]?.title).toBe("Ghi chú 1 đã sửa");
   });
@@ -81,7 +82,7 @@ describe("Ghi chú — queries, actions và cách ly người dùng", () => {
 
     // B không thấy trong danh sách và getNote trả null
     asUser(B);
-    expect(await listNotes()).toEqual([]);
+    expect((await listNotes()).notes).toEqual([]);
     expect(await getNote(idA)).toBeNull();
     expect(await getNote("khong-phai-uuid")).toBeNull();
 
@@ -110,7 +111,7 @@ describe("Ghi chú — queries, actions và cách ly người dùng", () => {
     asUser(A);
     const delByA = await deleteNoteAction(idA);
     expect(delByA.ok).toBe(true);
-    expect(await listNotes()).toEqual([]);
+    expect((await listNotes()).notes).toEqual([]);
     expect(await getNote(idA)).toBeNull();
 
     const resurrect = await saveNoteAction({
@@ -177,5 +178,102 @@ describe("Ghi chú — queries, actions và cách ly người dùng", () => {
 
     await deleteNoteAction(id);
     expect(await hasAnyUserData(A.id)).toBe(true);
+  });
+
+  it("lưu thẻ cùng ghi chú; bỏ trống thì giữ thẻ; lọc, tìm bỏ dấu và danh sách thẻ", async () => {
+    const id1 = randomUUID();
+    const id2 = randomUUID();
+    asUser(A);
+    const first = await saveNoteAction({
+      id: id1,
+      title: "Kế hoạch tháng",
+      contentMd: "",
+      tags: [" Mục  tiêu ", "mục tiêu", "Đọc sách"],
+    });
+    expect(first.ok && first.data.tags).toEqual(["Mục tiêu", "Đọc sách"]);
+    await saveNoteAction({ id: id2, title: "Đi chợ", contentMd: "mua rau" });
+
+    const keep = await saveNoteAction({ id: id1, title: "Kế hoạch tháng 12" });
+    expect(keep.ok && keep.data.tags).toEqual(["Mục tiêu", "Đọc sách"]);
+    expect((await getNote(id1))?.tags).toEqual(["Mục tiêu", "Đọc sách"]);
+
+    const found = await listNotes({ q: "ke hoach", tag: "đọc sách" });
+    expect(found.notes.map((n) => n.id)).toEqual([id1]);
+    expect(found.total).toBe(2);
+    expect((await listNotes({ q: "rau", tag: "Mục tiêu" })).notes).toEqual([]);
+
+    await saveNoteAction({ id: id1, title: "Kế hoạch", tags: ["Đọc sách"] });
+    expect((await listNotes()).tags).toEqual(["Đọc sách"]);
+
+    const tooMany = await saveNoteAction({
+      id: id1,
+      title: "Kế hoạch",
+      tags: Array.from({ length: 11 }, (_, i) => `t${i}`),
+    });
+    expect(tooMany.ok).toBe(false);
+    if (!tooMany.ok) {
+      expect(tooMany.error.message).toBe(t("notes.errors.tagsMax"));
+    }
+    expect((await getNote(id1))?.tags).toEqual(["Đọc sách"]);
+
+    // Xóa mềm: thẻ rời bộ lọc; Hoàn tác: thẻ và ghim còn nguyên
+    await setNotePinnedAction({ id: id1, pinned: true });
+    const editedAt = (await getNote(id1))?.updatedAt.getTime();
+    await deleteNoteAction(id1);
+    expect((await listNotes()).tags).toEqual([]);
+    await restoreNoteAction(id1);
+    const restored = await getNote(id1);
+    expect(restored?.tags).toEqual(["Đọc sách"]);
+    expect(restored?.pinned).toBe(true);
+    expect(restored?.updatedAt.getTime()).toBe(editedAt);
+  });
+
+  it("ghim không đổi thời điểm sửa; lưu ghi chú đã có không đè ghim", async () => {
+    const id = randomUUID();
+    asUser(A);
+    const created = await saveNoteAction({
+      id,
+      title: "Ghim sẵn",
+      pinned: true,
+    });
+    expect(created.ok && created.data.pinned).toBe(true);
+
+    const again = await saveNoteAction({
+      id,
+      title: "Ghim sẵn",
+      pinned: false,
+    });
+    expect(again.ok && again.data.pinned).toBe(true);
+
+    const mid = await getNote(id);
+    const unpin = await setNotePinnedAction({ id, pinned: false });
+    expect(unpin.ok).toBe(true);
+    const after = await getNote(id);
+    expect(after?.pinned).toBe(false);
+    expect(after?.updatedAt.getTime()).toBe(mid?.updatedAt.getTime());
+  });
+
+  it("người khác không đọc, ghim, gắn thẻ được và không thấy thẻ", async () => {
+    const id = randomUUID();
+    asUser(A);
+    await saveNoteAction({ id, title: "Riêng của A", tags: ["bí mật"] });
+
+    asUser(B);
+    expect((await setNotePinnedAction({ id, pinned: true })).ok).toBe(false);
+    expect(
+      (await saveNoteAction({ id, title: "B sửa", tags: ["của B"] })).ok,
+    ).toBe(false);
+    expect(await getNote(id)).toBeNull();
+    const listB = await listNotes({ q: "", tag: "bí mật" });
+    expect(listB).toEqual({ notes: [], tags: [], total: 0 });
+
+    const rows = await db
+      .select()
+      .from(noteTags)
+      .where(eq(noteTags.noteId, id));
+    expect(rows.map((r) => [r.userId, r.tag])).toEqual([[A.id, "bí mật"]]);
+
+    asUser(A);
+    expect((await getNote(id))?.pinned).toBe(false);
   });
 });

@@ -197,6 +197,13 @@
       "when": 1796354503305,
       "tag": "0027_notes",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796398828834,
+      "tag": "0028_note_pin_tags",
+      "breakpoints": true
     }
   ]
 }

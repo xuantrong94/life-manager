@@ -1,0 +1,8 @@
+- Phạm vi: FR-38. Loại trừ màu ghi chú, Câu nói hay (5.6), tìm kiếm chung (6.6), lọc nhiều thẻ, quản lý/đổi tên thẻ, e2e.
+- Tìm lọc ở máy chủ trên toàn bộ ghi chú của người dùng; chấp nhận chậm khi rất nhiều ghi chú dài (không thêm cột, extension).
+- `saveNoteAction` hiện upsert; thẻ phải ghi trong cùng giao dịch, và lần lưu của ghi chú đã có không được đè `pinned`.
+- Ghim không được đổi `updated_at` (kiểm cơ chế tự cập nhật của Drizzle).
+- Tự lưu: đổi thẻ cũng tính là thay đổi, đi cùng hàng đợi một yêu cầu mỗi lúc và chặn rời trang như chữ.
+- Xóa mềm rồi Hoàn tác phải giữ nguyên thẻ và ghim; thẻ của ghi chú đã xóa không vào bộ lọc, gợi ý.
+- Thẻ đang lọc không còn tồn tại hoặc tham số lạ: coi như không có kết quả và cho "Xóa lọc".
+- AD: lọc `user_id` ở mọi truy vấn và action; migration `drizzle-kit generate`; chuỗi ở `vi.ts`; chỉ token màu. Production cần chạy migration.

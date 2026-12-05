@@ -598,10 +598,7 @@ export const mealHealthProfiles = pgTable(
       "meal_health_profiles_weight_range",
       sql`${table.weightKg} is null or (${table.weightKg} >= 30 and ${table.weightKg} <= 300)`,
     ),
-    check(
-      "meal_health_profiles_target_positive",
-      sql`${table.targetKcal} > 0`,
-    ),
+    check("meal_health_profiles_target_positive", sql`${table.targetKcal} > 0`),
     check(
       "meal_health_profiles_source_fields",
       sql`(${table.targetSource} = 'computed' and ${table.birthYear} is not null and ${table.sex} is not null and ${table.heightCm} is not null and ${table.weightKg} is not null and ${table.activityLevel} is not null) or (${table.targetSource} = 'manual' and ${table.birthYear} is null and ${table.sex} is null and ${table.heightCm} is null and ${table.weightKg} is null and ${table.activityLevel} is null and ${table.targetKcal} between 800 and 6000)`,
@@ -818,6 +815,7 @@ export const notes = pgTable(
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     contentMd: text("content_md").notNull().default(""),
+    pinned: boolean("pinned").notNull().default(false),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     ...timestamps,
   },
@@ -830,6 +828,36 @@ export const notes = pgTable(
     check(
       "notes_content_length",
       sql`char_length(${table.contentMd}) <= 20000`,
+    ),
+  ],
+);
+
+/** Thẻ tự do gắn trên ghi chú; mỗi ghi chú không trùng thẻ (không phân biệt hoa thường). */
+export const noteTags = pgTable(
+  "note_tags",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    noteId: uuid("note_id")
+      .notNull()
+      .references(() => notes.id, { onDelete: "cascade" }),
+    tag: text("tag").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("note_tags_user_note_tag_uq").on(
+      table.userId,
+      table.noteId,
+      sql`lower(${table.tag})`,
+    ),
+    index("note_tags_note_idx").on(table.noteId),
+    check(
+      "note_tags_tag_length",
+      sql`char_length(${table.tag}) between 1 and 30`,
     ),
   ],
 );

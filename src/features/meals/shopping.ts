@@ -1,10 +1,10 @@
 // Logic thuần cho Danh sách đi chợ (Story 5.3, FR-36; AD-6): không chạm DB, không gọi giờ hệ thống, có Vitest.
 
+import { toSearchKey } from "@/lib/search-key";
 import {
   canonicalSpoonUnit,
   normalizeRecipeText,
   type RecipeIngredient,
-  toRecipeSearchKey,
 } from "./logic";
 
 export const SHOPPING_GROUPS = [
@@ -217,7 +217,7 @@ const GROUP_KEYWORDS: Record<Exclude<ShoppingGroup, "other">, readonly string[]>
 
 /** Phân loại nhóm thực phẩm từ tên nguyên liệu bằng bảng từ khóa; không khớp rơi về `other`. */
 export function shoppingGroup(name: string): ShoppingGroup {
-  const key = ` ${toRecipeSearchKey(name)} `;
+  const key = ` ${toSearchKey(name)} `;
   // Kiểm tra trứng/sữa trước thịt/hải sản để "trứng gà", "trứng vịt" không rơi vào nhóm thịt.
   for (const group of [
     "egg_dairy",
@@ -298,7 +298,7 @@ export type GeneratedShoppingItem = {
 
 /**
  * Gộp danh sách nguyên liệu thô:
- * - Gộp theo `(toRecipeSearchKey(name), đơn vị đã chuẩn hóa)`.
+ * - Gộp theo `(toSearchKey(name), đơn vị đã chuẩn hóa)`.
  * - Đổi `g ↔ kg` về `g`, `ml ↔ l` về `ml`, chuẩn hóa đơn vị thìa/muỗng qua `canonicalSpoonUnit`.
  * - "Vừa đủ" (`qty === null`) bị nuốt nếu cùng `nameKey` đã có ít nhất một dòng có số lượng.
  * - Đơn vị khác nhóm (ví dụ `củ` và `g`) không gộp.
@@ -315,7 +315,7 @@ export function mergeShoppingItems(
 
   for (const row of rows) {
     const name = normalizeRecipeText(row.name);
-    const nameKey = toRecipeSearchKey(name);
+    const nameKey = toSearchKey(name);
     if (!nameKey) continue;
 
     if (row.qty === null || !(row.qty > 0)) {

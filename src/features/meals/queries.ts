@@ -30,6 +30,7 @@ import {
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy } from "@/lib/ownership";
+import { toSearchKey } from "@/lib/search-key";
 import {
   accessShoppingListById,
   getMyRoom,
@@ -48,7 +49,6 @@ import {
   type Effort,
   type Keeps,
   type RecipeRecord,
-  toRecipeSearchKey,
 } from "./logic";
 import type { PlanMode, PlanSlot, PlanStatus } from "./plan";
 import type { ShoppingGroup, ShoppingPlanItemInput, ShoppingRecipeInput } from "./shopping";
@@ -89,7 +89,7 @@ function toRecord(row: Row, userId: string): RecipeRecord {
  */
 export async function listRecipes(userId: string, view: RecipeView) {
   const where: SQL[] = [isNull(mealRecipes.deletedAt)];
-  const key = toRecipeSearchKey(view.q);
+  const key = toSearchKey(view.q);
   if (key) {
     const pattern = `%${key.replace(/[\\%_]/g, "\\$&")}%`;
     where.push(like(mealRecipes.searchName, pattern));

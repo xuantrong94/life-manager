@@ -34,6 +34,7 @@ import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { ownedBy, ownedById } from "@/lib/ownership";
 import { fetchPublicPage, RECIPE_BOT_AGENT } from "@/lib/safe-fetch";
+import { toSearchKey } from "@/lib/search-key";
 import {
   accessPlanById,
   accessPlanItemById,
@@ -60,7 +61,6 @@ import {
   type RecipeDraft,
   type RecipeStep,
   robotsAllows,
-  toRecipeSearchKey,
 } from "./logic";
 import { downloadSignedImages, signImageToken } from "./images";
 import {
@@ -172,7 +172,7 @@ function columns(data: Omit<z.output<typeof updateRecipeSchema>, "id">) {
   const link = data.sourceUrl ? normalizeSourceUrl(data.sourceUrl) : null;
   return {
     name: data.name,
-    searchName: toRecipeSearchKey(data.name),
+    searchName: toSearchKey(data.name),
     servings: data.servings,
     dishType: data.dishType,
     ingredients: data.ingredients,
@@ -2412,7 +2412,7 @@ export async function saveShoppingItemAction(
       if (!access) return fail(t("common.errors.notFound"));
       const { list } = access;
 
-      const nameKey = toRecipeSearchKey(data.name);
+      const nameKey = toSearchKey(data.name);
 
       if (data.itemId) {
         const [updated] = await db

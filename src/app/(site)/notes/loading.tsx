@@ -21,6 +21,17 @@ export default function NotesLoading() {
         <Skeleton className="h-11 w-40 rounded-pill" />
       </div>
 
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-11 w-full rounded-control" />
+        <div className="flex gap-2">
+          <Skeleton className="h-8 w-20 rounded-pill" />
+          <Skeleton className="h-8 w-24 rounded-pill" />
+          <Skeleton className="h-8 w-20 rounded-pill" />
+        </div>
+      </div>
+
+      <Skeleton className="h-5 w-24" />
+
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
         {[0, 1, 2].map((idx) => (
           <div
@@ -30,6 +41,10 @@ export default function NotesLoading() {
             <Skeleton className="h-5 w-3/4" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
+            <div className="flex gap-1.5">
+              <Skeleton className="h-5 w-16 rounded-pill" />
+              <Skeleton className="h-5 w-20 rounded-pill" />
+            </div>
             <Skeleton className="mt-3 h-3.5 w-28" />
           </div>
         ))}

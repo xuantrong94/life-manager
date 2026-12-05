@@ -1,0 +1,697 @@
+<!DOCTYPE html><html lang="vi" class="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Manager — Soạn Ghi chú (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#7C3604',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9A4D1C',
+        'light-on-primary-container': '#FFD6C3',
+        'light-secondary': '#276958',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#AEF0DA',
+        'light-on-secondary-container': '#2E6F5E',
+        'light-tertiary': '#00516A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#006A8B',
+        'light-on-tertiary-container': '#B5E5FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-dim': '#DBDAD6',
+        'light-surface-bright': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#EAE8E4',
+        'light-surface-container-highest': '#E4E2DE',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#F7DDD1',
+        'light-on-surface-variant': '#54433A',
+        'light-outline': '#877369',
+        'light-outline-variant': '#DAC2B6',
+        'light-inverse-surface': '#30312E',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB68F',
+        'dark-primary': '#FFB68F',
+        'dark-on-primary': '#542100',
+        'dark-primary-container': '#9A4D1C',
+        'dark-on-primary-container': '#FFD6C3',
+        'dark-secondary': '#92D3BF',
+        'dark-on-secondary': '#00382C',
+        'dark-secondary-container': '#035141',
+        'dark-on-secondary-container': '#81C2AE',
+        'dark-tertiary': '#85D0F5',
+        'dark-on-tertiary': '#003547',
+        'dark-tertiary-container': '#006A8B',
+        'dark-on-tertiary-container': '#B5E5FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#54433A',
+        'dark-on-surface-variant': '#DAC2B6',
+        'dark-outline': '#A28C82',
+        'dark-outline-variant': '#54433A',
+        'dark-inverse-surface': '#E4E2DE',
+        'dark-inverse-on-surface': '#30312E',
+        'dark-inverse-primary': '#954918',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Be Vietnam Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar trái cố định -->
+    <aside class="hidden lg:flex w-60 shrink-0 min-h-[1024px] bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 shrink-0 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center text-light-on-primary dark:text-dark-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">spa</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate min-w-0">Life Manager</span>
+        </div>
+        <nav aria-label="Điều hướng chính" class="flex flex-col gap-1">
+          <a href="#trang-chu" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-lg">Trang chủ</span>
+          </a>
+          <a href="#lich" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg">Lịch</span>
+          </a>
+          <a href="#todo" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span class="font-label text-label-lg">To-do</span>
+          </a>
+          <a href="#thu-chi" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_balance_wallet</span>
+            <span class="font-label text-label-lg">Thu chi</span>
+          </a>
+          <a href="#thoi-quen" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_stories</span>
+            <span class="font-label text-label-lg">Thói quen</span>
+          </a>
+          <a href="#thuc-don" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant</span>
+            <span class="font-label text-label-lg">Thực đơn</span>
+          </a>
+          <a href="#ghi-chu" aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-l-4 border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface">
+            <span class="material-symbols-outlined text-[20px] text-light-primary dark:text-dark-primary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">description</span>
+            <span class="font-label text-label-lg">Ghi chú</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1">
+        <button id="theme-toggle-sidebar" type="button" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container text-left">
+          <span id="theme-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">dark_mode</span>
+          <span class="font-label text-label-lg">Sáng / Tối</span>
+        </button>
+        <div class="flex items-center gap-gutter-sm px-gutter-xs pt-gutter-sm mt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrClRvXTHcTk6wjxRAA9FlXJlRn1O18HW9n3YpRs-1qa4MSeCyX4KugjPhel8CxtzzJEtQrR5P99_it8oDSjHNynv9wMk_4w9Dobb4eERbYCo4mzsiNOF99xrnwFfvN4fL6Tf6yUyEK0xdJydbo7Iwz4o0X_bdkE6S-O4h7ld0dsr41KSZFkCZ18xAYrz5IplUW-j_KDP6cM_-yfhLL7QsgWa91blhptTyU8JeNRZmRbojvMaGt2-lTfjA" alt="Minh Anh" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">Minh Anh</p>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">minhanh@example.vn</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Banner mất mạng -->
+      <div id="offline-banner" role="status" aria-live="polite" class="hidden bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container px-gutter-lg py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">wifi_off</span>
+        <p class="font-body text-body-md">Không có kết nối. Ghi chú sẽ tự lưu lại khi có mạng.</p>
+      </div>
+
+      <!-- Thanh đầu trình soạn -->
+      <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-md lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <button id="back-btn" type="button" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg whitespace-nowrap">Quay lại Ghi chú</span>
+          </button>
+          <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Soạn &amp; xem trước Markdown</span>
+          <span id="pinned-header-badge" class="inline-flex items-center gap-1 min-h-[32px] px-gutter-sm rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary font-label text-label-md shrink-0">
+            <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">push_pin</span>
+            <span>Đã ghim</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0 relative">
+          <div id="save-status" role="status" aria-live="polite" class="inline-flex items-center gap-1 min-h-[36px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-secondary dark:text-dark-secondary font-label text-label-lg">
+            <span id="save-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud_done</span>
+            <span id="save-text">Đã lưu</span>
+          </div>
+          <button id="editor-menu-btn" type="button" aria-label="Tùy chọn ghi chú" aria-expanded="false" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+          </button>
+          <div id="editor-menu" role="menu" class="hidden absolute right-0 top-12 z-40 min-w-[150px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded p-1">
+            <button id="pin-current-btn" type="button" role="menuitem" class="w-full flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low text-left">
+              <span id="pin-current-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">keep_off</span>
+              <span id="pin-current-label" class="font-label text-label-lg">Bỏ ghim</span>
+            </button>
+            <button id="delete-current-btn" type="button" role="menuitem" class="w-full flex items-center gap-gutter-sm min-h-[44px] px-gutter-sm rounded text-light-error dark:text-dark-error hover:bg-light-error-container/40 text-left">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              <span class="font-label text-label-lg">Xóa</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1040px] mx-auto px-gutter-md lg:px-gutter-xl py-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- Bộ chuyển trạng thái xem thử mockup -->
+        <div role="tablist" aria-label="Trạng thái trình soạn" class="flex flex-wrap items-center gap-gutter-sm">
+          <button type="button" role="tab" aria-selected="true" data-ed-state="editing" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap">Đang sửa</button>
+          <button type="button" role="tab" aria-selected="false" data-ed-state="new" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap">Mới trống</button>
+          <button type="button" role="tab" aria-selected="false" data-ed-state="saving" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap">Đang lưu…</button>
+          <button type="button" role="tab" aria-selected="false" data-ed-state="error" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap">Lỗi lưu</button>
+          <button type="button" role="tab" aria-selected="false" data-ed-state="missing-title" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap">Thiếu tiêu đề</button>
+          <button type="button" role="tab" aria-selected="false" data-ed-state="not-found" class="ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap">Không tìm thấy</button>
+        </div>
+
+        <!-- Trạng thái Không tìm thấy (404) -->
+        <section id="not-found-panel" class="hidden">
+          <article class="bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-xl flex flex-col items-center text-center gap-gutter-sm max-w-[480px] mx-auto">
+            <span class="w-12 h-12 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">find_in_page</span>
+            </span>
+            <h1 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Không tìm thấy ghi chú</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Ghi chú này có thể đã bị xóa hoặc đường dẫn không còn hợp lệ.</p>
+            <a href="#danh-sach" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg mt-gutter-xs">Quay lại danh sách</a>
+          </article>
+        </section>
+
+        <!-- Trình soạn & Xem trước cạnh nhau -->
+        <section id="editor-panel" class="flex flex-col gap-gutter-md">
+          <div id="save-error-bar" class="hidden bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md">
+            <span class="font-label text-label-lg">Chưa lưu · Không thể đồng bộ thay đổi lên máy chủ.</span>
+            <button id="retry-save-btn" type="button" class="min-h-[44px] px-gutter-lg rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-on-surface dark:text-dark-on-surface font-label text-label-lg shrink-0">Thử lại</button>
+          </div>
+
+          <!-- Ô tiêu đề -->
+          <div class="flex flex-col gap-1">
+            <label for="note-title" class="sr-only">Tiêu đề ghi chú</label>
+            <input id="note-title" type="text" maxlength="200" value="Kế hoạch đọc sách tháng 12" placeholder="Tiêu đề" class="min-h-[52px] w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-md font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary">
+            <div class="flex items-center justify-between gap-gutter-sm min-h-[20px]">
+              <p id="title-hint" class="hidden font-body text-body-md text-light-error dark:text-dark-error">Thêm tiêu đề để lưu ghi chú</p>
+              <span id="title-count" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums ml-auto">26/200</span>
+            </div>
+          </div>
+
+          <!-- Khu gắn thẻ -->
+          <section id="tag-section" aria-label="Thẻ ghi chú" class="bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs text-light-on-surface dark:text-dark-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">sell</span>
+                <span class="font-label text-label-lg">Thẻ ghi chú</span>
+                <span id="tag-count" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums ml-1">3/10</span>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <label for="tag-input" class="sr-only">Thêm thẻ mới</label>
+                <input id="tag-input" type="text" maxlength="30" placeholder="Thêm thẻ…" class="min-h-[40px] w-56 rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm font-body text-body-md text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary">
+                <button id="add-tag-btn" type="button" class="min-h-[40px] px-gutter-md rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg text-light-primary dark:text-dark-primary shrink-0">Thêm</button>
+              </div>
+            </div>
+
+            <div id="selected-tags" class="flex flex-wrap items-center gap-gutter-xs">
+              <span class="tag-pill inline-flex items-center gap-1 min-h-[32px] pl-gutter-sm pr-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-tag="Đọc sách">
+                <span>Đọc sách</span>
+                <button type="button" aria-label="Xóa thẻ Đọc sách" class="remove-tag-btn w-6 h-6 inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
+              </span>
+              <span class="tag-pill inline-flex items-center gap-1 min-h-[32px] pl-gutter-sm pr-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-tag="Thói quen hằng ngày">
+                <span>Thói quen hằng ngày</span>
+                <button type="button" aria-label="Xóa thẻ Thói quen hằng ngày" class="remove-tag-btn w-6 h-6 inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
+              </span>
+              <span class="tag-pill inline-flex items-center gap-1 min-h-[32px] pl-gutter-sm pr-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md" data-tag="Mục tiêu 2026">
+                <span>Mục tiêu 2026</span>
+                <button type="button" aria-label="Xóa thẻ Mục tiêu 2026" class="remove-tag-btn w-6 h-6 inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                </button>
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div id="tag-suggestions" class="flex flex-wrap items-center gap-gutter-xs">
+                <span class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Gợi ý thẻ đã dùng:</span>
+                <button type="button" data-suggest-tag="Gia đình" class="suggest-tag-btn min-h-[32px] px-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">+ Gia đình</button>
+                <button type="button" data-suggest-tag="Du lịch" class="suggest-tag-btn min-h-[32px] px-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">+ Du lịch</button>
+                <button type="button" data-suggest-tag="Sức khỏe" class="suggest-tag-btn min-h-[32px] px-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">+ Sức khỏe</button>
+                <button type="button" data-suggest-tag="Công việc" class="suggest-tag-btn min-h-[32px] px-gutter-sm rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">+ Công việc</button>
+              </div>
+              <p id="tag-feedback" role="status" aria-live="polite" class="hidden font-body text-body-md text-light-error dark:text-dark-error"></p>
+            </div>
+          </section>
+
+          <!-- 2 cột cạnh nhau: Soạn (trái) & Xem trước (phải) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- Cột trái: Soạn Markdown -->
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Soạn Markdown</span>
+                <span id="body-count" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">524/20.000</span>
+              </div>
+              <textarea id="note-body" rows="18" maxlength="20000" placeholder="Viết gì đó… (hỗ trợ markdown)" class="flex-1 w-full rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md font-body text-body-lg text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary"># Kế hoạch đọc sách tháng 12
+
+## Mục tiêu tuần này
+Hoàn thành **Atomic Habits** và ghi chú *3 thói quen nhỏ* dễ áp dụng ngay.
+
+### Đầu việc cụ thể
+- [x] Đọc xong chương 4 về môi trường
+- [ ] Tóm tắt ý chính vào sổ tay
+- Gọi lại cho Minh về sách mượn
+
+&gt; &#34;Bạn không vươn tới tầm cao của mục tiêu, bạn rơi xuống mức của hệ thống.&#34;
+
+| Ngày | Thời lượng | Ghi chú |
+|---|---|---|
+| Thứ 5 | 25 phút | Trước khi ngủ |
+| Thứ 7 | 45 phút | Cà phê sáng |
+
+Gợi ý lệnh tạo nhanh: `npm run notes:sync` — xem thêm tại [tài liệu hướng dẫn](https://lifemanager.vn).</textarea>
+            </div>
+
+            <!-- Cột phải: Xem trước trực tiếp -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Xem trước trực tiếp</span>
+              <div class="flex-1 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col">
+                <div id="preview-empty" class="hidden flex-1 flex-col items-center justify-center text-center gap-gutter-xs py-gutter-xl">
+                  <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">visibility_off</span>
+                  <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">Chưa có nội dung để xem trước</p>
+                </div>
+
+                <article id="preview-content" class="flex flex-col gap-gutter-sm font-body text-body-lg text-light-on-surface dark:text-dark-on-surface">
+                  <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Kế hoạch đọc sách tháng 12</h1>
+                  <h2 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mt-1">Mục tiêu tuần này</h2>
+                  <p class="text-pretty">Hoàn thành <strong class="font-semibold">Atomic Habits</strong> và ghi chú <em class="italic">3 thói quen nhỏ</em> dễ áp dụng ngay.</p>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mt-1">Đầu việc cụ thể</h3>
+                  <ul class="flex flex-col gap-1">
+                    <li class="flex items-center gap-gutter-xs">
+                      <span class="material-symbols-outlined text-[18px] text-light-secondary dark:text-dark-secondary" aria-hidden="true">check_box</span>
+                      <span class="line-through text-light-on-surface-variant dark:text-dark-on-surface-variant">Đọc xong chương 4 về môi trường</span>
+                    </li>
+                    <li class="flex items-center gap-gutter-xs">
+                      <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">check_box_outline_blank</span>
+                      <span>Tóm tắt ý chính vào sổ tay</span>
+                    </li>
+                    <li class="flex items-center gap-gutter-xs pl-1">
+                      <span>•</span>
+                      <span>Gọi lại cho Minh về sách mượn</span>
+                    </li>
+                  </ul>
+                  <blockquote class="border-l-4 border-light-primary dark:border-dark-primary pl-gutter-sm py-1 bg-light-surface-variant/40 dark:bg-dark-surface-variant/40 rounded-r text-light-on-surface-variant dark:text-dark-on-surface-variant italic">
+                    “Bạn không vươn tới tầm cao của mục tiêu, bạn rơi xuống mức của hệ thống.”
+                  </blockquote>
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md">
+                      <thead class="bg-light-surface-container-low dark:bg-dark-surface-container-low">
+                        <tr>
+                          <th class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-label">Ngày</th>
+                          <th class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-label">Thời lượng</th>
+                          <th class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 font-label">Ghi chú</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1">Thứ 5</td>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 tabular-nums">25 phút</td>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1">Trước khi ngủ</td>
+                        </tr>
+                        <tr>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1">Thứ 7</td>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1 tabular-nums">45 phút</td>
+                          <td class="border border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm py-1">Cà phê sáng</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <p class="text-body-md">
+                    Gợi ý lệnh tạo nhanh: <code class="font-mono text-mono-md px-1 py-0.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low">npm run notes:sync</code> — xem thêm tại <a href="#docs" class="text-light-primary dark:text-dark-primary underline">tài liệu hướng dẫn</a>.
+                  </p>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Hộp thoại "Bỏ thay đổi?" -->
+    <div id="discard-modal" role="dialog" aria-modal="true" aria-labelledby="discard-title" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 flex items-center justify-center p-gutter-md">
+      <div class="w-full max-w-[420px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 id="discard-title" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">Bỏ thay đổi?</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">Ghi chú chưa có tiêu đề hoặc chưa lưu xong. Nếu rời trang, nội dung vừa gõ sẽ bị mất.</p>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button id="keep-editing-btn" type="button" class="min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low font-label text-label-lg">Tiếp tục chỉnh sửa</button>
+          <button id="discard-confirm-btn" type="button" class="min-h-[44px] px-gutter-md rounded-full bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-label-lg">Bỏ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-sidebar');
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const isDark = root.classList.toggle('dark');
+          root.classList.toggle('light', !isDark);
+          if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+      }
+
+      const titleInput = document.getElementById('note-title');
+      const bodyInput = document.getElementById('note-body');
+      const previewEmpty = document.getElementById('preview-empty');
+      const previewContent = document.getElementById('preview-content');
+      const saveStatus = document.getElementById('save-status');
+      const saveIcon = document.getElementById('save-icon');
+      const saveText = document.getElementById('save-text');
+      const offlineBanner = document.getElementById('offline-banner');
+      const saveErrorBar = document.getElementById('save-error-bar');
+      const titleHint = document.getElementById('title-hint');
+      const editorPanel = document.getElementById('editor-panel');
+      const notFoundPanel = document.getElementById('not-found-panel');
+      const titleCount = document.getElementById('title-count');
+      const bodyCount = document.getElementById('body-count');
+
+      function updateCounts() {
+        titleCount.textContent = titleInput.value.length + '/200';
+        bodyCount.textContent = bodyInput.value.length.toLocaleString('vi-VN') + '/20.000';
+        const empty = !bodyInput.value.trim();
+        previewEmpty.classList.toggle('hidden', !empty);
+        previewEmpty.classList.toggle('flex', empty);
+        previewContent.classList.toggle('hidden', empty);
+        previewContent.classList.toggle('flex', !empty);
+      }
+
+      let saveTimer = null;
+      function setSaveIndicator(kind) {
+        if (kind === 'saved') {
+          saveStatus.className = 'inline-flex items-center gap-1 min-h-[36px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-secondary dark:text-dark-secondary font-label text-label-lg';
+          saveIcon.textContent = 'cloud_done';
+          saveText.textContent = 'Đã lưu';
+        } else if (kind === 'saving') {
+          saveStatus.className = 'inline-flex items-center gap-1 min-h-[36px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg';
+          saveIcon.textContent = 'sync';
+          saveText.textContent = 'Đang lưu…';
+        } else if (kind === 'error') {
+          saveStatus.className = 'inline-flex items-center gap-1 min-h-[36px] px-gutter-md rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-lg';
+          saveIcon.textContent = 'cloud_off';
+          saveText.textContent = 'Chưa lưu';
+        }
+      }
+
+      function onInput() {
+        updateCounts();
+        if (!titleInput.value.trim()) {
+          titleHint.classList.remove('hidden');
+          setSaveIndicator('error');
+          return;
+        }
+        titleHint.classList.add('hidden');
+        setSaveIndicator('saving');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => setSaveIndicator('saved'), 800);
+      }
+      titleInput.addEventListener('input', onInput);
+      bodyInput.addEventListener('input', onInput);
+
+      const edBtns = document.querySelectorAll('.ed-state-btn');
+      edBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.edState;
+          edBtns.forEach(b => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.className = active
+              ? 'ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg whitespace-nowrap'
+              : 'ed-state-btn min-h-[44px] px-gutter-md rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg whitespace-nowrap';
+          });
+          offlineBanner.classList.add('hidden');
+          saveErrorBar.classList.add('hidden');
+          titleHint.classList.add('hidden');
+          notFoundPanel.classList.add('hidden');
+          editorPanel.classList.remove('hidden');
+
+          if (s === 'editing') {
+            if (!titleInput.value) titleInput.value = 'Kế hoạch đọc sách tháng 12';
+            setSaveIndicator('saved');
+          } else if (s === 'new') {
+            titleInput.value = '';
+            bodyInput.value = '';
+            setSaveIndicator('saved');
+            saveText.textContent = 'Bản nháp mới';
+          } else if (s === 'saving') {
+            setSaveIndicator('saving');
+          } else if (s === 'error') {
+            offlineBanner.classList.remove('hidden');
+            saveErrorBar.classList.remove('hidden');
+            setSaveIndicator('error');
+          } else if (s === 'missing-title') {
+            titleInput.value = '';
+            titleHint.classList.remove('hidden');
+            setSaveIndicator('error');
+          } else if (s === 'not-found') {
+            editorPanel.classList.add('hidden');
+            notFoundPanel.classList.remove('hidden');
+          }
+          updateCounts();
+        });
+      });
+
+      const retrySaveBtn = document.getElementById('retry-save-btn');
+      if (retrySaveBtn) {
+        retrySaveBtn.addEventListener('click', () => {
+          offlineBanner.classList.add('hidden');
+          saveErrorBar.classList.add('hidden');
+          setSaveIndicator('saved');
+        });
+      }
+
+      const discardModal = document.getElementById('discard-modal');
+      document.getElementById('back-btn').addEventListener('click', () => discardModal.classList.remove('hidden'));
+      document.getElementById('keep-editing-btn').addEventListener('click', () => discardModal.classList.add('hidden'));
+      document.getElementById('discard-confirm-btn').addEventListener('click', () => discardModal.classList.add('hidden'));
+
+      const menuBtn = document.getElementById('editor-menu-btn');
+      const menu = document.getElementById('editor-menu');
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => menu.classList.add('hidden'));
+
+      let isPinned = true;
+      const pinBtn = document.getElementById('pin-current-btn');
+      const pinIcon = document.getElementById('pin-current-icon');
+      const pinLabel = document.getElementById('pin-current-label');
+      const pinnedBadge = document.getElementById('pinned-header-badge');
+
+      function isOfflineMode() {
+        return offlineBanner && !offlineBanner.classList.contains('hidden');
+      }
+
+      if (pinBtn) {
+        pinBtn.addEventListener('click', () => {
+          menu.classList.add('hidden');
+          if (isOfflineMode()) {
+            setSaveIndicator('error');
+            saveText.textContent = 'Không thể ghim khi mất mạng';
+            return;
+          }
+          isPinned = !isPinned;
+          if (pinIcon) pinIcon.textContent = isPinned ? 'keep_off' : 'push_pin';
+          if (pinLabel) pinLabel.textContent = isPinned ? 'Bỏ ghim' : 'Ghim';
+          if (pinnedBadge) pinnedBadge.classList.toggle('hidden', !isPinned);
+        });
+      }
+
+      const selectedTagsEl = document.getElementById('selected-tags');
+      const tagInput = document.getElementById('tag-input');
+      const addTagBtn = document.getElementById('add-tag-btn');
+      const tagCountEl = document.getElementById('tag-count');
+      const tagFeedback = document.getElementById('tag-feedback');
+
+      function showTagFeedback(msg) {
+        if (!tagFeedback) return;
+        tagFeedback.textContent = msg;
+        tagFeedback.classList.toggle('hidden', !msg);
+      }
+
+      function updateTagCount() {
+        if (!selectedTagsEl || !tagCountEl) return;
+        const count = selectedTagsEl.querySelectorAll('.tag-pill').length;
+        tagCountEl.textContent = count + '/10';
+      }
+
+      function addTag(raw) {
+        const name = (raw || '').trim().slice(0, 30);
+        if (!name || !selectedTagsEl) return;
+        if (isOfflineMode()) {
+          showTagFeedback('Không thể sửa thẻ khi mất mạng');
+          return;
+        }
+        const pills = Array.from(selectedTagsEl.querySelectorAll('.tag-pill'));
+        if (pills.some(p => (p.dataset.tag || '').toLowerCase() === name.toLowerCase())) {
+          showTagFeedback('Thẻ này đã được gắn');
+          return;
+        }
+        if (pills.length >= 10) {
+          showTagFeedback('Tối đa 10 thẻ cho một ghi chú');
+          return;
+        }
+        showTagFeedback('');
+        const pill = document.createElement('span');
+        pill.className = 'tag-pill inline-flex items-center gap-1 min-h-[32px] pl-gutter-sm pr-1 rounded-full bg-light-surface-variant dark:bg-dark-surface-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md';
+        pill.dataset.tag = name;
+        const textSpan = document.createElement('span');
+        textSpan.textContent = name;
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.setAttribute('aria-label', 'Xóa thẻ ' + name);
+        rmBtn.className = 'remove-tag-btn w-6 h-6 inline-flex items-center justify-center rounded-full hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high';
+        rmBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>';
+        rmBtn.addEventListener('click', () => {
+          if (isOfflineMode()) {
+            showTagFeedback('Không thể sửa thẻ khi mất mạng');
+            return;
+          }
+          pill.remove();
+          showTagFeedback('');
+          updateTagCount();
+        });
+        pill.appendChild(textSpan);
+        pill.appendChild(rmBtn);
+        selectedTagsEl.appendChild(pill);
+        if (tagInput) tagInput.value = '';
+        updateTagCount();
+      }
+
+      if (selectedTagsEl) {
+        selectedTagsEl.querySelectorAll('.remove-tag-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (isOfflineMode()) {
+              showTagFeedback('Không thể sửa thẻ khi mất mạng');
+              return;
+            }
+            btn.closest('.tag-pill').remove();
+            showTagFeedback('');
+            updateTagCount();
+          });
+        });
+      }
+      if (addTagBtn && tagInput) {
+        addTagBtn.addEventListener('click', () => addTag(tagInput.value));
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addTag(tagInput.value);
+          }
+        });
+      }
+      document.querySelectorAll('.suggest-tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => addTag(btn.dataset.suggestTag));
+      });
+    })();
+  </script>
+
+
+</body></html>

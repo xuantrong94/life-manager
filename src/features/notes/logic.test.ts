@@ -3,10 +3,15 @@ import {
   decideNoteLeave,
   evaluateNoteDraft,
   extractNoteExcerpt,
+  filterNotes,
   formatNoteUpdatedAt,
+  groupPinnedNotes,
+  listNoteTags,
+  normalizeNoteTags,
   noteCounterState,
   shouldWarnBeforeUnload,
 } from "./logic";
+import { noteListHref, parseNoteView, saveNoteSchema } from "./schema";
 
 describe("extractNoteExcerpt", () => {
   it("trả về chuỗi rỗng khi nội dung trống hoặc chỉ có khoảng trắng", () => {
@@ -167,5 +172,123 @@ describe("noteCounterState", () => {
     expect(noteCounterState(179, 200)).toBe("normal");
     expect(noteCounterState(180, 200)).toBe("near");
     expect(noteCounterState(200, 200)).toBe("limit");
+  });
+});
+
+const note = (
+  title: string,
+  extra: Partial<{
+    contentMd: string;
+    tags: string[];
+    pinned: boolean;
+    day: number;
+  }> = {},
+) => ({
+  title,
+  contentMd: extra.contentMd ?? "",
+  tags: extra.tags ?? [],
+  pinned: extra.pinned ?? false,
+  createdAt: new Date(Date.UTC(2026, 11, 1)),
+  updatedAt: new Date(Date.UTC(2026, 11, extra.day ?? 1)),
+});
+
+describe("thẻ, tìm kiếm và ghim", () => {
+  const list = [
+    note("Kế hoạch đọc sách", { tags: ["Đọc sách"], day: 1 }),
+    note("Đà Lạt", {
+      contentMd: "Lên kế hoạch đi chơi",
+      tags: ["Du lịch"],
+      day: 3,
+    }),
+    note("Quà cho mẹ", { tags: ["Gia đình", "du lịch"], pinned: true, day: 2 }),
+  ];
+
+  it("chuẩn hóa thẻ: gộp khoảng trắng, bỏ rỗng và trùng khác hoa thường", () => {
+    expect(
+      normalizeNoteTags([
+        "  Đọc   sách ",
+        "đọc sách",
+        "",
+        "  ",
+        "Du lịch".normalize("NFD"),
+      ]),
+    ).toEqual(["Đọc sách", "Du lịch"]);
+  });
+
+  it("tìm bỏ dấu trong tiêu đề hoặc nội dung, cùng thỏa với thẻ", () => {
+    expect(filterNotes(list, { q: "ke hoach", tag: "" })).toHaveLength(2);
+    expect(
+      filterNotes(list, { q: "ke hoach", tag: "DU LỊCH" }).map((n) => n.title),
+    ).toEqual(["Đà Lạt"]);
+    expect(filterNotes(list, { q: "", tag: "du lịch" })).toHaveLength(2);
+    expect(filterNotes(list, { q: "", tag: "lạ" })).toEqual([]);
+    expect(filterNotes(list, { q: "", tag: "" })).toHaveLength(3);
+  });
+
+  it("tách nhóm ghim, trong nhóm sửa gần nhất trước", () => {
+    const groups = groupPinnedNotes(list);
+    expect(groups.pinned.map((n) => n.title)).toEqual(["Quà cho mẹ"]);
+    expect(groups.others.map((n) => n.title)).toEqual([
+      "Đà Lạt",
+      "Kế hoạch đọc sách",
+    ]);
+  });
+
+  it("liệt kê thẻ đang dùng không trùng, xếp theo tiếng Việt", () => {
+    expect(listNoteTags(list)).toEqual(["Du lịch", "Đọc sách", "Gia đình"]);
+  });
+
+  it("đổi thẻ tính là thay đổi; ghi chú mới chỉ có thẻ không phải bản trống", () => {
+    const base = {
+      title: "A",
+      contentMd: "",
+      lastSavedTitle: "A",
+      lastSavedContentMd: "",
+      isPersisted: true,
+    };
+    expect(
+      evaluateNoteDraft({ ...base, tags: ["x"], lastSavedTags: [] }).canSave,
+    ).toBe(true);
+    expect(
+      evaluateNoteDraft({ ...base, tags: ["x"], lastSavedTags: ["x"] }).isDirty,
+    ).toBe(false);
+    expect(
+      decideNoteLeave({
+        title: "",
+        contentMd: "",
+        tags: ["x"],
+        lastSavedTitle: null,
+        lastSavedContentMd: null,
+        isPersisted: false,
+        saveStatus: "idle",
+        online: true,
+      }),
+    ).toBe("confirm-discard");
+  });
+
+  it("schema chặn thẻ thứ 11 và thẻ quá 30 ký tự; thẻ trùng được gộp", () => {
+    const parse = (tags: string[]) =>
+      saveNoteSchema.safeParse({ id: crypto.randomUUID(), title: "A", tags });
+    const ten = Array.from({ length: 10 }, (_, i) => `t${i}`);
+    expect(parse([...ten, "T0"]).success).toBe(true);
+    expect(parse([...ten, "t10"]).success).toBe(false);
+    expect(parse(["a".repeat(30)]).success).toBe(true);
+    expect(parse(["a".repeat(31)]).success).toBe(false);
+  });
+
+  it("đọc và dựng địa chỉ danh sách", () => {
+    expect(parseNoteView({ q: ["  kế   hoạch "], tag: undefined })).toEqual({
+      q: "kế hoạch",
+      tag: "",
+    });
+    expect(noteListHref({ q: "", tag: "" })).toBe("/notes");
+    expect(
+      parseNoteView(
+        Object.fromEntries(
+          new URL(noteListHref({ q: "a&b", tag: "Đọc sách" }), "http://x")
+            .searchParams,
+        ),
+      ),
+    ).toEqual({ q: "a&b", tag: "Đọc sách" });
   });
 });

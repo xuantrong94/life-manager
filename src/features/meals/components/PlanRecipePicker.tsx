@@ -11,12 +11,12 @@ import { Label } from "@/components/ui/label";
 import {
   DISH_TYPES,
   type DishType,
-  toRecipeSearchKey,
 } from "@/features/meals/logic";
 import type { PlanRecipeOption } from "@/features/meals/queries";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
+import { toSearchKey } from "@/lib/search-key";
 
 const KCAL_FMT = new Intl.NumberFormat("vi-VN");
 
@@ -44,10 +44,10 @@ export function PlanRecipePicker({
   const [dishType, setDishType] = useState<DishType | "all">(initialDishType);
 
   const filtered = useMemo(() => {
-    const key = toRecipeSearchKey(query);
+    const key = toSearchKey(query);
     return recipes.filter((r) => {
       if (dishType !== "all" && r.dishType !== dishType) return false;
-      if (key && !toRecipeSearchKey(r.name).includes(key)) return false;
+      if (key && !toSearchKey(r.name).includes(key)) return false;
       return true;
     });
   }, [recipes, query, dishType]);

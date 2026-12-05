@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { MoreHorizontal, Pin, PinOff, Trash2 } from "lucide-react";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import {
   DropdownMenu,
@@ -14,20 +14,34 @@ import { t } from "@/lib/i18n/vi";
 import { notifyOffline } from "@/lib/notify";
 
 type Props = {
-  onDelete: () => void;
+  pinned: boolean;
+  onTogglePin: () => void;
+  /** Bỏ trống khi ghi chú chưa được lưu. */
+  onDelete?: () => void;
   disabled?: boolean;
   triggerClassName?: string;
   menuLabel?: string;
 };
 
-/** Menu "⋯" cho từng thẻ ghi chú và thanh đầu trình soạn (chỉ có hành động Xóa). */
+/** Menu "⋯" cho từng thẻ ghi chú và thanh đầu trình soạn: Ghim/Bỏ ghim và Xóa; mất mạng thì khóa. */
 export function NoteRowMenu({
+  pinned,
+  onTogglePin,
   onDelete,
   disabled = false,
   triggerClassName,
   menuLabel = t("notes.menuLabel"),
 }: Props) {
   const { blocked } = useRequireOnline();
+  const PinIcon = pinned ? PinOff : Pin;
+
+  const run = (action: () => void) => () => {
+    if (blocked) {
+      notifyOffline();
+      return;
+    }
+    action();
+  };
 
   return (
     <div className="NoteRowMenu shrink-0">
@@ -52,19 +66,30 @@ export function NoteRowMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            variant="danger"
             disabled={disabled || blocked}
-            onSelect={() => {
-              if (blocked) {
-                notifyOffline();
-                return;
-              }
-              onDelete();
-            }}
+            onSelect={run(onTogglePin)}
           >
-            <Trash2 aria-hidden="true" className="size-[18px]" strokeWidth={1.75} />
-            <span>{t("notes.deleteAction")}</span>
+            <PinIcon
+              aria-hidden="true"
+              className="size-[18px]"
+              strokeWidth={1.75}
+            />
+            <span>{t(pinned ? "notes.unpinAction" : "notes.pinAction")}</span>
           </DropdownMenuItem>
+          {onDelete ? (
+            <DropdownMenuItem
+              variant="danger"
+              disabled={disabled || blocked}
+              onSelect={run(onDelete)}
+            >
+              <Trash2
+                aria-hidden="true"
+                className="size-[18px]"
+                strokeWidth={1.75}
+              />
+              <span>{t("notes.deleteAction")}</span>
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

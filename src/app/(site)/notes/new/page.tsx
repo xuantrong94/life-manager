@@ -1,7 +1,7 @@
 import { NoteEditor } from "@/features/notes/components/NoteEditor";
-import { requireUser } from "@/lib/auth";
+import { listNotes } from "@/features/notes/queries";
 
 export default async function NewNotePage() {
-  await requireUser();
-  return <NoteEditor initialNote={null} />;
+  const { tags } = await listNotes();
+  return <NoteEditor initialNote={null} tagSuggestions={tags} />;
 }

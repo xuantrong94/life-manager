@@ -2,22 +2,23 @@ import { TZDate } from "@date-fns/tz";
 import { format } from "date-fns";
 import { addDays, DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { toSearchKey } from "@/lib/search-key";
 
 export type NoteRecord = {
   id: string;
   title: string;
   contentMd: string;
+  pinned: boolean;
+  tags: string[];
   createdAt: Date;
   updatedAt: Date;
 };
 
+/** Điều kiện xem danh sách ghi chú, giữ trên địa chỉ (`?q=`, `?tag=`). */
+export type NoteView = { q: string; tag: string };
+
 export type NoteSaveState =
-  | "idle"
-  | "saving"
-  | "saved"
-  | "missing-title"
-  | "error"
-  | "offline";
+  "idle" | "saving" | "saved" | "missing-title" | "error" | "offline";
 
 export type NoteDraftEvaluation = {
   trimmedTitle: string;
@@ -101,16 +102,23 @@ export function evaluateNoteDraft(input: {
   contentMd: string;
   lastSavedTitle: string | null;
   lastSavedContentMd: string | null;
+  tags?: readonly string[];
+  lastSavedTags?: readonly string[];
   isPersisted: boolean;
 }): NoteDraftEvaluation {
   const trimmedTitle = input.title.trim();
   const hasTitle = trimmedTitle.length > 0;
   const hasContent = input.contentMd.trim().length > 0;
-  const isEmpty = !hasTitle && !hasContent;
+  const tags = input.tags ?? [];
+  const lastTags = input.lastSavedTags ?? [];
+  const isEmpty = !hasTitle && !hasContent && tags.length === 0;
+  const tagsChanged =
+    tags.length !== lastTags.length || tags.some((x, i) => x !== lastTags[i]);
 
   const isDirty = input.isPersisted
     ? trimmedTitle !== (input.lastSavedTitle ?? "") ||
-      input.contentMd !== (input.lastSavedContentMd ?? "")
+      input.contentMd !== (input.lastSavedContentMd ?? "") ||
+      tagsChanged
     : !isEmpty;
 
   const canSave = hasTitle && isDirty;
@@ -131,6 +139,8 @@ export function decideNoteLeave(input: {
   contentMd: string;
   lastSavedTitle: string | null;
   lastSavedContentMd: string | null;
+  tags?: readonly string[];
+  lastSavedTags?: readonly string[];
   isPersisted: boolean;
   saveStatus: NoteSaveState;
   online: boolean;
@@ -173,6 +183,8 @@ export function shouldWarnBeforeUnload(input: {
   contentMd: string;
   lastSavedTitle: string | null;
   lastSavedContentMd: string | null;
+  tags?: readonly string[];
+  lastSavedTags?: readonly string[];
   isPersisted: boolean;
   saveStatus: NoteSaveState;
   online: boolean;
@@ -189,4 +201,58 @@ export function noteCounterState(
   if (length >= max) return "limit";
   if (length >= Math.floor(max * 0.9)) return "near";
   return "normal";
+}
+
+const tagKey = (tag: string) => tag.toLocaleLowerCase("vi-VN");
+
+/** Chuẩn hóa danh sách thẻ: Unicode dựng sẵn, gộp khoảng trắng, bỏ thẻ rỗng và thẻ trùng (không phân biệt hoa thường). */
+export function normalizeNoteTags(values: readonly string[]): string[] {
+  const seen = new Set<string>();
+  const tags: string[] = [];
+  for (const value of values) {
+    const tag = value.normalize("NFC").trim().replace(/\s+/g, " ");
+    if (!tag || seen.has(tagKey(tag))) continue;
+    seen.add(tagKey(tag));
+    tags.push(tag);
+  }
+  return tags;
+}
+
+/** Lọc theo một thẻ (không phân biệt hoa thường) và từ khóa bỏ dấu trong tiêu đề hoặc nội dung; hai điều kiện cùng thỏa. */
+export function filterNotes<
+  T extends Pick<NoteRecord, "title" | "contentMd" | "tags">,
+>(list: readonly T[], view: NoteView): T[] {
+  const query = toSearchKey(view.q);
+  const tag = tagKey(view.tag);
+  return list.filter(
+    (note) =>
+      (!tag || note.tags.some((x) => tagKey(x) === tag)) &&
+      (!query ||
+        toSearchKey(note.title).includes(query) ||
+        toSearchKey(note.contentMd).includes(query)),
+  );
+}
+
+/** Tách nhóm ghim và nhóm còn lại; trong mỗi nhóm sửa gần nhất đứng đầu. */
+export function groupPinnedNotes<
+  T extends Pick<NoteRecord, "pinned" | "createdAt" | "updatedAt">,
+>(list: readonly T[]): { pinned: T[]; others: T[] } {
+  const sorted = [...list].sort(
+    (a, b) =>
+      b.updatedAt.getTime() - a.updatedAt.getTime() ||
+      b.createdAt.getTime() - a.createdAt.getTime(),
+  );
+  return {
+    pinned: sorted.filter((note) => note.pinned),
+    others: sorted.filter((note) => !note.pinned),
+  };
+}
+
+/** Các thẻ đang được dùng, không trùng, xếp theo bảng chữ cái tiếng Việt. */
+export function listNoteTags(
+  list: readonly Pick<NoteRecord, "tags">[],
+): string[] {
+  return normalizeNoteTags(list.flatMap((note) => note.tags)).sort((a, b) =>
+    a.localeCompare(b, "vi"),
+  );
 }

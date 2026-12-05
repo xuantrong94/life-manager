@@ -1,0 +1,10 @@
+- [ ] Cột pinned, bảng note_tags, migration; sửa data-model mục 7
+- [ ] Chuyển hàm bỏ dấu về src/lib; Công thức dùng lại
+- [ ] Hằng, schema, logic thuần kèm Vitest
+- [ ] Queries và actions kèm test:db (lọc, tìm, ghim, cách ly hai người dùng)
+- [ ] Danh sách: ô tìm, chip thẻ, nhóm ghim, thẻ trên card, không kết quả, skeleton
+- [ ] Trình soạn: khu thẻ, gợi ý, ghim, tự lưu và chặn rời trang
+- [ ] Menu ⋯ Ghim/Bỏ ghim, mất mạng, hoàn lại khi lỗi
+- [ ] Chuỗi ở vi.ts; chỉ token màu
+- [ ] Kiểm tay trình duyệt, bàn phím, chữ 200%; ảnh 390/768/1280 sáng và tối
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

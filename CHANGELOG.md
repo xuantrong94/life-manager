@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Ghi chú: ghim, gắn thẻ, tìm bỏ dấu và lọc theo thẻ (feat-0082)
 - Ghi chú: trang danh sách, trình soạn markdown có xem trước an toàn, tự lưu 800ms, Hoàn tác 6 giây và mục Ghi chú ở menu thêm nhanh (feat-0080)
 - Thực đơn: thêm bộ lọc Loại món, Công sức, Bảo quản ở thư viện Công thức (/meals) (feat-0078)
 - Giao diện điện thoại: hạ cỡ nút, ô nhập, tab, nút tròn, hàng menu xuống 36px, tab bar 56px, nút '+' 48px và co bán kính khung dưới 640px; từ 640px giữ nguyên (feat-0077)

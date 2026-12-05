@@ -1,0 +1,9 @@
+- Ghim, bỏ ghim ở card và trình soạn: ghi chú chuyển nhóm "Đã ghim"/"Khác", trong nhóm sửa gần nhất trước, thời điểm sửa không đổi; lỗi thì hoàn lại kèm toast (FR-001).
+- Thêm thẻ bằng Enter, nút Thêm hoặc gợi ý; gỡ được; chặn thẻ thứ 11, quá 30 ký tự, thẻ trùng khác hoa thường; máy chủ kiểm lại (FR-002).
+- Ghi chú chưa có tiêu đề giữ thẻ và ghim ở trình soạn, lưu cùng lần tự lưu đầu.
+- Chọn chip lọc đúng một thẻ; gõ "ke hoach" ra "Kế hoạch" trong tiêu đề hoặc nội dung; hai điều kiện cùng thỏa; địa chỉ, Back, mở lại link giữ kết quả (FR-003).
+- "Tất cả" bỏ thẻ, giữ từ khóa; "Xóa lọc" bỏ cả hai; không có kết quả khác trạng thái rỗng; chưa có thẻ thì ẩn hàng chip.
+- Thẻ hết ghi chú dùng thì biến khỏi chip và gợi ý; xóa rồi Hoàn tác giữ thẻ và ghim.
+- Người khác không đọc, ghim, gắn thẻ được; thẻ không lộ qua bộ lọc hay gợi ý (FR-004).
+- Mất mạng khóa ghim và xóa; skeleton theo bố cục mới.
+- Khớp thiết kế ở 390/768/1280, sáng và tối; card tối đa 3 hoặc 2 thẻ rồi "+N thẻ"; chữ 200% không vỡ; đi hết bằng bàn phím; chip có aria-pressed; cả card vẫn bấm được.

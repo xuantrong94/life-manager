@@ -248,6 +248,12 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | [bug-0081](epic-5-thuc-don-va-ghi-chu/story-5.4-soan-ghi-chu/bug-0081-the-ghi-chu-va-danh-sach-di-cho-chi-bam-duoc-o-chu.md) | bug | done | 4/4 | FR-37 | Thẻ ghi chú và danh sách đi chợ chỉ bấm được ở chữ |
 | [feat-0080](epic-5-thuc-don-va-ghi-chu/story-5.4-soan-ghi-chu/feat-0080-ghi-chu-soan-markdown-co-xem-truoc-va-tu-luu.md) | feat | done | 12/12 | FR-37 | Ghi chú: soạn markdown có xem trước và tự lưu |
 
+### Story 5.5 — Ghim, thẻ, tìm kiếm Ghi chú
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0082](epic-5-thuc-don-va-ghi-chu/story-5.5-ghim-the-tim-kiem-ghi-chu/feat-0082-ghi-chu-ghim-gan-the-va-tim-kiem.md) | feat | done | 10/10 | FR-38 | Ghi chú: ghim, gắn thẻ và tìm kiếm |
+
 ### Story 5.7 — Lấy Công thức từ link hoặc tệp
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |

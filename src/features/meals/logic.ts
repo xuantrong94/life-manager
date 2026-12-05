@@ -104,15 +104,6 @@ export function isSeasoningName(name: string): boolean {
   return RECIPE_SEASONINGS.some((s) => key === s || key.startsWith(`${s} `));
 }
 
-/** Khóa tìm kiếm: chữ thường, bỏ dấu tiếng Việt (gồm cả đ). */
-export function toRecipeSearchKey(value: string): string {
-  return normalizeRecipeText(value)
-    .toLocaleLowerCase("vi-VN")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/đ/g, "d");
-}
-
 const TRACKING_PARAM = /^(utm_.*|fbclid|gclid)$/i;
 
 /**

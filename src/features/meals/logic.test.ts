@@ -5,7 +5,6 @@ import {
   normalizeSourceUrl,
   parseQuantity,
   stripLeadingStepNumber,
-  toRecipeSearchKey,
 } from "./logic";
 import { parseRecipeView, recipeListHref, recipeSchema } from "./schema";
 
@@ -36,10 +35,6 @@ describe("gia vị, tìm kiếm, bước làm", () => {
     for (const name of ["Thịt ba chỉ", "Đậu phụ", "Muỗng", "Me chua", ""]) {
       expect(isSeasoningName(name)).toBe(false);
     }
-  });
-  it("khóa tìm bỏ dấu, gồm cả đ, nhận chữ tổ hợp", () => {
-    expect(toRecipeSearchKey("  Đậu  Hũ Kho ")).toBe("dau hu kho");
-    expect(toRecipeSearchKey("Thịt".normalize("NFD"))).toBe("thit");
   });
   it("bảo quản mặc định, số lượng, tách bước", () => {
     expect(defaultKeeps("soup")).toBe("eat_fresh");

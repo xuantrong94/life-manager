@@ -1,29 +1,70 @@
-import { and, desc, isNull } from "drizzle-orm";
-import { notes } from "@/db/schema";
+import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { notes, noteTags } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
-import type { NoteRecord } from "./logic";
+import {
+  filterNotes,
+  listNoteTags,
+  type NoteRecord,
+  type NoteView,
+} from "./logic";
 
 const noteColumns = {
   id: notes.id,
   title: notes.title,
   contentMd: notes.contentMd,
+  pinned: notes.pinned,
   createdAt: notes.createdAt,
   updatedAt: notes.updatedAt,
 };
 
-/** Liệt kê ghi chú chưa xóa của người đang đăng nhập, sửa gần nhất đứng đầu. */
-export async function listNotes(): Promise<NoteRecord[]> {
+export type NoteListResult = {
+  /** Ghi chú khớp điều kiện xem, sửa gần nhất đứng đầu. */
+  notes: NoteRecord[];
+  /** Thẻ đang được ghi chú chưa xóa sử dụng. */
+  tags: string[];
+  /** Số ghi chú chưa xóa, không tính điều kiện xem. */
+  total: number;
+};
+
+/** Liệt kê ghi chú chưa xóa của người đang đăng nhập theo từ khóa và thẻ, kèm danh sách thẻ đang dùng. */
+export async function listNotes(
+  view: NoteView = { q: "", tag: "" },
+): Promise<NoteListResult> {
   const user = await requireUser();
-  return db
-    .select(noteColumns)
-    .from(notes)
-    .where(and(ownedBy(notes, user.id), isNull(notes.deletedAt)))
-    .orderBy(desc(notes.updatedAt), desc(notes.createdAt));
+  const [rows, tagRows] = await Promise.all([
+    db
+      .select(noteColumns)
+      .from(notes)
+      .where(and(ownedBy(notes, user.id), isNull(notes.deletedAt)))
+      .orderBy(desc(notes.updatedAt), desc(notes.createdAt)),
+    db
+      .select({ noteId: noteTags.noteId, tag: noteTags.tag })
+      .from(noteTags)
+      .innerJoin(notes, eq(notes.id, noteTags.noteId))
+      .where(
+        and(
+          ownedBy(noteTags, user.id),
+          ownedBy(notes, user.id),
+          isNull(notes.deletedAt),
+        ),
+      )
+      .orderBy(asc(noteTags.createdAt)),
+  ]);
+  const byNote = new Map<string, string[]>();
+  for (const { noteId, tag } of tagRows) {
+    byNote.set(noteId, [...(byNote.get(noteId) ?? []), tag]);
+  }
+  const all = rows.map((row) => ({ ...row, tags: byNote.get(row.id) ?? [] }));
+  return {
+    notes: filterNotes(all, view),
+    tags: listNoteTags(all),
+    total: all.length,
+  };
 }
 
-/** Đọc một ghi chú chưa xóa của người đang đăng nhập; id lạ, đã xóa hoặc của người khác trả null. */
+/** Đọc một ghi chú chưa xóa (kèm thẻ) của người đang đăng nhập; id lạ, đã xóa hoặc của người khác trả null. */
 export async function getNote(id: string): Promise<NoteRecord | null> {
   const user = await requireUser();
   const parsed = idSchema.safeParse(id);
@@ -33,5 +74,11 @@ export async function getNote(id: string): Promise<NoteRecord | null> {
     .from(notes)
     .where(and(ownedById(notes, user.id, parsed.data), isNull(notes.deletedAt)))
     .limit(1);
-  return row ?? null;
+  if (!row) return null;
+  const tagRows = await db
+    .select({ tag: noteTags.tag })
+    .from(noteTags)
+    .where(and(ownedBy(noteTags, user.id), eq(noteTags.noteId, row.id)))
+    .orderBy(asc(noteTags.createdAt));
+  return { ...row, tags: tagRows.map((x) => x.tag) };
 }
