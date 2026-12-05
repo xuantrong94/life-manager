@@ -1,0 +1,6 @@
+- [ ] Xác minh nguyên nhân nút nổi chưa hydrate
+- [ ] Nút "+" cố định, dữ liệu đổ vào qua provider; xử lý tải lỗi
+- [ ] Chọn Giao dịch khi chưa có dữ liệu: toast, tự mở
+- [ ] Kịch bản trình duyệt làm chậm database ở 390/768/1280, kèm tải lỗi
+- [ ] Hồi quy 5 mục menu, Back, tiêu điểm, /notes/…, tài khoản mới
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

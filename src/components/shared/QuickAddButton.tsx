@@ -3,7 +3,6 @@
 import { Plus } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { Suspense, useState, type MouseEventHandler } from "react";
-import type { CategoryRecord, WalletRecord } from "@/features/finance/logic";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { useRequireOnline } from "./OnlineProvider";
@@ -35,21 +34,13 @@ function FabTrigger({
   );
 }
 
-type Props = {
-  variant: "fab" | "bar";
-  wallets?: readonly WalletRecord[];
-  categories?: readonly CategoryRecord[];
-};
+type Props = { variant: "fab" | "bar" };
 
 /**
  * Nút thêm nhanh "+" mở QuickAddSheet. variant "fab": nút tròn nổi (điện thoại, tablet);
  * "bar": nút "+ Thêm" ở thanh trên (desktop). Mất mạng thì aria-disabled, bấm hiện toast, không mở sheet.
  */
-export function QuickAddButton({
-  variant,
-  wallets = [],
-  categories = [],
-}: Props) {
+export function QuickAddButton({ variant }: Props) {
   const [open, setOpen] = useState(false);
   const { blocked, guard } = useRequireOnline();
   const common = {
@@ -73,12 +64,7 @@ export function QuickAddButton({
           <FabTrigger common={common} />
         </Suspense>
       )}
-      <QuickAddSheet
-        open={open}
-        onOpenChange={setOpen}
-        wallets={wallets}
-        categories={categories}
-      />
+      <QuickAddSheet open={open} onOpenChange={setOpen} />
     </>
   );
 }

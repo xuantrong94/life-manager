@@ -1,0 +1,106 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const { spawn, execFileSync } = require('child_process');
+const B = 'http://localhost:3100';
+const psql = ['exec', 'life-manager-db-1', 'psql', '-U', 'life_manager', '-d', 'life_manager'];
+const sql = q => execFileSync('docker', [...psql, '-tAc', q]).toString().trim();
+let fails = 0; const check = (n, ok, x = '') => { if (!ok) fails++; console.log(ok ? 'PASS' : 'FAIL', n, x); };
+(async () => {
+  for (let i = 0; i < 40; i++) { try { await fetch(B + '/login'); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  for (const [w, h] of [[390, 844], [768, 900], [1280, 900]]) {
+    console.log('==', w);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, baseURL: B });
+    const page = await ctx.newPage(); page.setDefaultTimeout(20000);
+    const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text().slice(0, 200)));
+    const wait = (ms = 800) => page.waitForTimeout(ms);
+    const email = `bug0086-${w}-${Date.now()}@example.com`; const pw = require('crypto').randomUUID();
+    await page.goto('/register', { waitUntil: 'networkidle' });
+    await page.fill('#name', 'Minh Anh'); await page.fill('#email', email); await page.fill('#password', pw);
+    if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+    await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'));
+    await page.goto('/notes', { waitUntil: 'networkidle' }); await wait();
+    const uid = sql(`select id from users where email='${email}'`);
+    check('tài khoản mới được gieo Ví và Danh mục', sql(`select (select count(*) from fin_accounts where user_id='${uid}')||'/'||(select count(*) from fin_categories where user_id='${uid}')`) === '1/11');
+    const dlg = page.locator('[data-slot=drawer-content][data-state=open]');
+    const plus = () => page.locator('button.QuickAddButton:visible').first();
+    const item = l => dlg.getByRole('button', { name: l, exact: true });
+    const loading = () => page.evaluate(() => document.readyState === 'loading');
+    const slow = async (path, secs = 9) => {
+      const p = spawn('docker', [...psql, '-c', `begin; lock table fin_accounts, fin_categories in access exclusive mode; select pg_sleep(${secs}); commit;`]);
+      const done = new Promise(r => p.on('exit', r));
+      await wait(1200); await page.goto(path, { waitUntil: 'commit' }); await wait(3000);
+      return async () => { await done; await page.waitForLoadState('load'); await wait(1500); };
+    };
+    const reset = async () => { for (let i = 0; i < 3 && await dlg.count(); i++) { await page.keyboard.press('Escape'); await wait(); const d = page.getByRole('alertdialog').getByRole('button', { name: 'Bỏ', exact: true }); if (await d.count()) { await d.click(); await wait(); } } };
+
+    // menu mở khi đang tải và còn nguyên
+    let loaded = await slow('/notes');
+    check('đang tải thật', await loading());
+    await plus().click({ timeout: 3000 }).catch(() => {}); await wait();
+    check('bấm + khi đang tải mở menu', await dlg.count() === 1);
+    await loaded();
+    check('menu còn nguyên khi dữ liệu tới', await dlg.count() === 1 && await item('Giao dịch').isVisible());
+    await reset();
+
+    // biểu mẫu đang nhập giữ nguyên
+    loaded = await slow('/habits');
+    await plus().click({ timeout: 3000 }).catch(() => {}); await wait(); await item('Việc').click(); await wait();
+    await dlg.locator('input').first().fill('Mua sữa');
+    check('đang tải thật (Việc)', await loading());
+    await loaded();
+    check('biểu mẫu Việc giữ chữ đang nhập', await dlg.count() === 1 && await dlg.locator('input').first().inputValue() === 'Mua sữa');
+    await reset();
+
+    // Giao dịch chờ dữ liệu
+    loaded = await slow('/notes');
+    await plus().click({ timeout: 3000 }).catch(() => {}); await wait(); await item('Giao dịch').click(); await wait(500);
+    check('toast đang tải', await page.getByText('Đang tải ví và danh mục, biểu mẫu sẽ tự mở.').isVisible() && await dlg.count() === 0);
+    await loaded();
+    check('biểu mẫu Giao dịch tự mở, có ví và danh mục', await dlg.count() === 1 && (await dlg.innerText()).includes('Tiền mặt') && (await dlg.innerText()).includes('Ăn uống'));
+    await page.goBack(); await wait();
+    check('Back đóng biểu mẫu tự mở, ở nguyên trang', await dlg.count() === 0 && page.url() === B + '/notes', page.url());
+
+    // không chen ngang
+    loaded = await slow('/notes');
+    await plus().click({ timeout: 3000 }).catch(() => {}); await wait(); await item('Giao dịch').click(); await wait(500);
+    await plus().click(); await wait(); await item('Việc').click(); await wait();
+    await loaded();
+    check('không chen ngang sheet đang mở', await dlg.count() === 1 && !(await dlg.innerText()).includes('Tiền mặt'));
+    await reset(); await wait(1000);
+    check('không bật muộn sau khi đóng', await dlg.count() === 0);
+
+    // bình thường
+    await page.goto('/notes', { waitUntil: 'networkidle' }); await wait();
+    for (const label of ['Việc', 'Sự kiện', 'Giao dịch', 'Ghi nhận thói quen']) {
+      await plus().click(); await wait(); await item(label).click(); await wait(1000);
+      const text = await dlg.innerText().catch(() => '');
+      check(`mục ${label}`, await dlg.count() === 1 && (label !== 'Giao dịch' || text.includes('Tiền mặt')));
+      await page.goBack(); await wait();
+      check(`Back sau ${label}`, await dlg.count() === 0 && page.url() === B + '/notes', page.url());
+    }
+    await plus().click(); await wait(); await page.keyboard.press('Escape'); await wait();
+    check('tiêu điểm về +', await page.evaluate(() => document.activeElement?.classList.contains('QuickAddButton')));
+    await plus().click(); await wait(); await item('Ghi chú').click(); await page.waitForURL(/\/notes\/new/); await wait(1500);
+    const fab = await page.locator('button.QuickAddButton.fixed').isVisible();
+    check('nút nổi ở /notes/new', w === 390 ? !fab : w === 768 ? fab : !fab, String(fab));
+    await page.goto('/notes/new', { waitUntil: 'networkidle' }); await wait();
+    check('nút nổi ở /notes/new sau tải lại', (await page.locator('button.QuickAddButton.fixed').isVisible()) === (w === 768));
+    check('không lỗi console (bình thường)', errors.length === 0, errors.slice(0, 3).join(' || '));
+
+    // truy vấn lỗi
+    errors.length = 0;
+    sql('alter table fin_categories rename to fin_categories_tam');
+    try {
+      await page.goto('/notes', { waitUntil: 'networkidle' }); await wait();
+      await plus().click(); await wait(); await item('Giao dịch').click(); await wait(600);
+      check('lỗi tải: toast mời tải lại', await page.getByText('Không tải được ví và danh mục. Bạn tải lại trang nhé.').isVisible() && await dlg.count() === 0);
+      await plus().click(); await wait(); await item('Việc').click(); await wait();
+      check('lỗi tải: mục Việc vẫn chạy', await dlg.count() === 1);
+      await reset();
+      check('lỗi tải: trang không sập', await page.getByRole('heading', { name: 'Ghi chú' }).first().isVisible());
+    } finally { sql('alter table fin_categories_tam rename to fin_categories'); }
+    if (errors.length) console.log('  console khi cố ý gây lỗi:', errors.length, errors[0]);
+    await ctx.close();
+  }
+  console.log('FAILS', fails); await browser.close();
+})().catch(e => { console.error(e.message.slice(0, 900)); process.exit(1); });

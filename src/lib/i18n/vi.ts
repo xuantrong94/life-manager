@@ -42,6 +42,8 @@ export const vi = {
     transaction: "Giao dịch",
     habit: "Ghi nhận thói quen",
     note: "Ghi chú",
+    dataLoading: "Đang tải ví và danh mục, biểu mẫu sẽ tự mở.",
+    dataFailed: "Không tải được ví và danh mục. Bạn tải lại trang nhé.",
   },
   sheet: {
     discardTitle: "Bỏ thay đổi?",

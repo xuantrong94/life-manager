@@ -341,6 +341,7 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
+| [bug-0086](epic-6-dashboard-va-hoan-thien/story-6.5-them-nhanh/bug-0086-nut-khong-dung-duoc-khi-trang-con-dang-tai.md) | bug | done | 6/6 | FR-40, UX-DR3 | Nút + không dùng được khi trang còn đang tải |
 | [feat-0085](epic-6-dashboard-va-hoan-thien/story-6.5-them-nhanh/feat-0085-them-nhanh-ghi-nhan-thoi-quen-va-ra-menu.md) | feat | done | 9/9 | FR-40, UX-DR3, UX-DR11 | Thêm nhanh: ghi nhận thói quen và rà menu + |
 
 ### Story 6.8 — Kiểm chứng hiệu năng

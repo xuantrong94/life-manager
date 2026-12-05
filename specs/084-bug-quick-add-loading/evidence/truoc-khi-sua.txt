@@ -1,0 +1,7 @@
+Build local (cổng 3100, Postgres local), khóa fin_accounts và fin_categories 9 giây, bấm "+" khi readyState = loading. Kết quả giống nhau ở /habits và /notes.
+
+| Độ rộng | Nút đang hiện khi chờ | Bấm | Sau khi tải xong |
+|---|---|---|---|
+| 390 | nút nổi, chưa được React hydrate | không mở gì | nút nổi đã hydrate |
+| 768 | nút nổi, chưa được React hydrate | không mở gì | nút nổi đã hydrate |
+| 1280 | nút trên thanh, đã hydrate | sheet mở, có mục lịch sử | sheet biến mất, mục lịch sử của sheet đã lùi |

@@ -1,0 +1,34 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const { spawn } = require('child_process');
+const B = 'http://localhost:3100';
+(async () => {
+  for (let i = 0; i < 40; i++) { try { await fetch(B + '/login'); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, baseURL: B });
+  const page = await ctx.newPage(); page.setDefaultTimeout(30000);
+  const pw = require('crypto').randomUUID();
+  await page.goto('/register', { waitUntil: 'networkidle' });
+  await page.fill('#name', 'Minh Anh'); await page.fill('#email', `bugplus-${Date.now()}@example.com`); await page.fill('#password', pw);
+  if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+  await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'));
+  await page.goto('/habits', { waitUntil: 'networkidle' });
+  const state = () => page.evaluate(() => ({ ready: document.readyState, dialog: !!document.querySelector('[data-slot=drawer-content]'),
+    buttons: [...document.querySelectorAll('button.QuickAddButton')].map(b => `${b.className.includes('fixed') ? 'fab' : 'bar'}:${b.getClientRects().length ? 'hiện' : 'ẩn'}:${Object.keys(b).some(k => k.startsWith('__reactProps')) ? 'đã hydrate' : 'chưa hydrate'}`) }));
+  for (const [w, h] of [[390, 844], [768, 900], [1280, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const path of ['/habits', '/notes']) {
+      const lock = spawn('docker', ['exec', 'life-manager-db-1', 'psql', '-U', 'life_manager', '-d', 'life_manager', '-c', 'begin; lock table fin_accounts, fin_categories in access exclusive mode; select pg_sleep(9); commit;']);
+      await page.waitForTimeout(1500);
+      await page.goto(path, { waitUntil: 'commit' });
+      await page.waitForTimeout(4000);
+      console.log(w, path, 'trước bấm', JSON.stringify(await state()));
+      const btn = page.locator('button.QuickAddButton:visible').first();
+      if (await btn.count()) { await btn.click({ timeout: 2000 }).catch(e => console.log(' bấm lỗi')); await page.waitForTimeout(900); }
+      console.log(w, path, 'sau bấm ', JSON.stringify(await state()), 'history.sheet=', await page.evaluate(() => !!history.state?.sheet));
+      await page.waitForTimeout(8000);
+      console.log(w, path, 'tải xong', JSON.stringify(await state()), 'history.sheet=', await page.evaluate(() => !!history.state?.sheet), page.url().replace(B, ''));
+      await page.keyboard.press('Escape'); await page.waitForTimeout(700);
+    }
+  }
+  await browser.close();
+})().catch(e => { console.error(e.message.slice(0, 600)); process.exit(1); });

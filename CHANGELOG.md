@@ -77,6 +77,7 @@
 - Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
 
 ### Sửa
+- Sửa nút + không dùng được khi trang còn đang tải (bug-0086) (bug-0086)
 - Sửa Sheet nuốt lần Back sau khi đóng bằng nút (bug-0084) (bug-0084)
 - Sửa lỗi thẻ ghi chú và thẻ danh sách đi chợ chỉ bấm được ở chữ: giờ bấm cả thẻ mở chi tiết (bug-0081)
 - Sửa pnpm-lock.yaml khiến Vercel không cài được sharp; thêm test kiểm lockfile (bug-0079)

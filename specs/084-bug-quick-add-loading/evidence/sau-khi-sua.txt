@@ -1,0 +1,18 @@
+390 /habits trước bấm {"ready":"loading","dialog":false,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]}
+390 /habits sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true
+390 /habits tải xong {"ready":"complete","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true /habits
+390 /notes trước bấm {"ready":"loading","dialog":false,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]}
+390 /notes sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true
+390 /notes tải xong {"ready":"complete","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true /notes
+768 /habits trước bấm {"ready":"loading","dialog":false,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]}
+768 /habits sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true
+768 /habits tải xong {"ready":"complete","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true /habits
+768 /notes trước bấm {"ready":"loading","dialog":false,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]}
+768 /notes sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true
+768 /notes tải xong {"ready":"complete","dialog":true,"buttons":["bar:ẩn:đã hydrate","fab:hiện:đã hydrate"]} history.sheet= true /notes
+1280 /habits trước bấm {"ready":"loading","dialog":false,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]}
+1280 /habits sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]} history.sheet= true
+1280 /habits tải xong {"ready":"complete","dialog":true,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]} history.sheet= true /habits
+1280 /notes trước bấm {"ready":"loading","dialog":false,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]}
+1280 /notes sau bấm  {"ready":"loading","dialog":true,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]} history.sheet= true
+1280 /notes tải xong {"ready":"complete","dialog":true,"buttons":["bar:hiện:đã hydrate","fab:ẩn:đã hydrate"]} history.sheet= true /notes

@@ -1,0 +1,6 @@
+- Tái hiện trên build local (`evidence/truoc-khi-sua.txt`, kịch bản `evidence/tai-hien.cjs.txt`). Lỗi hiện ra khi truy vấn ví và danh mục chậm (mạng hoặc database chậm, khởi động lạnh).
+- Nguyên nhân phần sheet mất (đọc mã, khớp số đo): `AppShell` dựng `QuickAddButton` làm fallback rồi thay bằng `QuickAddSlot`; React gắn lại component nên trạng thái `open` mất.
+- Phần nút nổi: đo được là chưa hydrate trong lúc chờ; nghi do `FabTrigger` nằm trong Suspense lồng bên trong fallback. Chưa chứng minh, phải xác minh khi sửa.
+- Nguồn gốc: `QuickAddSlot` có từ khi nút "+" cần ví và danh mục cho biểu mẫu Giao dịch (Story 3.2).
+- Rủi ro: Cache Components không cho đọc cookie hay đồng hồ ngoài Suspense; `FabTrigger` dùng `usePathname` (ẩn nút ở `/notes/…` trên điện thoại) phải giữ; `ensureFinanceDefaults` vẫn phải chạy ở mọi trang như cũ; sheet Giao dịch tự mở không được chen ngang khi người dùng đã mở sheet khác.
+- Lỗi hydration ghi trong `deferred-work.md` chưa tái hiện được; không thuộc tiêu chí của task.

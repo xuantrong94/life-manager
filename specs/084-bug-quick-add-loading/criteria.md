@@ -1,0 +1,5 @@
+- Khi dữ liệu ví và danh mục còn đang tải, nút "+" đang hiện ở 390, 768, 1280 mở được menu (FR-001).
+- Menu hoặc biểu mẫu đã mở từ "+" vẫn còn, giữ nội dung đang nhập khi dữ liệu tới (FR-002).
+- Chọn "Giao dịch" lúc chưa có dữ liệu: có toast đang tải, biểu mẫu tự mở với đủ ví và danh mục; nếu truy vấn lỗi thì toast mời tải lại trang, 4 mục kia vẫn chạy (FR-003).
+- Cả 5 mục menu, Back, trả tiêu điểm, ẩn nút nổi ở `/notes/…` trên điện thoại và gieo Ví, Danh mục mặc định cho tài khoản mới không đổi.
+- Console không có lỗi mới.
