@@ -1,4 +1,4 @@
-import { isoWeekday } from "@/lib/dates";
+import { addDays, isoWeekday } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 import type { TodoRepeat, TodoView } from "./schema";
 
@@ -64,6 +64,29 @@ export function todoOccursOn(rule: TodoRepeatRule, date: string): boolean {
     return rule.repeatDays.includes(isoWeekday(date));
   }
   return false;
+}
+
+/**
+ * Ngày mở khi chạm một chuỗi Việc từ Tìm kiếm chung: lần sắp tới gần nhất tính từ `today`;
+ * chuỗi đã hết thì lần cuối. Việc không lặp dùng hạn của nó.
+ */
+export function nextTodoOccurrenceDate(
+  rule: TodoRepeatRule,
+  today: string,
+): string {
+  if (!rule.repeat) return rule.dueDate;
+  const from = rule.dueDate > today ? rule.dueDate : today;
+  // Lặp hằng ngày hoặc hằng tuần: một lần kế tiếp luôn nằm trong 7 ngày.
+  for (let i = 0; i < 7; i += 1) {
+    const date = addDays(from, i);
+    if (todoOccursOn(rule, date)) return date;
+  }
+  const end = rule.repeatUntil ?? today;
+  for (let i = 0; i < 7; i += 1) {
+    const date = addDays(end, -i);
+    if (todoOccursOn(rule, date)) return date;
+  }
+  return rule.dueDate;
 }
 
 /**

@@ -20,6 +20,7 @@ import {
   listBills,
   listCategories,
   listSavingsGoals,
+  getTransaction,
   listTransactionsInMonth,
   listWallets,
 } from "@/features/finance/queries";
@@ -29,6 +30,7 @@ import {
   parseFinanceMonthView,
   parseFinanceTab,
 } from "@/features/finance/schema";
+import { parseEditParam } from "@/lib/edit-param";
 import { requireUser } from "@/lib/auth";
 import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
@@ -171,10 +173,12 @@ async function FinancePageContent({
       categoryId: monthView.categoryId,
       walletId: monthView.walletId,
     };
-    const [txResult, wallets, categories] = await Promise.all([
+    const editId = parseEditParam(firstParam(resolvedParams.edit));
+    const [txResult, wallets, categories, editTarget] = await Promise.all([
       listTransactionsInMonth(user.id, monthView.month, filters, 500),
       listWallets(user.id),
       listCategories(user.id),
+      editId ? getTransaction(user.id, editId) : null,
     ]);
     return (
       <div className="flex w-full flex-col gap-5">
@@ -208,6 +212,7 @@ async function FinancePageContent({
           today={today}
           month={monthView.month}
           truncated={txResult.truncated}
+          editTarget={editTarget}
         />
       </div>
     );

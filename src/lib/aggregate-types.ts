@@ -35,3 +35,23 @@ export type CalendarItem = {
   subtitle?: string | null;
   ariaLabel?: string | null;
 };
+
+/** Một kết quả của Tìm kiếm chung (FR-41): mỗi khu vực tự dựng từ dữ liệu của mình, trang tìm kiếm chỉ hiển thị. */
+export type SearchHit = {
+  source: "notes" | "todo" | "calendar" | "finance" | "meals";
+  sourceId: string;
+  title: string;
+  href: string;
+  /** Ngày của mục: lần sửa, hạn, lần xảy ra sẽ mở hoặc ngày giao dịch. */
+  date?: string | null;
+  time?: string | null;
+  /** Thông tin phụ đã sẵn để hiển thị (thẻ, danh mục, ví, loại món…). */
+  details?: string[];
+  /** Mô tả quy tắc lặp; có giá trị nghĩa là cả chuỗi hiện một dòng. */
+  repeatLabel?: string | null;
+  /** Đoạn nội dung có chỗ khớp, còn nguyên dấu. */
+  snippet?: string | null;
+  done?: boolean;
+  /** Số tiền có dấu (âm là chi). */
+  amountVnd?: number | null;
+};

@@ -13,9 +13,13 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { todoCompletions, todos } from "@/db/schema";
+import type { SearchHit } from "@/lib/aggregate-types";
 import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
+import { toSearchKey } from "@/lib/search-key";
 import {
+  describeRepeat,
+  nextTodoOccurrenceDate,
   sortTodos,
   sortTodosManual,
   todoOccursOn,
@@ -285,4 +289,71 @@ export async function listTodosForView(
   return [...byDate.entries()]
     .sort(([d1], [d2]) => d1.localeCompare(d2))
     .flatMap(([, items]) => sortTodos(items));
+}
+
+/**
+ * Việc chưa xóa của người dùng có tiêu đề hoặc thẻ khớp từ khóa (FR-41). Việc lặp là một dòng, trỏ tới lần gần nhất;
+ * chưa xong đứng trước, rồi ngày gần `today` nhất.
+ */
+export async function searchTodos(
+  userId: string,
+  query: string,
+  today: string,
+): Promise<SearchHit[]> {
+  const key = toSearchKey(query);
+  if (!key) return [];
+  const rows = await db
+    .select(todoSelectFields)
+    .from(todos)
+    .where(and(ownedBy(todos, userId), isNull(todos.deletedAt)));
+  const matched = rows
+    .filter(
+      (row) =>
+        toSearchKey(row.title).includes(key) ||
+        toSearchKey(row.tag ?? "").includes(key),
+    )
+    .map((row) => {
+      const todo = normalizeRow(row);
+      return { todo, date: nextTodoOccurrenceDate(todo, today) };
+    });
+  const repeating = matched.filter(({ todo }) => todo.repeat);
+  const ticks = repeating.length
+    ? await db
+        .select({ todoId: todoCompletions.todoId, date: todoCompletions.date })
+        .from(todoCompletions)
+        .where(
+          and(
+            ownedBy(todoCompletions, userId),
+            inArray(
+              todoCompletions.todoId,
+              repeating.map(({ todo }) => todo.id),
+            ),
+            inArray(
+              todoCompletions.date,
+              repeating.map(({ date }) => date),
+            ),
+          ),
+        )
+    : [];
+  const ticked = new Set(ticks.map((x) => `${x.todoId}:${x.date}`));
+  const distance = (date: string) =>
+    Math.abs(Date.parse(date) - Date.parse(today));
+  return matched
+    .map(({ todo, date }) => ({
+      source: "todo" as const,
+      sourceId: todo.id,
+      title: todo.title,
+      href: `/todo?date=${date}&edit=${todo.id}`,
+      date,
+      time: todo.dueTime,
+      details: todo.tag ? [todo.tag] : [],
+      repeatLabel: todo.repeat ? describeRepeat(todo) : null,
+      done: todo.repeat ? ticked.has(`${todo.id}:${date}`) : todo.done,
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.done) - Number(b.done) ||
+        distance(a.date) - distance(b.date) ||
+        a.title.localeCompare(b.title, "vi"),
+    );
 }

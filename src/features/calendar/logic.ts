@@ -1,4 +1,4 @@
-import { addMonths, isoWeekday } from "@/lib/dates";
+import { addDays, addMonths, isoWeekday } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import {
   type CalendarView,
@@ -557,4 +557,27 @@ export function shiftCalendarDate(
     return null;
   }
   return next;
+}
+
+/**
+ * Ngày mở khi chạm một Sự kiện từ Tìm kiếm chung: lần chưa kết thúc gần nhất tính từ `today`;
+ * chuỗi đã hết thì lần cuối. Sự kiện không lặp dùng ngày bắt đầu.
+ */
+export function nextEventOccurrenceDate(
+  event: EventRecord,
+  today: string,
+): string {
+  if (!event.repeat) return event.startDate;
+  // Thử cửa sổ hẹp trước để chuỗi dày không phải mở rộng hàng trăm lần; 800 ngày phủ hơn chu kỳ dài nhất (hằng năm).
+  const [upcoming] = [8, 800].reduce<EventOccurrence[]>(
+    (found, days) =>
+      found.length > 0
+        ? found
+        : expandEventOccurrences(event, today, addDays(today, days)),
+    [],
+  );
+  if (upcoming) return upcoming.occurrenceStart;
+  const end = event.repeatUntil ?? today;
+  const past = expandEventOccurrences(event, addDays(end, -800), end);
+  return past.at(-1)?.occurrenceStart ?? event.startDate;
 }

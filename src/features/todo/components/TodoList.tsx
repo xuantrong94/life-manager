@@ -3,6 +3,7 @@
 import { ClipboardCheck, Plus } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
+import { useEditFromUrl } from "@/components/shared/useEditFromUrl";
 import { useOnline } from "@/components/shared/OnlineProvider";
 import { Button } from "@/components/ui/button";
 import { reorderTodosAction } from "@/features/todo/actions";
@@ -101,6 +102,10 @@ export function TodoList({
   const [editing, setEditing] = useState<TodoRecord | null>(null);
   const [liveMessage, setLiveMessage] = useState("");
   const [, startTransition] = useTransition();
+  useEditFromUrl(
+    (id) => todos.find((item) => item.id === id),
+    setEditing,
+  );
 
   const [optimisticTodos, applyOptimistic] = useOptimistic<
     TodoRecord[],

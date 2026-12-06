@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Tìm kiếm chung trên Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, mở đúng mục (feat-0087) (feat-0087)
 - Menu +: ghi nhận thói quen qua sheet chọn, có Hoàn tác (feat-0085) (feat-0085)
 - Ghi chú: thêm tab Câu nói hay và thẻ câu ngẫu nhiên (feat-0083) (feat-0083)
 - Ghi chú: ghim, gắn thẻ, tìm bỏ dấu và lọc theo thẻ (feat-0082)

@@ -2,6 +2,7 @@
 
 import { Plus, Receipt, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { useEditFromUrl } from "@/components/shared/useEditFromUrl";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { StaggerItem } from "@/components/shared/StaggerItem";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,8 @@ type Props = {
   today: string;
   month?: string;
   truncated?: boolean;
+  /** Giao dịch nêu ở `?edit=`, đọc riêng để mở được cả khi nằm ngoài danh sách đã tải. */
+  editTarget?: TransactionRecord | null;
 };
 
 function formatDayHeading(date: string, today: string): string {
@@ -54,9 +57,16 @@ export function TransactionList({
   today,
   month,
   truncated = false,
+  editTarget = null,
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TransactionRecord | null>(null);
+  useEditFromUrl(
+    (id) =>
+      transactions.find((item) => item.id === id) ??
+      (editTarget?.id === id ? editTarget : null),
+    setEditing,
+  );
 
   const groups = groupTransactionsByDate(transactions);
   const currentMonth = today.slice(0, 7);

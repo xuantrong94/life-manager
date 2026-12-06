@@ -10,16 +10,16 @@ Bản mô tả hiện trạng của Life Manager cho **dev và agent**: có gì,
 
 ## Số liệu
 <!-- stats:start -->
-_Cập nhật 2026-12-05 22:12 · đóng bug-0086 (script sinh, không sửa tay)._
+_Cập nhật 2026-12-06 07:07 · đóng feat-0087 (script sinh, không sửa tay)._
 
 | Loại | planned | in-progress | partial | active | deprecated | removed | Đang có (không tính removed) |
 |---|---|---|---|---|---|---|---|
-| Tính năng (`feat:`) | 5 | 0 | 2 | 41 | 0 | 0 | 48 |
-| Module (`mod:`) | 4 | 0 | 0 | 15 | 0 | 0 | 19 |
-| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 139 | 0 | 1 | 139 |
-| Hàm/hook dùng chung (`fn:`) | 4 | 0 | 0 | 237 | 0 | 13 | 241 |
-| Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 56 | 0 | 2 | 56 |
-| Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 31 | 0 | 0 | 31 |
+| Tính năng (`feat:`) | 4 | 0 | 2 | 42 | 0 | 0 | 48 |
+| Module (`mod:`) | 3 | 0 | 0 | 16 | 0 | 0 | 19 |
+| Component dùng chung (`cmp:`) | 0 | 0 | 0 | 142 | 0 | 1 | 142 |
+| Hàm/hook dùng chung (`fn:`) | 4 | 0 | 0 | 250 | 0 | 13 | 254 |
+| Hằng số/enum/khóa i18n (`const:`) | 0 | 0 | 0 | 57 | 0 | 2 | 57 |
+| Kiểu dùng chung (`type:`) | 0 | 0 | 0 | 32 | 0 | 0 | 32 |
 | Trang/API route (`route:`) | 1 | 0 | 0 | 26 | 0 | 0 | 27 |
 | Server Action (`act:`) | 0 | 0 | 0 | 93 | 0 | 0 | 93 |
 | Bảng DB (`tbl:`) | 1 | 0 | 0 | 32 | 0 | 0 | 33 |

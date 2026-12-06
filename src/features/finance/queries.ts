@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { cache } from "react";
 import {
   finAccounts,
@@ -9,11 +9,16 @@ import {
   finSavingsGoals,
   finTransactions,
 } from "@/db/schema";
-import type { CalendarItem, TodoItem } from "@/lib/aggregate-types";
+import type {
+  CalendarItem,
+  SearchHit,
+  TodoItem,
+} from "@/lib/aggregate-types";
 import { DEFAULT_TIMEZONE, toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
+import { toSearchKey } from "@/lib/search-key";
 import {
   type BillPaymentRow,
   type BillRecurrence,
@@ -1132,4 +1137,87 @@ export async function listDailyExpenses(
   };
 }
 
+/** Một Giao dịch chưa xóa của người dùng theo id; id sai, đã xóa hoặc của người khác trả `null`. */
+export async function getTransaction(
+  userId: string,
+  id: string,
+): Promise<TransactionRecord | null> {
+  if (!idSchema.safeParse(id).success) return null;
+  const [row] = await db
+    .select(transactionSelectFields)
+    .from(finTransactions)
+    .innerJoin(
+      finAccounts,
+      and(
+        eq(finTransactions.accountId, finAccounts.id),
+        ownedBy(finAccounts, userId),
+      ),
+    )
+    .innerJoin(
+      finCategories,
+      and(
+        eq(finTransactions.categoryId, finCategories.id),
+        ownedBy(finCategories, userId),
+      ),
+    )
+    .where(
+      and(
+        ownedBy(finTransactions, userId),
+        eq(finTransactions.id, id),
+        isNull(finTransactions.deletedAt),
+      ),
+    )
+    .limit(1);
+  return row ? normalizeTransactionRow(row) : null;
+}
 
+/** Giao dịch chưa xóa của người dùng có ghi chú khớp từ khóa (FR-41), mới nhất trước. */
+export async function searchTransactions(
+  userId: string,
+  query: string,
+): Promise<SearchHit[]> {
+  const key = toSearchKey(query);
+  if (!key) return [];
+  const rows = await db
+    .select(transactionSelectFields)
+    .from(finTransactions)
+    .innerJoin(
+      finAccounts,
+      and(
+        eq(finTransactions.accountId, finAccounts.id),
+        ownedBy(finAccounts, userId),
+      ),
+    )
+    .innerJoin(
+      finCategories,
+      and(
+        eq(finTransactions.categoryId, finCategories.id),
+        ownedBy(finCategories, userId),
+      ),
+    )
+    .where(
+      and(
+        ownedBy(finTransactions, userId),
+        isNull(finTransactions.deletedAt),
+        isNotNull(finTransactions.note),
+      ),
+    )
+    .orderBy(
+      desc(finTransactions.date),
+      sql`${finTransactions.time} DESC NULLS LAST`,
+      desc(finTransactions.createdAt),
+    );
+  return rows
+    .map(normalizeTransactionRow)
+    .filter((tx) => toSearchKey(tx.note ?? "").includes(key))
+    .map((tx) => ({
+      source: "finance",
+      sourceId: tx.id,
+      title: tx.note ?? tx.categoryName,
+      href: `/finance?tab=transactions&month=${tx.date.slice(0, 7)}&edit=${tx.id}`,
+      date: tx.date,
+      time: tx.time,
+      details: [tx.categoryName, tx.accountName],
+      amountVnd: tx.kind === "expense" ? -tx.amountVnd : tx.amountVnd,
+    }));
+}

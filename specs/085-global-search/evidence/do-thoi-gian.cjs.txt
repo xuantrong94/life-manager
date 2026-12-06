@@ -1,0 +1,31 @@
+const { chromium } = require('/Users/trong/Projects/life-manager/node_modules/@playwright/test');
+const { execFileSync } = require('child_process');
+const sql = q => execFileSync('docker', ['exec', 'life-manager-db-1', 'psql', '-U', 'life_manager', '-d', 'life_manager', '-v', 'ON_ERROR_STOP=1', '-tAqc', q]).toString().trim();
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/Applications/CocCoc.app/Contents/MacOS/CocCoc', headless: true });
+  const page = await browser.newPage({ baseURL: 'http://localhost:3100' });
+  const email = `feat0087-perf-${Date.now()}@example.com`; const pw = require('crypto').randomUUID();
+  await page.goto('/register', { waitUntil: 'networkidle' });
+  await page.fill('#name', 'Do'); await page.fill('#email', email); await page.fill('#password', pw);
+  if (await page.locator('#confirmPassword').count()) await page.fill('#confirmPassword', pw);
+  await page.click('button[type=submit]'); await page.waitForURL(u => !u.pathname.includes('/register'));
+  await page.goto('/finance', { waitUntil: 'networkidle' });
+  const u = sql(`select id from users where email='${email}'`);
+  const acc = sql(`select id from fin_accounts where user_id='${u}' limit 1`);
+  const cat = sql(`select id from fin_categories where user_id='${u}' and kind='expense' limit 1`);
+  try {
+    sql(`insert into notes(user_id,title,content_md) select '${u}','Ghi chú phở qq '||g, repeat('nội dung dài ',150) from generate_series(1,1000) g`);
+    sql(`insert into todos(user_id,title,due_date) select '${u}','Việc phở qq '||g, date '2026-01-01' + (g%365) from generate_series(1,3000) g`);
+    sql(`insert into events(user_id,title,start_date,end_date,all_day,color,repeat) select '${u}','Sự kiện phở qq '||g, date '2024-01-01' + (g%700), date '2024-01-01' + (g%700), true,'green', case when g%5=0 then 'daily' end from generate_series(1,1000) g`);
+    sql(`insert into fin_transactions(user_id,account_id,category_id,kind,amount_vnd,date,note) select '${u}','${acc}','${cat}','expense',1000, date '2026-01-01' + (g%330),'phở qq '||g from generate_series(1,5000) g`);
+    for (const q of ['pho+qq', 'khongcogi']) {
+      const times = [];
+      for (let i = 0; i < 5; i++) { const t = Date.now(); const r = await page.request.get(`/search?q=${q}`); await r.text(); times.push(Date.now() - t); }
+      console.log(q, times.join(', '), 'ms');
+    }
+  } finally {
+    sql(`delete from users where id='${u}'`);
+    sql(`delete from meal_recipes where search_name like 'pho zq%'`);
+  }
+  await browser.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

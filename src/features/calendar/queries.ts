@@ -1,9 +1,16 @@
 import { and, gte, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { events } from "@/db/schema";
+import type { SearchHit } from "@/lib/aggregate-types";
 import { addDays } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
-import { type EventRecord, sortEvents } from "./logic";
+import { toSearchKey } from "@/lib/search-key";
+import {
+  describeEventRepeat,
+  type EventRecord,
+  nextEventOccurrenceDate,
+  sortEvents,
+} from "./logic";
 import { EVENT_COLORS, type EventColor, type EventRepeat } from "./schema";
 
 const VALID_EVENT_REPEATS: readonly EventRepeat[] = [
@@ -103,4 +110,48 @@ export async function listEventsInRange(
       ),
     );
   return sortEvents(rows.map(normalizeRow));
+}
+
+/**
+ * Sự kiện chưa xóa của người dùng có tiêu đề hoặc ghi chú khớp từ khóa (FR-41). Chuỗi lặp là một dòng,
+ * trỏ tới lần gần nhất; ngày gần `today` đứng trước.
+ */
+export async function searchEvents(
+  userId: string,
+  query: string,
+  today: string,
+): Promise<SearchHit[]> {
+  const key = toSearchKey(query);
+  if (!key) return [];
+  const rows = await db
+    .select(eventSelectFields)
+    .from(events)
+    .where(and(ownedBy(events, userId), isNull(events.deletedAt)));
+  const distance = (date: string) =>
+    Math.abs(Date.parse(date) - Date.parse(today));
+  return rows
+    .filter(
+      (row) =>
+        toSearchKey(row.title).includes(key) ||
+        toSearchKey(row.note ?? "").includes(key),
+    )
+    .map((row) => {
+      const event = normalizeRow(row);
+      const date = nextEventOccurrenceDate(event, today);
+      return {
+        source: "calendar" as const,
+        sourceId: event.id,
+        title: event.title,
+        href: `/calendar?date=${date}&edit=${event.id}`,
+        date,
+        time: event.allDay ? null : event.startTime,
+        repeatLabel: event.repeat ? describeEventRepeat(event) : null,
+        snippet: toSearchKey(event.note ?? "").includes(key) ? event.note : null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        distance(a.date) - distance(b.date) ||
+        a.title.localeCompare(b.title, "vi"),
+    );
 }

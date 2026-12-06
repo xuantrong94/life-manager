@@ -1,0 +1,169 @@
+== 390
+PASS chưa gõ: hướng dẫn, ô tìm có focus 
+PASS 1 ký tự chưa tìm 
+PASS đủ 5 nhóm đúng thứ tự Ghi chú|Việc|Sự kiện|Giao dịch|Công thức
+PASS địa chỉ giữ từ khóa 
+PASS tô nổi đúng chữ có dấu 
+PASS live region đọc số kết quả 19 kết quả cho “pho zq390”
+PASS markdown/HTML hiện dạng chữ 
+PASS giao dịch tối đa 5, có Xem thêm 8 
+PASS sự kiện lặp một dòng, lần tới Sự kiện
+
+1 kết quả
+
+Ăn Phở zq390 cùng nhóm
+Hằng tuần · T7 · lần tới 12/12, 07:30
+PASS không tràn ngang 
+PASS Xem thêm chọn chip, hiện đủ 13 
+PASS tải lại giữ từ khóa và chip 
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq390
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq390
+PASS mở sheet sửa calendar http://localhost:3100/calendar?date=2026-12-12
+PASS địa chỉ calendar đã bỏ edit 
+PASS đóng sheet vẫn ở /calendar 
+PASS Back về kết quả (calendar) http://localhost:3100/search?q=pho+zq390
+PASS mở sheet sửa finance http://localhost:3100/finance?tab=transactions&month=2026-11
+PASS địa chỉ finance đã bỏ edit 
+PASS đóng sheet vẫn ở /finance 
+PASS Back về kết quả (finance) http://localhost:3100/search?q=pho+zq390
+PASS Việc đã xong mở được 
+PASS Back đóng sheet, còn ở /todo http://localhost:3100/todo?date=2026-11-30
+PASS Back lần hai về /search http://localhost:3100/search?q=pho+zq390
+PASS giao dịch ngoài danh sách 500 dòng vẫn mở sheet 
+PASS Enter mở ghi chú http://localhost:3100/notes/7645e9b6-6be8-4173-ba2d-283be57f6f61
+PASS mở công thức http://localhost:3100/meals/recipes/8c465a0d-b7cf-48bb-b84f-34e6753c51db
+PASS id không còn ở /todo 
+PASS id không còn ở /calendar 
+PASS id không còn ở /finance?tab=transactions 
+PASS không thấy nêu từ khóa 
+PASS đang tìm có khung chờ 
+PASS hết khung chờ 
+PASS nguồn lỗi: nhóm báo lỗi, nhóm khác còn 
+PASS Thử lại phục hồi 
+PASS mất mạng: báo và giữ kết quả cũ 
+PASS chữ 200% không tràn ngang 390/390
+PASS chữ 200%: mọi tiêu đề còn đủ rộng [172,172,172,172,172,172,172,172,172,172,172]
+PASS vùng bấm đủ cao (chip tính cả phần mở rộng) []
+PASS hồi quy /todo 
+PASS hồi quy /calendar 
+PASS hồi quy /finance 
+PASS không có lỗi trang 
+== 768
+PASS chưa gõ: hướng dẫn, ô tìm có focus 
+PASS 1 ký tự chưa tìm 
+PASS đủ 5 nhóm đúng thứ tự Ghi chú|Việc|Sự kiện|Giao dịch|Công thức
+PASS địa chỉ giữ từ khóa 
+PASS tô nổi đúng chữ có dấu 
+PASS live region đọc số kết quả 19 kết quả cho “pho zq768”
+PASS markdown/HTML hiện dạng chữ 
+PASS giao dịch tối đa 5, có Xem thêm 8 
+PASS sự kiện lặp một dòng, lần tới Sự kiện
+
+1 kết quả
+
+Ăn Phở zq768 cùng nhóm
+Hằng tuần · T7 · lần tới 12/12, 07:30
+PASS không tràn ngang 
+PASS Xem thêm chọn chip, hiện đủ 13 
+PASS tải lại giữ từ khóa và chip 
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq768
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq768
+PASS mở sheet sửa calendar http://localhost:3100/calendar?date=2026-12-12
+PASS địa chỉ calendar đã bỏ edit 
+PASS đóng sheet vẫn ở /calendar 
+PASS Back về kết quả (calendar) http://localhost:3100/search?q=pho+zq768
+PASS mở sheet sửa finance http://localhost:3100/finance?tab=transactions&month=2026-11
+PASS địa chỉ finance đã bỏ edit 
+PASS đóng sheet vẫn ở /finance 
+PASS Back về kết quả (finance) http://localhost:3100/search?q=pho+zq768
+PASS Việc đã xong mở được 
+PASS Back đóng sheet, còn ở /todo http://localhost:3100/todo?date=2026-11-30
+PASS Back lần hai về /search http://localhost:3100/search?q=pho+zq768
+PASS giao dịch ngoài danh sách 500 dòng vẫn mở sheet 
+PASS Enter mở ghi chú http://localhost:3100/notes/0bf120d3-bc2c-4cd4-8f6a-245f1cc8e0d4
+PASS mở công thức http://localhost:3100/meals/recipes/f214d8ee-1e0f-4b98-9c07-9f9be1acb0ec
+PASS id không còn ở /todo 
+PASS id không còn ở /calendar 
+PASS id không còn ở /finance?tab=transactions 
+PASS không thấy nêu từ khóa 
+PASS đang tìm có khung chờ 
+PASS hết khung chờ 
+PASS nguồn lỗi: nhóm báo lỗi, nhóm khác còn 
+PASS Thử lại phục hồi 
+PASS mất mạng: báo và giữ kết quả cũ 
+PASS chữ 200% không tràn ngang 768/768
+PASS chữ 200%: mọi tiêu đề còn đủ rộng [446,446,446,446,446,446,446,446,446,446,446]
+PASS vùng bấm đủ cao (chip tính cả phần mở rộng) []
+PASS hồi quy /todo 
+PASS hồi quy /calendar 
+PASS hồi quy /finance 
+PASS không có lỗi trang 
+== 1280
+PASS chưa gõ: hướng dẫn, ô tìm có focus 
+PASS 1 ký tự chưa tìm 
+PASS đủ 5 nhóm đúng thứ tự Ghi chú|Việc|Sự kiện|Giao dịch|Công thức
+PASS địa chỉ giữ từ khóa 
+PASS tô nổi đúng chữ có dấu 
+PASS live region đọc số kết quả 19 kết quả cho “pho zq1280”
+PASS markdown/HTML hiện dạng chữ 
+PASS giao dịch tối đa 5, có Xem thêm 8 
+PASS sự kiện lặp một dòng, lần tới Sự kiện
+
+1 kết quả
+
+Ăn Phở zq1280 cùng nhóm
+Hằng tuần · T7 · lần tới 12/12, 07:30
+PASS không tràn ngang 
+PASS Xem thêm chọn chip, hiện đủ 13 
+PASS tải lại giữ từ khóa và chip 
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq1280
+PASS mở sheet sửa todo http://localhost:3100/todo?date=2026-12-09
+PASS địa chỉ todo đã bỏ edit 
+PASS đóng sheet vẫn ở /todo 
+PASS Back về kết quả (todo) http://localhost:3100/search?q=pho+zq1280
+PASS mở sheet sửa calendar http://localhost:3100/calendar?date=2026-12-12
+PASS địa chỉ calendar đã bỏ edit 
+PASS đóng sheet vẫn ở /calendar 
+PASS Back về kết quả (calendar) http://localhost:3100/search?q=pho+zq1280
+PASS mở sheet sửa finance http://localhost:3100/finance?tab=transactions&month=2026-11
+PASS địa chỉ finance đã bỏ edit 
+PASS đóng sheet vẫn ở /finance 
+PASS Back về kết quả (finance) http://localhost:3100/search?q=pho+zq1280
+PASS Việc đã xong mở được 
+PASS Back đóng sheet, còn ở /todo http://localhost:3100/todo?date=2026-11-30
+PASS Back lần hai về /search http://localhost:3100/search?q=pho+zq1280
+PASS giao dịch ngoài danh sách 500 dòng vẫn mở sheet 
+PASS Enter mở ghi chú http://localhost:3100/notes/94319fa9-9e98-4418-82ef-2fef33f234a1
+PASS mở công thức http://localhost:3100/meals/recipes/065841b0-60b9-42d7-bc62-33daa61f2bf8
+PASS id không còn ở /todo 
+PASS id không còn ở /calendar 
+PASS id không còn ở /finance?tab=transactions 
+PASS không thấy nêu từ khóa 
+PASS đang tìm có khung chờ 
+PASS hết khung chờ 
+PASS nguồn lỗi: nhóm báo lỗi, nhóm khác còn 
+PASS Thử lại phục hồi 
+PASS mất mạng: báo và giữ kết quả cũ 
+PASS chữ 200% không tràn ngang 1280/1280
+PASS chữ 200%: mọi tiêu đề còn đủ rộng [758,758,758,758,758,589,582,581,580,581,758]
+PASS vùng bấm đủ cao (chip tính cả phần mở rộng) []
+PASS hồi quy /todo 
+PASS hồi quy /calendar 
+PASS hồi quy /finance 
+PASS không có lỗi trang 
+FAILS 0

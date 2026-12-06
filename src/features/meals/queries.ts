@@ -27,8 +27,10 @@ import {
   mealShoppingLists,
   users,
 } from "@/db/schema";
+import type { SearchHit } from "@/lib/aggregate-types";
 import { startOfWeek } from "@/lib/dates";
 import { db } from "@/lib/db";
+import { t } from "@/lib/i18n/vi";
 import { idSchema, ownedBy } from "@/lib/ownership";
 import { toSearchKey } from "@/lib/search-key";
 import {
@@ -120,6 +122,40 @@ export async function listRecipes(userId: string, view: RecipeView) {
     hasMore: rows.length > limit,
     tags: [...tagRows].map((row) => row.tag),
   };
+}
+
+/**
+ * Công thức của thư viện chung (chưa xóa) có tên khớp từ khóa (FR-41), mới nhất trước.
+ * Không lọc theo chủ sở hữu (AD-1: thư viện dùng chung); nơi gọi phải đã qua requireUser().
+ */
+export async function searchRecipes(query: string): Promise<SearchHit[]> {
+  const key = toSearchKey(query);
+  if (!key) return [];
+  const rows = await db
+    .select({
+      id: mealRecipes.id,
+      name: mealRecipes.name,
+      dishType: mealRecipes.dishType,
+      servings: mealRecipes.servings,
+    })
+    .from(mealRecipes)
+    .where(
+      and(
+        isNull(mealRecipes.deletedAt),
+        like(mealRecipes.searchName, `%${key.replace(/[\\%_]/g, "\\$&")}%`),
+      ),
+    )
+    .orderBy(desc(mealRecipes.createdAt), desc(mealRecipes.id));
+  return rows.map((row) => ({
+    source: "meals",
+    sourceId: row.id,
+    title: row.name,
+    href: `/meals/recipes/${row.id}`,
+    details: [
+      t(`meals.dishTypes.${row.dishType as DishType}` as const),
+      t("search.servings").replace("{count}", String(row.servings)),
+    ],
+  }));
 }
 
 function queryTagChips() {

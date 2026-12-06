@@ -1,0 +1,9 @@
+- Gõ "pho" ở `/search` thấy mục có "phở" thuộc cả 5 nguồn, nhóm theo nguồn, tô nổi phần khớp; dưới 2 ký tự chỉ hiện hướng dẫn (FR-001, FR-003).
+- Tải lại và Back giữ từ khóa cùng chip đang chọn (FR-001).
+- Hai tài khoản: không thấy Ghi chú, Việc, Sự kiện, Giao dịch của nhau; Công thức chung hiện, Công thức đã xóa không hiện (FR-002).
+- Ở "Tất cả" mỗi nhóm tối đa 5 mục; "Xem thêm" chọn chip, tối đa 50 mục và nhắc gõ cụ thể hơn (FR-004).
+- Chạm mỗi loại kết quả mở đúng mục; sheet sửa Việc, Sự kiện, Giao dịch mở đúng bản ghi, đóng rồi Back về kết quả; id không còn thì có thông báo (FR-005).
+- Chưa gõ, đang tìm, không thấy, một nguồn lỗi kèm "Thử lại" đúng như mockup (FR-006).
+- Việc và Sự kiện lặp chỉ một dòng, mở lần sắp tới gần nhất hoặc lần cuối (FR-007).
+- Các danh sách Việc, Sự kiện, Giao dịch giữ nguyên hành vi thêm, sửa, xóa, Hoàn tác.
+- Khớp thiết kế ở 390/768/1280, sáng và tối; chữ 200% không vỡ; đi hết bằng bàn phím; số kết quả được đọc qua live region.

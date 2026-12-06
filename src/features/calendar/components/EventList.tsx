@@ -3,6 +3,7 @@
 import { CalendarDays, Plus, ReceiptText, Repeat } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { useEditFromUrl } from "@/components/shared/useEditFromUrl";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,10 @@ export function EventList({
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<EventRecord | null>(null);
+  useEditFromUrl(
+    (id) => events.find((item) => item.id === id),
+    setEditing,
+  );
 
   return (
     <section

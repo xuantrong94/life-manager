@@ -1,0 +1,10 @@
+- Phạm vi: FR-41 (story 6.6) với 5 nguồn. Loại trừ: Cuốn sách (bổ sung khi làm story 4.6), Câu nói hay, Thói quen, Hóa đơn định kỳ, tìm theo số tiền, theo tên Ví/Danh mục, nguyên liệu Công thức, phím tắt mở tìm, lịch sử tìm kiếm.
+- Hiện trạng: `/search` là trang "sắp có"; `mod:search` ở trạng thái planned; lối vào đã có ở thanh đầu và thanh bên.
+- Tìm ở máy chủ theo địa chỉ `?q=&type=`; mỗi khu vực tự xuất hàm tìm của mình, `features/search` chỉ gọi và gộp bằng `Promise.allSettled` (một nguồn lỗi không làm hỏng nguồn khác). Next.js 16: đọc tài liệu trong `node_modules/next/dist/docs` về `searchParams`, Suspense và điều hướng thay thế trước khi viết.
+- Không migration (người dùng chọn): đọc cột cần thiết của người dùng rồi lọc bằng `toSearchKey`; Công thức dùng `search_name` sẵn có. Rủi ro: chậm khi mỗi nguồn lên vài nghìn dòng; ghi thời gian đo với dữ liệu mẫu vào report, vượt NFR-2 thì mở task riêng.
+- Thứ tự trong nhóm: Ghi chú theo lần sửa mới nhất; Việc chưa xong trước, rồi hạn gần hôm nay; Sự kiện theo lần sẽ mở, gần hôm nay trước; Giao dịch theo ngày giờ mới nhất; Công thức mới nhất trước.
+- Đoạn trích và tô nổi phải tính trên chuỗi gốc có dấu (khóa bỏ dấu đổi độ dài khi gộp khoảng trắng và tách dấu); là hàm thuần có Vitest. Không chèn HTML thô (nội dung markdown của người dùng hiển thị dạng chữ).
+- Mở sheet sửa từ địa chỉ `?edit=<id>`: id sai, đã xóa hoặc của người khác thì mở trang bình thường và báo "Mục này không còn nữa"; đóng sheet thì bỏ tham số bằng thay thế lịch sử để Back quay về `/search` còn nguyên từ khóa. Giao dịch phải mở được cả khi ngoài phần danh sách đã tải.
+- Rủi ro hồi quy: sửa `TodoList`, `EventList`, `TransactionList` và tương tác với lịch sử Back của `Sheet` (bug-0084).
+- "Công thức đã ẩn" hiểu là công thức đã xóa mềm (`deleted_at`), theo cách thư viện đang lọc.
+- Ngày "hôm nay" tính theo múi giờ ở máy chủ (AD-4).

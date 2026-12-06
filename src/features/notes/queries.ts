@@ -1,8 +1,11 @@
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { notes, noteTags, quotes } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
+import type { SearchHit } from "@/lib/aggregate-types";
+import { toLocalDate } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { idSchema, ownedBy, ownedById } from "@/lib/ownership";
+import { toSearchKey } from "@/lib/search-key";
 import {
   filterNotes,
   listNoteTags,
@@ -98,4 +101,27 @@ export async function listQuotes(): Promise<QuoteRecord[]> {
     .from(quotes)
     .where(and(ownedBy(quotes, user.id), isNull(quotes.deletedAt)))
     .orderBy(desc(quotes.createdAt), desc(quotes.id));
+}
+
+/** Ghi chú chưa xóa của người đang đăng nhập có tiêu đề hoặc nội dung khớp từ khóa (FR-41), sửa gần nhất đứng đầu. */
+export async function searchNotes(query: string): Promise<SearchHit[]> {
+  const key = toSearchKey(query);
+  if (!key) return [];
+  const user = await requireUser();
+  const rows = await db
+    .select(noteColumns)
+    .from(notes)
+    .where(and(ownedBy(notes, user.id), isNull(notes.deletedAt)))
+    .orderBy(desc(notes.updatedAt), desc(notes.createdAt));
+  return filterNotes(
+    rows.map((row) => ({ ...row, tags: [] })),
+    { q: query, tag: "" },
+  ).map((note) => ({
+    source: "notes",
+    sourceId: note.id,
+    title: note.title,
+    href: `/notes/${note.id}`,
+    date: toLocalDate(note.updatedAt),
+    snippet: toSearchKey(note.contentMd).includes(key) ? note.contentMd : null,
+  }));
 }

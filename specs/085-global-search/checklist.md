@@ -1,0 +1,11 @@
+- [ ] findSearchMatch (bỏ dấu, đoạn trích, vị trí trên chuỗi gốc) kèm Vitest
+- [ ] Lần gần nhất của Việc và Sự kiện lặp: hàm thuần kèm Vitest
+- [ ] Năm hàm search theo khu vực kèm test:db cách ly hai người dùng và bỏ mục đã xóa
+- [ ] parseSearchView, searchAll (một nguồn lỗi không hỏng nguồn khác) kèm Vitest
+- [ ] Trang /search: ô tìm, chip nguồn, nhóm kết quả, Xem thêm, giữ trên địa chỉ
+- [ ] Trạng thái chưa gõ, đang tìm, không thấy, nguồn lỗi + Thử lại, mất mạng
+- [ ] ?edit= mở sheet sửa ở /todo, /calendar, /finance; id không còn; đóng và Back đúng
+- [ ] Chuỗi ở vi.ts; token tô nổi; chỉ token màu
+- [ ] Kiểm trình duyệt 390/768/1280, bàn phím, chữ 200%, hồi quy ba danh sách; ảnh sáng và tối
+- [ ] Đo thời gian tìm với dữ liệu mẫu và ghi vào report
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp
