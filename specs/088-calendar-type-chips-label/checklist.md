@@ -1,0 +1,7 @@
+- [ ] CalendarTypeChips dựng fieldset + legend "Hiển thị:" + shadcn Checkbox, giữ logic ?types=
+- [ ] Chuỗi calendar.types.legend ở vi.ts; gỡ chuỗi không còn dùng
+- [ ] Cập nhật DESIGN.md (ngoại lệ checkbox cho bộ lọc loại Mục lịch)
+- [ ] Rà và cập nhật test/e2e đang tìm chip lọc theo aria-pressed
+- [ ] Kiểm trình duyệt 390/768/1280 sáng và tối, bàn phím, trình đọc nhãn, chữ 200%, vùng chạm ≥ 44px; ảnh vào design/<id>/screens/
+- [ ] Hồi quy: bật/tắt, tắt hết, chi tiết ngày, card tuần, các hàng chip khác
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

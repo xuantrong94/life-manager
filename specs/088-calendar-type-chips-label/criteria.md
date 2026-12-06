@@ -1,0 +1,6 @@
+- Trên `/calendar` (390/768/1280) hàng chip "Sự kiện" / "Hóa đơn" được thay bằng nhóm "Hiển thị:" gồm hai shadcn Checkbox kèm nhãn, đúng mockup; không chấm màu.
+- Trình đọc màn hình đọc nhóm "Hiển thị:" và từng ô là checkbox đã chọn/chưa chọn; Tab tới từng ô, Space bật/tắt; vòng focus thấy rõ.
+- Tick/bỏ tick đổi `?types=` và lịch (lưới, card tuần, chi tiết ngày) đúng như trước; tắt hết vẫn hiện câu nhắc; tải lại giữ trạng thái.
+- Chạm vào cả nhãn bật/tắt được; mỗi hàng cao ≥ 44px; chữ 200% xuống dòng, không tràn ngang.
+- Sáng/tối dùng token sẵn có; các hàng chip khác (Ghi chú, Công thức, Tìm kiếm…) không đổi.
+- DESIGN.md ghi ngoại lệ checkbox cho bộ lọc loại Mục lịch.

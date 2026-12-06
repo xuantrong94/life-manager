@@ -1,0 +1,7 @@
+- **Vấn đề:** chip lọc loại Mục lịch (feat-0024, feat-0034) khi bật dùng nền `accent` đặc giống nút chính; cả hai bật mặc định (vắng `?types=` = bật hết) nên trông như hai nút hành động.
+- **Giải pháp đã chốt:** thay hàng chip bằng nhóm checkbox có tiêu đề nhìn thấy "Hiển thị:" (`fieldset` + `legend`, ink-secondary 14px), mỗi mục là shadcn `Checkbox` 20px + nhãn chữ, cả hàng là vùng chạm ≥ 44px; không chấm màu, không ✓ thêm ngoài dấu của Checkbox. Nhãn và các ô cùng một hàng, xuống dòng khi thiếu chỗ (chữ 200%).
+- **Hành vi giữ nguyên:** tick/bỏ tick đẩy `?types=` như cũ (giữ `view`, `date`), cho tắt hết và hiện câu nhắc sẵn có, `aria-busy` khi đang chuyển; bàn phím Space bật/tắt, Tab qua từng ô.
+- **Phạm vi:** chỉ `/calendar` (`CalendarTypeChips`). `cmp:Chip`, `cmp:ChipRow` và các hàng chip khác giữ nguyên. Không đổi Dashboard.
+- **DESIGN.md:** bổ sung ngoại lệ — bộ lọc hiển thị loại Mục lịch dùng checkbox (cùng nhóm ngoại lệ với checkbox Việc) ở mục "Trạng thái active" và mục "Vẫn dùng chip cho".
+- **Rủi ro:** e2e/test cũ tìm `role=button[aria-pressed]` của chip lọc; kiểm và cập nhật nếu có. Khoảng cách dọc của hàng mới trên điện thoại không đẩy lưới/card xuống quá nhiều.
+- **AD:** AD-7 chỉ token màu; AD-8 chuỗi `calendar.types.*` ở `vi.ts`; AD-10 className tên component.

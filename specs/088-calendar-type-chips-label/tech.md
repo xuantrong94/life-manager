@@ -1,0 +1,4 @@
+- `src/features/calendar/components/CalendarTypeChips.tsx`: thay `ChipRow` + `Chip` bằng `<fieldset>` có `<legend>` "Hiển thị:" (`text-sm text-ink-secondary`) và mỗi loại một `<label>` chứa `Checkbox` của `src/components/ui/checkbox.tsx` (`className="size-5"`) + nhãn `t(item.labelKey)`; `label` là `inline-flex min-h-11 items-center gap-2.5 cursor-pointer`; `onCheckedChange` gọi `handleToggle` sẵn có. Giữ tên component, `data-calendar-type-chips`, `aria-busy`.
+- `src/lib/i18n/vi.ts`: thêm `calendar.types.legend: "Hiển thị:"`; `calendar.types.groupLabel` không còn dùng thì gỡ.
+- `_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/DESIGN.md`: thêm ngoại lệ bộ lọc loại Mục lịch dùng checkbox ở "Không thuộc quy tắc này" và cạnh dòng "Vẫn dùng chip cho".
+- Không bảng, không migration, không thư viện mới, không token mới.

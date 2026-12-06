@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Lịch: bộ lọc Sự kiện/Hóa đơn thành nhóm checkbox 'Hiển thị:' để không bị hiểu là nút hành động (feat-0090)
 - Lịch: tuần 7 card trên điện thoại với ‹ ›, ô chọn ngày và Hôm nay; chạm card mở chi tiết ngày (feat-0089)
 - Lịch: chạm ô ngày mở chi tiết ngày (hộp thoại/drawer) và nhập nhanh Sự kiện cả ngày (feat-0088)
 - Tìm kiếm chung trên Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, mở đúng mục (feat-0087) (feat-0087)

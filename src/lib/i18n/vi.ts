@@ -352,7 +352,7 @@ export const vi = {
       today: "Hôm nay",
     },
     types: {
-      groupLabel: "Loại mục lịch",
+      legend: "Hiển thị:",
       calendar: "Sự kiện",
       finance: "Hóa đơn",
       allOffHint: "Đang ẩn mọi loại mục. Bật ít nhất một loại để xem.",

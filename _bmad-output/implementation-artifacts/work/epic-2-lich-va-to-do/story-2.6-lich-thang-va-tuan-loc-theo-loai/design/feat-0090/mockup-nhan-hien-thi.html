@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mockup — Lịch: bộ lọc loại mục dạng checkbox</title>
+<style>
+:root{--surface-base:#fff;--surface-subtle:#f7f7f5;--ink-primary:#2b2a28;--ink-secondary:#6f6b65;--hairline:#eae8e4;--field:#928d85;--accent:#3f7d58;--on-accent:#fff;--card-blue:#e6f1f8;--card-pink:#fbeaf0}
+body.dark{--surface-base:#1b1b1a;--surface-subtle:#242423;--ink-primary:#f1efeb;--ink-secondary:#a8a39b;--hairline:#34332f;--field:#77736b;--accent:#7cc096;--on-accent:#10231a;--card-blue:#1f2d38;--card-pink:#352230}
+*{box-sizing:border-box}body{margin:0;padding:24px;font-family:"Be Vietnam Pro",system-ui,sans-serif;background:var(--surface-subtle);color:var(--ink-primary)}
+.toggle{position:fixed;top:16px;right:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--field);background:var(--surface-base);color:var(--ink-primary);cursor:pointer}
+h1.page{font-size:20px;margin:0 0 4px}.note{color:var(--ink-secondary);font-size:13px;margin:0 0 16px;max-width:860px}
+.frames{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}.cap{font-size:12px;font-weight:600;color:var(--ink-secondary);text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px}
+.frame{background:var(--surface-base);border:1px solid var(--hairline);border-radius:20px;padding:16px}
+.m{width:390px}.d{width:760px;padding:24px 32px}
+.title{font-size:26px;font-weight:600;margin:0}.sub{color:var(--ink-secondary);margin:2px 0 10px}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.pill{height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--field);display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.seg{margin-left:auto;display:flex;border-radius:999px;background:var(--surface-subtle);padding:4px}.seg span{padding:10px 18px;border-radius:999px;font-size:14px}.seg .on{background:var(--accent);color:var(--on-accent);font-weight:600}
+fieldset.filter{display:flex;align-items:center;flex-wrap:wrap;gap:4px 18px;margin:4px 0 12px;padding:0;border:0}
+legend{float:left;font-size:14px;color:var(--ink-secondary);padding:0;margin-right:2px}
+label.cb{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.box{width:20px;height:20px;border-radius:4px;border:1.5px solid var(--field);display:grid;place-items:center;background:var(--surface-base)}
+.box.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.box svg{width:14px;height:14px}
+.sw{width:10px;height:10px;border-radius:50%;border:1px solid var(--field)}
+.grid{height:120px;border:1px solid var(--hairline);border-radius:16px;display:grid;place-items:center;color:var(--ink-secondary);font-size:13px}
+.hint{border:1px dashed var(--field);border-radius:16px;padding:16px;text-align:center;color:var(--ink-secondary);font-size:14px}
+</style>
+</head>
+<body>
+<button class="toggle" onclick="document.body.classList.toggle('dark')">Sáng / Tối</button>
+<h1 class="page">Mockup — bộ lọc loại mục dạng checkbox trên /calendar</h1>
+<p class="note">Thay hai chip bằng nhóm checkbox có tiêu đề "Hiển thị:" (fieldset + legend). Mỗi ô: shadcn Checkbox (20px, bo 4px, bật nền accent + dấu ✓) và nhãn chữ; cả hàng là vùng chạm ≥ 44px. Không có chấm màu. Dữ liệu là ví dụ.</p>
+<div class="frames">
+<div>
+<p class="cap">1 · Desktop 760 — cả hai đang hiện</p>
+<div class="frame d">
+  <h1 class="title">Lịch</h1><p class="sub">Tháng 12, 2026</p>
+  <div class="bar"><span class="pill">‹</span><span class="pill">Hôm nay</span><span class="pill">›</span><div class="seg"><span class="on">Tháng</span><span>Tuần</span></div></div>
+  <fieldset class="filter"><legend>Hiển thị:</legend>
+    <label class="cb"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span>Sự kiện</label>
+    <label class="cb"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span>Hóa đơn</label>
+  </fieldset>
+  <div class="grid">Lưới lịch</div>
+</div>
+</div>
+<div>
+<p class="cap">2 · Điện thoại 390 — tắt Hóa đơn</p>
+<div class="frame m">
+  <h1 class="title">Lịch</h1><p class="sub">7 – 13 tháng 12, 2026</p>
+  <fieldset class="filter"><legend>Hiển thị:</legend>
+    <label class="cb"><span class="box on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg></span>Sự kiện</label>
+    <label class="cb"><span class="box"></span>Hóa đơn</label>
+  </fieldset>
+  <div class="grid">7 card tuần</div>
+</div>
+<p class="cap" style="margin-top:20px">3 · Điện thoại 390 — tắt hết</p>
+<div class="frame m">
+  <fieldset class="filter"><legend>Hiển thị:</legend>
+    <label class="cb"><span class="box"></span>Sự kiện</label>
+    <label class="cb"><span class="box"></span>Hóa đơn</label>
+  </fieldset>
+  <div class="hint">Đang ẩn mọi loại mục. Bật ít nhất một loại để xem.</div>
+</div>
+</div>
+</div>
+</body>
+</html>

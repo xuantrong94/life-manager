@@ -169,7 +169,7 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - **Focus bàn phím:** vòng focus `accent` cách mép phần tử một khoảng (ring offset màu nền), để không chìm vào nền `accent`; hàng cuộn ngang chừa chỗ cho vòng.
 - **Tương phản cao (`forced-colors`):** mục đang chọn dùng màu hệ thống `Highlight` / `HighlightText`; vạch chỉ báo dùng `Highlight`.
 - Chip active cùng màu nút chính nhưng không tính là nút chính thứ hai; phân biệt bằng kích thước và vị trí.
-- Không thuộc quy tắc này: checkbox Việc, biểu tượng trên nút hành động, ô ngày đang chọn trên lịch.
+- Không thuộc quy tắc này: checkbox Việc, checkbox bộ lọc loại Mục lịch trên `/calendar`, biểu tượng trên nút hành động, ô ngày đang chọn trên lịch.
 
 ### Nhóm chọn một
 
@@ -182,6 +182,7 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - **Dropdown:** nút cao ≥ 48px hiện icon và giá trị đang chọn, luôn có nhãn nhìn thấy; trong danh sách mục đang chọn có dấu ✓.
 - Mỗi mục phải khai icon Lucide hợp nghĩa. Lỗi: viền `danger` quanh khung hoặc nút, kèm câu lỗi bên dưới.
 - Vẫn dùng **chip** cho: danh sách người dùng tự thêm (Danh mục, Ví), chọn nhiều, bật/tắt, lọc thư viện, thẻ, gợi ý nhập, chọn màu.
+- **Ngoại lệ (feat-0090):** bộ lọc hiển thị loại Mục lịch trên `/calendar` dùng nhóm checkbox (`fieldset` + `legend` "Hiển thị:", shadcn `Checkbox` 20px + nhãn, hàng chạm ≥ 44px) thay vì chip, vì hai chip cùng bật mặc định dễ bị hiểu là nút hành động.
 
 ### Chữ trên tab, chip, nút
 
