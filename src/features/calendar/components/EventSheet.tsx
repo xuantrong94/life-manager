@@ -34,6 +34,8 @@ type Props = {
   event?: EventRecord | null;
   /** Ngày mặc định khi thêm mới (`YYYY-MM-DD`). */
   defaultDate?: string;
+  /** Tiêu đề điền sẵn khi thêm mới (ví dụ chữ đã gõ ở ô nhập nhanh). */
+  defaultTitle?: string;
   /** Gọi sau khi tạo hoặc sửa thành công. */
   onSaved?: (saved: EventRecord) => void;
 };
@@ -87,10 +89,14 @@ function sameDays(a: readonly number[], b: readonly number[]): boolean {
   return sa.every((v, i) => v === sb[i]);
 }
 
-function initialValues(event?: EventRecord | null, defaultDate?: string) {
+function initialValues(
+  event?: EventRecord | null,
+  defaultDate?: string,
+  defaultTitle?: string,
+) {
   const start = event?.startDate ?? defaultDate ?? "";
   return {
-    title: event?.title ?? "",
+    title: event?.title ?? defaultTitle ?? "",
     allDay: event?.allDay ?? false,
     startDate: start,
     endDate: event?.endDate ?? start,
@@ -119,11 +125,12 @@ export function EventSheet({
   onOpenChange,
   event,
   defaultDate,
+  defaultTitle,
   onSaved,
 }: Props) {
   const baseId = useId();
   const isEdit = Boolean(event?.id);
-  const init = initialValues(event, defaultDate);
+  const init = initialValues(event, defaultDate, defaultTitle);
 
   const [title, setTitle] = useState(init.title);
   const [allDay, setAllDay] = useState(init.allDay);
@@ -140,11 +147,11 @@ export function EventSheet({
   const [pending, startTransition] = useTransition();
   const summaryRef = useRef<HTMLDivElement>(null);
 
-  const resetKey = `${open ? "open" : "closed"}-${event?.id ?? "new"}-${defaultDate ?? ""}`;
+  const resetKey = `${open ? "open" : "closed"}-${event?.id ?? "new"}-${defaultDate ?? ""}-${defaultTitle ?? ""}`;
   const [prevKey, setPrevKey] = useState(resetKey);
   if (prevKey !== resetKey) {
     setPrevKey(resetKey);
-    const next = initialValues(event, defaultDate);
+    const next = initialValues(event, defaultDate, defaultTitle);
     setTitle(next.title);
     setAllDay(next.allDay);
     setStartDate(next.startDate);
@@ -160,7 +167,7 @@ export function EventSheet({
   }
 
   const resetForm = () => {
-    const next = initialValues(event, defaultDate);
+    const next = initialValues(event, defaultDate, defaultTitle);
     setTitle(next.title);
     setAllDay(next.allDay);
     setStartDate(next.startDate);

@@ -1,9 +1,8 @@
 import { Suspense } from "react";
-import { Skeleton, SkeletonRow } from "@/components/shared/Skeleton";
+import { Skeleton } from "@/components/shared/Skeleton";
 import { CalendarGrid } from "@/features/calendar/components/CalendarGrid";
 import { CalendarToolbar } from "@/features/calendar/components/CalendarToolbar";
 import { CalendarTypeChips } from "@/features/calendar/components/CalendarTypeChips";
-import { EventList } from "@/features/calendar/components/EventList";
 import {
   buildMonthGrid,
   buildWeekDays,
@@ -15,12 +14,7 @@ import { parseCalendarView } from "@/features/calendar/schema";
 import { listCalendarItems as listBillCalendarItems } from "@/features/finance/queries";
 import type { CalendarItem } from "@/lib/aggregate-types";
 import { requireUser } from "@/lib/auth";
-import {
-  formatLongDate,
-  formatMonthYear,
-  formatWeekRange,
-  toLocalDate,
-} from "@/lib/dates";
+import { formatMonthYear, formatWeekRange, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
 
 type SearchParamsPromise = Promise<
@@ -52,17 +46,15 @@ function CalendarPageSkeleton() {
         <Skeleton className="h-11 w-24 rounded-pill" />
         <Skeleton className="h-11 w-24 rounded-pill" />
       </div>
-      <div className="grid grid-cols-7 gap-0.5 md:gap-0 md:overflow-hidden md:rounded-card md:border md:border-hairline">
+      <div className="hidden grid-cols-7 md:grid md:overflow-hidden md:rounded-card md:border md:border-hairline">
         {SKELETON_CELL_KEYS.map((key) => (
-          <Skeleton
-            key={key}
-            className="min-h-12 rounded-xl md:min-h-[104px] md:rounded-none"
-          />
+          <Skeleton key={key} className="min-h-[104px] rounded-none" />
         ))}
       </div>
-      <div className="mt-4 overflow-hidden rounded-card border border-hairline px-4">
-        <SkeletonRow />
-        <SkeletonRow />
+      <div className="flex flex-col gap-2 md:hidden">
+        {SKELETON_CELL_KEYS.slice(0, 7).map((key) => (
+          <Skeleton key={key} className="h-16 rounded-card" />
+        ))}
       </div>
     </div>
   );
@@ -114,8 +106,6 @@ async function CalendarPageContent({
 
   const periodSubtitle =
     view === "month" ? formatMonthYear(date) : formatWeekRange(date);
-  const selectedDayTitle = formatLongDate(date);
-  const selectedDayEvents = eventsByDate[date] ?? [];
 
   return (
     <div className="CalendarPageContent w-full">
@@ -123,8 +113,17 @@ async function CalendarPageContent({
         <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("calendar.title")}
         </h1>
-        <p data-calendar-period="" className="text-base text-ink-secondary">
+        <p
+          data-calendar-period=""
+          className="hidden text-base text-ink-secondary md:block"
+        >
           {periodSubtitle}
+        </p>
+        <p
+          data-calendar-period-mobile=""
+          className="text-base text-ink-secondary md:hidden"
+        >
+          {formatWeekRange(date)}
         </p>
       </div>
 
@@ -140,6 +139,7 @@ async function CalendarPageContent({
         types={types}
         eventsByDate={eventsByDate}
         billsByDate={billsByDate}
+        allTypesOff={allTypesOff}
       />
 
       {billsLoadFailed ? (
@@ -147,14 +147,6 @@ async function CalendarPageContent({
           {t("calendar.bill.loadFailed")}
         </p>
       ) : null}
-
-      <EventList
-        events={selectedDayEvents}
-        bills={billsByDate[date] ?? []}
-        date={date}
-        formattedDate={selectedDayTitle}
-        allTypesOff={allTypesOff}
-      />
     </div>
   );
 }

@@ -133,6 +133,8 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0024](epic-2-lich-va-to-do/story-2.6-lich-thang-va-tuan-loc-theo-loai/feat-0024-lich-thang-va-tuan-luoi-ngay-chip-loc-theo-loai-di.md) | feat | done | 12/12 | FR-8, FR-12, UX-DR5, UX-DR11, UX-DR12, UX-DR13, NFR-4 | Lịch tháng và tuần: lưới ngày, chip lọc theo loại, điều hướng bàn phím |
+| [feat-0088](epic-2-lich-va-to-do/story-2.6-lich-thang-va-tuan-loc-theo-loai/feat-0088-lich-cham-o-ngay-mo-chi-tiet-ngay-va-nhap-nhanh-su.md) | feat | done | 11/11 | FR-8, FR-12, UX-DR5, UX-DR11 | Lịch: chạm ô ngày mở chi tiết ngày và nhập nhanh Sự kiện |
+| [feat-0089](epic-2-lich-va-to-do/story-2.6-lich-thang-va-tuan-loc-theo-loai/feat-0089-lich-tuan-7-card-tren-dien-thoai-voi-dieu-khien-ch.md) | feat | done | 8/8 | FR-8, FR-12, UX-DR5, UX-DR11 | Lịch: tuần 7 card trên điện thoại với điều khiển chọn ngày |
 
 ### Story 2.7 — Sự kiện lặp
 

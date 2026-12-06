@@ -1,12 +1,8 @@
 "use client";
 
-import { CalendarDays, Plus, ReceiptText, Repeat } from "lucide-react";
+import { ReceiptText, Repeat } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { useEditFromUrl } from "@/components/shared/useEditFromUrl";
-import { EmptyState } from "@/components/shared/EmptyState";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   describeEventDay,
   describeEventRepeat,
@@ -17,16 +13,16 @@ import type { EventColor } from "@/features/calendar/schema";
 import type { CalendarItem } from "@/lib/aggregate-types";
 import { t } from "@/lib/i18n/vi";
 import { EventRowMenu } from "./EventRowMenu";
-import { EventSheet } from "./EventSheet";
 
 type Props = {
   events: (EventRecord | EventOccurrence)[];
-  /** Mục lịch chỉ đọc từ Hóa đơn trong ngày đang chọn. */
+  /** Mục lịch chỉ đọc từ Hóa đơn trong ngày. */
   bills?: CalendarItem[];
   date: string;
-  formattedDate: string;
   /** Khi người dùng đã tắt hết chip loại mục lịch (`?types=none`), hiện câu nhắc bật lại thay vì trạng thái rỗng thường. */
   allTypesOff?: boolean;
+  /** Mở sheet sửa Sự kiện (do DayDetailSheet điều phối). */
+  onEdit: (event: EventRecord) => void;
 };
 
 const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
@@ -39,52 +35,20 @@ const COLOR_SWATCH_CLASSES: Record<EventColor, string> = {
 };
 
 /**
- * Danh sách Sự kiện của ngày đang chọn đặt dưới lưới trên trang /calendar (Story 2.5 + 2.6 + 2.7):
- * gồm tiêu đề ngày đang chọn (`h2`), nút "Thêm sự kiện", danh sách hàng có dải màu (`card-*`) +
- * tiêu đề + dòng phụ (biểu tượng lặp + `describeEventRepeat` + `describeEventDay`) + menu ⋯ (EventRowMenu),
- * chạm tiêu đề mở sửa, trạng thái rỗng "Chưa có sự kiện" + nút "Thêm sự kiện", hoặc câu nhắc khi đã tắt hết chip loại.
+ * Danh sách Mục lịch của một ngày trong DayDetailSheet (Story 2.5–2.7, feat-0088):
+ * hàng Sự kiện có thanh màu (`card-*`), tiêu đề, dòng phụ (biểu tượng lặp + `describeEventRepeat` + `describeEventDay`),
+ * ghi chú tối đa 3 dòng và menu ⋯ (EventRowMenu); Hóa đơn chỉ đọc có nhãn "Hóa đơn" mở tab Hóa đơn;
+ * rỗng hiện "Chưa có sự kiện trong ngày này.", tắt hết chip thì hiện câu nhắc bật lại.
  */
 export function EventList({
   events,
   bills = [],
   date,
-  formattedDate,
   allTypesOff = false,
+  onEdit,
 }: Props) {
-  const [addOpen, setAddOpen] = useState(false);
-  const [editing, setEditing] = useState<EventRecord | null>(null);
-  useEditFromUrl(
-    (id) => events.find((item) => item.id === id),
-    setEditing,
-  );
-
   return (
-    <section
-      data-calendar-day-section=""
-      aria-labelledby="calendar-selected-day-heading"
-      className="EventList mt-4"
-    >
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <h2
-          id="calendar-selected-day-heading"
-          aria-live="polite"
-          className="text-lg font-semibold text-ink-primary"
-        >
-          {formattedDate}
-        </h2>
-        {!allTypesOff && (events.length > 0 || bills.length > 0) ? (
-          <Button
-            type="button"
-            requiresOnline
-            onClick={() => setAddOpen(true)}
-            className="shrink-0 cursor-pointer"
-          >
-            <Plus aria-hidden="true" strokeWidth={2} />
-            <span>{t("calendar.addButton")}</span>
-          </Button>
-        ) : null}
-      </div>
-
+    <div className="EventList">
       {allTypesOff ? (
         <div
           data-calendar-types-off=""
@@ -95,23 +59,12 @@ export function EventList({
           </p>
         </div>
       ) : events.length === 0 && bills.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title={t("calendar.emptyTitle")}
-          message={t("calendar.emptyMessage")}
-          titleAs="p"
-          action={
-            <Button
-              type="button"
-              requiresOnline
-              onClick={() => setAddOpen(true)}
-              className="cursor-pointer"
-            >
-              <Plus aria-hidden="true" strokeWidth={2} />
-              <span>{t("calendar.addButton")}</span>
-            </Button>
-          }
-        />
+        <p
+          data-calendar-day-empty=""
+          className="rounded-card border border-dashed border-field px-5 py-6 text-center text-base text-ink-secondary"
+        >
+          {t("calendar.dayDetail.empty")}
+        </p>
       ) : (
         <ul className="overflow-hidden rounded-card border border-hairline">
           {events.map((item) => {
@@ -132,7 +85,7 @@ export function EventList({
                 />
                 <button
                   type="button"
-                  onClick={() => setEditing(item)}
+                  onClick={() => onEdit(item)}
                   className="min-w-0 flex-1 cursor-pointer rounded-control py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <p className="truncate text-base font-medium text-ink-primary">
@@ -155,15 +108,12 @@ export function EventList({
                     )}
                   </p>
                   {item.note ? (
-                    <p className="mt-0.5 truncate text-[0.8125rem] text-ink-secondary">
+                    <p className="mt-1 line-clamp-3 text-[0.8125rem] break-words whitespace-pre-line text-ink-secondary">
                       {item.note}
                     </p>
                   ) : null}
                 </button>
-                <EventRowMenu
-                  event={item}
-                  onEdit={(target) => setEditing(target)}
-                />
+                <EventRowMenu event={item} onEdit={onEdit} />
               </li>
             );
           })}
@@ -200,21 +150,6 @@ export function EventList({
           ))}
         </ul>
       )}
-
-      <EventSheet
-        open={addOpen}
-        onOpenChange={setAddOpen}
-        defaultDate={date}
-      />
-
-      <EventSheet
-        open={Boolean(editing)}
-        onOpenChange={(next) => {
-          if (!next) setEditing(null);
-        }}
-        event={editing}
-        defaultDate={date}
-      />
-    </section>
+    </div>
   );
 }

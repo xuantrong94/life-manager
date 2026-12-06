@@ -1,0 +1,7 @@
+- Dưới 768px `/calendar` hiện 7 card T2 → CN của tuần chứa ngày đang xem, đúng như khung 2 mockup; từ 768px vẫn là lưới tháng/tuần như cũ.
+- Card hiện tối đa 3 mục (thanh màu, giờ/"Cả ngày"/"Hóa đơn", tiêu đề) + "+n mục"; ngày trống ghi "Trống"; hôm nay được nhấn; đúng chip lọc.
+- ‹ và › chuyển đúng một tuần (kể cả qua tháng, qua năm); ô chọn ngày nhảy tới tuần chứa ngày chọn; "Hôm nay" về tuần hiện tại; biên 2000..2100 vô hiệu nút.
+- Trên điện thoại không còn nút Tháng/Tuần; mở `?view=month` vẫn hiện tuần chứa ngày đó; đổi độ rộng qua 768px giữ ngày.
+- Chạm/Enter/Space card mở drawer chi tiết ngày của feat-0088; tạo nhanh xong card cập nhật.
+- Hai tài khoản không thấy Sự kiện của nhau.
+- Khớp mockup ở 390 và không hồi quy ở 768/1280, sáng và tối; vùng chạm ≥ 44px; chữ 200% không vỡ; đi hết bằng bàn phím.

@@ -1,0 +1,10 @@
+- Trên `/calendar` (tháng và tuần, 1280 và 768), chạm hoặc Enter/Space một ô ngày mở hộp thoại chi tiết ngày; dưới 768px mở drawer. Ô ngoài phạm vi không mở.
+- Hộp thoại hiện tiêu đề ngày, số mục, Sự kiện (thanh màu, giờ hoặc "Cả ngày", "Ngày k/n", dòng lặp, ghi chú tối đa 3 dòng) và Hóa đơn chỉ đọc có nhãn, đúng theo chip đang bật.
+- Gõ tiêu đề + Enter tạo Sự kiện cả ngày màu mặc định cho đúng ngày đó; mục mới hiện ngay trong hộp thoại và trên ô lưới; ô nhập trống và giữ focus; toast "Đã thêm …".
+- "Thêm chi tiết" mở EventSheet điền sẵn ngày và tiêu đề; lưu xong quay về hộp thoại ngày.
+- Sửa/xóa (kèm Hoàn tác 6 giây) qua menu ⋯ ngay trong hộp thoại vẫn đúng; Sự kiện lặp ghi "cả chuỗi".
+- Không còn danh sách Sự kiện dưới lưới; ô desktop vẫn có nhãn tiêu đề.
+- Rỗng, mất mạng, lưu lỗi (giữ chữ), tiêu đề trống, tắt hết chip đúng như mockup.
+- Esc, nút ×, chạm nền, Back đều đóng và trả focus về ô ngày; `?edit=<id>` từ Tìm kiếm chung vẫn mở sheet sửa đúng Sự kiện.
+- Hai tài khoản không thấy hoặc tạo được Sự kiện của nhau.
+- Khớp mockup ở 390/768/1280, sáng và tối; vùng chạm ≥ 44px; chữ 200% không vỡ; đi hết bằng bàn phím.

@@ -581,3 +581,74 @@ export function nextEventOccurrenceDate(
   const past = expandEventOccurrences(event, addDays(end, -800), end);
   return past.at(-1)?.occurrenceStart ?? event.startDate;
 }
+
+/** Màu mặc định của Sự kiện tạo nhanh, trùng mặc định của EventSheet. */
+const QUICK_EVENT_COLOR: EventColor = "green";
+
+/**
+ * Dữ liệu gửi `createEventAction` khi nhập nhanh trong chi tiết ngày (feat-0088):
+ * Sự kiện cả ngày, một ngày, màu mặc định, không lặp, không ghi chú; tiêu đề được cắt khoảng trắng hai đầu.
+ */
+export function buildQuickEventInput(title: string, date: string) {
+  return {
+    title: title.trim(),
+    startDate: date,
+    endDate: date,
+    allDay: true,
+    startTime: null,
+    endTime: null,
+    color: QUICK_EVENT_COLOR,
+    note: null,
+    repeat: null,
+    repeatDays: null,
+    repeatUntil: null,
+  };
+}
+
+/** Một dòng tóm tắt trên card ngày của tuần trên điện thoại (feat-0089). */
+export type DaySummaryLine = {
+  key: string;
+  title: string;
+  /** "HH:MM", "Cả ngày" hoặc "Hóa đơn". */
+  timeLabel: string;
+  /** Màu Sự kiện, hoặc `bill` cho Hóa đơn. */
+  tone: EventColor | "bill";
+};
+
+/**
+ * Tóm tắt mục của một ngày cho card tuần trên điện thoại (feat-0089): Sự kiện trước (giữ thứ tự đã sắp),
+ * Hóa đơn sau; tối đa `max` dòng, phần còn lại trả về `more`. Giờ chỉ hiện ở ngày bắt đầu của Sự kiện có giờ;
+ * Sự kiện cả ngày, không giờ hoặc các ngày tiếp theo của Sự kiện nhiều ngày ghi "Cả ngày".
+ */
+export function summarizeDayItems(
+  events: readonly (EventRecord | EventOccurrence)[],
+  bills: readonly { sourceId: string; title: string }[],
+  date: string,
+  max = 3,
+): { lines: DaySummaryLine[]; more: number } {
+  const all: DaySummaryLine[] = [
+    ...events.map((event) => {
+      const start =
+        "occurrenceStart" in event && event.occurrenceStart
+          ? event.occurrenceStart
+          : event.startDate;
+      const timed = !event.allDay && Boolean(event.startTime) && start === date;
+      return {
+        key: `event:${event.id}:${start}`,
+        title: event.title,
+        timeLabel: timed
+          ? (event.startTime ?? "").slice(0, 5)
+          : t("calendar.meta.allDay"),
+        tone: event.color,
+      };
+    }),
+    ...bills.map((bill) => ({
+      key: `bill:${bill.sourceId}`,
+      title: bill.title,
+      timeLabel: t("calendar.types.finance"),
+      tone: "bill" as const,
+    })),
+  ];
+  const limit = Math.max(0, max);
+  return { lines: all.slice(0, limit), more: Math.max(0, all.length - limit) };
+}

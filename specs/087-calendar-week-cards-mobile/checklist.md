@@ -1,0 +1,8 @@
+- [ ] summarizeDayItems (thứ tự, nhãn giờ, +n) kèm Vitest
+- [ ] CalendarWeekCards: 7 card, hôm nay, Trống, +n mục, chạm/Enter mở DayDetailSheet
+- [ ] CalendarToolbar điện thoại: ‹ DatePicker › + Hôm nay, ẩn Tháng/Tuần, biên 2000..2100
+- [ ] ?view=month trên điện thoại hiện tuần; đổi độ rộng giữ ngày; không lệch hydrate
+- [ ] test:db đọc Sự kiện theo tuần cách ly hai người dùng
+- [ ] Chuỗi ở vi.ts; chỉ token màu; className tên component
+- [ ] Kiểm trình duyệt 390/768/1280 sáng và tối, bàn phím, chữ 200%; ảnh vào design/<id>/screens/
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp

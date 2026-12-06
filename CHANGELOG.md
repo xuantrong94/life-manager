@@ -5,6 +5,8 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Lịch: tuần 7 card trên điện thoại với ‹ ›, ô chọn ngày và Hôm nay; chạm card mở chi tiết ngày (feat-0089)
+- Lịch: chạm ô ngày mở chi tiết ngày (hộp thoại/drawer) và nhập nhanh Sự kiện cả ngày (feat-0088)
 - Tìm kiếm chung trên Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, mở đúng mục (feat-0087) (feat-0087)
 - Menu +: ghi nhận thói quen qua sheet chọn, có Hoàn tác (feat-0085) (feat-0085)
 - Ghi chú: thêm tab Câu nói hay và thẻ câu ngẫu nhiên (feat-0083) (feat-0083)

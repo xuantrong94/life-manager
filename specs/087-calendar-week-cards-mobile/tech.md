@@ -1,0 +1,5 @@
+- `src/features/calendar/components/CalendarWeekCards.tsx` (mới): 7 card tuần chứa `date`, chỉ hiện dưới 768px; mỗi card là nút mở `DayDetailSheet`.
+- `src/features/calendar/logic.ts`: hàm thuần `summarizeDayItems(events, bills, max=3)` (thứ tự, nhãn giờ, số còn lại) kèm Vitest; dùng `buildWeekDays` để lấy 7 ngày.
+- `CalendarToolbar.tsx`: dưới 768px hiện ‹ (tuần trước) · `DatePicker` · › (tuần sau) + liên kết "Hôm nay", ẩn Tháng/Tuần; từ 768px giữ nguyên. Đổi ngày bằng `router.push` với `buildCalendarHref` giữ `types`.
+- `src/app/(site)/calendar/page.tsx`: dựng `CalendarWeekCards` (md:hidden) cạnh `CalendarGrid` (hidden md:block) từ cùng dữ liệu.
+- Chuỗi `vi.ts` (AD-8), chỉ token màu (AD-7). Không bảng, không migration, không thư viện mới.

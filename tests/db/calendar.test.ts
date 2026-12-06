@@ -1,13 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import {
-  afterAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/auth", async () => {
   const h = await import("./harness");
@@ -21,7 +14,10 @@ import {
   restoreEventAction,
   updateEventAction,
 } from "@/features/calendar/actions";
-import { groupEventsByDate } from "@/features/calendar/logic";
+import {
+  buildQuickEventInput,
+  groupEventsByDate,
+} from "@/features/calendar/logic";
 import { listEventsInRange } from "@/features/calendar/queries";
 import { db } from "@/lib/db";
 import { asUser, createUser, type TestUser } from "./harness";
@@ -387,9 +383,7 @@ describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => 
   });
 
   it("từ chối đầu vào sai bằng Zod, chưa đăng nhập và xóa cascade theo user", async () => {
-    expect(
-      await createEventAction({ title: "", startDate: DATE }),
-    ).toEqual({
+    expect(await createEventAction({ title: "", startDate: DATE })).toEqual({
       ok: false,
       error: { message: "Nhập tiêu đề (tối đa 120 ký tự)" },
     });
@@ -423,5 +417,78 @@ describe("cách ly giữa người dùng A và B cho Sự kiện (AD-1)", () => 
     await db.delete(users).where(eq(users.id, A.id));
     const all = await db.select().from(events);
     expect(all.map((r) => r.title)).toEqual(["Của B"]);
+  });
+});
+
+describe("nhập nhanh Sự kiện trong chi tiết ngày (feat-0088)", () => {
+  it("tạo Sự kiện cả ngày màu mặc định cho đúng ngày, chỉ chủ sở hữu thấy", async () => {
+    asUser(A);
+    const res = await createEventAction(
+      buildQuickEventInput("  Sinh nhật Lan ", DATE),
+    );
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(res.data).toMatchObject({
+      title: "Sinh nhật Lan",
+      startDate: DATE,
+      endDate: DATE,
+      allDay: true,
+      startTime: null,
+      endTime: null,
+      color: "green",
+      note: null,
+      repeat: null,
+    });
+    const [row] = await db
+      .select({ userId: events.userId })
+      .from(events)
+      .where(eq(events.id, res.data.id));
+    expect(row?.userId).toBe(A.id);
+
+    const mine = await listEventsInRange(A.id, DATE, DATE);
+    expect(mine.map((e) => e.id)).toEqual([res.data.id]);
+    expect(await listEventsInRange(B.id, DATE, DATE)).toEqual([]);
+  });
+
+  it("tiêu đề trống bị từ chối và không ghi gì", async () => {
+    asUser(A);
+    const res = await createEventAction(buildQuickEventInput("   ", DATE));
+    expect(res.ok).toBe(false);
+    expect(await listEventsInRange(A.id, DATE, DATE)).toEqual([]);
+  });
+});
+
+describe("tuần 7 card trên điện thoại đọc đủ tuần qua biên tháng (feat-0089)", () => {
+  it("listEventsInRange theo tuần T2–CN lấy Sự kiện cả hai tháng, cách ly người dùng", async () => {
+    asUser(A);
+    await createEventAction({
+      title: "Cuối tháng",
+      startDate: "2026-11-30",
+      allDay: true,
+    });
+    await createEventAction({
+      title: "Đầu tháng",
+      startDate: "2026-12-06",
+      allDay: true,
+    });
+    await createEventAction({
+      title: "Ngoài tuần",
+      startDate: "2026-12-07",
+      allDay: true,
+    });
+    asUser(B);
+    await createEventAction({
+      title: "Của B",
+      startDate: "2026-12-02",
+      allDay: true,
+    });
+    asUser(A);
+    const week = await listEventsInRange(A.id, "2026-11-30", "2026-12-06");
+    expect(week.map((e) => e.title).sort()).toEqual([
+      "Cuối tháng",
+      "Đầu tháng",
+    ]);
+    const byDate = groupEventsByDate(week, "2026-11-30", "2026-12-06");
+    expect(Object.keys(byDate).sort()).toEqual(["2026-11-30", "2026-12-06"]);
   });
 });

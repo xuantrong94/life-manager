@@ -1,0 +1,7 @@
+- **Phạm vi:** `/calendar` dưới 768px. Thay lưới 7 cột bằng 7 card ngày xếp dọc (T2 → CN) của tuần chứa `?date=`. Card: thứ + số ngày, tối đa 3 mục (thanh màu, giờ hoặc "Cả ngày"/"Hóa đơn", tiêu đề cắt một dòng) + "+n mục"; ngày trống ghi "Trống"; hôm nay nền `card-green` viền accent. Chạm/Enter/Space card mở `DayDetailSheet` (feat-0088).
+- **Điều khiển điện thoại:** ‹ tuần trước · ô chọn ngày (`DatePicker` dùng chung) · tuần sau ›, liên kết chữ "Hôm nay" bên dưới; ẩn thanh Tháng/Tuần. Chip lọc giữ nguyên.
+- **Dữ liệu:** không đổi truy vấn. Tháng: lưới 42 ô luôn chứa trọn tuần của `date` nên card dùng lại dữ liệu đã tải; tuần: trùng sẵn. Chuyển tuần sang tháng khác thì đổi `?date=` như hiện nay. Chọn giao diện bằng CSS (`md:hidden` / `hidden md:block`) để tránh lệch khi hydrate; không đọc độ rộng ở máy chủ.
+- **Ca biên:** liên kết `?view=month` mở trên điện thoại hiện tuần chứa `date`; xoay/đổi độ rộng qua 768px đổi bố cục ngay, giữ `date`; biên 2000..2100 vô hiệu nút theo `shiftCalendarDate`; Sự kiện nhiều ngày hiện ở mọi ngày nó phủ (theo `groupEventsByDate`).
+- **Loại trừ:** desktop/tablet ≥ 768px giữ lưới; Dashboard; vuốt ngang đổi tuần.
+- **Phụ thuộc:** blocked-by feat-0088 (`DayDetailSheet`). Rủi ro: hai bộ điều khiển cùng trang (ẩn bằng CSS) không được trùng id/nhãn truy cập; roving tabindex của lưới không áp lên card.
+- **AD:** AD-4 ngày theo múi giờ; AD-6 logic thuần; AD-7 token màu; AD-8 chuỗi `vi.ts`; AD-10 className tên component.

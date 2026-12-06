@@ -334,10 +334,6 @@ export const vi = {
   },
   calendar: {
     title: "Lịch",
-    addButton: "Thêm sự kiện",
-    emptyTitle: "Chưa có sự kiện",
-    emptyMessage:
-      "Chưa có sự kiện nào trong ngày này — thêm sự kiện đầu tiên nhé",
     dayNav: {
       prevDay: "Ngày trước",
       nextDay: "Ngày sau",
@@ -375,6 +371,24 @@ export const vi = {
       d5: "T6",
       d6: "T7",
       d7: "CN",
+    },
+    dayDetail: {
+      itemCount: "{n} mục",
+      noItems: "Chưa có mục",
+      empty: "Chưa có sự kiện trong ngày này.",
+      quickLabel: "Tiêu đề sự kiện mới",
+      quickPlaceholder: "Thêm sự kiện cả ngày…",
+      quickSubmit: "Thêm",
+      quickHint: "Enter để thêm · cả ngày, màu mặc định",
+      moreDetails: "Thêm chi tiết",
+      offline: "Bạn đang ngoại tuyến. Kết nối lại để thêm sự kiện.",
+      added: "Đã thêm “{title}”",
+    },
+    weekCards: {
+      label: "Các ngày trong tuần {range}",
+      empty: "Trống",
+      more: "+{n} mục",
+      pickDate: "Chọn ngày",
     },
     grid: {
       label: "Lưới lịch",

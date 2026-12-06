@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildMonthGrid,
+  buildQuickEventInput,
   buildWeekDays,
   describeEventDay,
   describeEventRepeat,
@@ -10,6 +11,7 @@ import {
   minRepeatGapDays,
   shiftCalendarDate,
   sortEvents,
+  summarizeDayItems,
   validateEventRepeat,
 } from "@/features/calendar/logic";
 import {
@@ -24,9 +26,7 @@ describe("parseCalendarDate và parseCalendarView (Story 2.5 + 2.6)", () => {
   const TODAY = "2026-11-24";
 
   it("parseCalendarDate đọc date hợp lệ từ object hoặc URLSearchParams và rơi về today khi hỏng hoặc ngoài biên 2000..2100", () => {
-    expect(parseCalendarDate({ date: "2026-11-25" }, TODAY)).toBe(
-      "2026-11-25",
-    );
+    expect(parseCalendarDate({ date: "2026-11-25" }, TODAY)).toBe("2026-11-25");
     expect(
       parseCalendarDate(new URLSearchParams("date=2026-12-01"), TODAY),
     ).toBe("2026-12-01");
@@ -887,5 +887,115 @@ describe("Sự kiện lặp: minRepeatGapDays, validateEventRepeat, describeEven
     );
     expect(onlyDec01["2026-12-01"]).toHaveLength(1);
     expect(onlyDec01["2026-12-01"]?.[0]?.occurrenceStart).toBe("2026-11-30");
+  });
+});
+
+describe("buildQuickEventInput (feat-0088)", () => {
+  it("tạo Sự kiện cả ngày một ngày, màu mặc định, không lặp, cắt khoảng trắng", () => {
+    expect(buildQuickEventInput("  Sinh nhật Lan  ", "2026-12-09")).toEqual({
+      title: "Sinh nhật Lan",
+      startDate: "2026-12-09",
+      endDate: "2026-12-09",
+      allDay: true,
+      startTime: null,
+      endTime: null,
+      color: "green",
+      note: null,
+      repeat: null,
+      repeatDays: null,
+      repeatUntil: null,
+    });
+  });
+
+  it("qua được eventSchema; tiêu đề trống hoặc quá 120 ký tự bị chặn", () => {
+    expect(
+      eventSchema.safeParse(buildQuickEventInput("Họp", "2026-12-09")).success,
+    ).toBe(true);
+    expect(
+      eventSchema.safeParse(buildQuickEventInput("   ", "2026-12-09")).success,
+    ).toBe(false);
+    expect(
+      eventSchema.safeParse(buildQuickEventInput("a".repeat(121), "2026-12-09"))
+        .success,
+    ).toBe(false);
+  });
+
+  it("giữ đúng ngày ở biên năm nhuận và cuối năm", () => {
+    expect(buildQuickEventInput("x", "2028-02-29").startDate).toBe(
+      "2028-02-29",
+    );
+    expect(buildQuickEventInput("x", "2026-12-31").endDate).toBe("2026-12-31");
+  });
+});
+
+describe("summarizeDayItems (feat-0089)", () => {
+  const base: EventRecord = {
+    id: "e1",
+    title: "Họp",
+    startDate: "2026-12-09",
+    endDate: "2026-12-09",
+    startTime: "09:00",
+    endTime: "10:30",
+    allDay: false,
+    color: "blue",
+    note: null,
+    repeat: null,
+    repeatDays: null,
+    repeatUntil: null,
+    createdAt: new Date("2026-12-01T00:00:00Z"),
+  };
+
+  it("Sự kiện trước, Hóa đơn sau; giờ, Cả ngày, nhãn Hóa đơn", () => {
+    const res = summarizeDayItems(
+      [
+        base,
+        {
+          ...base,
+          id: "e2",
+          title: "Sinh nhật",
+          allDay: true,
+          startTime: null,
+          endTime: null,
+          color: "pink",
+        },
+      ],
+      [{ sourceId: "b1", title: "Tiền điện" }],
+      "2026-12-09",
+    );
+    expect(res.more).toBe(0);
+    expect(res.lines.map((l) => [l.title, l.timeLabel, l.tone])).toEqual([
+      ["Họp", "09:00", "blue"],
+      ["Sinh nhật", "Cả ngày", "pink"],
+      ["Tiền điện", "Hóa đơn", "bill"],
+    ]);
+  });
+
+  it("tối đa 3 dòng, phần còn lại vào more; rỗng thì không dòng", () => {
+    const many = Array.from({ length: 5 }, (_, i) => ({
+      ...base,
+      id: `e${i}`,
+    }));
+    const res = summarizeDayItems(many, [], "2026-12-09");
+    expect(res.lines).toHaveLength(3);
+    expect(res.more).toBe(2);
+    expect(summarizeDayItems([], [], "2026-12-09")).toEqual({
+      lines: [],
+      more: 0,
+    });
+  });
+
+  it("ngày sau của Sự kiện nhiều ngày có giờ ghi Cả ngày; key riêng theo lần lặp", () => {
+    const multi = { ...base, endDate: "2026-12-11" };
+    expect(
+      summarizeDayItems([multi], [], "2026-12-10").lines[0]?.timeLabel,
+    ).toBe("Cả ngày");
+    const occ = {
+      ...base,
+      occurrenceStart: "2026-12-16",
+      occurrenceEnd: "2026-12-16",
+    };
+    const line = summarizeDayItems([occ], [], "2026-12-16").lines[0];
+    expect(line?.timeLabel).toBe("09:00");
+    expect(line?.key).toBe("event:e1:2026-12-16");
   });
 });

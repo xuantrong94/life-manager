@@ -1,0 +1,11 @@
+- [ ] Hàm thuần dựng dữ liệu Sự kiện nhanh (cả ngày, màu mặc định) kèm Vitest
+- [ ] QuickEventInput: Enter/Thêm, requiresOnline, lưu lỗi giữ chữ, toast, giữ focus
+- [ ] DayDetailSheet dựng trên Sheet: dialog ≥768px, drawer <768px, tiêu đề, số mục, rỗng, tắt hết chip
+- [ ] Hàng Sự kiện thêm ghi chú 3 dòng, nhãn Hóa đơn; menu ⋯ sửa/xóa/Hoàn tác trong hộp thoại
+- [ ] EventSheet nhận tiêu đề và ngày điền sẵn; "Thêm chi tiết" mở và quay về hộp thoại
+- [ ] CalendarGrid: chạm/Enter/Space mở hộp thoại, đồng bộ ?date=, trả focus khi đóng
+- [ ] Bỏ EventList dưới lưới; ?edit= vẫn mở sheet sửa; Back đóng đúng (hồi quy bug-0084)
+- [ ] test:db tạo Sự kiện nhanh cách ly hai người dùng
+- [ ] Chuỗi ở vi.ts; chỉ token màu; className tên component
+- [ ] Kiểm trình duyệt 390/768/1280 sáng và tối, bàn phím, chữ 200%; ảnh vào design/<id>/screens/
+- [ ] vitest, test:db, tsc, eslint, build đạt; registry và validate.py khớp
