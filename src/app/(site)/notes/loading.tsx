@@ -34,6 +34,7 @@ function NotesSkeleton({ quotes }: { quotes: boolean }) {
           <div className="flex flex-col gap-1.5">
             <Skeleton className="h-7 w-32" />
             <Skeleton className="h-4 w-52" />
+            <div aria-hidden="true" className="mt-1 h-9" />
           </div>
         </div>
         <Skeleton className="h-11 w-40 rounded-pill" />

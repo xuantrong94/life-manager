@@ -25,6 +25,7 @@ function ShoppingDetailSkeleton() {
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-32 rounded-md" />
           <Skeleton className="h-8 w-64 max-w-full rounded-md" />
+          <div aria-hidden="true" className="h-9" />
         </div>
         <div className="flex gap-2">
           <Skeleton className="h-control w-40 rounded-pill" />

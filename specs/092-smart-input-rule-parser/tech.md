@@ -1,0 +1,11 @@
+- Tạo module `mod:assistant` ở `src/features/assistant/`; file `logic.ts` (hàm thuần) và `logic.test.ts`. Chỉ một export công khai `parseQuickCommand` (thêm export khác thì cập nhật mục 10).
+- Chữ ký gợi ý: `parseQuickCommand(text, { now, timeZone?, defaultDate, categories, wallets, habits }) → QuickDraft[]`; `defaultDate` là ngày theo FR-40 (`resolveQuickAddDate`), dùng khi câu không nêu ngày.
+- `QuickDraft`: `kind` (`transaction` | `event` | `todo` | `habit` | `note`), `source` (đoạn câu gốc), trường đã hiểu theo từng loại, `missing` (mã trường bắt buộc còn thiếu), `confident` (boolean). Tên trường theo schema sẵn có: `transactionSchema` (kind, amountVnd, categoryId, accountId, date, time, note), `eventSchema`, `todoSchema`, `habitLogSchema` (habitId, value, note), `saveNoteSchema` (title, contentMd).
+- Tái sử dụng: `fn:parseVnd` (`src/lib/money.ts`), `src/lib/dates.ts` (`toLocalDate`, `addDays`, `isoWeekday`, `startOfWeek`), `fn:toSearchKey` (`src/lib/search-key.ts`).
+- Ngày giờ: hôm nay/qua/mai/mốt, thứ hai…chủ nhật (kèm "tuần sau"), dd/mm; giờ `15h`, `15:30`, `3h chiều`, `8h30 tối`. "Thứ X" là lần gần nhất tính từ hôm nay; riêng Giao dịch là lần gần nhất đã qua.
+- Tiền: `45k`, `45 nghìn/ngàn`, `1tr2`, `1,2tr`, `2 triệu`, `45.000`, hậu tố đ. Số trần không có đơn vị và không có phân cách nghìn thì không đoán.
+- Xếp loại theo thứ tự: tiền tố "ghi chú" → Ghi chú; có số tiền → Giao dịch (từ "thu", "lương", "nhận" → thu, còn lại chi); khớp tên Thói quen kèm số lượng hoặc đơn vị → Bản ghi thói quen; từ "nhắc", "việc", "todo" → Việc; có giờ → Sự kiện; còn lại → Việc.
+- Câu nghi là chi tiêu có số trần ("ăn trưa 45"): trả Giao dịch thiếu `amountVnd`, `confident: false`.
+- Tách nhiều thao tác tại "và", "rồi", dấu phẩy, dấu chấm phẩy, xuống dòng chỉ khi mỗi vế đều có dấu hiệu riêng (tiền, thời gian, tiền tố loại, tên Thói quen); không tách bên trong số (`1,2tr`) hay nội dung Ghi chú.
+- `confident: false` khi còn từ thời gian hoặc số chưa dùng được, giờ mơ hồ, thiếu trường bắt buộc, hoặc loại chỉ suy ra từ mặc định mà câu còn dấu hiệu mâu thuẫn.
+- Không truy cập DB, không gọi mạng, không chuỗi giao diện (AD-6, AD-8).

@@ -16,6 +16,8 @@ import { type TodoRepeat, todoSchema } from "@/features/todo/schema";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { RepeatField } from "./RepeatField";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
+import { flashRow } from "@/lib/row-feedback-store";
 
 type Props = {
   open: boolean;
@@ -173,7 +175,10 @@ export function TodoSheet({
         notifyError(res.error.message || t("todo.toasts.saveFailed"));
         return;
       }
-      notifyInfo(isEdit ? t("todo.toasts.saved") : t("todo.toasts.added"));
+      notifyInfo(isEdit ? t("todo.toasts.saved") : t("todo.toasts.added"), {
+        kind: isEdit ? "success" : "added",
+      });
+      flashRow(res.data.id, isEdit ? "updated" : "added");
       onSaved?.(res.data);
       onOpenChange(false);
     });
@@ -193,18 +198,23 @@ export function TodoSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
+      className="TodoSheet"
       title={isEdit ? t("todo.sheet.editTitle") : t("todo.sheet.addTitle")}
       dirty={dirty}
       onDiscard={resetForm}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("todo.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("todo.sheet.saving")}
+          />
         </Button>
       }
     >

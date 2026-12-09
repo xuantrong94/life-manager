@@ -14,6 +14,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
 import { HabitTabs } from "./HabitTabs";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = { habits: HabitRow[] };
 
@@ -42,6 +43,7 @@ export function HabitList({ habits }: Props) {
         </h1>
         {habits.length > 0 ? addButton : null}
       </div>
+      <FeedbackSlot />
       <HabitTabs activeTab="list" />
 
       {habits.length === 0 ? (

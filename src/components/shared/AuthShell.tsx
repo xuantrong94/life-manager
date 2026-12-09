@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 /**
  * Khung trang xác thực: mobile banner tràn viền 180px bo góc dưới 24px;
@@ -23,6 +24,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </div>
       <main className="flex flex-1 justify-center px-4 py-6 md:w-1/2 md:items-center md:py-8">
         <div className="flex w-full max-w-[400px] flex-col gap-3.5">
+          {/* Khe dự phòng cho trang đăng nhập/đăng ký (không giữ chỗ). */}
+          <FeedbackSlot priority="shell" />
           {children}
         </div>
       </main>

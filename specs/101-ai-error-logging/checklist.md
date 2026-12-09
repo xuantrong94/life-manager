@@ -1,0 +1,6 @@
+- [ ] logAiFailure trong src/lib/ai-log.ts, Vitest cho mức dev/production và việc che dữ liệu
+- [ ] Gắn log vào assistant/ai.ts và assistant/actions.ts, Vitest nhánh lỗi
+- [ ] Gắn log vào meals/ai.ts và hai action AI, Vitest nhánh lỗi
+- [ ] pnpm test:db cho lỗi trong runCommandAction
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry
+- [ ] Gửi lại câu mẫu ở dev, ghi nguyên nhân đọc được vào report

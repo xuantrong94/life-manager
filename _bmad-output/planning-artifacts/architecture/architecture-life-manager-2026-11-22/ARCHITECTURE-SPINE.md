@@ -7,7 +7,7 @@ paradigm: 'Feature-sliced modular monolith (Next.js App Router): route → serve
 scope: 'Toàn bộ website Life Manager (MVP): Tài khoản, Dashboard, Lịch, To-do, Thu chi, Thói quen, Thực đơn, Ghi chú, tìm kiếm chung, xuất dữ liệu'
 status: draft
 created: '2026-11-22'
-updated: '2026-11-30'
+updated: '2026-12-08'
 binds: ['FR-1..FR-48', 'NFR-1..NFR-9']
 sources:
   - '../../prds/prd-life-manager-2026-11-22/prd.md'
@@ -107,9 +107,9 @@ Các feature **được phép gọi lẫn nhau** qua `queries.ts`/`logic.ts` cô
 
 ### AD-11 — Gọi AI và nội dung bên ngoài
 
-- **Binds:** FR-43, FR-46, FR-47
+- **Binds:** FR-43, FR-46, FR-47, FR-49, FR-51
 - **Prevents:** công thức bịa, lộ dữ liệu cá nhân, phụ thuộc một nhà cung cấp, nội dung ngoài chạy được trong app
-- **Rule:** chỉ gọi AI từ máy chủ, qua một lớp riêng trong `features/meals` để đổi được nhà cung cấp; mặc định Google Gemini `gemini-3.5-flash-lite` qua gói trả phí (đổi ngày 2026-12-01; gói miễn phí cho Google dùng nội dung gửi lên nên không dùng), không đạt bộ 10 mẫu thì thử `gemini-3.8-flash`; Story 5.7 phải thử mẫu thật (tiếng Việt, ảnh) trước khi làm. Khóa API ở biến môi trường. Chỉ gửi dữ liệu cần cho việc đang làm, không gửi tên, email. Kết quả AI được kiểm bằng Zod; tham chiếu công thức ngoài danh sách đã gửi bị loại; không ghi vào DB khi người dùng chưa xác nhận. Trang web và tệp người dùng gửi là dữ liệu không tin cậy: không làm theo chỉ dẫn trong đó, không chạy hay hiển thị HTML nguyên trạng; máy chủ tải link và tải ảnh ngoài (`fetchPublicPage`, `fetchPublicImage`) phải chặn địa chỉ nội bộ (SSRF), kiểm `robots.txt`, kiểm định dạng ảnh bằng magic bytes (JPEG/PNG/WebP), giới hạn kích thước (≤ 2 MB/ảnh, ≤ 40 ảnh và 10 MB/công thức) và số pixel đầu vào qua `sharp`. Đường dẫn ảnh trong bản nháp phải ký HMAC theo người dùng, xem trước qua `/api/meals/images/preview` có giới hạn tần suất; ảnh đã lưu nằm trong bảng `meal_recipe_images` (bytea) và phục vụ qua `/api/meals/images/[id]` có xác thực. Giới hạn lượt gọi mỗi người: gợi ý tên món (FR-46) 10 lượt mỗi 24 giờ, đếm ở máy chủ bằng bảng `meal_ai_attempts` (chỉ lưu thời điểm); các tính năng AI khác chốt khi làm. Chờ tối đa 30 giây, không tự gọi lại.
+- **Rule:** chỉ gọi AI từ máy chủ, qua một lớp riêng trong từng feature dùng AI (`features/meals`, `features/assistant`) để đổi được nhà cung cấp; mặc định Google Gemini `gemini-3.5-flash-lite` qua gói trả phí (đổi ngày 2026-12-01; gói miễn phí cho Google dùng nội dung gửi lên nên không dùng), không đạt bộ 10 mẫu thì thử `gemini-3.8-flash`; Story 5.7 phải thử mẫu thật (tiếng Việt, ảnh) trước khi làm. Khóa API ở biến môi trường. Chỉ gửi dữ liệu cần cho việc đang làm, không gửi tên, email. Kết quả AI được kiểm bằng Zod; tham chiếu công thức ngoài danh sách đã gửi bị loại; không ghi vào DB khi người dùng chưa xác nhận. Trang web và tệp người dùng gửi là dữ liệu không tin cậy: không làm theo chỉ dẫn trong đó, không chạy hay hiển thị HTML nguyên trạng; máy chủ tải link và tải ảnh ngoài (`fetchPublicPage`, `fetchPublicImage`) phải chặn địa chỉ nội bộ (SSRF), kiểm `robots.txt`, kiểm định dạng ảnh bằng magic bytes (JPEG/PNG/WebP), giới hạn kích thước (≤ 2 MB/ảnh, ≤ 40 ảnh và 10 MB/công thức) và số pixel đầu vào qua `sharp`. Đường dẫn ảnh trong bản nháp phải ký HMAC theo người dùng, xem trước qua `/api/meals/images/preview` có giới hạn tần suất; ảnh đã lưu nằm trong bảng `meal_recipe_images` (bytea) và phục vụ qua `/api/meals/images/[id]` có xác thực. Giới hạn lượt gọi mỗi người: gợi ý tên món (FR-46) 10 lượt mỗi 24 giờ, đếm ở máy chủ bằng bảng `meal_ai_attempts` (chỉ lưu thời điểm); các tính năng AI khác chốt khi làm. Chờ tối đa 30 giây, không tự gọi lại. Với Ô nhập thông minh (FR-49..51): trình duyệt tự chuyển giọng nói thành chữ, máy chủ chỉ nhận chữ → Gemini phân tích → kiểm Zod và đối chiếu dữ liệu của người dùng → ghi ngay → trả tóm tắt. **Ngoại lệ của yêu cầu xác nhận trước khi ghi:** việc bấm gửi là chủ ý ghi, với điều kiện chỉ tạo mới (không sửa, xóa dữ liệu đã có) và hoàn tác được. `features/assistant` chỉ có bảng đếm lượt `assistant_ai_attempts`; dữ liệu để khớp tên lấy qua `queries.ts` công khai, ghi nghiệp vụ qua Server Action hoặc hàm ghi sẵn có của khu vực đích (AD-1, AD-2).
 
 ## Consistency Conventions
 
@@ -169,7 +169,7 @@ life-manager/
       (site)/{calendar,todo,finance,habits,meals,notes,search,settings}/
       api/auth/[...all]/route.ts
       api/export/route.ts        # FR-42
-    features/{calendar,todo,finance,habits,meals,notes,dashboard,search}/
+    features/{calendar,todo,finance,habits,meals,notes,dashboard,search,assistant}/
     components/{ui,shared}/
     lib/{auth.ts,db.ts,money.ts,dates.ts,aggregate-types.ts,i18n/vi.ts}
     db/{schema.ts,migrations/}
@@ -216,6 +216,7 @@ Triển khai: local = Next dev + Postgres Docker Compose; production = Vercel + 
 | Thực đơn FR-34..36, FR-43..48 | `features/meals` | AD-1, AD-6, AD-11 |
 | Ghi chú FR-37..39 | `features/notes` | AD-2 |
 | Toàn cục FR-40..42 | `components/shared/QuickAddSheet`, `features/search`, `app/api/export` | AD-1, AD-7 |
+| Ô nhập thông minh FR-49..51 | `features/assistant` (tên chốt khi tra registry ở task code), `components/shared/QuickAddSheet`; giọng nói chạy ở trình duyệt | AD-1, AD-2, AD-6, AD-11 |
 | NFR-1, NFR-4, NFR-7 | toàn bộ UI | AD-7 |
 
 ## Deferred

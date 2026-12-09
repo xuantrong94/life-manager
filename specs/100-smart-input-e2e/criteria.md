@@ -1,0 +1,4 @@
+- `pnpm test:e2e` xanh 3 lần liên tiếp.
+- Không có yêu cầu nào tới Gemini thật khi chạy e2e.
+- Production bỏ qua `ASSISTANT_GEMINI_BASE_URL`; địa chỉ không phải localhost bị bỏ qua (có Vitest).
+- Phủ 5 loại, nhiều thao tác, mục thiếu số tiền, AI lỗi; hai test e2e cũ vẫn xanh.

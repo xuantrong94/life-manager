@@ -7,7 +7,6 @@ import {
   EllipsisVertical,
   ExternalLink,
   ImageIcon,
-  Loader2,
   Pencil,
   Refrigerator,
   Trash2,
@@ -15,6 +14,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,7 @@ import { CalorieCard } from "./CalorieCard";
 import { recipeTimeText } from "./RecipeLibrary";
 import { RecipeSheet } from "./RecipeSheet";
 import { useSheetNavigate } from "./useSheetNavigate";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 const amount = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 3 });
 
@@ -130,7 +131,8 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
           notifyError(res.error.message);
           return;
         }
-        if (res.data.linkRemoved) notifyInfo(t("meals.toasts.linkRemoved"));
+        if (res.data.linkRemoved)
+          notifyInfo(t("meals.toasts.linkRemoved"), { kind: "deleted" });
         router.refresh();
       } catch {
         notifyError(t("meals.toasts.restoreFailed"));
@@ -214,6 +216,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                 <span>{t("meals.detail.copy")}</span>
               </Button>
               <Button
+                aria-busy={pending}
                 type="button"
                 variant="outline"
                 requiresOnline
@@ -222,10 +225,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
                 className="min-h-control cursor-pointer border-danger/40 px-4 text-sm text-danger hover:bg-card-pink"
               >
                 {pending ? (
-                  <Loader2
-                    aria-hidden="true"
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                  />
+                  <Spinner size={16} />
                 ) : (
                   <Trash2 aria-hidden="true" className="size-4" />
                 )}
@@ -285,6 +285,7 @@ export function RecipeDetail({ recipe, usedTags }: Props) {
             </Badge>
           ) : null}
         </div>
+        <FeedbackSlot />
         <p className="text-[0.9375rem] tabular-nums text-ink-secondary">
           {meta}
         </p>

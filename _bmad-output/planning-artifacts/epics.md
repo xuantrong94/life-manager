@@ -2,7 +2,7 @@
 title: Life Manager — Epic và Story
 status: draft
 created: 2026-11-22
-updated: 2026-12-02
+updated: 2026-12-08
 inputs:
   - prds/prd-life-manager-2026-11-22/prd.md
   - architecture/architecture-life-manager-2026-11-22/ARCHITECTURE-SPINE.md
@@ -44,8 +44,8 @@ inputs:
 - **UX-DR6** Chuyển kỳ ‹ Hôm nay › cho ngày (To-do), tháng (Lịch, Thu chi), tuần (Thực đơn).
 - **UX-DR7** Thanh tiến độ luôn kèm nhãn chữ và `role="progressbar"` có giá trị; không chỉ dựa vào màu.
 - **UX-DR8** Nhập tiền: bàn phím số, phân cách nghìn ngay khi gõ, chip gợi ý số tiền thường dùng.
-- **UX-DR9** Xóa bằng hoàn tác (toast "Đã xóa · Hoàn tác" 6 giây) thay vì hỏi xác nhận; trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử) thì hỏi xác nhận.
-- **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng (tiêu chí: EXPERIENCE.md, mục "Skeleton"); rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + toast, giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
+- **UX-DR9** Xóa bằng hoàn tác (dòng phản hồi tại chỗ "Đã xóa · Hoàn tác" 6 giây kèm vòng đếm ngược; trước feat-0092 là toast) thay vì hỏi xác nhận; trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử) thì hỏi xác nhận.
+- **UX-DR10** Trạng thái: đang tải = skeleton cùng hình dạng (tiêu chí: EXPERIENCE.md, mục "Skeleton"); rỗng = biểu tượng + câu mời + nút (thẻ Dashboard "Chưa có dữ liệu", không hiện "0"); lỗi tải = khối lỗi + "Thử lại"; lỗi lưu = hoàn lại lạc quan + phản hồi lỗi tại chỗ (feat-0092, trước đây là toast), giữ dữ liệu đã nhập; mất mạng = banner "Không có kết nối" và chặn ghi; vượt ngân sách/quá hạn = `danger` kèm chữ; chưa đăng nhập = về `/login` rồi quay lại.
 - **UX-DR11** Tương tác: tick lạc quan; menu "+" 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mặc định ngày hôm nay/ngày đang xem; lịch điện thoại chạm ngày → danh sách ngày nửa dưới; kéo thả chỉ desktop và có cách thay thế trên điện thoại; tự lưu Ghi chú sau 800ms kèm "Đã lưu".
 - **UX-DR12** Trợ năng: tương phản ≥ 4.5:1 hai chế độ; vùng chạm ≥ 36×36px dưới 640px và ≥ 44×44px từ 640px (`feat-0077`), khoảng cách ≥ 8px; bàn phím (lưới lịch mũi tên + Enter, hộp kiểm Space); `aria-label` cho nút biểu tượng; tôn trọng `prefers-reduced-motion`; bố cục không vỡ ở chữ 200%.
 - **UX-DR13** Responsive: thẻ tổng quan 2/3/5 cột; Dashboard điện thoại (lời chào → To-do → Thẻ → Lịch), tablet (Thẻ → Lịch/To-do hai cột), desktop (Thẻ → Lịch trái + To-do phải); Lịch điện thoại chấm màu + danh sách ngày; Thực đơn tuần điện thoại là dải 7 ngày + danh sách bữa trưa, tối, phụ.
@@ -79,6 +79,8 @@ inputs:
 | FR-43 | 5.7, 5.13 | FR-44 | 5.8 |
 | FR-45 | 5.9 | FR-46 | 5.10 |
 | FR-47 | 5.11 | FR-48 | 5.12 |
+| FR-49 | 8.1, 8.2 | FR-50 | 8.3 |
+| FR-51 | 8.1, 8.2 |  |  |
 
 ## Bản đồ phủ NFR, AR và UX-DR
 
@@ -86,37 +88,37 @@ inputs:
 |---|---|
 | NFR-1 Mobile-first | 1.5 và tiêu chí di động của mọi story giao diện |
 | NFR-2 Hiệu năng | 2.2, 6.8, 7.5 |
-| NFR-3 Bảo mật | 1.3, 1.4 |
+| NFR-3 Bảo mật | 1.3, 1.4, 8.1, 8.3 |
 | NFR-4 Trợ năng | 1.5, 2.6, 6.9 |
 | NFR-5 Tiếng Việt | 1.2 |
 | NFR-6 Thời gian và tiền | 1.2, 3.1 |
 | NFR-7 Giao diện sáng/tối | 1.5 |
-| NFR-8 Trình duyệt | 6.11 |
+| NFR-8 Trình duyệt | 6.11, 8.3 |
 | NFR-9 Di chuyển dữ liệu | 6.7 |
-| AR1 | 1.1, 6.10 |
+| AR1 | 1.1, 6.10, 8.4 |
 | AR2 | 1.3, 6.11 |
 | AR3 | 1.3, 1.4 |
-| AR4 | 1.4 |
+| AR4 | 1.4, 8.1 |
 | AR5 | 3.1, 3.2 |
-| AR6 | 1.2, 4.3, 7.11 |
+| AR6 | 1.2, 4.3, 7.11, 8.1 |
 | AR7 | 2.1, 2.2, 3.8, 4.9, 6.2, 7.2 |
-| AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3 |
+| AR8 | 2.4, 2.7, 3.5, 4.3, 5.3, 7.3, 8.1 |
 | AR9 | 1.5, 7.15 |
-| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 7.15 |
+| AR10 | 1.2, 7.1, 7.7, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 7.15, 8.2 |
 | AR11 | 1.3, 6.11 |
 | AR12 | 1.1, 1.3, 7.11 |
 | UX-DR1 | 1.5 |
 | UX-DR2 | 1.5, 7.1, 7.15 |
-| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14 |
+| UX-DR3 | 1.5, 2.1, 2.5, 6.5, 7.8, 7.9, 7.10, 7.12, 7.13, 7.14, 8.2 |
 | UX-DR4 | 2.1, 7.8, 7.9, 7.11 |
 | UX-DR5 | 2.3, 2.6 |
 | UX-DR6 | 2.3, 3.3, 5.2 |
 | UX-DR7 | 1.5, 2.2, 3.4, 7.3, 7.7, 7.8, 7.9, 7.14 |
 | UX-DR8 | 3.2 |
 | UX-DR9 | 2.1, 2.5, 4.8, 7.14 |
-| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7, 7.12, 7.13, 7.14 |
-| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4, 7.13 |
-| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5, 7.10, 7.12, 7.13, 7.14, 7.15 |
+| UX-DR10 | 1.5, 3.4, 6.2, 7.3, 7.6, 7.7, 7.12, 7.13, 7.14, 8.2, 8.3 |
+| UX-DR11 | 2.2, 2.3, 2.6, 5.2, 5.4, 6.3, 6.5, 7.4, 7.13, 8.2 |
+| UX-DR12 | 1.5, 2.6, 4.4, 6.9, 7.1, 7.5, 7.10, 7.12, 7.13, 7.14, 7.15, 8.2, 8.3 |
 | UX-DR13 | 1.5, 2.6, 5.2, 6.1, 6.2, 7.2, 7.4, 7.7, 7.13 |
 | UX-DR14 | 1.3, 6.1, 7.2, 7.6 |
 
@@ -553,6 +555,35 @@ Là người dùng điện thoại, tôi thấy nút, tab, ô nhập gọn lại
 - **Cho** màn dưới 640px, **khi** xem khung điều hướng, **thì** tab bar cao 56px, nút "+" 48px và không che nội dung.
 - **Cho** màn từ 640px, **khi** xem, **thì** kích thước giữ như trước.
 - **Cho** hàng hai dòng, ô lịch và biểu đồ nhiệt, **khi** xem, **thì** vẫn cao theo nội dung.
+
+---
+
+## Epic 8 — Ô nhập thông minh có giọng nói (phiên bản 3)
+**Mục tiêu:** nói hoặc gõ một câu tiếng Việt, bấm gửi, app ghi ngay Giao dịch, Sự kiện, Việc, Bản ghi thói quen, Ghi chú và tóm tắt lại. **Phụ thuộc:** Story 6.5 (menu Thêm nhanh). **Thứ tự làm:** 8.1 → 8.2 → 8.3 → 8.4.
+
+### Story 8.1 — Gemini phân tích câu và ghi dữ liệu *(FR-49, FR-51)*
+Là người dùng, tôi gửi một câu và dữ liệu được ghi đúng khu vực. *Bảng/migration: `assistant_ai_attempts`.* *Phủ: NFR-3, AR4, AR6, AR8.*
+- **Cho** một câu chữ, **khi** gửi, **thì** máy chủ gọi Gemini một lần với lược đồ JSON, kiểm bằng Zod, chỉ nhận Danh mục, Ví, Thói quen của người dùng, số tiền phải có trong câu, rồi ghi ngay không hỏi lại; chỉ tạo mới.
+- **Cho** câu nhiều thao tác, **thì** mỗi thao tác ghi riêng và kết quả liệt kê mục đã ghi (kèm giá trị mặc định) và mục chưa ghi kèm lý do.
+- **Cho** mục thiếu thông tin bắt buộc, **thì** không ghi mục đó, các mục khác vẫn ghi.
+- **Cho** thiếu khóa AI, hết giờ chờ, bị chặn, sai định dạng hoặc quá 50 lượt trong 24 giờ, **thì** không ghi gì và trả mã lý do.
+
+### Story 8.2 — Ô nhập và tóm tắt kết quả trong menu Thêm nhanh *(FR-49, FR-51)*
+Là người dùng, tôi gửi câu mà không rời trang và biết ngay app đã ghi gì. *Phủ: AR10, UX-DR3, UX-DR10, UX-DR11, UX-DR12.*
+- **Cho** menu "+", **khi** mở, **thì** ô nhập ở trên cùng, năm lựa chọn cũ ở dưới.
+- **Cho** gửi thành công, **thì** hiện tóm tắt từng mục kèm liên kết tới khu vực và nút "Hoàn tác"; không có bước xác nhận.
+- **Cho** mục chưa ghi, **thì** nêu lý do và giữ đoạn đó trong ô; AI lỗi hoặc mất mạng thì giữ nguyên câu.
+- **Cho** đang gửi, **thì** không gửi lặp được.
+
+### Story 8.3 — Micro nhận dạng giọng nói bằng trình duyệt *(FR-50)*
+Là người dùng, tôi nói thay vì gõ. *Phủ: NFR-3, NFR-8, UX-DR10, UX-DR12.*
+- **Cho** nút micro, **khi** nói, **thì** chữ tiếng Việt hiện trong ô; người dùng tự bấm gửi.
+- **Cho** bị từ chối quyền hoặc lỗi, **thì** có thông báo nói rõ việc làm tiếp; trình duyệt không hỗ trợ thì ẩn micro.
+- **Cho** mọi trường hợp, **thì** app không nhận và không lưu âm thanh.
+
+### Story 8.4 — Kiểm thử e2e luồng ô nhập thông minh *(không FR)*
+Là nhóm phát triển, tôi chắc các luồng nhập nhanh không hỏng khi đổi mã. *Phủ: AR1.*
+- **Cho** AI được giả lập, **khi** chạy e2e, **thì** gõ câu → gửi → tóm tắt → Hoàn tác đạt cho cả năm loại và cho câu nhiều thao tác.
 
 ---
 

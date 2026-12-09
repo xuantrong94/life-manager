@@ -1,7 +1,7 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { RefreshSpin } from "@/components/shared/motion-icons";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { t } from "@/lib/i18n/vi";
@@ -22,6 +22,8 @@ export function RandomQuoteCard({ quotes, initialId }: Props) {
   const [adding, setAdding] = useState(false);
   // Giữ câu đang hiện qua các lần máy chủ vẽ lại (ghim, xóa ghi chú).
   const [currentId, setCurrentId] = useState(initialId);
+  // Số lần bấm "Câu khác": mỗi lần icon xoay đúng một vòng.
+  const [turns, setTurns] = useState(0);
   const current =
     quotes.find((q) => q.id === currentId) ??
     quotes.find((q) => q.id === initialId) ??
@@ -51,17 +53,14 @@ export function RandomQuoteCard({ quotes, initialId }: Props) {
                 <button
                   type="button"
                   className={linkClass}
-                  onClick={() =>
+                  onClick={() => {
+                    setTurns((n) => n + 1);
                     setCurrentId(
                       pickRandomQuote(quotes, current.id)?.id ?? null,
-                    )
-                  }
+                    );
+                  }}
                 >
-                  <RefreshCw
-                    aria-hidden="true"
-                    className="size-4"
-                    strokeWidth={1.75}
-                  />
+                  <RefreshSpin turns={turns} className="size-4" />
                   {t("notes.quotes.another")}
                 </button>
               ) : null}

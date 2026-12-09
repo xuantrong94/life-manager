@@ -9,7 +9,6 @@ import {
   ChevronRight,
   Flame,
   Info,
-  Loader2,
   RotateCcw,
   ShoppingBasket,
   SlidersHorizontal,
@@ -20,6 +19,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { SegmentedNav } from "@/components/shared/Segmented";
 import { Badge } from "@/components/ui/badge";
@@ -79,6 +79,7 @@ import { PlanCreateSheet } from "./PlanCreateSheet";
 import { PlanRecipePicker } from "./PlanRecipePicker";
 import { PlanWeekGrid } from "./PlanWeekGrid";
 import { ScopeSwitch } from "./ScopeSwitch";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 const KCAL_FMT = new Intl.NumberFormat("vi-VN");
 
@@ -228,7 +229,7 @@ export function MealPlanView({
                 return;
               }
             }
-            notifyInfo(t("meals.plan.toasts.restored"));
+            notifyInfo(t("meals.plan.toasts.restored"), { kind: "undone" });
             refresh();
           });
         });
@@ -328,7 +329,7 @@ export function MealPlanView({
         notifyError(res.error.message);
         return;
       }
-      notifyInfo(t("meals.plan.toasts.deleted"));
+      notifyInfo(t("meals.plan.toasts.deleted"), { kind: "deleted" });
       refresh();
     });
   }
@@ -404,6 +405,7 @@ export function MealPlanView({
               </Badge>
             ) : null}
           </div>
+          <FeedbackSlot />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -841,6 +843,7 @@ export function MealPlanView({
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
+                    aria-busy={pending}
                     type="button"
                     requiresOnline
                     disabled={pending}
@@ -848,12 +851,7 @@ export function MealPlanView({
                     onClick={handleToggleStatus}
                     className="min-h-control cursor-pointer px-4 text-sm"
                   >
-                    {pending ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="size-4 animate-spin motion-reduce:animate-none"
-                      />
-                    ) : null}
+                    {pending ? <Spinner size={16} /> : null}
                     <span>
                       {plan.status === "approved"
                         ? t("meals.plan.actions.backToDraft")

@@ -1,0 +1,8 @@
+- Không còn toast Sonner: `sonner` và `AppToaster` đã gỡ; mọi `notify*` hiện trong khe phản hồi dưới tiêu đề trang (390/768/1280).
+- Khe cao 36px luôn giữ chỗ: có hay không có phản hồi thì nội dung bên dưới không nhảy.
+- Thêm/sửa/xóa trong Sheet: lưu xong Sheet đóng, trang đích hiện phản hồi đúng loại (Đã thêm/Đã lưu…), hàng liên quan nháy nền; xóa thì hàng thu gọn và có "Hoàn tác" 6 giây với vòng đếm ngược.
+- Lưu lỗi: Sheet không đóng, nút đổi thành "Thử lại", dòng lỗi `role="alert"` hiện trong Sheet; mất mạng hiện glyph wifi gạch.
+- Một phản hồi mỗi lúc, mới thay cũ; rê chuột/focus tạm dừng; chuyển trang thì phản hồi và Hoàn tác đi theo đến hết giờ.
+- Trình đọc màn hình đọc phản hồi một lần (status, lỗi là alert), focus không bị cướp; nút Hoàn tác bàn phím dùng được.
+- Giảm chuyển động: hiện ngay trạng thái cuối; sáng/tối đúng token; chữ 200% không tràn.
+- Câu chữ giữ nguyên chuỗi `*.toasts.*`; UX-DR9, DESIGN.md, MASTER.md cập nhật.

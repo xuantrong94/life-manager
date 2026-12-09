@@ -3,7 +3,7 @@ name: Life Manager
 description: Dashboard đời sống cá nhân tiếng Việt, pastel dịu, thẻ bo tròn kiểu Notion, thiết kế cho điện thoại trước.
 status: draft
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-08
 colors:
   surface-base: '#FFFFFF'
   surface-subtle: '#F7F7F5'
@@ -141,7 +141,7 @@ Gần như phẳng: thẻ phân biệt bằng nền pastel + viền hairline 1px
 
 ## Shapes
 
-Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên thuốc (`pill`); ô lịch và ô nhập `rounded.sm` (8px). Biểu tượng nét mảnh một họ (lucide), emoji chỉ dùng trong nội dung người dùng nhập.
+Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên thuốc (`pill`); ô lịch và ô nhập `rounded.sm` (8px). Biểu tượng nét mảnh một họ (lucide), emoji chỉ dùng trong nội dung người dùng nhập. Ngoại lệ: icon có trạng thái động dùng bộ nét riêng `src/components/shared/motion-icons/` (lưới 24px, nét 1.75 `currentColor`, đầu và góc bo tròn) để đứng cạnh lucide không lệch; xem mục "SVG animation vi mô".
 
 ## Components
 
@@ -149,12 +149,15 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 - **Nhóm chọn một:** theo mục "Nhóm chọn một".
 - **Chip / Pill lọc:** cao 32px (vùng chạm mở rộng tới 36px dưới 640px, 44px từ 640px), chấm màu + nhãn; trạng thái bật theo mục "Trạng thái active".
 - **Progress bar:** cao 6px, nền `border-hairline`, phần đã đạt màu `ink-*`; chuyển `danger` khi vượt ngân sách.
-- **Checkbox Việc:** hộp 24px dựng trên shadcn `checkbox` trong vùng chạm 36px dưới 640px / 44px từ 640px; trên Dashboard nhãn giờ, thời lượng, thẻ ("30 phút", "17:30", "Routine", "Cả ngày") nằm bên phải; dòng hóa đơn dùng biểu tượng `Receipt` + nhãn `Hóa đơn · Chưa trả` / `Hóa đơn · Đã trả` mở `/finance?tab=bills`.
+- **Checkbox Việc:** hộp 24px dựng trên shadcn `checkbox` trong vùng chạm 36px dưới 640px / 44px từ 640px; trên Dashboard nhãn giờ, thời lượng, thẻ ("30 phút", "17:30", "Routine", "Cả ngày") nằm bên phải; dòng hóa đơn dùng `PaidBadge` (hóa đơn có huy hiệu, đã trả thì tô `accent` và vẽ ✓) + nhãn `Hóa đơn · Chưa trả` / `Hóa đơn · Đã trả` mở `/finance?tab=bills`.
 - **Ô lịch:** ô vuông trong lưới 7 cột; ngày hôm nay có nền `accent`; ngày ngoài tháng (`!inMonth`) làm nhạt với nền `surface-subtle` và chữ `ink-secondary`; Sự kiện là chấm tròn (`ink-blue`), Hóa đơn là chấm vuông (`ink-orange`) để phân biệt ngoài màu sắc.
 - **Tab bar dưới:** 5 mục (Trang chủ, Lịch, To-do, Thu chi, Thêm) + nút "+" tròn nổi nằm giữa/cạnh; mục đang chọn tô `accent` và có vạch chỉ báo (xem "Trạng thái active").
 - **Bottom sheet:** biểu mẫu thêm/sửa trượt từ dưới lên, có tay nắm kéo, nút chính dính đáy.
+- **Ô nhập thông minh (phiên bản 3):** ô nhập một đến ba dòng ở đầu menu "+", nút micro và nút gửi dạng biểu tượng nằm cạnh (cỡ theo quy ước control: 36px dưới 640px, 44px từ 640px); khi đang nghe nút micro tô `accent` kèm chữ trạng thái, không chỉ đổi màu.
+- **Tóm tắt kết quả:** danh sách viền hairline, mỗi mục có biểu tượng loại, dòng chính và dòng phụ; mục chưa ghi có nhãn chữ "Chưa ghi" kèm lý do, không chỉ đổi màu; "Hoàn tác" và liên kết tới khu vực là liên kết chữ.
 - **Biểu đồ & Đồng hồ ngân sách (Dashboard):** biểu đồ vùng chi cộng dồn Tuần/Tháng (dựng trên shadcn `chart` / Recharts, tải lười, tắt animation, đường hạn mức nét đứt `border-field` kèm chữ, vượt đổi `danger`, có bảng ẩn trợ năng) kết hợp đồng hồ bán nguyệt ngân sách tháng 2 mức (`Trong hạn mức` / `Vượt ngân sách`); desktop 8/4 ngay dưới hàng thẻ, dưới 1024px một cột; ẩn cả hàng khi người dùng chưa từng có giao dịch và chưa đặt ngân sách.
 - **Trạng thái rỗng:** biểu tượng nhỏ + một câu thân thiện + nút hành động chính.
+- **Phản hồi thao tác (feat-0092, thay toast):** không dùng toast nổi. Mỗi trang có `FeedbackSlot` giữ chỗ 36px ngay dưới tiêu đề; Sheet đang mở có khe riêng phía trên chân Sheet (ưu tiên hơn khe trang); khung có khe dự phòng không giữ chỗ cho trang chưa có khe. Mỗi lúc một dòng `InlineFeedback` dạng viên thuốc (glyph SVG tự vẽ + câu + nút hành động nếu có), mới thay cũ; 4 giây, có Hoàn tác thì 6 giây với vòng đếm ngược `CountdownRing`; rê chuột/focus thì tạm dừng; chuyển trang thì phản hồi đi theo. Glyph theo loại: Đã lưu/Đã thêm/Đã cập nhật/Đã sao chép/Đã hoàn tác (`accent`), Đã xóa và Thông tin (`ink-primary`), Lỗi (`danger`, viền `danger`, `role="alert"`), Mất mạng (`ink-secondary`, `role="alert"`). Nút Lưu của Sheet dùng `SaveButtonLabel` (Lưu → Đang lưu → Thử lại, bề rộng không đổi). Hàng Việc và Giao dịch vừa thêm/sửa, cùng thẻ Ghi chú vừa Hoàn tác, nháy nền `accent` 12% (`data-row-state`); hàng đang xóa thu gọn và `inert` trong lúc chờ máy chủ, xóa lỗi thì hiện lại. Khe đã cuộn khuất khỏi màn hình thì phản hồi nổi lên trên tab bar và nút "+" (từ 768px ở dưới giữa) để vẫn thấy và bấm được Hoàn tác. Vòng đếm ngược chỉ có ở Hoàn tác và chạy tiếp khi phản hồi đổi khe. Vùng live cố định trong khe đọc mỗi phản hồi một lần. Skeleton giữ khối 36px cùng vị trí. Nút hành động trong viên phản hồi là `<button>` thuần của thư viện `motion-icons` (ngoại lệ AD-10: thư viện độc lập để chạy được ở trang demo không có shadcn/Tailwind), vùng chạm 36px dưới 640px, 44px từ 640px.
 
 ### Trạng thái active
 
@@ -196,8 +199,9 @@ Thẻ `rounded.md` (16px); chip, nút chính, thanh tiến độ dạng viên th
 
 ### Chuyển động (Motion)
 - **Nguyên tắc:** nhẹ, nhanh (150–250ms `ease-out`), không đổi trọng lượng chữ hay kích thước, không nhấc thẻ khi rê chuột, chỉ chạy trên nội dung thật (khung chờ, khối lỗi, trạng thái rỗng không thêm animation).
-- **Thông số:** nội dung hiện dần 180ms (CSS), 4 thẻ chỉ số so le 35ms (tổng < 300ms, `StaggerItem`), vạch/nền active trượt 200ms (`SlidingIndicator` dùng `layoutId` cho `SideNav`, `TabBar`, `DashboardViews`), đường biểu đồ và cung đồng hồ vẽ một lần 250ms mỗi lần mở trang, fade vùng nội dung khi chuyển trang 150ms (thanh bên đứng yên), rê chuột đổi viền `hairline → field` 150ms và chạm `active:opacity-90`.
-- **Giảm chuyển động:** khi bật `prefers-reduced-motion: reduce`, toàn bộ CSS (`@media (prefers-reduced-motion: no-preference)`), `MotionConfig reducedMotion="user"` và Recharts tắt hoàn toàn; không xê dịch bố cục, nội dung không kẹt ở `opacity: 0`.
+- **Thông số:** nội dung hiện dần 180ms (CSS), 4 thẻ chỉ số so le 35ms (tổng < 300ms, `StaggerItem`), vạch/nền active trượt 200ms (`SlidingIndicator` dùng `layoutId` cho `SideNav`, `TabBar`, `DashboardViews`), đường biểu đồ và cung đồng hồ (`GaugeArc`, `data-intro`) vẽ một lần 250ms mỗi lần mở trang, fade vùng nội dung khi chuyển trang 150ms (thanh bên đứng yên), rê chuột đổi viền `hairline → field` 150ms và chạm `active:opacity-90`.
+- **SVG animation vi mô (feat-0091):** icon có trạng thái dùng `motion-icons`, token `--lm-svg-fast` 150ms (màu, nền), `--lm-svg-base` 200ms (vẽ nét, xoay), `--lm-svg-slow` 250ms (vòng tiến độ, đồng hồ, làm mới), `--lm-svg-spin` 800ms (vòng quay chờ), `--lm-svg-twinkle` 1200ms; easing `--lm-svg-ease` = `cubic-bezier(0.2, 0.7, 0.3, 1)` (dạng ease-out). Vị trí: ✓ tự vẽ của mọi checkbox shadcn (`CheckTick`); vòng tiến độ Kỳ trên nút ghi nhận chính của hàng Thói quen Hôm nay (`ProgressRing`, có ở cả hai trạng thái của nút); huy hiệu hóa đơn đã trả (`PaidBadge`); cung đồng hồ ngân sách (`GaugeArc`); nút "+" xoay thành × khi mở menu (`PlusClose`); Sáng ↔ Tối (`SunMoon`); trạng thái lưu Ghi chú (`SaveStatus`); "Câu khác" xoay một vòng (`RefreshSpin`); chevron mở rộng xoay theo `data-state`/`aria-expanded`/`details[open]` (`ChevronToggle`); ghim và ẩn/hiện vẽ vạch chéo (`PinIcon`, `EyeIcon`); AI đang chạy (`SparklesBusy`); chờ thao tác dùng `Spinner` chung (không dùng `Loader2` + `animate-spin`). Chỉ ba thứ được lặp, và chỉ trong lúc chờ: `Spinner`, cung "đang lưu" của `SaveStatus`, `SparklesBusy` khi AI đang chạy. `Spinner` tự viết thay cho `spinner` của shadcn vì bản shadcn là `Loader2` + `animate-spin` (không tôn trọng token, nét lucide). Trạng thái lấy từ props nên lỗi/Hoàn tác chạy ngược; SVG `aria-hidden`, nhãn đặt trên nút; khung icon cố định, không xê dịch bố cục. Không dùng cho trang lỗi, khung chờ, trạng thái rỗng; không hiệu ứng thưởng.
+- **Giảm chuyển động:** khi bật `prefers-reduced-motion: reduce`, toàn bộ CSS (`@media (prefers-reduced-motion: no-preference)`), `MotionConfig reducedMotion="user"` và Recharts tắt hoàn toàn; icon động hiện ngay trạng thái cuối, `Spinner` đứng yên; không xê dịch bố cục, nội dung không kẹt ở `opacity: 0`.
 
 **Nên:** dùng đúng màu khu vực; giữ một hành động chính mỗi màn hình; hiển thị tiền bằng định dạng VND thống nhất; để khoảng trắng rộng rãi; hiển thị trạng thái tải bằng skeleton theo EXPERIENCE.md, mục "Skeleton".
 

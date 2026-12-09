@@ -1,0 +1,5 @@
+- [ ] PRD: từ điển, FR-49…51, mục 6, NFR-3, câu hỏi mở
+- [ ] epics.md: Epic 8 bốn story, hai bảng phủ, chờ quyết
+- [ ] ARCHITECTURE-SPINE (AD-11, bản đồ) và data-model (bảng đếm lượt)
+- [ ] DESIGN.md và EXPERIENCE.md: ô nhập, micro, tóm tắt kết quả, Hoàn tác
+- [ ] Rà nội dung cũ còn sót; validate.py, registry.py check, sync-features đạt

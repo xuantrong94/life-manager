@@ -1,0 +1,3 @@
+- `src/features/assistant/actions.ts`: đổi `href` của mục đã ghi: Giao dịch `/finance?tab=transactions&month=YYYY-MM`; Sự kiện `/calendar?date=`; Việc `/todo?date=`; Thói quen `/habits`; Ghi chú `/notes`.
+- Không đổi giao diện, chữ, `undo`, luồng ghi hay `?edit=` của các trang (Tìm kiếm, Tổng quan vẫn dùng).
+- `openSaved` trong `QuickAddSheet` giữ nguyên (đóng menu rồi `router.replace`).

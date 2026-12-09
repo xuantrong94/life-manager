@@ -1,0 +1,1 @@
+"gửi thông tin text đến api, không phải audio; gemini api có chức năng phân tích câu nói được gửi đến thành các thành phần app hiểu để xử lý các chức năng phù hợp. không hỏi lại người dùng hoặc yêu cầu xác nhận, chỉ thông báo đã xử lý thành công và tóm tắt các thông tin được đã được ghi lại, nếu thông tin sai thì người dùng tự vào module để sửa" — Story 8.1 (phần máy chủ).

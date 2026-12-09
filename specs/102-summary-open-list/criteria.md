@@ -1,0 +1,4 @@
+- Bấm một mục trong tóm tắt: menu đóng, trang danh sách tương ứng hiện ra, không có hộp thoại nào mở.
+- Giao dịch mở đúng tháng; Sự kiện và Việc mở đúng ngày; Thói quen mở `/habits`; Ghi chú mở `/notes`.
+- Sau khi gửi vẫn ở lại tóm tắt, Hoàn tác như cũ.
+- Đường mở biểu mẫu Sửa từ nơi khác không đổi.

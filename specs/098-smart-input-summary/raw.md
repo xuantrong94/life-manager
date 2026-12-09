@@ -1,0 +1,1 @@
+"không hỏi lại người dùng hoặc yêu cầu xác nhận, chỉ thông báo đã xử lý thành công và tóm tắt các thông tin được đã được ghi lại, nếu thông tin sai thì người dùng tự vào module để sửa" — Story 8.2 (ô nhập và tóm tắt kết quả).

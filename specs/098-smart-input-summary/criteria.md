@@ -1,0 +1,6 @@
+- Giao diện khớp `design/mockup.html` (7 trạng thái), sáng và tối, 390/768/1280.
+- Gửi là ghi, không có bước xác nhận; tóm tắt liệt kê đủ thông tin từng mục.
+- Hoàn tác một dòng chỉ bỏ đúng mục đó; lỗi thì thử lại được.
+- Mục chưa ghi nêu lý do và đoạn đó còn trong ô; AI lỗi thì câu còn nguyên.
+- Không gửi lặp được khi đang ghi; đóng sớm vẫn được báo kết quả.
+- Năm lựa chọn cũ hoạt động như trước; dùng được bằng bàn phím và trình đọc màn hình.

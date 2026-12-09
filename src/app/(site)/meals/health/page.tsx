@@ -21,6 +21,7 @@ function HealthSkeleton() {
         </h1>
         <Skeleton className="h-4 w-80 max-w-full rounded-md" />
       </div>
+      <div aria-hidden="true" className="h-9" />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <Skeleton className="h-44 rounded-card lg:col-span-4" />
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-8">

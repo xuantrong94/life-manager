@@ -1,6 +1,7 @@
 "use client";
 
-import { MoreHorizontal, Pin, PinOff, Trash2 } from "lucide-react";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import { PinIcon } from "@/components/shared/motion-icons";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import {
   DropdownMenu,
@@ -33,7 +34,6 @@ export function NoteRowMenu({
   menuLabel = t("notes.menuLabel"),
 }: Props) {
   const { blocked } = useRequireOnline();
-  const PinIcon = pinned ? PinOff : Pin;
 
   const run = (action: () => void) => () => {
     if (blocked) {
@@ -69,11 +69,7 @@ export function NoteRowMenu({
             disabled={disabled || blocked}
             onSelect={run(onTogglePin)}
           >
-            <PinIcon
-              aria-hidden="true"
-              className="size-[18px]"
-              strokeWidth={1.75}
-            />
+            <PinIcon off={pinned} className="size-[18px]" />
             <span>{t(pinned ? "notes.unpinAction" : "notes.pinAction")}</span>
           </DropdownMenuItem>
           {onDelete ? (

@@ -238,7 +238,7 @@ flowchart TD
 - Click **Thêm món** hoặc **Đổi món** → mở `M5` → chọn công thức → cập nhật ngay vào bữa *(nếu tuần đang Đã duyệt sẽ tự chuyển về Nháp + thông báo)*.
 - Click **Chỉnh số suất** → mở `M6` → lưu số suất mới.
 - Click **Chuyển sang...** (hoặc kéo thả trên desktop) → mở `M7` → chọn ngày/bữa đích → chuyển món.
-- Click **Xóa món** → xóa ngay + hiện toast có nút **Hoàn tác**.
+- Click **Xóa món** → xóa ngay + hiện phản hồi tại chỗ có nút **Hoàn tác**.
 - Click **Duyệt thực đơn** ↔ **Chuyển về Nháp** → đổi trạng thái ngay + hiện thông báo.
 
 ---
@@ -262,7 +262,7 @@ flowchart TD
 - Click **Tạo danh sách đi chợ** → mở `M9` → lưu → tự chuyển thẳng sang `S7` của danh sách vừa tạo.
 - Click vào một **thẻ danh sách** → chuyển sang `S7`.
 - Click **Đổi tên** → mở `M10` → nhập tên mới → lưu.
-- Click **Xóa danh sách** → xóa ngay + hiện toast có nút **Hoàn tác**.
+- Click **Xóa danh sách** → xóa ngay + hiện phản hồi tại chỗ có nút **Hoàn tác**.
 
 ---
 
@@ -290,11 +290,11 @@ flowchart TD
 - Click **Ô đánh dấu Đã mua**:
   - *Danh sách Cá nhân*: chuyển món giữa *Cần mua* ↔ *Đã mua*.
   - *Danh sách Phòng*: chỉ cho phép nếu mình đã *Nhận mua* hoặc là *Chủ phòng*; nếu không sẽ hiện thông báo món đang do ai phụ trách / cần nhận mua trước.
-- Click **Nhận mua** / **Hủy nhận** *(Phòng)* → cập nhật trạng thái phân công ngay + hiện toast.
+- Click **Nhận mua** / **Hủy nhận** *(Phòng)* → cập nhật trạng thái phân công ngay + hiện phản hồi tại chỗ.
 - Click **Thêm món mua ngoài** hoặc **Sửa** trên một món → mở `M11`.
-- Click **Xóa** trên một món → xóa ngay + hiện toast.
+- Click **Xóa** trên một món → xóa ngay + hiện phản hồi tại chỗ.
 - Click **Cập nhật từ thực đơn** → đồng bộ lại nguyên liệu từ thực đơn đã duyệt; nếu phát hiện món cũ không còn trong thực đơn → mở `M12` để hỏi giữ lại hay xóa.
-- Click **Sao chép danh sách** → copy nội dung vào clipboard + hiện toast xác nhận.
+- Click **Sao chép danh sách** → copy nội dung vào clipboard + hiện phản hồi tại chỗ xác nhận.
 
 ---
 
@@ -321,7 +321,7 @@ flowchart TD
 **User Flow:**
 - Nhập tên phòng → click **Tạo phòng** → chuyển sang Trạng thái 2 (vai trò Chủ phòng).
 - Click **Nhập mã mời** → mở `M13 (Form tham gia phòng)` → nhập mã 8 ký tự → xác nhận → chuyển sang Trạng thái 2.
-- Click **Sao chép mã** → copy mã vào clipboard + hiện toast.
+- Click **Sao chép mã** → copy mã vào clipboard + hiện phản hồi tại chỗ.
 - Click **Tạo mã mời mới** / **Chuyển quyền chủ phòng** / **Xóa khỏi phòng** / **Rời phòng** / **Xóa phòng** → đều mở hộp thoại xác nhận tương ứng trong `M13`.
 
 ---
@@ -380,13 +380,13 @@ flowchart TD
   - Bộ chuyển từng ngày trong tuần để duyệt danh sách món AI xếp theo từng bữa.
   - Nếu có bữa bị bỏ qua (do ngày bận hoặc thiếu món phù hợp) → hiển thị lý do cụ thể.
   - Hành động: **Hủy**, **Tạo lại** *(kèm số lượt còn lại)*, **Áp dụng**.
-- **Hộp thoại xác nhận ghi đè** *(khi tuần hiện tại đã có món)*: bấm **Áp dụng** sẽ hỏi xác nhận trước khi thay thế. Áp dụng xong đóng modal, cập nhật `S5` và hiện toast có nút **Hoàn tác**.
+- **Hộp thoại xác nhận ghi đè** *(khi tuần hiện tại đã có món)*: bấm **Áp dụng** sẽ hỏi xác nhận trước khi thay thế. Áp dụng xong đóng modal, cập nhật `S5` và hiện phản hồi tại chỗ có nút **Hoàn tác**.
 
 ### M5. Bộ chọn Công thức cho bữa ăn
 *Mở từ: `S5` (Thêm món hoặc Đổi món trong một bữa).*
 - **Tiêu đề ngữ cảnh:** nêu rõ đang Thêm hay Đổi món cho bữa nào, ngày nào.
 - **Thành phần:** Ô tìm kiếm theo tên món + Bộ lọc theo Loại món *(khi Đổi món tự lọc sẵn theo loại món cũ)* + Danh sách công thức (hiển thị *Tên món, Độ cầu kỳ, Bảo quản, Calo/suất*).
-- **Flow:** Click vào 1 công thức → đóng bộ chọn, cập nhật ngay vào `S5` và hiện toast.
+- **Flow:** Click vào 1 công thức → đóng bộ chọn, cập nhật ngay vào `S5` và hiện phản hồi tại chỗ.
 
 ### M6. Form chỉnh Số suất của một món trong thực đơn
 *Mở từ: `S5` (menu món → Chỉnh số suất).*
@@ -396,7 +396,7 @@ flowchart TD
 ### M7. Bộ chọn Chuyển món sang ngày / bữa khác
 *Mở từ: `S5` (menu món → Chuyển sang...).*
 - **Thành phần:** Tên món đang chuyển + Danh sách 7 ngày trong tuần, mỗi ngày có các nút khung bữa (*Trưa / Tối / Phụ*); vị trí hiện tại được đánh dấu và khóa.
-- **Flow:** Click 1 ô ngày/bữa đích → chuyển món ngay, đóng modal, cập nhật `S5` và hiện toast.
+- **Flow:** Click 1 ô ngày/bữa đích → chuyển món ngay, đóng modal, cập nhật `S5` và hiện phản hồi tại chỗ.
 
 ### M8. Hộp thoại xác nhận trên Thực đơn tuần
 *Mở từ: `S5`.*
@@ -434,7 +434,7 @@ flowchart TD
 ## 4. Các trạng thái chung xuyên suốt hệ thống
 
 1. **Mạng ngoại tuyến (Offline):** Mọi thao tác ghi dữ liệu, gọi AI, import link đều cần có trạng thái bị vô hiệu hóa hoặc thông báo khi mất mạng.
-2. **Thông báo phản hồi (Toast):** Cần thiết kế 3 dạng:
+2. **Thông báo phản hồi (phản hồi tại chỗ `FeedbackSlot`, thay toast từ feat-0092):** Cần thiết kế 3 dạng:
    - *Thông báo thường* (lưu, sao chép, nhận mua, duyệt tuần...).
    - *Thông báo lỗi*.
    - *Thông báo kèm nút Hoàn tác (Undo)* — dùng cho: xóa công thức (`S2`), xóa món trong thực đơn (`S5`), áp dụng bản nháp AI (`M4`), xóa danh sách đi chợ (`S6`).

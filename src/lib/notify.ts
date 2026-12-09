@@ -1,58 +1,59 @@
-import { CircleAlert, Info, WifiOff } from "lucide-react";
-import { createElement } from "react";
-import { toast } from "sonner";
+import type { FeedbackKind } from "@/components/shared/motion-icons";
+import { FEEDBACK_MS, showFeedback } from "@/lib/feedback-store";
 import { t } from "@/lib/i18n/vi";
 
-/** Thời gian hiện toast (UX-DR9): 4 giây, có Hoàn tác thì 6 giây. */
-const TOAST_MS = 4000;
-const TOAST_UNDO_MS = 6000;
+/**
+ * Phản hồi thao tác tại chỗ (feat-0092, thay toast Sonner). Giữ nguyên tên và chữ ký cũ:
+ * nội dung hiện ở FeedbackSlot dưới tiêu đề trang hoặc trong Sheet đang mở,
+ * mỗi lúc một phản hồi (mới thay cũ), 4 giây, có nút hành động thì 6 giây (UX-DR9).
+ */
 
-const icon = (Icon: typeof Info) =>
-  createElement(Icon, {
-    "aria-hidden": true,
-    className: "size-5",
-    strokeWidth: 1.75,
-  });
+/** Loại glyph cho phản hồi thành công hoặc thông tin. */
+export type NotifyKind = Extract<
+  FeedbackKind,
+  "success" | "added" | "updated" | "copied" | "undone" | "deleted" | "info"
+>;
 
-/** Tối đa 1 toast: toast mới thay toast cũ. */
-function show(
+export function notifyInfo(
   message: string,
-  Icon: typeof Info,
-  extra?: Parameters<typeof toast>[1],
+  { kind = "info" }: { kind?: NotifyKind } = {},
 ) {
-  toast.dismiss();
-  return toast(message, { icon: icon(Icon), duration: TOAST_MS, ...extra });
-}
-
-export function notifyInfo(message: string) {
-  return show(message, Info);
+  return showFeedback(kind, message);
 }
 
 export function notifyError(message: string) {
-  return show(message, CircleAlert);
+  return showFeedback("error", message);
 }
 
 /** Báo thao tác ghi bị chặn vì mất mạng. */
 export function notifyOffline() {
-  return show(t("common.offlineToast"), WifiOff);
+  return showFeedback("offline", t("common.offlineToast"));
 }
 
-/** Toast có nút Hoàn tác (6 giây); `onUndo` chạy khi bấm. */
-export function notifyUndo(message: string, onUndo: () => void) {
-  return show(message, Info, {
-    duration: TOAST_UNDO_MS,
+/**
+ * Phản hồi có nút Hoàn tác (6 giây, vòng đếm ngược); `onUndo` chạy khi bấm.
+ * Mặc định glyph "Đã xóa"; thao tác khác (ghi nhận, áp dụng…) truyền `kind`.
+ */
+export function notifyUndo(
+  message: string,
+  onUndo: () => void,
+  { kind = "deleted" }: { kind?: NotifyKind } = {},
+) {
+  return showFeedback(kind, message, {
     action: { label: t("common.undo"), onClick: () => onUndo() },
   });
 }
 
-/** Toast thông tin (4 giây) kèm một nút hành động tùy chỉnh (ví dụ "Xem" điều hướng tới /finance?tab=transactions). */
+/** Phản hồi thông tin (4 giây) kèm một nút hành động tùy chỉnh (ví dụ "Xem" mở /finance?tab=transactions). */
 export function notifyAction(
   message: string,
   label: string,
   onClick: () => void,
+  { kind = "info" }: { kind?: NotifyKind } = {},
 ) {
-  return show(message, Info, {
-    duration: TOAST_MS,
+  return showFeedback(kind, message, {
     action: { label, onClick: () => onClick() },
+    duration: FEEDBACK_MS,
+    countdown: false,
   });
 }

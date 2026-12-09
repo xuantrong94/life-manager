@@ -1,0 +1,12 @@
+- [ ] Chép SvgBase, icons, Spinner vào src/components/shared/motion-icons/ và gộp CSS 12 icon + Spinner vào globals.css
+- [ ] ui/checkbox: Indicator forceMount + nét ✓ tự vẽ; rà TodoCheckbox, CalendarTypeChips, các bộ lọc dùng checkbox
+- [ ] HabitToday dùng ProgressRing; BillList và TodoTodayBlock dùng PaidBadge
+- [ ] BudgetGauge dùng GaugeArc; gỡ lm-gauge-draw và .motion-gauge-arc
+- [ ] QuickAddButton PlusClose, ThemeToggle SunMoon, NoteEditor SaveStatus
+- [ ] RefreshSpin, ChevronToggle, PinIcon, EyeIcon, SparklesBusy ở các vị trí trong tech
+- [ ] Spinner thay toàn bộ animate-spin + Loader2/LoaderCircle (18 file); nhãn từ vi.ts
+- [ ] Cập nhật DESIGN.md (Chuyển động, luật icon) và MASTER.md
+- [ ] Vitest: data-state theo props, drawProps ẩn/hiện, Spinner role=status khi có nhãn, clamp01
+- [ ] Rà và sửa test/e2e đang tìm icon lucide hoặc animate-spin
+- [ ] Kiểm trình duyệt 390/768/1280 sáng và tối, giảm chuyển động, bàn phím, chữ 200%; ảnh vào design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { DiscardDialog } from "./DiscardDialog";
+import { FeedbackSlot } from "./FeedbackSlot";
 
 function useDesktop(): boolean {
   return useSyncExternalStore(
@@ -201,6 +202,10 @@ export function Sheet({
           >
             {children}
           </div>
+          {/* Phản hồi thao tác trong Sheet đang mở (ưu tiên hơn khe của trang); đóng Sheet thì trang hiện tiếp. */}
+          {open ? (
+            <FeedbackSlot priority="sheet" className="px-4 pt-2" />
+          ) : null}
           {footer ? (
             <div className="border-t border-hairline bg-surface-base px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
               {footer}

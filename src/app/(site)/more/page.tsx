@@ -7,6 +7,7 @@ import { logoutAction } from "@/features/auth/actions";
 import { requireUser } from "@/lib/auth";
 import { MORE_CHILDREN } from "@/lib/navigation";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 const rowClass =
   "flex min-h-14 w-full items-center gap-3.5 border-t border-hairline px-4 text-base outline-none first:border-t-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent";
@@ -22,6 +23,7 @@ export default function MorePage() {
       <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em]">
         {t("nav.more")}
       </h1>
+      <FeedbackSlot />
       <p className="mb-4 text-base text-ink-secondary">
         {t("nav.moreSubtitle")}
       </p>

@@ -1,0 +1,5 @@
+- Giao diện khớp `design/mockup.html` (7 trạng thái), sáng và tối, 390/768/1280.
+- Chữ hiện dần trong ô, nối vào chữ đã có, không tự gửi.
+- Hủy trả ô về như trước; đóng sheet thì micro tắt.
+- Mỗi mã lỗi hiện đúng thông báo; không có API thì không có nút.
+- Không có yêu cầu mạng nào của app chứa âm thanh.

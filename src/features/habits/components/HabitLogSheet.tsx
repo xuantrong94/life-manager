@@ -16,6 +16,7 @@ import {
 import { HABIT_NOTE_MAX } from "@/features/habits/schema";
 import { t } from "@/lib/i18n/vi";
 import { notifyError } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 /** Kết quả sau khi lưu để trang hiện toast và Hoàn tác. */
 export type HabitLogSaved =
@@ -160,13 +161,17 @@ export function HabitLogSheet({
       }}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("habits.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("habits.sheet.saving")}
+          />
         </Button>
       }
     >

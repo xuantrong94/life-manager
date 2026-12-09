@@ -1,0 +1,6 @@
+- [ ] PRD: FR-49…51, NFR-3, mục 6 phạm vi v3, câu hỏi mở/chờ quyết
+- [ ] epics.md: Epic 8 (8.1–8.5), hai bảng phủ, chờ quyết
+- [ ] ARCHITECTURE-SPINE: module ô nhập thông minh, luồng âm thanh → Gemini → parser → action sẵn có
+- [ ] DESIGN.md và EXPERIENCE.md: khối ô nhập, mic, thẻ xem trước, trạng thái
+- [ ] data-model: ghi không có bảng mới
+- [ ] Rà mâu thuẫn còn sót; validate.py, registry.py check, sync-features đạt

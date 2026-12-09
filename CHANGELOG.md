@@ -5,6 +5,13 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Mục trong Tóm tắt kết quả chỉ mở trang danh sách, không bật biểu mẫu Sửa (feat-0103)
+- Kiểm thử e2e ô nhập thông minh với máy chủ Gemini giả và database riêng trên máy (feat-0101)
+- Nút micro cho ô nhập thông minh, nhận dạng giọng nói bằng trình duyệt (feat-0100)
+- Ô nhập thông minh trong menu Thêm nhanh: gửi là ghi, tóm tắt từng mục kèm Hoàn tác (feat-0099)
+- Máy chủ cho ô nhập thông minh: Gemini phân tích câu và ghi ngay, giới hạn 50 lượt mỗi ngày (feat-0098)
+- Phản hồi tại chỗ thay toast Sonner: khe phản hồi dưới tiêu đề trang và trong Sheet, glyph SVG theo loại, Hoàn tác có vòng đếm ngược, nút Lưu có trạng thái, hàng nháy/thu gọn; gỡ gói sonner (feat-0092) (feat-0092)
+- Thư viện SVG animation vi mô vào app: nét ✓ tự vẽ cho checkbox, vòng tiến độ Thói quen, huy hiệu hóa đơn đã trả, đồng hồ ngân sách, nút + xoay ×, Sáng/Tối, trạng thái lưu Ghi chú, chevron, ghim/ẩn hiện, AI đang chạy và Spinner chung (feat-0091) (feat-0091)
 - Lịch: bộ lọc Sự kiện/Hóa đơn thành nhóm checkbox 'Hiển thị:' để không bị hiểu là nút hành động (feat-0090)
 - Lịch: tuần 7 card trên điện thoại với ‹ ›, ô chọn ngày và Hôm nay; chạm card mở chi tiết ngày (feat-0089)
 - Lịch: chạm ô ngày mở chi tiết ngày (hộp thoại/drawer) và nhập nhanh Sự kiện cả ngày (feat-0088)
@@ -81,6 +88,7 @@
 - Tra cứu task (tasks.py), INDEX theo epic/story, trường fr và features.md cấp FR có kiểm lệch (feat-0003)
 
 ### Sửa
+- Ghi log rõ nguyên nhân khi lời gọi AI lỗi (ô nhập thông minh, AI Thực đơn) (bug-0102)
 - Sửa nút + không dùng được khi trang còn đang tải (bug-0086) (bug-0086)
 - Sửa Sheet nuốt lần Back sau khi đóng bằng nút (bug-0084) (bug-0084)
 - Sửa lỗi thẻ ghi chú và thẻ danh sách đi chợ chỉ bấm được ở chữ: giờ bấm cả thẻ mở chi tiết (bug-0081)
@@ -94,6 +102,8 @@
 - Mục giữ chỗ registry hợp lệ: loại type:, hậu tố @feature, kiểm tra kiểu type (bug-0002)
 
 ### Tài liệu
+- Sửa kế hoạch v3: gửi chữ cho Gemini, ghi ngay không xác nhận, tóm tắt kèm Hoàn tác. (docs-0097)
+- Cập nhật kế hoạch phiên bản 3: Epic 8 ô nhập thông minh có giọng nói (FR-49…51). (docs-0093)
 - Cập nhật kế hoạch Thực đơn: Công thức dùng chung, thực đơn tuần hai phương án, AI gợi ý món, Nấu cùng nhau; hiến chương 1.4.0. (docs-0043)
 - Rule dự án có 5 quy ước giao diện (shadcn, class gốc, trạng thái active, nowrap, skeleton) và agent được cấu hình để nạp (docs-0035)
 - Thay epics.md bằng bản đã rà soát (7 epic, 51 story, tiêu chí Cho/Khi/Thì, kho AR/UX-DR) (docs-0006)

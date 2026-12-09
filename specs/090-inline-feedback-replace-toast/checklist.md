@@ -1,0 +1,12 @@
+- [ ] Chép feedback.tsx, useFeedback.ts và CSS phản hồi vào src
+- [ ] feedback-store.ts thuần + Vitest (mới thay cũ, hẹn giờ 4/6 giây, tạm dừng, Hoàn tác ẩn ngay, khe sau cùng hiển thị)
+- [ ] notify.ts gọi store, thêm tham số kind; RoomView và RoomJoinSheet bỏ import sonner
+- [ ] FeedbackSlot dưới tiêu đề mọi trang (site) và (auth), và trong SheetFooter
+- [ ] Gỡ AppToaster, sonner và CSS toast
+- [ ] FeedbackLabel trên nút Lưu các Sheet chính; lỗi giữ Sheet mở
+- [ ] FeedbackRow ở TodoList, TransactionList, NoteList
+- [ ] Thêm kind cho các lời gọi thành công rõ nghĩa
+- [ ] Cập nhật UX-DR9 (epics), DESIGN.md, MASTER.md, EXPERIENCE.md
+- [ ] Vitest component: FeedbackSlot, InlineFeedback role, FeedbackLabel bề rộng ổn định
+- [ ] Kiểm trình duyệt 390/768/1280 sáng và tối, giảm chuyển động, bàn phím, trình đọc màn hình, chữ 200%; ảnh vào design/<id>/screens/
+- [ ] vitest, tsc, eslint, build đạt; registry và validate.py khớp

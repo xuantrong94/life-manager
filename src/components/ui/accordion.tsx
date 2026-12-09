@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import { Accordion as AccordionPrimitive } from "radix-ui";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
@@ -35,18 +35,14 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex min-h-16 flex-1 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-semibold text-ink-primary transition-colors hover:bg-surface-subtle/60 disabled:pointer-events-none disabled:opacity-50 [&[data-state=open]>svg:last-child]:rotate-180",
+          "flex min-h-16 flex-1 cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-semibold text-ink-primary transition-colors hover:bg-surface-subtle/60 disabled:pointer-events-none disabled:opacity-50",
           FOCUS_RING_OFFSET,
           className,
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon
-          aria-hidden="true"
-          className="pointer-events-none size-5 shrink-0 text-ink-secondary transition-transform duration-150"
-          strokeWidth={1.75}
-        />
+        <ChevronToggle className="pointer-events-none size-5 shrink-0 text-ink-secondary" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );

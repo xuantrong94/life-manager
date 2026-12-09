@@ -1,0 +1,8 @@
+- Gốc của việc không chẩn đoán được: `catch` không tham số ở `src/features/assistant/ai.ts`, `assistant/actions.ts`, `src/features/meals/ai.ts` và hai action AI của Thực đơn nuốt lỗi, không ghi gì.
+- Đã biết: lỗi lần đầu là thiếu bảng `assistant_ai_attempts` (đã migrate). Sau migrate có một lượt được ghi lúc 20:18 ngày 2026-12-08, nên lỗi còn lại nằm sau bước giữ lượt; nguyên nhân chưa biết.
+- Gọi thử Gemini bằng khóa thật ngoài app trả đúng, nên chưa kết luận được là do AI.
+- Lỗi của Drizzle mang câu SQL và `params` trong thông điệp, có thể chứa câu nhập: phải cắt phần `params` và lấy mã lỗi từ `cause`.
+- Câu AI trả lặp lại đoạn câu người dùng (`source`, `title`, `content`): che các trường này trước khi ghi. Trả lời không phải JSON thì không che được theo trường, có thể còn đoạn câu; chỉ ghi ở dev.
+- NFR-3 (không ghi log câu nhập) và quy ước "console có cấu trúc, không log dữ liệu cá nhân" giữ nguyên. Production chỉ ghi mã, không ghi thông điệp.
+- `next build && next start` đặt `NODE_ENV=production`; mọi môi trường khác coi là dev.
+- Task gắn Story 8.1 (FR-49); phần Thực đơn (FR-46, FR-47) nằm cùng task theo yêu cầu "Cả món ăn", không đổi hành vi của hai FR đó.

@@ -3,13 +3,13 @@
 import {
   ArrowDownCircle,
   ArrowUpCircle,
-  ChevronDown,
   type LucideIcon,
   Sparkles,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { SegmentedField } from "@/components/shared/Segmented";
@@ -37,6 +37,8 @@ import { toLocalDate } from "@/lib/dates";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyAction, notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
+import { flashRow } from "@/lib/row-feedback-store";
 
 const KIND_ICONS: Record<string, LucideIcon> = {
   expense: ArrowDownCircle,
@@ -70,7 +72,8 @@ const KIND_OPTIONS: readonly {
   { value: "income", labelKey: "finance.transactions.kinds.income" },
 ];
 
-function readLastUsedWalletId(): string | null {
+/** Ví dùng gần nhất trên thiết bị này; ô nhập thông minh dùng chung. */
+export function readLastUsedWalletId(): string | null {
   if (typeof window === "undefined") return null;
   try {
     return window.localStorage.getItem(LAST_WALLET_STORAGE_KEY);
@@ -319,11 +322,12 @@ export function TransactionSheet({
       }
 
       saveLastUsedWalletId(res.data.accountId);
+      flashRow(res.data.id, isEdit ? "updated" : "added");
       onSaved?.(res.data);
       onOpenChange(false);
 
       if (submitPath === "/finance") {
-        notifyInfo(t("finance.toasts.transactionSaved"));
+        notifyInfo(t("finance.toasts.transactionSaved"), { kind: "success" });
         router.refresh();
       } else {
         notifyAction(
@@ -357,13 +361,17 @@ export function TransactionSheet({
       onDiscard={resetForm}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("finance.transactions.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("finance.transactions.sheet.saving")}
+          />
         </Button>
       }
     >
@@ -505,14 +513,7 @@ export function TransactionSheet({
             onClick={() => setDetailsOpen((prev) => !prev)}
             className="h-auto min-h-control w-full cursor-pointer justify-start gap-1.5 rounded-control px-1 text-left text-sm font-normal text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary"
           >
-            <ChevronDown
-              aria-hidden="true"
-              className={cn(
-                "size-5 shrink-0 transition-transform",
-                detailsOpen && "rotate-180",
-              )}
-              strokeWidth={1.75}
-            />
+            <ChevronToggle open={detailsOpen} className="size-5 shrink-0" />
             <span className="truncate">
               {t("finance.transactions.fields.moreDetails")}:{" "}
               {selectedWalletName} · {date}

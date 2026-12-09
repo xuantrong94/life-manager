@@ -8,6 +8,7 @@ import { ThemePicker } from "@/features/settings/components/ThemePicker";
 import { getSettings } from "@/features/settings/queries";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 function SettingsSkeleton() {
   return (
@@ -71,13 +72,12 @@ async function SettingsContent() {
 
 export default function SettingsPage() {
   return (
-    <div className="max-w-[640px]">
+    <div className="SettingsPage max-w-[640px]">
       <h1 className="text-[1.625rem] leading-[1.4] font-semibold tracking-[-0.01em] text-ink-primary">
         {t("settings.title")}
       </h1>
-      <p className="mb-4 text-base text-ink-secondary">
-        {t("settings.subtitle")}
-      </p>
+      <p className="text-base text-ink-secondary">{t("settings.subtitle")}</p>
+      <FeedbackSlot className="mb-1" />
       <Suspense fallback={<SettingsSkeleton />}>
         <SettingsContent />
       </Suspense>

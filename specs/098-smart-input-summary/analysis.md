@@ -1,0 +1,5 @@
+- Không có xác nhận nên tóm tắt là nơi duy nhất để phát hiện sai: mỗi dòng phải đủ số tiền, danh mục, ví, ngày giờ, kể cả giá trị mặc định.
+- Khóa nút gửi khi đang ghi là biện pháp chống trùng duy nhất (người dùng chọn): khóa cả Enter, và giữ khóa kể cả khi đóng rồi mở lại sheet.
+- Đóng sheet trước khi có kết quả: kết quả phải được giữ ngoài nội dung sheet để báo tại trang và hiện lại khi mở menu lần kế tiếp; sau đó đóng sheet thì bỏ.
+- Hoàn tác dùng action xóa sẵn có; Thói quen dạng đánh dấu thì bỏ dấu, dạng số thì `undoHabitLogAction`.
+- Chuyển trang từ liên kết phải đóng sheet đúng cách (`suppressHistoryBack`) như mục Ghi chú hiện tại.

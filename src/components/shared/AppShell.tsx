@@ -14,6 +14,7 @@ import { requireUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { formatShellDate, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "./FeedbackSlot";
 import { MobileHeader } from "./MobileHeader";
 import { MotionProvider } from "./MotionProvider";
 import { OfflineBanner } from "./OfflineBanner";
@@ -143,6 +144,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               tabIndex={-1}
               className="flex-1 px-4 pt-5 pb-[calc(var(--tab-bar-height)+var(--fab-size)+2rem+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-28 lg:px-8 lg:pb-10"
             >
+              {/* Khe dự phòng: chỉ hiện khi trang chưa có FeedbackSlot riêng dưới tiêu đề. */}
+              <FeedbackSlot priority="shell" className="mb-3" />
               {children}
             </main>
           </div>

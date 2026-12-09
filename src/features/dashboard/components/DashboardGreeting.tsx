@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { formatGreeting, greetingImage } from "@/features/dashboard/logic";
 import { formatLongDate } from "@/lib/dates";
 import { GreetingImage } from "./GreetingImage";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = {
   name: string;
@@ -22,6 +23,7 @@ export function DashboardGreeting({ name, hour, today, summarySlot }: Props) {
           <p>{formatLongDate(today)}</p>
           {summarySlot}
         </div>
+        <FeedbackSlot className="mt-1" />
       </div>
       <GreetingImage src={greetingImage(hour)} />
     </header>

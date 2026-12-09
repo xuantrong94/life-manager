@@ -1,0 +1,5 @@
+- [ ] MicButton: phát hiện hỗ trợ, nghe, dừng, hủy, dừng khi đóng sheet
+- [ ] Nối chữ và các trạng thái lỗi theo mockup
+- [ ] Chuỗi i18n, token màu, trợ năng; Vitest với API giả lập
+- [ ] Ảnh chụp 390/768/1280 × sáng/tối
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

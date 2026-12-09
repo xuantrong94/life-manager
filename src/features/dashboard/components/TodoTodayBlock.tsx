@@ -1,6 +1,7 @@
 "use client";
 
-import { Plus, Receipt } from "lucide-react";
+import { Plus } from "lucide-react";
+import { PaidBadge } from "@/components/shared/motion-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useOptimistic, useTransition } from "react";
@@ -176,7 +177,7 @@ export function TodoTodayBlock({ todos, aggregatedItems, today }: Props) {
                     aria-hidden="true"
                     className="-ml-2 grid size-control shrink-0 place-items-center text-ink-secondary"
                   >
-                    <Receipt className="size-5" strokeWidth={1.75} />
+                    <PaidBadge paid={item.done} size={20} />
                   </span>
                   <Link
                     href={item.href ?? "/finance?tab=bills"}

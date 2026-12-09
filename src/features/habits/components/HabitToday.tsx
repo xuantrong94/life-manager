@@ -4,6 +4,7 @@ import { ChevronRight, Plus, Sprout } from "lucide-react";
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { ProgressRing } from "@/components/shared/motion-icons";
 import { ProgressBar } from "@/components/shared/ProgressBar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import {
 import { HabitLogSheet, type HabitLogSaved } from "./HabitLogSheet";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
 import { HabitTabs } from "./HabitTabs";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = { habits: HabitTodayRow[]; today: string };
 
@@ -51,12 +53,15 @@ function QuickButton({
   onClick,
   pressed,
   className,
+  withRing = false,
 }: {
   habit: Row;
   label: string;
   onClick: () => void;
   pressed?: boolean;
   className?: string;
+  /** Nút ghi nhận chính của hàng: mang vòng tiến độ Kỳ, đầy dần sau mỗi lần ghi, đạt thì vẽ ✓. */
+  withRing?: boolean;
 }) {
   return (
     <Button
@@ -80,6 +85,14 @@ function QuickButton({
         className,
       )}
     >
+      {withRing ? (
+        <ProgressRing
+          value={habit.total / habit.targetValue}
+          done={habit.total >= habit.targetValue}
+          tone="current"
+          size={20}
+        />
+      ) : null}
       <span className="min-w-0 break-words">{label}</span>
     </Button>
   );
@@ -250,7 +263,7 @@ export function HabitToday({ habits, today }: Props) {
       return;
     }
     if (!saved.changed) {
-      notifyInfo(t("habits.log.toasts.noteSaved"));
+      notifyInfo(t("habits.log.toasts.noteSaved"), { kind: "success" });
       return;
     }
     announce(habit, habit.total + 1);
@@ -264,6 +277,7 @@ export function HabitToday({ habits, today }: Props) {
           {t("habits.title")}
         </h1>
       </div>
+      <FeedbackSlot />
       <HabitTabs activeTab="today" />
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -354,6 +368,7 @@ export function HabitToday({ habits, today }: Props) {
                             : "habits.today.check",
                         )}
                         pressed={habit.doneToday}
+                        withRing
                         onClick={() => setCheck(habit, !habit.doneToday)}
                       />
                     ) : null}
@@ -362,6 +377,7 @@ export function HabitToday({ habits, today }: Props) {
                           <QuickButton
                             key={minutes}
                             habit={habit}
+                            withRing={minutes === 15}
                             label={fill(t("habits.today.addMinutes"), {
                               n: String(minutes),
                             })}
@@ -375,6 +391,7 @@ export function HabitToday({ habits, today }: Props) {
                         label={fill(t("habits.today.addOne"), {
                           unit: habit.unit,
                         })}
+                        withRing
                         // Đơn vị dài: chỉ xuống dòng khi rộng hơn cả hàng.
                         className={WRAPPING_CLASS}
                         onClick={() => quickLog(habit, 1)}

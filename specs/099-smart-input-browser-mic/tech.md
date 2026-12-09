@@ -1,0 +1,6 @@
+- Component `MicButton` trong `src/features/assistant/components/`, gắn vào `SmartInput` (feat-0099) cạnh nút gửi; dùng `SpeechRecognition ?? webkitSpeechRecognition`, `lang = "vi-VN"`, `interimResults = true`.
+- Bấm để nghe, bấm lần nữa để dừng; trình duyệt tự dừng thì kết thúc lần nghe, không tự nghe lại, không tự gửi. Đóng sheet hoặc rời trang thì dừng.
+- Chữ nghe được nối vào cuối chữ đã có; "Hủy" bỏ phần của lần nghe này.
+- Một dòng dưới ô cho: đang nghe (kèm Hủy), chưa cấp quyền (`not-allowed`), không nghe thấy gì (`no-speech`, kèm Nói lại), lỗi khác (`network`, `service-not-allowed`, `audio-capture`…, kèm Thử lại; nút vẫn hiện).
+- Không có API thì không hiện nút. Không phụ thuộc khóa Gemini, không có route hay Server Action mới.
+- Chuỗi ở `src/lib/i18n/vi.ts`, token màu sẵn có, `aria-label`, `aria-pressed`, vùng `aria-live`.

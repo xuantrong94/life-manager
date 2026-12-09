@@ -1,0 +1,6 @@
+- [ ] Bảng assistant_ai_attempts, migration, giữ lượt trong transaction
+- [ ] ai.ts và phần thuần: prompt, JSON schema, Zod, lọc tên và số tiền
+- [ ] parseCommandAction: Zod, requireUser, luật trước, notice khi lỗi
+- [ ] Vitest với client giả cho mọi nhánh; pnpm test:db cho giới hạn lượt và cách ly hai người dùng
+- [ ] Sửa data-model, ARCHITECTURE-SPINE, PRD mục 6, epics.md; validate.py đạt
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

@@ -1,0 +1,6 @@
+- Web Speech API (`SpeechRecognition`/`webkitSpeechRecognition`) không đồng nhất: Firefox không có; trình duyệt nhân Chromium khác Chrome có thể có API mà không nhận dạng được; Safari iOS tự dừng sớm.
+- Người dùng chọn chỉ giả lập: micro thật chưa được kiểm chứng khi đóng task; ghi vào report.
+- Âm thanh do trình duyệt xử lý và có thể được gửi cho nhà cung cấp của trình duyệt; app không nhận.
+- Kết quả tạm (interim) thay đổi liên tục: chỉ phần chữ của lần nghe hiện tại được cập nhật, chữ có sẵn giữ nguyên; Hủy trả ô về như trước khi bấm.
+- Cần HTTPS hoặc localhost để xin quyền micro.
+- Phát hiện hỗ trợ ở máy khách sau khi mount để không lệch khi render phía máy chủ.

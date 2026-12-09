@@ -4,14 +4,13 @@ import {
   AlertCircle,
   Flame,
   Info,
-  Loader2,
   Moon,
   Soup,
-  Sparkles,
   Sun,
   Utensils,
 } from "lucide-react";
 import { useMemo, useRef, useState, useTransition } from "react";
+import { SparklesBusy, Spinner } from "@/components/shared/motion-icons";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { SegmentedField } from "@/components/shared/Segmented";
@@ -297,17 +296,21 @@ export function AiDraftSheet({
       onOpenChange(false);
       onApplied();
 
-      notifyUndo(msg, () => {
-        startApply(async () => {
-          const undoRes = await restorePlanItemsAction(snapshot);
-          if (!undoRes.ok) {
-            notifyError(undoRes.error.message);
-            return;
-          }
-          notifyInfo(t("meals.plan.ai.toasts.undone"));
-          onApplied();
-        });
-      });
+      notifyUndo(
+        msg,
+        () => {
+          startApply(async () => {
+            const undoRes = await restorePlanItemsAction(snapshot);
+            if (!undoRes.ok) {
+              notifyError(undoRes.error.message);
+              return;
+            }
+            notifyInfo(t("meals.plan.ai.toasts.undone"), { kind: "undone" });
+            onApplied();
+          });
+        },
+        { kind: "updated" },
+      );
     });
   }
 
@@ -390,18 +393,14 @@ export function AiDraftSheet({
           {t("meals.plan.ai.regenerate").replace("{n}", String(remaining))}
         </Button>
         <Button
+          aria-busy={applying}
           type="button"
           requiresOnline
           className="flex-1 cursor-pointer"
           disabled={applying}
           onClick={handleClickApply}
         >
-          {applying ? (
-            <Loader2
-              aria-hidden="true"
-              className="size-4 animate-spin motion-reduce:animate-none"
-            />
-          ) : null}
+          {applying ? <Spinner size={16} /> : null}
           <span>
             {applying ? t("meals.plan.ai.applying") : t("meals.plan.ai.apply")}
           </span>
@@ -452,7 +451,7 @@ export function AiDraftSheet({
           }
           onClick={runDraft}
         >
-          <Sparkles aria-hidden="true" className="size-4" />
+          <SparklesBusy busy={false} className="size-4" />
           <span>{t("meals.plan.ai.submit")}</span>
         </Button>
       </div>
@@ -477,10 +476,7 @@ export function AiDraftSheet({
                 role="status"
                 className="flex items-center gap-2.5 rounded-card border border-hairline bg-surface-subtle p-3.5 text-meta text-ink-secondary"
               >
-                <Loader2
-                  aria-hidden="true"
-                  className="size-4 shrink-0 animate-spin text-accent motion-reduce:animate-none"
-                />
+                <SparklesBusy busy className="size-4 shrink-0 text-accent" />
                 <span>{t("meals.plan.ai.loadingNote")}</span>
               </div>
               <Skeleton className="h-16 w-full rounded-card" />

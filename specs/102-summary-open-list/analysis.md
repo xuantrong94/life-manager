@@ -1,0 +1,5 @@
+- Hiện bấm một mục trong tóm tắt thì trang đích nhận `?edit=<id>` và bật biểu mẫu Sửa; người dùng muốn chỉ xem trang.
+- Câu trả lời vòng 1 về nhiều loại và mục thiếu đã đúng với hành vi hiện tại: sau khi gửi luôn ở lại tóm tắt.
+- FR-49, FR-51 và EXPERIENCE chỉ yêu cầu "liên kết tới khu vực", nên không phải sửa tài liệu kế hoạch.
+- Đổi so với feat-0098/0099 là chủ ý của người dùng, không phải lỗi.
+- Rủi ro: sai thì phải tự tìm mục trên trang danh sách; Hoàn tác chỉ còn trước khi rời tóm tắt.

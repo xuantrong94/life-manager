@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useId, useState } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -104,6 +105,7 @@ export function ConfirmDangerDialog({
             {t("common.cancel")}
           </Button>
           <Button
+            aria-busy={busy}
             type="button"
             variant={danger ? "danger" : "default"}
             requiresOnline
@@ -111,12 +113,7 @@ export function ConfirmDangerDialog({
             disabled={busy || !matchesRequired}
             onClick={() => onConfirm(typed.trim())}
           >
-            {busy ? (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
+            {busy ? <Spinner size={16} /> : null}
             <span>{confirmLabel}</span>
           </Button>
         </div>

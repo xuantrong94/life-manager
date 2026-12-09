@@ -1,0 +1,6 @@
+- [ ] SmartInput và DraftCardList đủ 7 trạng thái theo mockup
+- [ ] Prop điền sẵn cho ba biểu mẫu, không đổi hành vi cũ; draftToDefaults có Vitest
+- [ ] Lưu qua action sẵn có, chống bấm hai lần, thử lại, chặn khi mất mạng, hỏi lại khi đóng
+- [ ] Chuỗi i18n, token màu, trợ năng (aria-live, bàn phím)
+- [ ] Ảnh chụp 390/768/1280 × sáng/tối
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

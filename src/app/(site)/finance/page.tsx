@@ -34,6 +34,7 @@ import { parseEditParam } from "@/lib/edit-param";
 import { requireUser } from "@/lib/auth";
 import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type ResolvedSearchParams = Record<string, string | string[] | undefined>;
 type SearchParams = Promise<ResolvedSearchParams>;
@@ -52,7 +53,7 @@ function FinancePageHeader({
   currentMonth: string;
 }) {
   return (
-    <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <header className="FinancePageHeader flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div>
         <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
           {t("finance.title")}
@@ -60,6 +61,7 @@ function FinancePageHeader({
         <p className="mt-0.5 text-meta text-ink-secondary">
           {t("finance.subtitle")}
         </p>
+        <FeedbackSlot className="mt-1" />
       </div>
       <FinanceTabs
         activeTab={activeTab}
@@ -77,6 +79,7 @@ function FinancePageSkeleton() {
         <div>
           <Skeleton className="h-8 w-32 rounded-lg" />
           <Skeleton className="mt-1.5 h-4 w-64 rounded-md" />
+          <div aria-hidden="true" className="mt-1 h-9" />
         </div>
         <Skeleton className="h-11 w-full max-w-[360px] rounded-[1.375rem] sm:h-13 sm:rounded-[1.75rem]" />
       </div>

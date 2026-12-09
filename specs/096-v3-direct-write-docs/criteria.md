@@ -1,0 +1,4 @@
+- Mọi quyết định ở `tech.md` có trong PRD hoặc epics.
+- Không còn nội dung nói về thẻ xem trước, bộ phân tích theo luật hay gửi âm thanh lên máy chủ trong tài liệu kế hoạch.
+- Epic 8 gồm 8.1–8.4, khớp hai bảng phủ; `features.md` khớp.
+- `validate.py`, `registry.py check` đạt; không đổi mã nguồn, hiến chương.

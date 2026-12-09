@@ -885,3 +885,23 @@ export const noteTags = pgTable(
     ),
   ],
 );
+
+/** Một lượt gửi câu cho AI ở ô nhập thông minh (8.1): chỉ lưu thời điểm để đếm hạn mức 50 lượt/24 giờ, không lưu nội dung câu. */
+export const assistantAiAttempts = pgTable(
+  "assistant_ai_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("assistant_ai_attempts_user_created_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
+  ],
+);

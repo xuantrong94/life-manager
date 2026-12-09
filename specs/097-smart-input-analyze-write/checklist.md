@@ -1,0 +1,6 @@
+- [ ] Bảng assistant_ai_attempts, migration, giữ lượt trong transaction
+- [ ] ai.ts: prompt, JSON schema, Zod, phân loại lỗi
+- [ ] resolveCommandItems có Vitest đủ các quy tắc mặc định và số tiền
+- [ ] runCommandAction ghi qua action sẵn có, trả saved/skipped; Vitest client giả
+- [ ] pnpm test:db cho giới hạn lượt và cách ly
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

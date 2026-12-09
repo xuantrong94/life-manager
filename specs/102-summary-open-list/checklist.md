@@ -1,0 +1,4 @@
+- [ ] Đổi href năm loại trong runCommandAction
+- [ ] pnpm test:db assistant kiểm đủ năm đường dẫn
+- [ ] e2e: bấm mục thì sang trang, không có hộp thoại
+- [ ] pnpm test, tsc, lint đạt

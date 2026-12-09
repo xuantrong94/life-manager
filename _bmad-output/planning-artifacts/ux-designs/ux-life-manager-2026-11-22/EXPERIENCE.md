@@ -3,7 +3,7 @@ name: Life Manager
 type: experience-spine
 status: draft
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 
 # Life Manager — Experience Spine
@@ -55,7 +55,7 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 - **Chuyển kỳ (‹ Hôm nay ›):** dùng cho ngày (To-do), tháng (Lịch, Thu chi), tuần (Thực đơn).
 - **Thanh tiến độ:** luôn kèm nhãn chữ ("5/13 việc đã xong") để không chỉ dựa vào màu.
 - **Nhập tiền:** bàn phím số; hiển thị phân cách nghìn ngay khi gõ; chip gợi ý số tiền thường dùng.
-- **Xóa:** xóa bằng hoàn tác (toast "Đã xóa · Hoàn tác" 6 giây) thay vì hỏi xác nhận, trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử → hỏi xác nhận).
+- **Xóa:** xóa bằng hoàn tác (dòng phản hồi tại chỗ "Đã xóa · Hoàn tác" 6 giây, có vòng đếm ngược) thay vì hỏi xác nhận, trừ xóa nhiều dữ liệu cùng lúc (xóa Thói quen có lịch sử → hỏi xác nhận).
 
 ## State Patterns
 
@@ -64,7 +64,7 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 | Đang tải | Skeleton dựng theo giao diện đã tải xong (xem "Skeleton"); không spinner toàn trang. |
 | Rỗng | Biểu tượng nhỏ + câu mời + nút hành động chính (ví dụ "Thêm việc đầu tiên"). Riêng hàng 4 thẻ chỉ số trên Dashboard ẩn thẻ chưa có dữ liệu sau khi tải xong (cả 4 rỗng thì ẩn hàng thẻ). Người dùng mới hoàn toàn chưa có dữ liệu (và không ở Phòng nào) thấy khối Hướng dẫn sử dụng (3 bước bắt đầu nhanh không nút CTA + accordion 6 khu vực) thay cho các khối dưới; khi có bất kỳ dữ liệu nào (kể cả xóa mềm) hoặc lỗi kiểm tra thì hiển thị trang chủ thường. |
 | Lỗi tải | Khối lỗi ngay tại vị trí + nút "Thử lại"; phần còn lại của trang vẫn dùng được. |
-| Lỗi lưu | Hoàn tác thay đổi lạc quan, toast báo lỗi, giữ nguyên dữ liệu đã nhập trong biểu mẫu. |
+| Lỗi lưu | Hoàn tác thay đổi lạc quan, báo lỗi tại chỗ (trong Sheet: nút Lưu thành "Thử lại" và dòng `role="alert"`, Sheet không đóng; ngoài Sheet: khe phản hồi dưới tiêu đề trang), giữ nguyên dữ liệu đã nhập trong biểu mẫu. |
 | Mất mạng | Banner "Không có kết nối"; thao tác ghi bị chặn rõ ràng (v1 không ngoại tuyến). |
 | Vượt ngân sách / quá hạn | Thanh/nhãn đổi `danger` kèm chữ ("Vượt 1,2tr"). |
 | Chưa đăng nhập | Chuyển đến /login, sau khi đăng nhập quay lại trang đang muốn vào. |
@@ -80,8 +80,11 @@ Thân thiện, ngắn gọn, xưng "bạn". Ví dụ: "Chào buổi trưa, Mai",
 
 ## Interaction Primitives
 
-- **Tick:** cập nhật lạc quan ngay, tiến độ nhích tức thì; thất bại thì hoàn lại + toast.
+- **Tick:** cập nhật lạc quan ngay, tiến độ nhích tức thì; thất bại thì hoàn lại + phản hồi lỗi tại chỗ.
 - **Thêm nhanh "+":** menu 5 lựa chọn (Việc, Sự kiện, Giao dịch, Ghi nhận thói quen, Ghi chú) mở thẳng biểu mẫu; mặc định ngày = hôm nay hoặc ngày đang xem.
+- **Ô nhập thông minh (phiên bản 3):** nằm trên cùng của menu "+", trên 5 lựa chọn; trên điện thoại không tự bật bàn phím khi mở menu. Người dùng tự bấm gửi (Enter hoặc nút gửi) → đang xử lý (khóa nút gửi) → **Tóm tắt kết quả** thay chỗ 5 lựa chọn: mỗi mục một dòng có loại, thông tin đã ghi và liên kết tới khu vực; có "Hoàn tác". Không có bước xác nhận. Mục chưa ghi nêu lý do và giữ đoạn đó trong ô; AI lỗi thì giữ nguyên câu.
+- **Micro:** bấm để nói, bấm lần nữa để dừng; chữ hiện dần trong ô, nối vào chữ đã có, không tự gửi; trạng thái *đang nghe* (có nhãn chữ), *chưa cấp quyền*, *lỗi*; trình duyệt không hỗ trợ thì ẩn nút. Đóng sheet thì dừng nghe.
+- **Trợ năng ô nhập:** nút micro có `aria-label` và `aria-pressed`; trạng thái nghe, xử lý và tóm tắt kết quả được đọc qua vùng `aria-live`.
 - **Chọn ngày trên lịch (điện thoại):** chạm ô ngày → danh sách mục của ngày hiện ở nửa dưới màn hình; chạm "+" để thêm vào ngày đó.
 - **Kéo thả (chỉ desktop và nơi cần):** sắp xếp Việc, gán công thức vào ô Thực đơn; trên điện thoại có cách thay thế bằng nút "Chọn công thức".
 - **Tự lưu Ghi chú:** lưu sau 800ms ngừng gõ, hiện "Đã lưu" nhỏ.
@@ -124,6 +127,7 @@ Trong To-do hôm nay có "Hóa đơn tiền điện · 650.000đ" gắn nhãn "H
 
 ### Flow 3 — Ghi nhanh một khoản chi (SM-2)
 Từ bất kỳ trang, chạm "+" → "Giao dịch". Bàn phím số mở sẵn, gõ "45000", chọn chip danh mục "Ăn uống", nút "Lưu". Tổng ≤ 3 thao tác.
+Cách khác (phiên bản 3): chạm "+" → bấm micro, nói "ăn trưa 45 nghìn" → dừng → gửi; khoản chi được ghi ngay.
 
 ### Flow 4 — Học 30 phút (UJ-3)
 Thói quen → "Hôm nay" → hàng "Học tập · 0,5/10 giờ" → chạm "+30 phút". Thanh tiến độ tuần và chuỗi ngày cập nhật; Việc "Học tập" trong To-do tự đánh dấu xong.

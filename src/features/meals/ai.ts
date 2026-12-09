@@ -1,5 +1,6 @@
-// Lớp gọi Gemini cho gợi ý tên món (chỉ chạy ở máy chủ, Story 5.10). Không ghi log nội dung hay khóa.
+// Lớp gọi Gemini cho gợi ý tên món (chỉ chạy ở máy chủ, Story 5.10). Không ghi log khóa; lỗi ghi qua `logAiFailure` (chỉ dev có câu AI trả).
 
+import { logAiFailure, type AiFailure } from "@/lib/ai-log";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import type { AiSlotPick, PlanSkeleton } from "./plan";
 import {
@@ -63,6 +64,20 @@ export async function suggestDishes(
 ): Promise<SuggestOutcome> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { kind: "missingKey" };
+  const startedAt = Date.now();
+  const failed = <K extends AiFailure["kind"]>(
+    kind: K,
+    detail: Partial<AiFailure> = {},
+  ) => {
+    logAiFailure({
+      scope: "meals.suggest",
+      step: "gọi Gemini",
+      kind,
+      startedAt,
+      ...detail,
+    });
+    return { kind };
+  };
   try {
     const response = await makeClient(apiKey).models.generateContent({
       model: AI_MODEL,
@@ -75,19 +90,22 @@ export async function suggestDishes(
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
-    if (response.promptFeedback?.blockReason) return { kind: "blocked" };
+    const blockReason = response.promptFeedback?.blockReason;
+    if (blockReason)
+      return failed("blocked", { blockReason: String(blockReason) });
     const finish = response.candidates?.[0]?.finishReason;
-    if (finish === "MAX_TOKENS") return { kind: "truncated" };
-    if (finish && finish !== "STOP") return { kind: "blocked" };
     const raw = response.text?.trim();
-    if (!raw) return { kind: "blocked" };
+    const detail = { finishReason: finish, reply: raw };
+    if (finish === "MAX_TOKENS") return failed("truncated", detail);
+    if (finish && finish !== "STOP") return failed("blocked", detail);
+    if (!raw) return failed("blocked", detail);
     const parsed = parseAiResult(raw);
-    if (!parsed.ok) return { kind: "badFormat" };
+    if (!parsed.ok) return failed("badFormat", detail);
     return parsed.dishes.length
       ? { kind: "ok", dishes: parsed.dishes }
       : { kind: "none" };
-  } catch {
-    return { kind: "failed" };
+  } catch (error) {
+    return failed("failed", { error });
   }
 }
 
@@ -95,7 +113,7 @@ export type DraftPlanOutcome =
   | { kind: "ok"; slots: AiSlotPick[] }
   | { kind: "missingKey" | "blocked" | "truncated" | "badFormat" | "failed" };
 
-/** Hỏi Gemini lập bản nháp Thực đơn tuần một lần (tối đa 30 giây, không log nội dung). */
+/** Hỏi Gemini lập bản nháp Thực đơn tuần một lần (tối đa 30 giây). */
 export async function draftPlan(
   skeleton: PlanSkeleton,
   recipes: readonly AiPlanRecipeSummary[],
@@ -103,6 +121,20 @@ export async function draftPlan(
 ): Promise<DraftPlanOutcome> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return { kind: "missingKey" };
+  const startedAt = Date.now();
+  const failed = <K extends AiFailure["kind"]>(
+    kind: K,
+    detail: Partial<AiFailure> = {},
+  ) => {
+    logAiFailure({
+      scope: "meals.plan",
+      step: "gọi Gemini",
+      kind,
+      startedAt,
+      ...detail,
+    });
+    return { kind };
+  };
   try {
     const response = await makeClient(apiKey).models.generateContent({
       model: AI_MODEL,
@@ -115,16 +147,19 @@ export async function draftPlan(
         thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       },
     });
-    if (response.promptFeedback?.blockReason) return { kind: "blocked" };
+    const blockReason = response.promptFeedback?.blockReason;
+    if (blockReason)
+      return failed("blocked", { blockReason: String(blockReason) });
     const finish = response.candidates?.[0]?.finishReason;
-    if (finish === "MAX_TOKENS") return { kind: "truncated" };
-    if (finish && finish !== "STOP") return { kind: "blocked" };
     const raw = response.text?.trim();
-    if (!raw) return { kind: "blocked" };
+    const detail = { finishReason: finish, reply: raw };
+    if (finish === "MAX_TOKENS") return failed("truncated", detail);
+    if (finish && finish !== "STOP") return failed("blocked", detail);
+    if (!raw) return failed("blocked", detail);
     const parsed = parseDraftPlanResult(raw);
-    if (!parsed.ok) return { kind: "badFormat" };
+    if (!parsed.ok) return failed("badFormat", detail);
     return { kind: "ok", slots: parsed.slots };
-  } catch {
-    return { kind: "failed" };
+  } catch (error) {
+    return failed("failed", { error });
   }
 }

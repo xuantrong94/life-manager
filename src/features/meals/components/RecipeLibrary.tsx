@@ -9,7 +9,6 @@ import {
   Clock,
   HeartPulse,
   ImageIcon,
-  Loader2,
   Plus,
   Refrigerator,
   Search,
@@ -29,6 +28,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -51,6 +51,7 @@ import {
 } from "./RecipeFilterSheet";
 import { RecipeSheet } from "./RecipeSheet";
 import { useSheetNavigate } from "./useSheetNavigate";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -290,6 +291,7 @@ export function RecipeLibrary({
           <p className="mt-0.5 text-meta text-ink-secondary">
             {t("meals.subtitle")}
           </p>
+          <FeedbackSlot className="mt-1" />
         </div>
         {isEmptyLibrary ? null : addButton}
       </header>
@@ -676,12 +678,7 @@ export function RecipeLibrary({
                   onClick={() => go({ page: view.page + 1 })}
                   className="cursor-pointer"
                 >
-                  {loading ? (
-                    <Loader2
-                      aria-hidden="true"
-                      className="size-4 animate-spin motion-reduce:animate-none"
-                    />
-                  ) : null}
+                  {loading ? <Spinner size={16} /> : null}
                   <span>{t("meals.loadMore")}</span>
                   {!loading ? (
                     <ChevronDown aria-hidden="true" className="size-4" />

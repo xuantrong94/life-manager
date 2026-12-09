@@ -1,0 +1,6 @@
+- Giao diện khớp `design/mockup.html` (9 trạng thái), sáng và tối, 390/768/1280.
+- Nói thử 10 câu tiếng Việt trên Safari iPhone và Chrome: ít nhất 8 câu ra chữ đúng ý.
+- Chữ nối vào cuối ô, không tự gửi, không tự lưu.
+- Tự dừng ở 60 giây; Hủy và đóng sheet đều tắt micro.
+- Route từ chối khi chưa đăng nhập, sai loại tệp, quá 2 MB, hết lượt.
+- Âm thanh không được lưu, không xuất hiện trong log.

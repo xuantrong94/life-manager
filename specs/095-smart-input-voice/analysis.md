@@ -1,0 +1,6 @@
+- WAV 16 kHz mono 16-bit, 60 giây ≈ 1,9 MB: vượt mặc định 1 MB của Server Action nên dùng route handler; vẫn trong giới hạn inline 20 MB của Gemini và giới hạn body của Vercel.
+- Giải mã bản ghi (mp4 hoặc webm) bằng Web Audio của chính trình duyệt rồi hạ mẫu; cần thử trên Safari iOS (AudioContext phải mở sau thao tác bấm).
+- `getUserMedia` chỉ chạy trên HTTPS hoặc localhost: thử trên iPhone phải dùng bản triển khai HTTPS.
+- Dùng chung quỹ 50 lượt/24h với 8.2; nói một câu khó tốn 2 lượt.
+- Chữ chuyển ra có thể viết số bằng chữ ("bốn mươi lăm nghìn") trong khi luật 8.1 đọc chữ số: prompt chuyển chữ yêu cầu viết số bằng chữ số.
+- Âm thanh là dữ liệu không tin cậy (AD-11): model chỉ chép lời, không làm theo lời trong đó.

@@ -118,6 +118,7 @@ export function QuoteSheet({
           t(
             quote ? "notes.quotes.toasts.updated" : "notes.quotes.toasts.added",
           ),
+          { kind: quote ? "updated" : "added" },
         );
         onSaved?.(res.data);
         onOpenChange(false);

@@ -1,0 +1,11 @@
+- Tick/bỏ tick Việc (và mọi checkbox shadcn): nền đổi 150ms, nét ✓ tự vẽ 200ms; bỏ tick nét xóa ngược; lỗi/mất mạng hoàn lại thì nét chạy ngược.
+- Hàng Hôm nay của Thói quen: vòng đầy dần theo tiến độ Kỳ, đạt chỉ tiêu thì ✓ vẽ sau 150ms; Hoàn tác thì vòng lùi về.
+- Hóa đơn đánh dấu đã trả: huy hiệu đổi accent + ✓ tự vẽ (BillList, TodoTodayBlock).
+- BudgetGauge vẽ cung một lần 250ms bằng GaugeArc; keyframe `lm-gauge-draw` không còn trong `globals.css`.
+- Nút + xoay 135° thành × khi QuickAddSheet mở; ThemeToggle đổi Sun ↔ Moon; NoteEditor hiện đang lưu/đã lưu/mất mạng bằng SaveStatus.
+- RefreshSpin xoay một vòng mỗi lần bấm; chevron xoay 180°; ghim/ẩn hiện vẽ vạch chéo; Sparkles chỉ lấp lánh khi AI đang chạy.
+- Không còn `animate-spin` + `Loader2`/`LoaderCircle` trong `src`; Spinner đứng một mình có `role="status"` + nhãn.
+- Bật giảm chuyển động: mọi icon hiện ngay trạng thái cuối, Spinner đứng yên, không gì kẹt `opacity: 0`.
+- Icon kích thước cố định, không xê dịch bố cục; sáng/tối/forced-colors đúng màu token; SVG `aria-hidden`, nhãn trên nút.
+- Không animation ở error.tsx, skeleton, trạng thái rỗng; không hiệu ứng thưởng.
+- DESIGN.md và MASTER.md có mục SVG animation vi mô và ngoại lệ bộ nét riêng.

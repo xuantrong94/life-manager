@@ -1,0 +1,9 @@
+- `src/features/assistant/ai.ts`: lớp gọi Gemini theo mẫu `src/features/meals/ai.ts` (kiểu `AiClient` thay được khi test, JSON schema, `thinkingLevel` thấp, timeout 30 giây, không tự gọi lại, không log nội dung); model `gemini-3.5-flash-lite` trong hằng riêng (không đặt trùng tên `AI_MODEL`). Hàm công khai `parseCommandWithAi`.
+- Phần thuần (prompt, JSON schema, kiểm Zod, lọc kết quả) đặt cạnh `ai.ts` trong file riêng; trả cùng kiểu `QuickDraft[]` của `parseQuickCommand` (feat-0094).
+- `src/features/assistant/actions.ts`: `parseCommandAction({ text, defaultDate })` kiểm Zod (câu ≤ 500 ký tự), `requireUser()`, lấy Danh mục/Ví/Thói quen chưa lưu trữ qua `queries.ts` công khai của finance và habits (không nhận danh sách từ trình duyệt), chạy luật; mọi bản nháp chắc thì trả ngay, không gọi AI, không trừ lượt.
+- Có bản nháp không chắc: gửi cả câu một lượt, chỉ kèm ngày hôm nay, múi giờ, ngày mặc định và tên Danh mục/Ví/Thói quen.
+- Trả `ActionResult` với `{ drafts, source: "rules" | "ai", notice?: "missingKey" | "limit" | "blocked" | "truncated" | "badFormat" | "failed" }`; lỗi AI vẫn `ok: true` với bản nháp theo luật.
+- Lọc kết quả AI: tên không khớp danh sách thì bỏ id; số tiền chỉ giữ khi câu có con số hoặc số viết bằng chữ tương ứng, nếu câu có chữ số thì phải bằng chữ số đó nhân 1, nghìn, triệu hoặc tỷ (hoặc dạng `1tr2`); không đạt thì đưa vào `missing`.
+- Giới hạn 50 lượt mỗi 24 giờ mỗi người: bảng mới `assistant_ai_attempts` (`id`, `user_id`, `kind`, `created_at`), migration `drizzle-kit generate`; giữ lượt trong transaction theo mẫu ở `src/features/meals/actions.ts` (quanh `mealAiAttempts`), lượt thất bại vẫn tính, thiếu khóa thì không trừ. Phần giữ lượt viết đủ chung để Story 8.4 dùng lại. Bảng không vào tệp xuất dữ liệu.
+- Không hiện thông báo gửi AI.
+- Sửa tài liệu: data-model (bảng mới), ARCHITECTURE-SPINE (assistant có một bảng đếm lượt), PRD mục 6, `epics.md` (Story 8.2, gỡ mục chờ quyết đã chốt: ngưỡng độ chắc, giới hạn lượt).

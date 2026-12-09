@@ -20,6 +20,7 @@ import {
 import { walletSchema } from "@/features/finance/schema";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 const KIND_ICONS: Record<string, LucideIcon> = {
   cash: Banknote,
@@ -169,13 +170,17 @@ export function WalletSheet({
       onDiscard={resetForm}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("finance.wallets.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("finance.wallets.sheet.saving")}
+          />
         </Button>
       }
     >

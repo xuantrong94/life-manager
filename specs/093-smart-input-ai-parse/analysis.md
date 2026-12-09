@@ -1,0 +1,6 @@
+- Bảng đếm lượt trái với câu "v3 không có bảng mới" vừa ghi ở PRD, kiến trúc, data-model; task này phải sửa ba tài liệu đó (người dùng đã chọn bảng mới).
+- 50 lượt/24h dùng chung với chuyển giọng nói (8.4), nên một lần nói câu khó tốn 2 lượt; hàm giữ lượt phải đủ chung để 8.4 gọi lại.
+- Người dùng chọn không hiện thông báo gửi AI. NFR-3 vẫn buộc chỉ gửi câu và tên Danh mục/Ví/Thói quen, không gửi tên, email.
+- Người dùng chọn không kiểm bằng khóa thật: chất lượng prompt tiếng Việt chưa được chứng minh, ghi vào report khi đóng task.
+- Câu người dùng là dữ liệu, không phải chỉ dẫn cho model (AD-11); kết quả kiểm bằng Zod, id chỉ lấy từ danh sách của người dùng.
+- Mất mạng hoặc lỗi AI không được làm mất câu đã nhập: action luôn trả bản nháp theo luật.

@@ -1,4 +1,5 @@
-import { ChevronDown, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import {
   type CalorieEstimate,
   type IngredientCalorieResult,
@@ -138,10 +139,7 @@ export function CalorieCard({ estimate, servings, amountText }: Props) {
               )}
             >
               <span>{t("meals.calories.breakdown")}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-4 shrink-0 transition-transform group-open:rotate-180"
-              />
+              <ChevronToggle className="size-4 shrink-0" />
             </summary>
             <ul className="mt-2">
               {lines.map(({ item, result }, i) =>

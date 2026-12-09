@@ -13,6 +13,7 @@ import { t } from "@/lib/i18n/vi";
 import { notifyOffline } from "@/lib/notify";
 import { TodoCheckbox } from "./TodoCheckbox";
 import { TodoRowMenu } from "./TodoRowMenu";
+import { useRowFeedbackState } from "@/lib/row-feedback-store";
 
 type Props = {
   item: TodoRecord;
@@ -63,6 +64,7 @@ export function TodoRow({
       }
     : undefined;
 
+  const rowState = useRowFeedbackState(item.id);
   const repeatText = describeRepeat(item);
   const meta = formatTodoMeta(item, { includeDate: showDateInMeta });
   const hasSubline = Boolean(repeatText || meta);
@@ -87,8 +89,10 @@ export function TodoRow({
       ref={sortable ? setNodeRef : undefined}
       style={style}
       data-todo-row={item.id}
+      data-row-state={rowState}
+      inert={rowState === "removing" || undefined}
       data-dragging={isDragging ? "true" : undefined}
-      className={`flex min-h-14 items-center gap-2 py-1.5 pr-1 ${
+      className={`TodoRow flex min-h-14 items-center gap-2 py-1.5 pr-1 ${
         sortable ? "pl-3 md:pl-2" : "pl-3"
       } ${
         isDragging

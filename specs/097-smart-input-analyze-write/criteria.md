@@ -1,0 +1,6 @@
+- "cafe 30k và mai gọi mẹ" (AI giả) tạo đúng một Giao dịch 30.000đ và một Việc ngày mai, trả hai mục `saved` kèm `href` và `undo`.
+- "ăn trưa 45" ghi 45.000đ; số tiền không có trong câu thì mục bị bỏ kèm lý do.
+- Danh mục, ví, thói quen của người khác không bao giờ được dùng, kể cả `lastWalletId` giả.
+- Thiếu khóa, hết lượt, bị chặn, sai định dạng, lỗi mạng: không ghi gì.
+- Không có đường sửa hay xóa dữ liệu cũ; không log câu nhập hay khóa.
+- Migration được commit; `pnpm test:db` đạt cho giới hạn lượt và cách ly hai người dùng.

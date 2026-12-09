@@ -1,0 +1,6 @@
+- [ ] encodeWav có Vitest; thu âm, giải mã, hạ mẫu
+- [ ] transcribeAudio và route có kiểm đăng nhập, loại, kích thước, lượt; Vitest client giả
+- [ ] MicButton đủ trạng thái theo mockup, trợ năng, i18n, token
+- [ ] Thử thật 10 câu trên iPhone (HTTPS) và Chrome
+- [ ] Ảnh chụp 390/768/1280 × sáng/tối; cập nhật epics.md
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

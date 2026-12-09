@@ -1,0 +1,6 @@
+- [ ] Viết bộ câu mẫu Vitest (≥ 40 câu) trước hoặc cùng lúc với hàm
+- [ ] Nhận số tiền, tái sử dụng parseVnd, không đoán số trần
+- [ ] Nhận ngày giờ tương đối qua lib/dates.ts với `now` truyền vào
+- [ ] Xếp 5 loại, khớp tên Danh mục/Ví/Thói quen, có và không dấu
+- [ ] Tách nhiều thao tác đúng quy tắc, đặt `missing` và `confident`
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry mod:assistant và fn:parseQuickCommand

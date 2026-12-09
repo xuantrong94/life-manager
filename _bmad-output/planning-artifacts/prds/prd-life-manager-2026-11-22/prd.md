@@ -2,7 +2,7 @@
 title: Life Manager
 status: draft
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-08
 ---
 
 # PRD: Life Manager
@@ -97,6 +97,8 @@ Persona: **Mai**, 26 tuổi, nhân viên văn phòng, dùng điện thoại là 
 - **Mức calo khuyến nghị** — năng lượng một ngày của một người lớn, tự nhập hoặc do app tính; chỉ để tham khảo.
 - **Ghi chú** — văn bản markdown của người dùng, có thể ghim và gắn thẻ.
 - **Câu nói hay** — một câu trích dẫn được lưu, có thể đánh dấu yêu thích.
+- **Ô nhập thông minh** — một ô ở đầu menu Thêm nhanh nhận một câu tiếng Việt (gõ hoặc nói); khi Người dùng bấm gửi, app hiểu câu thành một hay nhiều thao tác thêm dữ liệu và ghi ngay.
+- **Tóm tắt kết quả** — danh sách những gì vừa được ghi (và chưa ghi được) sau một lần gửi, có liên kết tới Khu vực tương ứng và nút "Hoàn tác".
 
 ## 4. Tính năng
 
@@ -356,6 +358,24 @@ Một ô tìm kiếm trả kết quả từ Ghi chú, Việc, Sự kiện, Giao 
 #### FR-42: Xuất dữ liệu
 Người dùng tải về toàn bộ dữ liệu của mình dưới dạng JSON. Với Thực đơn: gồm Công thức do chính họ tạo, hồ sơ sức khỏe của họ, Thực đơn cá nhân và Thực đơn của Phòng họ đang tham gia; không gồm dữ liệu sức khỏe của người khác.
 
+#### FR-49: Ô nhập thông minh
+Ở đầu menu Thêm nhanh (FR-40) có một ô nhập câu tiếng Việt, ví dụ "ăn trưa 45k ví momo", "họp 3h chiều mai". Năm lựa chọn của FR-40 giữ nguyên bên dưới; không thêm nút mới vào khung trang. Người dùng gõ (hoặc nói, FR-50), sửa chữ nếu cần, rồi tự bấm gửi.
+- Chỉ chữ được gửi lên máy chủ; máy chủ dùng AI phân tích mọi câu thành các thao tác. Loại thao tác: Giao dịch (chi hoặc thu), Sự kiện, Việc, Bản ghi thói quen, Ghi chú.
+- Ghi ngay, **không hỏi lại, không yêu cầu xác nhận**; chỉ tạo dữ liệu mới, không sửa hay xóa dữ liệu đã có.
+- Sau khi ghi hiện Tóm tắt kết quả: từng mục với thông tin đã ghi (kể cả giá trị mặc định), liên kết để sửa ở Khu vực tương ứng và nút "Hoàn tác".
+- Không nêu Ví: dùng Ví dùng gần nhất; Danh mục: AI chọn trong danh sách của Người dùng; không nêu ngày: hôm nay hoặc ngày đang xem (FR-40). Bản ghi thói quen chỉ ghi cho hôm nay.
+- Mục thiếu thông tin bắt buộc (ví dụ khoản chi không có số tiền) thì không ghi, báo lý do và giữ đoạn đó trong ô; các mục còn lại vẫn ghi.
+- AI không dùng được (chưa cấu hình, mất mạng, lỗi, hết lượt) thì không ghi gì và giữ nguyên câu. Giới hạn 50 lượt gửi mỗi Người dùng mỗi 24 giờ.
+
+#### FR-50: Nhập bằng giọng nói
+Nút micro cạnh ô nhập dùng khả năng nhận dạng giọng nói tiếng Việt của trình duyệt; chữ hiện trong ô để Người dùng xem, sửa rồi tự bấm gửi.
+- Chỉ nghe khi Người dùng bấm micro; có trạng thái đang nghe, bị từ chối quyền, lỗi.
+- App không nhận và không lưu âm thanh (trình duyệt có thể gửi âm thanh cho nhà cung cấp của nó để nhận dạng).
+- Trình duyệt không hỗ trợ thì ẩn micro, vẫn gõ được.
+
+#### FR-51: Nhiều thao tác trong một câu
+Một câu có thể chứa nhiều thao tác ("cafe 30k và mai gọi mẹ"); mỗi thao tác được ghi thành một mục riêng và liệt kê trong Tóm tắt kết quả; "Hoàn tác" áp dụng cho các mục của lần gửi đó. Mục ghi lỗi được báo riêng, không làm mất các mục đã ghi.
+
 ## 5. Phi mục tiêu (Non-Goals)
 - Không phải nền tảng plugin hay mini-app độc lập; chỉ là một website nhiều khu vực.
 - Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến.
@@ -364,10 +384,12 @@ Người dùng tải về toàn bộ dữ liệu của mình dưới dạng JSON
 - Không tư vấn y tế; AI không tự sáng tác Công thức.
 - Không gợi ý đầu tư hay tư vấn tài chính.
 
-## 6. Phạm vi MVP
+## 6. Phạm vi MVP và phiên bản 3
 
 ### 6.1 Trong phạm vi
 Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13–17); Thu chi & hóa đơn (FR-18–25); Thói quen (FR-26–33); Thực đơn (FR-34–36, FR-43–48); Ghi chú (FR-37–39); chức năng toàn cục (FR-40–42). Giao hàng theo các epic trong `epics.md`.
+
+**Phiên bản 3 (Epic 8, thêm ngày 2026-12-08):** Ô nhập thông minh có giọng nói (FR-49–51). Không thêm Khu vực mới; chỉ thêm một bảng đếm lượt gọi AI. Ngoài phạm vi: sửa hoặc xóa dữ liệu bằng câu lệnh, hỏi đáp về dữ liệu, trò chuyện nhiều lượt, nghe liên tục hoặc từ đánh thức, hỏi lại hoặc xác nhận trước khi ghi.
 
 ### 6.2 Ngoài phạm vi MVP
 - Social, Travel, Writing, Speaking, Wishlist — để v2 nếu cần.
@@ -378,7 +400,7 @@ Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13�
 
 - **NFR-1 Mobile-first:** mọi chức năng dùng được trọn vẹn ở 375px; vùng chạm ≥ 44px; không phụ thuộc hover.
 - **NFR-2 Hiệu năng:** Dashboard hiển thị nội dung có nghĩa ≤ 2,5 giây (LCP) trên 4G; tick/ghi nhanh phản hồi thấy được ≤ 100ms (cập nhật lạc quan).
-- **NFR-3 Bảo mật:** mọi truy vấn kiểm quyền theo `userId` từ phiên đăng nhập (lọc theo chủ sở hữu; ngoại lệ dùng chung và theo Phòng ở FR-2); dữ liệu gửi dịch vụ AI chỉ gồm phần cần thiết; mật khẩu băm; đầu vào kiểm tra bằng Zod; cookie phiên `HttpOnly`, `Secure`, `SameSite`.
+- **NFR-3 Bảo mật:** mọi truy vấn kiểm quyền theo `userId` từ phiên đăng nhập (lọc theo chủ sở hữu; ngoại lệ dùng chung và theo Phòng ở FR-2); dữ liệu gửi dịch vụ AI chỉ gồm phần cần thiết (Ô nhập thông minh: câu chữ, ngày, múi giờ và tên Danh mục, Ví, Thói quen của chính Người dùng; không gửi tên, email, không gửi âm thanh); app không nhận và không lưu âm thanh, không ghi log câu nhập; mật khẩu băm; đầu vào kiểm tra bằng Zod; cookie phiên `HttpOnly`, `Secure`, `SameSite`.
 - **NFR-4 Trợ năng:** tương phản WCAG 2.1 AA; thao tác bàn phím cho lịch và hộp kiểm; nhãn cho trình đọc màn hình.
 - **NFR-5 Tiếng Việt:** toàn bộ giao diện tiếng Việt có dấu; font hỗ trợ đầy đủ dấu; chuỗi văn bản tách khỏi code để mở rộng ngôn ngữ sau.
 - **NFR-6 Thời gian và tiền:** thời gian lưu UTC, hiển thị theo múi giờ người dùng; tiền là số nguyên VND.

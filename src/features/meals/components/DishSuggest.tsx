@@ -8,7 +8,6 @@ import {
   ExternalLink,
   Info,
   Link2,
-  Loader2,
   SearchX,
   Sparkles,
 } from "lucide-react";
@@ -21,6 +20,7 @@ import {
   useSyncExternalStore,
   useTransition,
 } from "react";
+import { SparklesBusy } from "@/components/shared/motion-icons";
 import { Chip } from "@/components/shared/Chip";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
@@ -45,6 +45,7 @@ import {
 } from "../suggest";
 import { RecipeSheet } from "./RecipeSheet";
 import { useSheetNavigate } from "./useSheetNavigate";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Phase =
   | { name: "idle" }
@@ -211,6 +212,7 @@ export function DishSuggest({
         </h1>
         <p className="text-meta text-ink-secondary">{t("meals.suggest.intro")}</p>
       </header>
+      <FeedbackSlot />
 
       {phase.name === "disabled" ? (
         <EmptyState
@@ -336,14 +338,8 @@ export function DishSuggest({
               aria-busy={pending}
               className="w-full cursor-pointer"
             >
-              {pending ? (
-                <Loader2
-                  aria-hidden="true"
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
-              ) : (
-                <Sparkles aria-hidden="true" />
-              )}
+              {/* Đang hỏi AI thì ba ngôi sao lấp lánh; có kết quả hoặc lỗi thì dừng. */}
+              <SparklesBusy busy={pending} className="size-4" />
               <span>
                 {pending
                   ? t("meals.suggest.asking")

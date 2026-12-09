@@ -1,0 +1,6 @@
+- Đây là nền của Epic 8: 8.2 dùng mức "không chắc" để gọi AI, 8.3 dựng thẻ xem trước từ kiểu kết quả. Kiểu kết quả đổi sau này sẽ kéo cả hai.
+- Ngưỡng gọi AI được chốt ở đây (hai mức chắc / không chắc), nên mục chờ quyết "ngưỡng độ chắc chắn" của 8.2 không còn mở.
+- Rủi ro bỏ dấu: "mai" (ngày mai) trùng tên người Mai, "tối" trùng "tôi", "năm"/"nắm". Chỉ nhận từ thời gian khi đứng đúng ngữ cảnh; câu mơ hồ thì để "không chắc". Chữ có dấu được ưu tiên khi so khớp, chỉ rơi về bỏ dấu khi câu không có dấu.
+- "3h" không kèm buổi: theo giờ 24h nếu ≥ 7, giờ 1–6 hiểu là buổi chiều và đánh dấu "không chắc".
+- `parseVnd` nhận chuỗi tiền đã tách, không tự tìm trong câu; chưa nhận "1tr2" nên bộ luật phải đổi thành dạng nó đọc được (1,2tr).
+- AD-3, AD-4, AD-6, AD-8: tiền số nguyên VND, ngày theo múi giờ người dùng qua `lib/dates.ts`, hàm thuần có test; hàm trả mã trường còn thiếu, không trả chuỗi giao diện.

@@ -25,6 +25,7 @@ import {
 import type { TodoRecord } from "@/features/todo/logic";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyOffline, notifyUndo } from "@/lib/notify";
+import { flashRow, runRowRemoval } from "@/lib/row-feedback-store";
 
 type Props = {
   todo: TodoRecord;
@@ -59,9 +60,9 @@ export function TodoRowMenu({
       return;
     }
     startTransition(async () => {
-      const res = await deleteTodoAction(todo.id);
-      if (!res.ok) {
-        notifyError(res.error.message || t("todo.toasts.saveFailed"));
+      const res = await runRowRemoval(todo.id, () => deleteTodoAction(todo.id));
+      if (!res?.ok) {
+        notifyError(res?.error.message || t("todo.toasts.saveFailed"));
         return;
       }
       const toastMessage = todo.repeat
@@ -78,7 +79,9 @@ export function TodoRowMenu({
             notifyError(
               restored.error.message || t("todo.toasts.restoreFailed"),
             );
+            return;
           }
+          flashRow(todo.id, "added");
         });
       });
     });

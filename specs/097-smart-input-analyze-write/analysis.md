@@ -1,0 +1,6 @@
+- Rủi ro lớn nhất: ghi sai không qua xác nhận. Lưới chắn: Zod, đối chiếu tên với dữ liệu của người dùng, kiểm số tiền, giới hạn 10 mục, tóm tắt và Hoàn tác (8.2).
+- Người dùng chọn không kiểm bằng khóa thật: chất lượng hiểu tiếng Việt chưa được chứng minh; ghi vào report khi đóng task.
+- Câu người dùng là dữ liệu, không phải chỉ dẫn cho model (AD-11); model không được yêu cầu sửa hay xóa và code không có đường làm việc đó.
+- Thói quen dạng đánh dấu đã xong sẵn: không ghi lại, báo "đã đánh dấu trước đó" và không đưa vào Hoàn tác để khỏi bỏ dấu cũ.
+- `habitLogSchema` không có ngày: Bản ghi thói quen chỉ ghi cho hôm nay.
+- Ghi từng mục qua action riêng nên không nguyên tử: mục lỗi được báo riêng, mục khác giữ nguyên (FR-51).

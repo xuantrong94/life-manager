@@ -38,13 +38,17 @@ export function habitCheckMessage(habit: HabitTodayRow, done: boolean) {
 
 /** Toast Hoàn tác; mất mạng thì chặn như mọi thao tác ghi. */
 export function offerHabitUndo(message: string, undo: () => void) {
-  notifyUndo(message, () => {
-    if (!navigator.onLine) {
-      notifyOffline();
-      return;
-    }
-    undo();
-  });
+  notifyUndo(
+    message,
+    () => {
+      if (!navigator.onLine) {
+        notifyOffline();
+        return;
+      }
+      undo();
+    },
+    { kind: "success" },
+  );
 }
 
 /**
@@ -70,7 +74,7 @@ export function notifyHabitLogSaved(
     return;
   }
   if (!saved.changed) {
-    notifyInfo(t("habits.log.toasts.noteSaved"));
+    notifyInfo(t("habits.log.toasts.noteSaved"), { kind: "success" });
     return;
   }
   offerHabitUndo(habitCheckMessage(habit, true), () =>

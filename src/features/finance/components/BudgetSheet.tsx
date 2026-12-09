@@ -20,6 +20,7 @@ import { cn } from "@/lib/cn";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { CATEGORY_ICON_COMPONENTS } from "./CategorySheet";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 type Props = {
   open: boolean;
@@ -132,7 +133,7 @@ export function BudgetSheet({
         return;
       }
       onOpenChange(false);
-      notifyInfo(t("finance.budgets.toasts.saved"));
+      notifyInfo(t("finance.budgets.toasts.saved"), { kind: "success" });
       router.refresh();
     });
   }
@@ -260,13 +261,17 @@ export function BudgetSheet({
         </div>
 
         <Button
+          aria-busy={isPending}
           type="submit"
           requiresOnline
           disabled={isPending}
           data-budget-submit=""
           className="mt-1 h-control-lg w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
         >
-          {isPending ? t("finance.budgets.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={isPending}
+            pendingText={t("finance.budgets.sheet.saving")}
+          />
         </Button>
       </form>
     </Sheet>

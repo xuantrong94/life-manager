@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, Flame, Loader2, Moon, Soup, Sun, Utensils } from "lucide-react";
+import { AlertCircle, Flame, Moon, Soup, Sun, Utensils } from "lucide-react";
 import { useState, useTransition } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { SegmentedField } from "@/components/shared/Segmented";
@@ -126,7 +127,7 @@ export function PlanCreateSheet({
         notifyError(res.error.message);
         return;
       }
-      notifyInfo(t("meals.plan.toasts.created"));
+      notifyInfo(t("meals.plan.toasts.created"), { kind: "added" });
       onOpenChange(false);
       onCompleted();
     });
@@ -163,18 +164,14 @@ export function PlanCreateSheet({
             {t("meals.plan.sheet.cancel")}
           </Button>
           <Button
+            aria-busy={pending}
             type="button"
             requiresOnline
             className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {pending ? (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
+            {pending ? <Spinner size={16} /> : null}
             <span>{submitLabel}</span>
           </Button>
         </div>

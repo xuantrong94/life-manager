@@ -1,7 +1,7 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
+import { EyeIcon } from "@/components/shared/motion-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { t } from "@/lib/i18n/vi";
@@ -38,7 +38,7 @@ export function PasswordField({
   const [visible, setVisible] = useState(false);
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="PasswordField flex flex-col gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <Input
@@ -63,11 +63,8 @@ export function PasswordField({
           aria-pressed={visible}
           className="absolute top-0 right-0 flex h-control-lg w-control-lg items-center justify-center rounded-lg text-ink-secondary outline-none hover:text-ink-primary focus-visible:ring-2 focus-visible:ring-accent"
         >
-          {visible ? (
-            <EyeOff aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
-          ) : (
-            <Eye aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
-          )}
+          {/* Đang hiện mật khẩu thì vẽ vạch chéo (Ẩn). */}
+          <EyeIcon off={visible} className="size-[18px] sm:size-5" />
         </button>
       </div>
       {error ? (

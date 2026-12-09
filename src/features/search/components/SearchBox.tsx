@@ -25,6 +25,7 @@ import {
   type SearchView,
 } from "../logic";
 import { SearchSkeleton } from "./SearchResults";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 const SEARCH_DELAY_MS = 300;
 
@@ -89,6 +90,7 @@ export function SearchBox({ view, summary, children }: Props) {
       <h1 className="mb-1 text-[1.625rem] font-semibold text-ink-primary">
         {t("nav.search")}
       </h1>
+      <FeedbackSlot />
       <form
         role="search"
         className="relative"

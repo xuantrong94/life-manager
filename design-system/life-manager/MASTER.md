@@ -8,7 +8,7 @@
 
 **Project:** Life Manager (Vietnamese personal "All in one" dashboard, multi-user)
 **Category:** Personal dashboard, Notion-style pastel, **mobile-first** (375px up)
-**Design Dials:** Variance 2/10 | Motion 2/10 | Density 4/10
+**Design Dials:** Variance 2/10 | Motion 2/10 (micro feedback only: SVG icon state changes 150–250ms, see Motion) | Density 4/10
 **Language:** Vietnamese UI; labels are long. Card and list content may wrap; tab, chip and button text never wraps (DESIGN.md, "Chữ trên tab, chip, nút"; bottom tab bar and collapsed sidebar labels are exempt).
 
 ---
@@ -105,15 +105,16 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 | **Bottom sheet** | forms slide from bottom, drag handle, primary button sticky at bottom; money field uses numeric keypad; input font ≥ 16px |
 | **Inputs** | radius-sm, 1px `border-hairline`, height 36px (<640px) / 48px (>=640px), visible focus ring in `accent` |
 | **Empty state** | small icon + one friendly sentence + primary action |
+| **Inline feedback** (replaces toast) | `FeedbackSlot` 36px under the page title (Sheet slot wins while open); one `InlineFeedback` pill at a time: animated glyph + sentence + optional action with countdown ring; 4s / 6s with Undo; pauses on hover/focus; `role=status`, errors `role=alert`; no floating toast |
 | **Loading** | skeleton built from the loaded layout (EXPERIENCE.md, "Skeleton") |
 
 ---
 
 ## Style Guidelines
 
-**Style:** calm paper-notebook minimalism (Notion-like pastel). Lots of white space, hairline borders, flat surfaces, thin line icons (lucide, one family; emoji only in user-entered content).
+**Style:** calm paper-notebook minimalism (Notion-like pastel). Lots of white space, hairline borders, flat surfaces, thin line icons (lucide, one family; emoji only in user-entered content). Exception: stateful animated icons use the in-house set `src/components/shared/motion-icons/` (24px grid, 1.75 stroke, round caps) — see DESIGN.md "SVG animation vi mô".
 
-**Motion:** subtle only (150–250ms ease transitions, no scroll-reveal choreography). Respect `prefers-reduced-motion`. No gamification, streak pressure, badges or reward effects.
+**Motion:** subtle only (150–250ms ease transitions, no scroll-reveal choreography). Respect `prefers-reduced-motion`. No gamification, streak pressure, badges or reward effects. Micro feedback uses SVG animation tokens `--lm-svg-fast/base/slow` (150/200/250ms); only `Spinner`, the `SaveStatus` saving arc and busy `SparklesBusy` loop; never `Loader2` + `animate-spin`.
 
 ---
 
@@ -126,7 +127,8 @@ Almost flat: cards = pastel fill + 1px `border-hairline`, **no shadow**. Only bo
 - ❌ Two primary buttons on one screen
 - ❌ Red for anything other than today / warnings
 - ❌ Text below 13px; body below 16px on phones
-- ❌ Emojis as UI icons; mixed icon sets
+- ❌ Emojis as UI icons; mixed icon sets (exception: `motion-icons`, the in-house animated set drawn to match lucide at 1.75 stroke)
+- ❌ `Loader2`/`LoaderCircle` + `animate-spin`; use `Spinner` from `motion-icons`
 - ❌ Layout-shifting hovers; instant state changes (use 150–250ms transitions)
 - ❌ Fixed width labels that cut Vietnamese text
 

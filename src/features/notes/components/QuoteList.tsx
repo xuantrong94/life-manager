@@ -36,6 +36,7 @@ import {
 import type { QuoteRecord } from "../logic";
 import { NotesTabs } from "./NotesTabs";
 import { QuoteSheet } from "./QuoteSheet";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = {
   /** null khi máy chủ không đọc được danh sách. */
@@ -160,6 +161,7 @@ export function QuoteList({ initialQuotes }: Props) {
             <p className="text-sm text-ink-secondary">
               {t("notes.quotes.subtitle")}
             </p>
+            <FeedbackSlot className="mt-1" />
           </div>
         </div>
 

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư viện SVG animation — Life Manager</title>
+<link rel="stylesheet" href="../svg-motion.css">
+<style>
+  /* Token sao từ src/app/globals.css (chỉ cho trang demo). */
+  :root { --surface-base:#ffffff; --surface-subtle:#f7f7f5; --ink-primary:#2b2a28; --ink-secondary:#6f6b65;
+    --border-hairline:#eae8e4; --border-field:#928d85; --accent:#3f7d58; --on-accent:#ffffff; --danger:#c8423b; }
+  [data-theme="dark"] { --surface-base:#1b1b1a; --surface-subtle:#242423; --ink-primary:#f1efeb; --ink-secondary:#a8a39b;
+    --border-hairline:#34332f; --border-field:#77736b; --accent:#7cc096; --on-accent:#10231a; --danger:#e8736c; }
+  /* Giả lập prefers-reduced-motion: reduce (app thật dùng media query của hệ điều hành). */
+  [data-reduced="true"] * { transition:none !important; animation:none !important; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--surface-subtle); color:var(--ink-primary); }
+  header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; padding:12px 16px; background:var(--surface-base); border-bottom:1px solid var(--border-hairline); }
+  header h1 { font-size:17px; margin:0; }
+  .toggles { display:flex; gap:8px; }
+  .toggles button { min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--border-field); background:var(--surface-base); color:var(--ink-primary); font:inherit; cursor:pointer; }
+  .toggles button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+  .card { background:var(--surface-base); border:1px solid var(--border-hairline); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .card h2 { font-size:15px; margin:0; }
+  .card p { margin:0; font-size:13px; color:var(--ink-secondary); }
+  .stage { display:flex; gap:12px; align-items:center; flex-wrap:wrap; min-height:56px; padding:8px 12px; border-radius:12px; background:var(--surface-subtle); }
+  .btn-icon { width:44px; height:44px; display:grid; place-items:center; border:0; border-radius:12px; background:transparent; color:var(--ink-primary); cursor:pointer; }
+  .btn-icon.accent { color:var(--accent); }
+  .btn-text { min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border-field); background:var(--surface-base); color:var(--ink-primary); font:inherit; font-size:13px; cursor:pointer; display:inline-flex; gap:6px; align-items:center; }
+  .btn-text.primary { background:var(--accent); color:var(--on-accent); border-color:var(--accent); }
+  .fab { width:56px; height:56px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; cursor:pointer; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .meta { font-size:12px; color:var(--ink-secondary); }
+  .done { color:var(--ink-secondary); text-decoration:line-through; }
+  .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .section-title { grid-column:1/-1; font-size:16px; margin:12px 0 0; }
+  .card.wide { grid-column:1/-1; }
+  .glyphs { gap:20px; }
+  .glyphs figure { margin:0; display:flex; flex-direction:column; align-items:center; gap:4px; min-width:72px; }
+  .glyphs figcaption { font-size:12px; color:var(--ink-secondary); }
+  .feedback-slot { min-height:36px; }
+  .list { display:flex; flex-direction:column; gap:4px; }
+  .row { display:flex; gap:8px; align-items:center; padding:6px 8px; }
+  .inline-flex { display:inline-flex; } .items-center { align-items:center; } .gap-2 { gap:8px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="./demo.bundle.js"></script>
+</body>
+</html>

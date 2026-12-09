@@ -1,0 +1,6 @@
+- Mọi quyết định ở `tech.md` có trong PRD hoặc epics; điểm chờ quyết có danh sách, gắn story.
+- FR-1…48 và story cũ giữ số; FR-49…51 có story Epic 8 và nằm trong bảng phủ; `features.md` khớp.
+- NFR-3 nêu rõ dữ liệu gửi Gemini (âm thanh, câu, tên Danh mục/Ví/Thói quen) và không lưu âm thanh.
+- DESIGN.md và EXPERIENCE.md mô tả khối ô nhập, mic, thẻ xem trước và trạng thái (chưa cấp quyền, đang nghe, đang xử lý, lỗi, không hỗ trợ).
+- data-model ghi rõ v3 không có bảng mới.
+- `validate.py` và `registry.py check` đạt; không đổi mã nguồn, mockup, hiến chương.

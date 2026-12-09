@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { TodoFilter } from "@/features/todo/schema";
 import { formatWeekdayShort } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = {
   date: string;
@@ -51,6 +52,7 @@ export function TodoDayHeader({ date, today, filter = null, children }: Props) {
             {t("common.today")}
           </span>
         </div>
+        <FeedbackSlot className="mt-1" />
       </div>
       {children ? (
         <div className="hidden shrink-0 md:block">{children}</div>

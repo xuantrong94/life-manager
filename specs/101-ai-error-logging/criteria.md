@@ -1,0 +1,6 @@
+- Mỗi nhánh lỗi AI của ô nhập và Thực đơn ghi đúng một dòng log nêu nơi lỗi, loại và mã lỗi.
+- Lỗi database (ví dụ thiếu bảng) hiện được mã (`42P01`) trong log, kể cả ở production.
+- Production không ghi thông điệp lỗi, stack hay câu AI trả.
+- Khóa API và câu nhập không xuất hiện trong log ở cả hai chế độ (trừ giới hạn đã nêu với trả lời không phải JSON ở dev).
+- Giao diện và kết quả trả về không đổi.
+- Log chỉ ra được nguyên nhân lỗi còn lại khi gửi lại "hôm nay cafe 30k"; sửa nguyên nhân đó thuộc task khác.

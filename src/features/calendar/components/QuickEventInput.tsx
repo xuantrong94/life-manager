@@ -64,6 +64,7 @@ export function QuickEventInput({ date, onMoreDetails, onAdded }: Props) {
       }
       notifyInfo(
         t("calendar.dayDetail.added").replace("{title}", res.data.title),
+        { kind: "added" },
       );
       setTitle("");
       onAdded?.(res.data);

@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import { useState } from "react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -148,10 +148,7 @@ export function IngredientCalorie({
         </span>
         <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-accent">
           <span>{t("meals.calories.change")}</span>
-          <ChevronDown
-            aria-hidden="true"
-            className="size-4 transition-transform group-open:rotate-180"
-          />
+          <ChevronToggle className="size-4" />
         </span>
       </summary>
       {/* Chỉ dựng khi mở: mỗi danh sách có gần 200 mục, một công thức có tới 50 dòng. */}

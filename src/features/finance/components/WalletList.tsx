@@ -4,8 +4,6 @@ import {
   Banknote,
   CreditCard,
   EllipsisVertical,
-  Eye,
-  EyeOff,
   Landmark,
   Pencil,
   Plus,
@@ -18,6 +16,7 @@ import {
   useRequireOnline,
 } from "@/components/shared/OnlineProvider";
 import { StaggerItem } from "@/components/shared/StaggerItem";
+import { EyeIcon } from "@/components/shared/motion-icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -187,19 +186,10 @@ export function WalletList({ wallets }: Props) {
                 handleToggleArchive(wallet, !isArchived);
               }}
             >
-              {isArchived ? (
-                <Eye
-                  aria-hidden="true"
-                  className="size-[18px] text-ink-secondary"
-                  strokeWidth={1.75}
-                />
-              ) : (
-                <EyeOff
-                  aria-hidden="true"
-                  className="size-[18px] text-ink-secondary"
-                  strokeWidth={1.75}
-                />
-              )}
+              <EyeIcon
+                off={!isArchived}
+                className="size-[18px] text-ink-secondary"
+              />
               <span>
                 {isArchived
                   ? t("finance.menu.restore")

@@ -26,6 +26,7 @@ import { isoWeekday } from "@/lib/dates";
 import { ACTIVE_DOT_RING } from "@/lib/active-style";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 type Props = {
   open: boolean;
@@ -256,6 +257,7 @@ export function EventSheet({
       }
       notifyInfo(
         isEdit ? t("calendar.toasts.saved") : t("calendar.toasts.added"),
+        { kind: isEdit ? "success" : "added" },
       );
       onSaved?.(res.data);
       onOpenChange(false);
@@ -282,13 +284,17 @@ export function EventSheet({
       onDiscard={resetForm}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("calendar.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("calendar.sheet.saving")}
+          />
         </Button>
       }
     >

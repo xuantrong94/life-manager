@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
+import { GaugeArc } from "@/components/shared/motion-icons";
 import { budgetStatus } from "@/features/finance/logic";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
@@ -43,8 +43,6 @@ export function BudgetGauge({ budgetLimitVnd, spentVnd }: Props) {
   }
 
   const status = budgetStatus(spentVnd, budgetLimitVnd);
-  const strokeColor = status.over ? "var(--danger)" : "var(--accent)";
-  const dashPercent = Math.min(status.percent, 100);
 
   return (
     <section className="BudgetGauge motion-fade-in flex min-w-0 flex-col gap-3 rounded-card border border-hairline bg-surface-base p-4">
@@ -59,36 +57,15 @@ export function BudgetGauge({ budgetLimitVnd, spentVnd }: Props) {
         </span>
       </div>
 
-      <svg
-        className="mx-auto w-full max-w-[240px]"
-        viewBox="0 0 200 118"
-        role="img"
-        aria-label={t("dashboard.budgetRow.usedAria").replace(
+      <GaugeArc
+        className="mx-auto h-auto w-full max-w-[240px]"
+        value={status.percent / 100}
+        over={status.over}
+        label={t("dashboard.budgetRow.usedAria").replace(
           "{percent}",
           String(status.percent),
         )}
       >
-        <path
-          d="M16 104a84 84 0 0 1 168 0"
-          fill="none"
-          stroke="var(--border-hairline)"
-          strokeWidth={16}
-          strokeLinecap="round"
-          pathLength={100}
-        />
-        {status.percent > 0 ? (
-          <path
-            d="M16 104a84 84 0 0 1 168 0"
-            fill="none"
-            stroke={strokeColor}
-            strokeWidth={16}
-            strokeLinecap="round"
-            pathLength={100}
-            strokeDasharray={`${dashPercent} 100`}
-            className="motion-gauge-arc"
-            style={{ "--gauge-len": dashPercent } as CSSProperties}
-          />
-        ) : null}
         <text
           x={100}
           y={90}
@@ -105,7 +82,7 @@ export function BudgetGauge({ budgetLimitVnd, spentVnd }: Props) {
         >
           {t("dashboard.budgetRow.used")}
         </text>
-      </svg>
+      </GaugeArc>
 
       <dl className="mt-auto border-t border-hairline pt-2.5 text-sm">
         <div className="flex flex-wrap justify-between gap-2 py-0.5">

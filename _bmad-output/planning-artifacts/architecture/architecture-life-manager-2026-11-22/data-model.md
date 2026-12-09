@@ -2,7 +2,7 @@
 title: Life Manager — Mô hình dữ liệu
 status: draft
 created: 2026-11-22
-updated: 2026-11-30
+updated: 2026-12-08
 companion_of: ARCHITECTURE-SPINE.md
 ---
 
@@ -87,6 +87,14 @@ Thiết kế mức kế hoạch; cột, ràng buộc và chỉ mục cụ thể 
 ## 8. Tìm kiếm & xuất dữ liệu (FR-41, FR-42)
 
 Không có bảng riêng. Tìm kiếm chung gọi `search` của từng feature (Ghi chú, Việc, Sự kiện, Giao dịch, Công thức, Cuốn sách) và gộp kết quả. Công thức được tìm trong thư viện chung, trừ bản đã ẩn. Xuất JSON gom các bảng ở các mục 2–7 theo `user_id` thành một tệp; phần Thực đơn theo phạm vi của FR-42.
+
+## Ô nhập thông minh (FR-49..51)
+
+| Bảng | Cột chính | Ghi chú |
+|---|---|---|
+| `assistant_ai_attempts` | `id`, `user_id`, `created_at` | Đếm lượt gọi AI, tối đa 50 mỗi 24 giờ; chỉ lưu thời điểm, riêng tư theo `user_id`, không vào tệp xuất. |
+
+Câu nhập, kết quả phân tích và âm thanh không được lưu. Dữ liệu nghiệp vụ được tạo vào các bảng sẵn có ở mục 2–7.
 
 ## 9. Quan hệ tóm tắt
 

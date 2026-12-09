@@ -9,6 +9,7 @@ import {
   Receipt,
   Trash2,
 } from "lucide-react";
+import { PaidBadge } from "@/components/shared/motion-icons";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -308,24 +309,28 @@ export function BillList({
     setLiveMessage(toastMsg);
     router.refresh();
 
-    notifyUndo(toastMsg, () => {
-      if (!navigator.onLine) {
-        notifyOffline();
-        return;
-      }
-      startTransition(async () => {
-        const undone = await undoBillPaymentAction({
-          paymentId: result.payment.id,
-        });
-        if (!undone.ok) {
-          notifyError(
-            undone.error.message || t("finance.bills.pay.cannotUndoError"),
-          );
+    notifyUndo(
+      toastMsg,
+      () => {
+        if (!navigator.onLine) {
+          notifyOffline();
           return;
         }
-        router.refresh();
-      });
-    });
+        startTransition(async () => {
+          const undone = await undoBillPaymentAction({
+            paymentId: result.payment.id,
+          });
+          if (!undone.ok) {
+            notifyError(
+              undone.error.message || t("finance.bills.pay.cannotUndoError"),
+            );
+            return;
+          }
+          router.refresh();
+        });
+      },
+      { kind: "success" },
+    );
   }
 
   return (
@@ -426,13 +431,9 @@ export function BillList({
                           >
                             <span
                               aria-hidden="true"
-                              className="grid size-9 shrink-0 place-items-center rounded-full bg-card-green text-accent"
+                              className="grid size-9 shrink-0 place-items-center rounded-full bg-card-green text-ink-primary"
                             >
-                              <Check
-                                aria-hidden="true"
-                                className="size-5"
-                                strokeWidth={2}
-                              />
+                              <PaidBadge paid intro size={20} />
                             </span>
 
                             <div className="min-w-0 flex-1">

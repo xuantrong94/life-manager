@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "svg-animation-demo",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4178",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design-system/life-manager/svg-animation"
+      ],
+      "port": 4178
+    },
+    {
+      "name": "app-dev-3100",
+      "runtimeExecutable": "/opt/homebrew/bin/pnpm",
+      "runtimeArgs": [
+        "exec",
+        "next",
+        "dev",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
+    }
+  ]
+}

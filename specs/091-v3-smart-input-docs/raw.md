@@ -1,0 +1,1 @@
+"tạo phiên bản 3 của dự án với ý tưởng: tạo một input có tính năng voice to text, xử lý các thao tác nhanh: nhập chi tiêu, tạo sự kiện, tạo todo,..." — task tài liệu cập nhật kế hoạch cho phiên bản 3 (Epic 8) trước khi lập task code.

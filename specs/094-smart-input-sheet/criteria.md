@@ -1,0 +1,7 @@
+- Giao diện khớp `design/mockup.html` (7 trạng thái), sáng và tối, 390/768/1280.
+- "cafe 30k và mai gọi mẹ" ra 2 thẻ; "Lưu tất cả" tạo đúng 1 Giao dịch và 1 Việc; chưa bấm Lưu thì không có gì được ghi.
+- Thẻ thiếu trường không lưu được; "Điền thêm" mở biểu mẫu đã điền sẵn, lưu xong thẻ được đánh dấu đã lưu.
+- Lưu một phần lỗi: thẻ lỗi giữ lại với "Thử lại", không tạo trùng thẻ đã lưu, bấm hai lần không tạo hai bản.
+- Đóng sheet khi còn thẻ chưa lưu thì hỏi lại.
+- Năm lựa chọn cũ và ba biểu mẫu mở từ nơi khác hoạt động như trước.
+- Enter gửi, Shift+Enter xuống dòng; số thẻ và lỗi được đọc; dùng được bằng bàn phím.

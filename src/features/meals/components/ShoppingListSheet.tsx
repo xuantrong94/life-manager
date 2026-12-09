@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useState, useTransition } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { DatePicker } from "@/components/shared/DatePicker";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
@@ -51,7 +52,7 @@ export function ShoppingListSheet({
         notifyError(res.error.message);
         return;
       }
-      notifyInfo(t("meals.shopping.toasts.created"));
+      notifyInfo(t("meals.shopping.toasts.created"), { kind: "added" });
       navigate(`/meals/shopping/${res.data.listId}`);
     });
   }
@@ -74,18 +75,14 @@ export function ShoppingListSheet({
             {t("meals.shopping.createSheet.cancel")}
           </Button>
           <Button
+            aria-busy={pending}
             type="button"
             requiresOnline
             className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {pending ? (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
+            {pending ? <Spinner size={16} /> : null}
             <span>
               {pending
                 ? t("meals.shopping.createSheet.creating")

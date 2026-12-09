@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import Link from "next/link";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import {
@@ -135,7 +136,7 @@ function SegmentDropdownButton({
     <button
       type="button"
       className={cn(
-        "flex min-h-control-lg w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-field bg-surface-base px-3.5 text-left text-sm sm:text-base text-ink-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-70 [&_svg]:size-[18px] sm:[&_svg]:size-5 [&_svg]:shrink-0",
+        "SegmentDropdownButton flex min-h-control-lg w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-field bg-surface-base px-3.5 text-left text-sm sm:text-base text-ink-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-70 [&_svg]:size-[18px] sm:[&_svg]:size-5 [&_svg]:shrink-0",
         invalid && "border-danger",
         FOCUS_RING_OFFSET,
         className,
@@ -148,7 +149,7 @@ function SegmentDropdownButton({
           {text ?? placeholder}
         </span>
       </span>
-      <ChevronDown aria-hidden="true" strokeWidth={1.75} />
+      <ChevronToggle />
     </button>
   );
 }

@@ -1,0 +1,4 @@
+- [ ] Biến đổi địa chỉ AI có chốt production và localhost, kèm Vitest
+- [ ] Server giả Gemini và cấu hình Playwright
+- [ ] smart-input.spec.ts đủ kịch bản
+- [ ] Xanh 3 lần liên tiếp; pnpm test, tsc, lint đạt

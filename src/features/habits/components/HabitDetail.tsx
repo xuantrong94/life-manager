@@ -17,6 +17,7 @@ import { t } from "@/lib/i18n/vi";
 import { HabitBackLink } from "./HabitBackLink";
 import { HabitHeatmap } from "./HabitHeatmap";
 import { HABIT_ICON_COMPONENTS, HabitSheet } from "./HabitSheet";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = {
   detail: HabitDetailData;
@@ -56,6 +57,7 @@ export function HabitDetail({ detail, habits, from, itemsSlot }: Props) {
           <p className="text-[0.8125rem] break-words text-ink-secondary">
             {describeHabitTarget(habit)}
           </p>
+          <FeedbackSlot className="mt-1" />
         </div>
       </div>
       <Button

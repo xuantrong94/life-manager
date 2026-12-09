@@ -27,6 +27,7 @@ function DetailSkeleton() {
       </div>
       <div className="flex flex-col gap-2">
         <Skeleton className="h-8 w-3/4 max-w-md rounded-md" />
+        <div aria-hidden="true" className="h-9" />
         <Skeleton className="h-4 w-2/3 max-w-sm rounded-md" />
         <div className="flex gap-1.5 pt-1">
           <Skeleton className="h-6 w-24 rounded-pill" />

@@ -1,0 +1,1 @@
+"nhận câu nói của người dùng (nếu người dùng sử dụng tính năng ghi âm); hiển thị text cho câu nói vừa rồi, nếu người dùng tự nhập thì đang ở bước này. người dùng tự kích hoạt nút gửi" — Story 8.3 (micro bằng trình duyệt).

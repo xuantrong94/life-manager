@@ -1,14 +1,11 @@
 "use client";
 
+import { Check, ChevronLeft, Copy, Info, MoreVertical } from "lucide-react";
 import {
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  Copy,
-  Info,
-  MoreVertical,
-  RefreshCw,
-} from "lucide-react";
+  ChevronToggle,
+  RefreshSpin,
+  Spinner,
+} from "@/components/shared/motion-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
@@ -56,6 +53,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
 import { ShoppingItemSheet } from "./ShoppingItemSheet";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 function GroupIcon({ group }: { group: ShoppingGroup }) {
   const url = `url(/icons/shopping/${group}.svg)`;
@@ -98,6 +96,8 @@ export function ShoppingListView({
   const router = useRouter();
   const online = useOnline();
   const [pending, startTransition] = useTransition();
+  // Mỗi lần làm mới xong, icon xoay đúng một vòng.
+  const [refreshTurns, setRefreshTurns] = useState(0);
   const [itemSheet, setItemSheet] = useState<{
     open: boolean;
     item: ShoppingItemRecord | null;
@@ -215,13 +215,14 @@ export function ShoppingListView({
         notifyError(res.error.message);
         return;
       }
+      setRefreshTurns((n) => n + 1);
       setDeletedMealCount(res.data.deletedMealCount);
       setUnapprovedMealCount(res.data.unapprovedMealCount);
       router.refresh();
       if (!removeStale && res.data.staleItems.length > 0) {
         setStaleConfirm(res.data.staleItems);
       } else {
-        notifyInfo(t("meals.shopping.toasts.refreshed"));
+        notifyInfo(t("meals.shopping.toasts.refreshed"), { kind: "updated" });
       }
     });
   }
@@ -242,7 +243,7 @@ export function ShoppingListView({
     }
     try {
       await navigator.clipboard.writeText(text);
-      notifyInfo(t("meals.shopping.toasts.copied"));
+      notifyInfo(t("meals.shopping.toasts.copied"), { kind: "copied" });
     } catch {
       notifyError(t("meals.shopping.errors.failed"));
     }
@@ -478,10 +479,12 @@ export function ShoppingListView({
               </Badge>
             ) : null}
           </div>
+          <FeedbackSlot />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            aria-busy={pending}
             type="button"
             variant="outline"
             requiresOnline
@@ -489,13 +492,11 @@ export function ShoppingListView({
             onClick={() => handleRefresh(false)}
             className="min-h-control cursor-pointer px-4 text-sm"
           >
-            <RefreshCw
-              aria-hidden="true"
-              className={cn(
-                "size-4",
-                pending && "animate-spin motion-reduce:animate-none",
-              )}
-            />
+            {pending ? (
+              <Spinner size={16} />
+            ) : (
+              <RefreshSpin turns={refreshTurns} className="size-4" />
+            )}
             <span>
               {pending
                 ? t("meals.shopping.refreshing")
@@ -600,10 +601,7 @@ export function ShoppingListView({
                     String(bought.length),
                   )}
                 </span>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="size-4 shrink-0 text-ink-secondary transition-transform group-open:rotate-180"
-                />
+                <ChevronToggle className="size-4 shrink-0 text-ink-secondary" />
               </summary>
               <ul className="mt-1">{bought.map(renderItemRow)}</ul>
             </details>

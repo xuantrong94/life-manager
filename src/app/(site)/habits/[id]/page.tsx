@@ -107,6 +107,7 @@ function HabitDetailSkeleton({ from }: { from?: HabitTab }) {
           <div className="flex h-[1.26rem] items-center">
             <Skeleton className="h-3 w-2/5 rounded-md" />
           </div>
+          <div aria-hidden="true" className="mt-1 h-9" />
         </div>
       </div>
       <Skeleton className="h-control w-[4.5rem] rounded-pill" />

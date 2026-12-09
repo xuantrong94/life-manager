@@ -1,0 +1,4 @@
+- `playwright.config.ts` đang `reuseExistingServer: true`: nếu có sẵn dev server không trỏ server giả, test sẽ gọi Gemini thật; test phải phát hiện (server giả không nhận yêu cầu) và dừng, hoặc chạy trên cổng riêng.
+- Biến đổi địa chỉ AI là cửa có thể bị lạm dụng để chuyển câu người dùng đi nơi khác: chỉ nhận khi không phải production và chỉ địa chỉ localhost.
+- Mỗi tài khoản mới có quỹ 50 lượt riêng nên chạy lặp không hết lượt.
+- Không kiểm micro: trình duyệt tự động không có giọng nói thật.

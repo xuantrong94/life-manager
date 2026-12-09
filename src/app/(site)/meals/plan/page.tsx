@@ -31,6 +31,7 @@ function PlanSkeleton() {
           <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
             {t("meals.plan.title")}
           </h1>
+          <div aria-hidden="true" className="h-9" />
         </div>
         <div className="flex gap-2">
           <Skeleton className="h-control w-36 rounded-pill" />

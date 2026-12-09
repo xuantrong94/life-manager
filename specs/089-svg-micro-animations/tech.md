@@ -1,0 +1,17 @@
+- **Chuyển thư viện:** chép `design-system/life-manager/svg-animation/components/{SvgBase.tsx,icons.tsx,Spinner.tsx}` vào `src/components/shared/motion-icons/` (+ `index.ts`); phần `svg-motion.css` dành cho 12 icon + Spinner gộp vào `src/app/globals.css` (giữ token `--lm-svg-*`). `feedback.tsx`, `useFeedback.ts` và phần CSS phản hồi để task 090. Thư mục `design-system/…/svg-animation` giữ làm demo/nguồn thiết kế.
+- **Checkbox (`src/components/ui/checkbox.tsx`):** Root giữ viền/nền như cũ; Indicator `forceMount` render nét ✓ tự vẽ (tách `CheckTick` từ `CheckDraw`: path ✓ + `drawProps(16, checked)`, màu `--on-accent`), ẩn khi unchecked bằng dashoffset. Áp dụng cho mọi nơi dùng `ui/checkbox`.
+- **Vị trí áp dụng:**
+  - `HabitToday`: nút ghi nhận hàng Hôm nay dùng `ProgressRing` (value = tiến độ Kỳ, done khi đạt chỉ tiêu), 28–30px trong vùng chạm 44px.
+  - `BillList`, `TodoTodayBlock`: dòng hóa đơn dùng `PaidBadge paid`.
+  - `BudgetGauge`: dùng `GaugeArc`; gỡ `@keyframes lm-gauge-draw` và `.motion-gauge-arc` khỏi `globals.css`.
+  - `QuickAddButton`: `PlusClose open={sheetOpen}`.
+  - `ThemeToggle`: `SunMoon dark`.
+  - `NoteEditor`: `SaveStatus` thay `CloudCheck`/`CloudOff`/`LoaderCircle`, chữ trạng thái giữ trong vùng `aria-live` hiện có.
+  - `RandomQuoteCard`, `ShoppingListView`, `RoomView`: `RefreshSpin turns`.
+  - `ChevronToggle`: `ui/accordion.tsx`, `CalorieCard`, `IngredientCalorie`, `HabitItems`, `Segmented`.
+  - `PinIcon`: `NoteRowMenu`, `NoteEditor`; `EyeIcon`: `PasswordField`, `WalletList`, `CategoryList`.
+  - `SparklesBusy busy`: `AiDraftSheet`, `DishSuggest`, `PlanCreateSheet` (chỉ khi AI đang chạy).
+  - `Spinner`: 18 file đang có `animate-spin` (auth-form, NoteEditor, NoteFilters, RoomView, PlanCreateSheet, RoomJoinSheet, RecipeDetail, HealthProfileForm, AiDraftSheet, RecipeSheet, DishSuggest, ShoppingListView, ConfirmDangerDialog, ShoppingListSheet, ShoppingItemSheet, RecipeLibrary, RecipeImportPanel, MealPlanView); nhãn `t("common.loading")` khi đứng một mình, trong nút có chữ thì không nhãn + `aria-busy`.
+- **i18n:** dùng lại chuỗi sẵn có; thêm `common.loading` nếu chưa có.
+- **Tài liệu:** DESIGN.md mục Chuyển động + luật icon; MASTER.md Motion và Anti-patterns.
+- Không bảng, không migration, không thư viện mới; `lucide-react` giữ cho icon tĩnh.

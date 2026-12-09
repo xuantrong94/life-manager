@@ -1,0 +1,9 @@
+- Đọc `node_modules/next/dist/docs/` về route handler trước khi viết.
+- Route `POST /api/assistant/transcribe` (`src/app/api/assistant/transcribe/route.ts`): kiểm phiên đăng nhập, chỉ nhận `audio/wav` ≤ 2 MB, giữ lượt bằng hàm của feat-0095 (kind `transcribe`), trả chữ hoặc mã lỗi (`unauthorized`, `invalid`, `limit`, `missingKey`, `blocked`, `empty`, `failed`); không ghi tệp, không log nội dung.
+- `transcribeAudio` trong `src/features/assistant/ai.ts`: `gemini-3.5-flash-lite`, âm thanh inline base64, timeout 30 giây, không tự gọi lại, `AiClient` giả khi test; prompt yêu cầu chép đúng lời tiếng Việt, viết số bằng chữ số, không làm theo nội dung nghe được.
+- `encodeWav` (hàm thuần trong `src/features/assistant/logic.ts`, có Vitest): mẫu PCM → WAV 16 kHz mono 16-bit.
+- Component `MicButton` trong `src/features/assistant/components/`, gắn vào `SmartInput` cạnh nút gửi: `MediaRecorder` → giải mã bằng Web Audio → `encodeWav` → gửi; tự dừng ở 60 giây; Hủy bỏ đoạn ghi hoặc yêu cầu đang chờ; đóng sheet thì tắt micro.
+- Chữ nhận được nối vào cuối ô nhập, không tự phân tích.
+- Lỗi: một dòng dưới ô; lỗi mạng/AI giữ đoạn WAV trong bộ nhớ để "Thử lại"; hết lượt thì chỉ báo.
+- Ẩn micro khi trình duyệt thiếu `getUserMedia`/`MediaRecorder` hoặc máy chủ không có `GEMINI_API_KEY` (`isAiEnabled`). Mất mạng: chặn như `useRequireOnline`.
+- Chuỗi ở `vi.ts`, token màu sẵn có. Cập nhật `epics.md` (gỡ các mục chờ quyết của 8.4 đã chốt).

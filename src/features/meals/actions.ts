@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import type { z } from "zod";
+import { logAiFailure } from "@/lib/ai-log";
 import {
   mealAiAttempts,
   mealHealthProfiles,
@@ -76,10 +77,7 @@ import {
   planWeek,
   validateAiPlan,
 } from "./plan";
-import {
-  getImportQuota,
-  listApprovedPlanItemsInRange,
-} from "./queries";
+import { getImportQuota, listApprovedPlanItemsInRange } from "./queries";
 import { draftPlan, isAiEnabled, suggestDishes } from "./ai";
 import {
   buildShoppingItems,
@@ -372,7 +370,8 @@ export async function createRecipeAction(
             ],
           }))
           .filter(
-            (s) => s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
+            (s) =>
+              s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
           );
 
         const finalThumbId = data.pendingThumbnailToken
@@ -498,7 +497,8 @@ export async function updateRecipeAction(
             ],
           }))
           .filter(
-            (s) => s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
+            (s) =>
+              s.title.length > 0 || s.text.length > 0 || s.imageIds.length > 0,
           );
 
         const finalThumbId = parsed.data.pendingThumbnailToken
@@ -913,6 +913,7 @@ export async function suggestDishesAction(
   return safeAction<SuggestData>(async (user) => {
     const parsed = suggestInputSchema.safeParse(input);
     if (!parsed.success) return inputError(parsed.error.issues);
+    const startedAt = Date.now();
     try {
       if (!isAiEnabled()) return ok({ status: "disabled" as const });
       const remaining = await takeAiSlot(user.id);
@@ -938,7 +939,14 @@ export async function suggestDishesAction(
             remaining,
           });
       }
-    } catch {
+    } catch (error) {
+      logAiFailure({
+        scope: "meals.suggest",
+        step: "action",
+        kind: "failed",
+        startedAt,
+        error,
+      });
       return fail(t("meals.suggest.errors.failed"));
     }
   });
@@ -1172,7 +1180,10 @@ export async function addPlanItemAction(
           .select({ id: mealRecipes.id })
           .from(mealRecipes)
           .where(
-            and(eq(mealRecipes.id, data.recipeId), isNull(mealRecipes.deletedAt)),
+            and(
+              eq(mealRecipes.id, data.recipeId),
+              isNull(mealRecipes.deletedAt),
+            ),
           );
         if (!recipe) return fail(t("meals.plan.errors.recipeNotFound"));
 
@@ -1248,7 +1259,10 @@ export async function replacePlanItemAction(
           .select({ id: mealRecipes.id })
           .from(mealRecipes)
           .where(
-            and(eq(mealRecipes.id, data.recipeId), isNull(mealRecipes.deletedAt)),
+            and(
+              eq(mealRecipes.id, data.recipeId),
+              isNull(mealRecipes.deletedAt),
+            ),
           );
         if (!recipe) return fail(t("meals.plan.errors.recipeNotFound"));
 
@@ -1292,9 +1306,7 @@ export type RemovedPlanItemSnapshot = {
 };
 
 /** Bỏ một món khỏi bữa (món dùng chung bỏ cả cặp) và trả dữ liệu để Hoàn tác trong 6 giây. */
-export async function removePlanItemAction(
-  input: unknown,
-): Promise<
+export async function removePlanItemAction(input: unknown): Promise<
   ActionResult<{
     removed: RemovedPlanItemSnapshot[];
     revertedToDraft: boolean;
@@ -1565,6 +1577,7 @@ export async function draftPlanAction(
     const boundError = checkWeekBounds(data.weekStart);
     if (boundError) return fail(boundError);
 
+    const startedAt = Date.now();
     try {
       if (!isAiEnabled()) return ok({ status: "disabled" as const });
 
@@ -1647,7 +1660,14 @@ export async function draftPlanAction(
         totalSlots: validation.totalSlots,
         remaining,
       });
-    } catch {
+    } catch (error) {
+      logAiFailure({
+        scope: "meals.plan",
+        step: "action",
+        kind: "failed",
+        startedAt,
+        error,
+      });
       return fail(t("meals.plan.ai.errors.failed"));
     }
   });
@@ -1927,7 +1947,8 @@ export async function restorePlanItemsAction(
             : [];
         const aliveSet = new Set(aliveRows.map((r) => r.id));
         const toRestore = data.previousItems.filter(
-          (i) => aliveSet.has(i.recipeId) && isDateInWeek(i.date, data.weekStart),
+          (i) =>
+            aliveSet.has(i.recipeId) && isDateInWeek(i.date, data.weekStart),
         );
 
         if (toRestore.length > 0) {

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ChevronDown,
   EllipsisVertical,
   ListTodo,
   Pencil,
@@ -9,6 +8,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { ChevronToggle } from "@/components/shared/motion-icons";
 import {
   useEffect,
   useOptimistic,
@@ -213,7 +213,7 @@ export function HabitItems({ habitId, items, today }: Props) {
                 className="min-h-control cursor-pointer gap-1.5 px-4 text-[0.9375rem] font-normal [&_svg]:size-4"
               >
                 {statusText}
-                <ChevronDown aria-hidden="true" strokeWidth={1.75} />
+                <ChevronToggle />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">

@@ -50,9 +50,10 @@ export default function SearchPage({
     <Suspense
       fallback={
         <div className="mx-auto w-full max-w-[47.5rem]">
-          <h1 className="mb-3 text-[1.625rem] font-semibold text-ink-primary">
+          <h1 className="mb-1 text-[1.625rem] font-semibold text-ink-primary">
             {t("nav.search")}
           </h1>
+          <div aria-hidden="true" className="h-9" />
           <SearchSkeleton />
         </div>
       }

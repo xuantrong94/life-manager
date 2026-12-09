@@ -24,6 +24,7 @@ import {
 import { billSchema, updateBillSchema } from "@/features/finance/schema";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 const RECURRENCE_ICONS: Record<string, LucideIcon> = {
   weekly: CalendarDays,
@@ -193,6 +194,7 @@ export function BillSheet({
         isEditing
           ? t("finance.bills.toasts.saved")
           : t("finance.bills.toasts.added"),
+        { kind: isEditing ? "success" : "added" },
       );
       router.refresh();
     });
@@ -365,15 +367,18 @@ export function BillSheet({
         </div>
 
         <Button
+          aria-busy={isPending}
           type="submit"
           requiresOnline
           disabled={isPending}
           data-bill-submit=""
           className="mt-1 h-control-lg w-full cursor-pointer rounded-pill text-[0.9375rem] font-semibold"
         >
-          {isPending
-            ? t("finance.bills.sheet.saving")
-            : t("finance.bills.sheet.saveButton")}
+          <SaveButtonLabel
+            pending={isPending}
+            pendingText={t("finance.bills.sheet.saving")}
+            idleText={t("finance.bills.sheet.saveButton")}
+          />
         </Button>
       </form>
     </Sheet>

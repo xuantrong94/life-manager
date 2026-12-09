@@ -20,6 +20,7 @@ import {
 import type { TransactionRecord } from "@/features/finance/logic";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyOffline, notifyUndo } from "@/lib/notify";
+import { flashRow, runRowRemoval } from "@/lib/row-feedback-store";
 
 type Props = {
   transaction: TransactionRecord;
@@ -41,9 +42,11 @@ export function TransactionRowMenu({ transaction, onEdit }: Props) {
       return;
     }
     startTransition(async () => {
-      const res = await deleteTransactionAction(transaction.id);
-      if (!res.ok) {
-        notifyError(res.error.message || t("finance.toasts.saveFailed"));
+      const res = await runRowRemoval(transaction.id, () =>
+        deleteTransactionAction(transaction.id),
+      );
+      if (!res?.ok) {
+        notifyError(res?.error.message || t("finance.toasts.saveFailed"));
         return;
       }
       notifyUndo(t("finance.toasts.transactionDeleted"), () => {
@@ -57,7 +60,9 @@ export function TransactionRowMenu({ transaction, onEdit }: Props) {
             notifyError(
               restored.error.message || t("finance.toasts.restoreFailed"),
             );
+            return;
           }
+          flashRow(transaction.id, "added");
         });
       });
     });

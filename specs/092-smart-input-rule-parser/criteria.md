@@ -1,0 +1,6 @@
+- Bộ câu mẫu Vitest ≥ 40 câu đạt toàn bộ, phủ 5 loại, nhiều thao tác, có và không dấu, ca biên.
+- "cafe 30k và mai gọi mẹ" ra 2 kết quả; "mua rau và thịt" ra 1 Việc.
+- "ăn trưa 45" ra Giao dịch thiếu số tiền, không chắc; không có kết quả nào tự đoán số tiền.
+- "họp nhóm 3h chiều mai" ra Sự kiện 15:00 ngày mai theo múi giờ người dùng với `now` truyền vào.
+- Chỉ khớp Danh mục, Ví, Thói quen có trong tham số truyền vào.
+- Hàm thuần; câu rỗng trả mảng rỗng; không ném lỗi với đầu vào bất kỳ.

@@ -141,3 +141,34 @@ Các mục dưới đây là lỗi **chưa sửa** của bản vá bug-0037; ho�
 - **Bản quyền ảnh lấy từ trang ngoài:** cần rà soát điều khoản trang nguồn và quyền sao chép ảnh trước khi mở app cho người dùng ngoài (hiện luôn giữ và hiển thị link nguồn trên trang chi tiết).
 - **Dung lượng Postgres:** lưu ảnh nhị phân (`bytea`) trong bảng `meal_recipe_images` làm DB và bản sao lưu lớn dần (đã chặn trần 2 MB/ảnh, 40 ảnh và 10 MB/công thức, 500 công thức/người); cân nhắc chuyển sang object storage (S3/R2) khi số công thức tăng mạnh.
 - **Migration 0026 phá hủy dữ liệu công thức cũ:** đã được người dùng xác nhận; cần chạy `db:migrate` (hoặc `drizzle-kit migrate`) trên DB dev/production trước khi dùng tính năng mới.
+
+## Từ feat-0091 (Story 7.5, code review 2026-12-06)
+- **Test tích hợp chiều prop của icon động:** chưa có test render `ThemeToggle` (`SunMoon showMoon={!dark}`), `PasswordField` (`EyeIcon off={visible}`), `WalletList`/`CategoryList` (`off={!isArchived}`), `NoteRowMenu` (`PinIcon off={pinned}`) để khóa chiều đúng. Rủi ro thấp vì icon `aria-hidden`, nghĩa nằm ở nhãn và `aria-pressed`; cần dựng test render component client.
+- **Kiểm `EyeIcon`/`ProgressRing` trên iOS Safari thật:** con ngươi đã đổi sang `transform: scale()` (thay thuộc tính CSS `r`), chưa thử trên thiết bị iOS.
+
+## Từ feat-0092 (Story 7.5, code review 2026-12-07)
+- **Test DOM/e2e cho phản hồi tại chỗ:** chưa có test render `FeedbackSlot` (chỉ khe ưu tiên cao nhất hiện, khe trang giữ chỗ 36px, nổi lên khi khuất) và test luồng xóa ở `TodoRowMenu`/`TransactionRowMenu`/`NoteList`. Repo chưa có jsdom/testing-library; logic đã tách thành hàm thuần có Vitest (`feedback-store`, `saveLabelState`, `runRowRemoval`). Đã kiểm tay bằng Playwright.
+- **Khe trong Sheet nằm dưới nút Lưu ở BillSheet, BudgetSheet:** hai Sheet này đặt nút submit trong thân form (không dùng `footer`), nên khe Sheet (đặt sau thân, trước footer) hiện dưới nút. Cân nhắc chuyển nút vào `footer` hoặc cho Sheet nhận vị trí khe.
+- **Đọc trùng ở vài nơi tự có `aria-live`:** `BillList`/`BillPayHost` (`setLiveMessage`) và `HabitToday` (`announce`) vẫn tự đọc cùng nội dung với khe phản hồi (có từ thời toast).
+- **Tên khóa i18n `*.toasts.*`, `common.offlineToast`:** giữ nguyên để không đổi hàng trăm chỗ gọi; đổi tên khi tiện.
+- **Ghi chú mới/sửa trong NoteEditor chưa nháy thẻ khi quay về danh sách:** hiện chỉ nháy khi Hoàn tác xóa.
+
+## Từ feat-0098 (Story 8.1, tự rà soát 2026-12-08)
+- **`tests/db/search.test.ts` phụ thuộc thứ tự chạy (có từ trước):** chạy sau các test Thực đơn thì `db.delete(mealRecipes)` vướng khóa ngoại `meal_plan_items`, 5 ca lỗi. Chạy riêng đạt 5/5.
+- **Chưa kiểm với Gemini thật:** chất lượng hiểu câu tiếng Việt và JSON schema mới chỉ kiểm bằng client giả (người dùng chọn).
+- **Số tiền đọc theo cả câu, không theo từng mục:** AI gán nhầm số của mục này cho mục khác vẫn qua được bước kiểm; số đếm như "một tô" vẫn có thể được hiểu là 1.000đ nếu AI trả đúng số đó.
+- **Hoàn tác Bản ghi thói quen chỉ trong 10 phút** (`undoHabitLogAction`): story 8.2 cần báo lỗi khi quá hạn.
+
+## Từ feat-0099 (Story 8.2, tự rà soát 2026-12-08)
+- **`.env` trỏ `DATABASE_URL` tới Neon:** `pnpm test:db` vì vậy tạo và xóa database `life_manager_test` trên máy chủ từ xa (chạy toàn bộ mất hơn 7 phút), không dùng Postgres trong Docker.
+- **Câu báo "Đã ghi n mục" hiện hai lần** trong vài giây khi mở lại menu ngay sau khi gửi rồi đóng sớm (tiêu đề tóm tắt và khe phản hồi của sheet).
+- **Chưa thử trên điện thoại thật:** bàn phím ảo che sheet và Enter của bộ gõ tiếng Việt mới kiểm trên trình duyệt máy tính.
+
+## Từ feat-0100 (Story 8.3, tự rà soát 2026-12-08)
+- **Chưa kiểm với micro thật** (người dùng chọn "Chỉ giả lập"): Chrome, Cốc Cốc, Safari iOS và Chrome Android chưa được thử; cần HTTPS hoặc localhost.
+- **Ghép đoạn lặp của Chrome Android** (`joinHeard`) viết theo hành vi đã biết, chưa kiểm trên thiết bị.
+
+## Từ feat-0101 (Story 8.4, 2026-12-08)
+- **Cảnh báo hydration khi mở menu "+" quá sớm:** trang còn đang tải mà sheet đã mở thì Radix gắn `aria-hidden` trước khi React hydrate, dev server in cảnh báo (nút dùng được khi đang tải từ bug-0086). Test vẫn đạt.
+- **`pnpm test:e2e` cần tắt dev server đang chạy của dự án:** Next chỉ cho một dev server mỗi thư mục.
+- **`pnpm` trong PATH của máy này bị treo** khi gọi từ tiến trình con; cấu hình Playwright gọi Next bằng `node`, các lệnh khác dùng `/opt/homebrew/bin/pnpm`.

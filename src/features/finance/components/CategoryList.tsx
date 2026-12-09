@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  EllipsisVertical,
-  Eye,
-  EyeOff,
-  Pencil,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+import { EllipsisVertical, Pencil, Plus, Sparkles } from "lucide-react";
 import { useState, useTransition } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import {
@@ -15,6 +8,7 @@ import {
   useRequireOnline,
 } from "@/components/shared/OnlineProvider";
 import { StaggerItem } from "@/components/shared/StaggerItem";
+import { EyeIcon } from "@/components/shared/motion-icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -171,19 +165,10 @@ export function CategoryList({ categories }: Props) {
                 handleToggleArchive(cat, !isArchived);
               }}
             >
-              {isArchived ? (
-                <Eye
-                  aria-hidden="true"
-                  className="size-[18px] text-ink-secondary"
-                  strokeWidth={1.75}
-                />
-              ) : (
-                <EyeOff
-                  aria-hidden="true"
-                  className="size-[18px] text-ink-secondary"
-                  strokeWidth={1.75}
-                />
-              )}
+              <EyeIcon
+                off={!isArchived}
+                className="size-[18px] text-ink-secondary"
+              />
               <span>
                 {isArchived
                   ? t("finance.menu.restore")

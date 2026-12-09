@@ -1,0 +1,6 @@
+- v3 là Epic 8, nối tiếp v1 (Epic 1–6) và v2 (Epic 7). Không thêm bảng DB: ô nhập chỉ tạo dữ liệu qua Server Action sẵn có của từng khu vực (AD-1, AD-2 giữ nguyên), nên hiến chương không đổi.
+- Rủi ro riêng tư: âm thanh rời trình duyệt tới Gemini. PRD NFR-3 phải nói rõ: chỉ gửi khi người dùng bấm mic, không lưu, không ghi log nội dung; phần phân tích chỉ gửi câu và tên Danh mục/Ví/Thói quen cần khớp.
+- Rủi ro trình duyệt: Safari iOS ghi `audio/mp4`, Chrome `audio/webm`; cần kiểm Gemini nhận cả hai (chờ quyết ở 8.4). Giới hạn body của Server Action trong Next 16 quyết định dùng Server Action hay route handler (8.4).
+- Chi phí: mỗi lần nói = 1 lượt chuyển chữ (+ có thể 1 lượt phân tích). Giới hạn lượt chờ quyết ở 8.2/8.4; Thực đơn đang có quỹ 10 lượt/24h.
+- Nhiều thao tác một câu làm tăng sai sót: thẻ xem trước sửa được và không lưu ngầm là biện pháp chính; SM-2 (≤ 10 giây, ≤ 3 thao tác) dùng để đo.
+- Ảnh hưởng tài liệu cũ: FR-40 và UX-DR11 (menu "+" 5 lựa chọn) mở rộng thêm ô nhập ở đầu sheet; Story 6.5 giữ nguyên, Epic 8 phụ thuộc 6.5.

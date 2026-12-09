@@ -20,6 +20,7 @@ function RoomSkeleton() {
             {t("meals.room.pageTitle")}
           </h1>
           <Skeleton className="h-4 w-72 max-w-full rounded-md" />
+          <div aria-hidden="true" className="h-9" />
         </div>
         <div className="flex gap-2">
           <Skeleton className="h-control w-40 rounded-pill" />

@@ -16,6 +16,7 @@ import type { CalendarItem } from "@/lib/aggregate-types";
 import { requireUser } from "@/lib/auth";
 import { formatMonthYear, formatWeekRange, toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type SearchParamsPromise = Promise<
   Record<string, string | string[] | undefined>
@@ -34,6 +35,7 @@ function CalendarPageSkeleton() {
         {t("calendar.title")}
       </h1>
       <Skeleton className="mt-1 h-5 w-44 rounded-control" />
+      <div aria-hidden="true" className="h-9" />
       <div className="my-2.5 flex flex-wrap items-center gap-2">
         <Skeleton className="size-11 rounded-pill" />
         <Skeleton className="h-11 w-24 rounded-pill" />
@@ -126,6 +128,7 @@ async function CalendarPageContent({
           {formatWeekRange(date)}
         </p>
       </div>
+      <FeedbackSlot />
 
       <CalendarToolbar view={view} date={date} today={today} types={types} />
 

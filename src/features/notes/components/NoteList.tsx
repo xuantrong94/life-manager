@@ -28,6 +28,12 @@ import { NoteFilters } from "./NoteFilters";
 import { NoteRowMenu } from "./NoteRowMenu";
 import { NotesTabs } from "./NotesTabs";
 import { RandomQuoteCard } from "./RandomQuoteCard";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
+import {
+  flashRow,
+  runRowRemoval,
+  useRowFeedbackStates,
+} from "@/lib/row-feedback-store";
 
 type SerializedNote = {
   id: string;
@@ -110,6 +116,7 @@ export function NoteList({
   const router = useRouter();
   const online = useOnline();
   const [items, setItems] = useState(() => revive(initialNotes));
+  const rowStates = useRowFeedbackStates();
   // Máy chủ gửi danh sách mới (đổi điều kiện xem, sau khi ghim hoặc xóa) thì thay bản đang giữ.
   const [seen, setSeen] = useState(initialNotes);
   if (initialNotes !== seen) {
@@ -141,14 +148,15 @@ export function NoteList({
   }
 
   async function handleDelete(target: NoteRecord) {
-    setItems((prev) => prev.filter((item) => item.id !== target.id));
-
-    const res = await deleteNoteAction(target.id);
-    if (!res.ok) {
-      setItems((prev) => [...prev, target]);
-      notifyError(res.error.message || t("notes.toasts.deleteFailed"));
+    // Thu gọn thẻ trong lúc chờ máy chủ, xong mới gỡ khỏi lưới; lỗi thì hiện lại.
+    const res = await runRowRemoval(target.id, () =>
+      deleteNoteAction(target.id),
+    );
+    if (!res?.ok) {
+      notifyError(res?.error.message || t("notes.toasts.deleteFailed"));
       return;
     }
+    setItems((prev) => prev.filter((item) => item.id !== target.id));
 
     notifyUndo(t("notes.toasts.deleted"), async () => {
       const restored = await restoreNoteAction(target.id);
@@ -160,6 +168,7 @@ export function NoteList({
         if (prev.some((n) => n.id === target.id)) return prev;
         return [...prev, target];
       });
+      flashRow(target.id, "added");
       router.refresh();
     });
   }
@@ -173,7 +182,12 @@ export function NoteList({
         {list.map((note) => {
           const excerpt = extractNoteExcerpt(note.contentMd);
           return (
-            <li key={note.id} className="min-w-0">
+            <li
+              key={note.id}
+              data-row-state={rowStates[note.id] ?? "idle"}
+              inert={rowStates[note.id] === "removing" || undefined}
+              className="min-w-0 rounded-card"
+            >
               <article
                 className={cn(
                   "relative flex h-full flex-col justify-between gap-3 rounded-card border bg-surface-base p-4 transition-colors duration-150 hover:border-ink-pink",
@@ -262,6 +276,7 @@ export function NoteList({
               {t("notes.title")}
             </h1>
             <p className="text-sm text-ink-secondary">{t("notes.subtitle")}</p>
+            <FeedbackSlot className="mt-1" />
           </div>
         </div>
 

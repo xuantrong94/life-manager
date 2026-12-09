@@ -1,0 +1,8 @@
+- Component mới trong `src/features/assistant/components/`: `SmartInput` (nhãn, ô nhập, nút gửi, ghi chú trạng thái) và `CommandSummary` (mục đã ghi, mục chưa ghi, Hoàn tác, liên kết). Component shadcn theo AD-10.
+- `QuickAddSheet`: ô nhập ở trên cùng; có tóm tắt thì thay chỗ 5 lựa chọn; xóa tóm tắt khi đóng sheet. Không tự lấy tiêu điểm vào ô trên điện thoại.
+- Gọi `runCommandAction({ text, defaultDate, lastWalletId })` (feat-0098); `defaultDate` từ `resolveQuickAddDate`, `lastWalletId` đọc như `TransactionSheet`.
+- Sau khi ghi: ô nhập để trống, hoặc giữ đoạn chưa ghi; lỗi AI giữ nguyên câu.
+- Hoàn tác từng dòng bằng action sẵn có (`deleteTransactionAction`, `deleteEventAction`, `deleteTodoAction`, `deleteNoteAction`, `undoHabitLogAction`, `setHabitCheckAction`); lỗi thì giữ dòng và "Thử lại".
+- Liên kết theo `href` do action trả; đóng sheet khi chuyển trang.
+- Đang gửi: khóa nút và Enter. Đóng sheet khi đang gửi: xong thì báo tại `FeedbackSlot` ("Đã ghi n mục" hoặc lỗi) và hiện tóm tắt ở lần mở kế tiếp.
+- Mất mạng: `useRequireOnline` chặn gửi và hoàn tác. Chuỗi ở `src/lib/i18n/vi.ts`, token màu sẵn có. Micro không thuộc task này (story 8.3).

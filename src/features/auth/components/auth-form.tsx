@@ -1,8 +1,8 @@
 "use client";
 
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import { PasswordField } from "@/components/shared/PasswordField";
 import { Button } from "@/components/ui/button";
@@ -154,7 +154,7 @@ export function AuthForm({
       action={formAction}
       onSubmit={onSubmit}
       noValidate
-      className="flex flex-col gap-3.5"
+      className="AuthForm flex flex-col gap-3.5"
     >
       <div className="text-xs font-semibold tracking-wider text-accent uppercase">
         {t("app.name")}
@@ -253,18 +253,13 @@ export function AuthForm({
         />
       )}
       <Button
+        aria-busy={pending}
         type="submit"
         disabled={pending}
         requiresOnline
         className="mt-1.5 w-full"
       >
-        {pending && (
-          <LoaderCircle
-            aria-hidden="true"
-            className="animate-spin"
-            strokeWidth={1.75}
-          />
-        )}
+        {pending && <Spinner size={16} />}
         {pending
           ? t(`${k}.pending` as "auth.login.pending")
           : t(`${k}.submit` as "auth.login.submit")}

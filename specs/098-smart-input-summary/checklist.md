@@ -1,0 +1,6 @@
+- [ ] SmartInput và CommandSummary đủ 7 trạng thái theo mockup
+- [ ] Gửi, khóa khi đang gửi, giữ đoạn chưa ghi, đóng sớm vẫn báo
+- [ ] Hoàn tác từng dòng kèm Thử lại; liên kết tới khu vực
+- [ ] Chuỗi i18n, token màu, trợ năng; Vitest cho phần dựng tóm tắt
+- [ ] Ảnh chụp 390/768/1280 × sáng/tối
+- [ ] pnpm test, tsc, lint đạt; đăng ký registry

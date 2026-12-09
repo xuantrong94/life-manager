@@ -54,6 +54,7 @@ import type { CardColor } from "@/lib/card-colors";
 import { SegmentedField } from "@/components/shared/Segmented";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 const KIND_ICONS: Record<HabitKind, LucideIcon> = {
   check: CircleCheck,
@@ -289,7 +290,9 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
         notifyError(res.error.message || t("habits.toasts.saveFailed"));
         return;
       }
-      notifyInfo(isEdit ? t("habits.toasts.saved") : t("habits.toasts.added"));
+      notifyInfo(isEdit ? t("habits.toasts.saved") : t("habits.toasts.added"), {
+        kind: isEdit ? "success" : "added",
+      });
       onOpenChange(false);
     });
   }
@@ -375,13 +378,17 @@ export function HabitSheet({ open, onOpenChange, habit, existing }: Props) {
       }}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("habits.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("habits.sheet.saving")}
+          />
         </Button>
       }
     >

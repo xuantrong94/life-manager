@@ -45,6 +45,7 @@ import {
 import { CARD_COLORS } from "@/lib/card-colors";
 import { t, type ViKey } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 const KIND_ICONS: Record<string, LucideIcon> = {
   expense: ArrowDownCircle,
@@ -257,13 +258,17 @@ export function CategorySheet({
       onDiscard={resetForm}
       footer={
         <Button
+          aria-busy={pending}
           type="submit"
           form={`${baseId}-form`}
           requiresOnline
           disabled={pending}
           className="w-full cursor-pointer"
         >
-          {pending ? t("finance.categories.sheet.saving") : t("common.save")}
+          <SaveButtonLabel
+            pending={pending}
+            pendingText={t("finance.categories.sheet.saving")}
+          />
         </Button>
       }
     >

@@ -1,0 +1,5 @@
+- `tests/e2e/smart-input.spec.ts`: đăng ký tài khoản ngẫu nhiên như `compact-controls.spec.ts`, chạy ở 390px, trình duyệt Cốc Cốc (Chromium sẵn trên máy).
+- Server giả Gemini trong thư mục `tests/e2e/`: chạy cục bộ, trả JSON dựng sẵn theo câu gửi tới, có chế độ trả lỗi.
+- `src/features/assistant/ai.ts` đọc `ASSISTANT_GEMINI_BASE_URL` (đặt vào `httpOptions.baseUrl`), chỉ khi `NODE_ENV` khác `production` và địa chỉ là localhost; thêm vào `.env.example` kèm chú thích.
+- `playwright.config.ts`: khởi động server giả cùng dev server và truyền biến; không dùng lại dev server không có biến.
+- Kịch bản: mỗi loại trong 5 loại gõ → gửi → tóm tắt → Hoàn tác; một câu nhiều thao tác; mục thiếu số tiền còn lại trong ô; AI lỗi không ghi gì. Không dùng chờ cố định.

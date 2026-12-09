@@ -1,0 +1,6 @@
+- Đảo ba quyết định của docs-0093: âm thanh gửi Gemini, bộ luật trước AI, thẻ xem trước. feat-0094, 0095, 0096 đã hủy; nháp 8.4 (mã a20e3f5b) bỏ.
+- AD-11 đang yêu cầu "không ghi vào DB khi người dùng chưa xác nhận": cần ngoại lệ rõ cho ô nhập (bấm gửi là chủ ý ghi; chỉ tạo mới, không sửa/xóa dữ liệu cũ; hoàn tác được). Hiến chương chỉ yêu cầu kiểm kết quả trước khi dùng nên không đổi.
+- Rủi ro chính: AI hiểu sai và ghi sai tiền. Giảm bằng kiểm Zod, chỉ nhận id trong dữ liệu người dùng, số tiền phải có trong câu, tóm tắt đầy đủ và Hoàn tác.
+- Bấm gửi hai lần hoặc gửi lại sau lỗi mạng có thể ghi trùng: cần khóa chống trùng theo lần gửi hoặc chặn nút.
+- Web Speech API: trình duyệt gửi âm thanh cho nhà cung cấp của nó (Google, Apple); app không nhận âm thanh. NFR-3 phải nói đúng như vậy.
+- Bản ghi thói quen chỉ ghi được cho hôm nay (`habitLogSchema` không có ngày).

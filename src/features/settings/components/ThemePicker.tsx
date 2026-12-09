@@ -44,7 +44,7 @@ export function ThemePicker({ initialTheme }: { initialTheme: Theme }) {
         notifyError(t("settings.errors.saveFailed"));
         return;
       }
-      notifyInfo(t("settings.saved"));
+      notifyInfo(t("settings.saved"), { kind: "success" });
     });
   }
 

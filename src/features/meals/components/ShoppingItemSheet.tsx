@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
@@ -17,6 +17,7 @@ import {
 } from "@/features/meals/shopping";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo } from "@/lib/notify";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 type Props = {
   open: boolean;
@@ -78,7 +79,7 @@ export function ShoppingItemSheet({
         notifyError(res.error.message);
         return;
       }
-      notifyInfo(t("meals.shopping.toasts.savedItem"));
+      notifyInfo(t("meals.shopping.toasts.savedItem"), { kind: "success" });
       onOpenChange(false);
       onSaved();
     });
@@ -106,23 +107,18 @@ export function ShoppingItemSheet({
             {t("meals.shopping.itemSheet.cancel")}
           </Button>
           <Button
+            aria-busy={pending}
             type="button"
             requiresOnline
             className="flex-1 cursor-pointer"
             onClick={handleSubmit}
             disabled={pending}
           >
-            {pending ? (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
-            <span>
-              {pending
-                ? t("meals.shopping.itemSheet.saving")
-                : t("meals.shopping.itemSheet.save")}
-            </span>
+            <SaveButtonLabel
+              pending={pending}
+              pendingText={t("meals.shopping.itemSheet.saving")}
+              idleText={t("meals.shopping.itemSheet.save")}
+            />
           </Button>
         </div>
       }

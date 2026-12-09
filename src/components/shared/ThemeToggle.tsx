@@ -1,7 +1,7 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
+import { SunMoon } from "@/components/shared/motion-icons";
 import {
   Tooltip,
   TooltipContent,
@@ -45,24 +45,28 @@ export function ThemeToggle({
   className,
 }: Props) {
   const [dark, setDark] = useState(false);
+  // Lần đồng bộ đầu sau khi mount (đọc giao diện thật) không chạy chuyển động Sáng ↔ Tối.
+  const [ready, setReady] = useState(false);
   const [, startTransition] = useTransition();
   const { blocked, guard } = useRequireOnline(true);
 
   useEffect(() => {
     const sync = () => setDark(isEffectiveDark(readDomTheme()));
     sync();
+    // Bật chuyển động sau khi lần đồng bộ đầu đã vẽ (rAF không chạy khi tab ẩn nên dùng hẹn giờ).
+    const readyTimer = setTimeout(() => setReady(true), 50);
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const onThemeEvent = () => sync();
     media.addEventListener("change", sync);
     window.addEventListener(THEME_EVENT, onThemeEvent);
     return () => {
+      clearTimeout(readyTimer);
       media.removeEventListener("change", sync);
       window.removeEventListener(THEME_EVENT, onThemeEvent);
     };
   }, []);
 
   const label = dark ? t("nav.lightTheme") : t("nav.darkTheme");
-  const Icon = dark ? Sun : Moon;
 
   const handleToggle = guard(() => {
     const prev = readDomTheme();
@@ -98,7 +102,12 @@ export function ThemeToggle({
           className,
         )}
       >
-        <Icon aria-hidden="true" className="size-[18px] sm:size-5" strokeWidth={1.75} />
+        {/* Hiện biểu tượng của giao diện sẽ chuyển sang: đang tối thì mặt trời. */}
+        <SunMoon
+          showMoon={!dark}
+          instant={!ready}
+          className="size-[18px] sm:size-5"
+        />
       </button>
     );
   }
@@ -117,10 +126,10 @@ export function ThemeToggle({
         className,
       )}
     >
-      <Icon
-        aria-hidden="true"
+      <SunMoon
+        showMoon={!dark}
+        instant={!ready}
         className="size-5 shrink-0 text-ink-secondary"
-        strokeWidth={1.75}
       />
       {!collapsed && <span className="truncate">{label}</span>}
     </button>

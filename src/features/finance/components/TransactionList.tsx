@@ -23,6 +23,7 @@ import {
 } from "./CategorySheet";
 import { TransactionRowMenu } from "./TransactionRowMenu";
 import { TransactionSheet } from "./TransactionSheet";
+import { useRowFeedbackStates } from "@/lib/row-feedback-store";
 
 type Props = {
   transactions: TransactionRecord[];
@@ -61,6 +62,7 @@ export function TransactionList({
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<TransactionRecord | null>(null);
+  const rowStates = useRowFeedbackStates();
   useEditFromUrl(
     (id) =>
       transactions.find((item) => item.id === id) ??
@@ -132,6 +134,10 @@ export function TransactionList({
                           <li
                             key={item.id}
                             data-transaction-row={item.id}
+                            data-row-state={rowStates[item.id] ?? "idle"}
+                            inert={
+                              rowStates[item.id] === "removing" || undefined
+                            }
                             className="flex min-h-[60px] items-center gap-3 py-2 pr-1.5 pl-4"
                           >
                             <span

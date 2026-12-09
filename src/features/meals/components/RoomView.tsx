@@ -6,19 +6,17 @@ import {
   Copy,
   Crown,
   KeyRound,
-  Loader2,
   LogOut,
   Plus,
-  RefreshCw,
   ShoppingBasket,
   Trash2,
   UserMinus,
   Users,
 } from "lucide-react";
+import { RefreshSpin, Spinner } from "@/components/shared/motion-icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,8 +39,10 @@ import {
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
+import { notifyError, notifyInfo } from "@/lib/notify";
 import { ConfirmDangerDialog } from "./ConfirmDangerDialog";
 import { RoomJoinSheet } from "./RoomJoinSheet";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Props = {
   overview: RoomOverview | null;
@@ -70,6 +70,8 @@ function formatViDate(iso: string): string {
 export function RoomView({ overview }: Props) {
   const router = useRouter();
   const [roomName, setRoomName] = useState("");
+  // Mỗi lần đổi mã mời thành công, icon xoay đúng một vòng.
+  const [rotateTurns, setRotateTurns] = useState(0);
   const [createError, setCreateError] = useState<string | null>(null);
   const [joinOpen, setJoinOpen] = useState(false);
   const [dangerModal, setDangerModal] = useState<DangerModal>(null);
@@ -87,7 +89,7 @@ export function RoomView({ overview }: Props) {
         setCreateError(res.error.message);
         return;
       }
-      toast.success(t("meals.room.toasts.created"));
+      notifyInfo(t("meals.room.toasts.created"), { kind: "added" });
       setRoomName("");
       router.refresh();
     });
@@ -96,9 +98,9 @@ export function RoomView({ overview }: Props) {
   async function handleCopyInvite(code: string) {
     try {
       await navigator.clipboard.writeText(formatInviteCode(code));
-      toast.success(t("meals.room.toasts.copiedInvite"));
+      notifyInfo(t("meals.room.toasts.copiedInvite"), { kind: "copied" });
     } catch {
-      toast.error(t("meals.room.errors.failed"));
+      notifyError(t("meals.room.errors.failed"));
     }
   }
 
@@ -113,7 +115,8 @@ export function RoomView({ overview }: Props) {
           setModalError(res.error.message);
           return;
         }
-        toast.success(t("meals.room.toasts.rotatedInvite"));
+        setRotateTurns((n) => n + 1);
+        notifyInfo(t("meals.room.toasts.rotatedInvite"), { kind: "updated" });
       } else if (dangerModal.kind === "remove") {
         const res = await removeMemberAction({
           roomId: overview.id,
@@ -123,11 +126,12 @@ export function RoomView({ overview }: Props) {
           setModalError(res.error.message);
           return;
         }
-        toast.success(
+        notifyInfo(
           t("meals.room.toasts.removedMember").replace(
             "{name}",
             dangerModal.member.name,
           ),
+          { kind: "success" },
         );
       } else if (dangerModal.kind === "transfer") {
         const res = await transferOwnerAction({
@@ -138,11 +142,12 @@ export function RoomView({ overview }: Props) {
           setModalError(res.error.message);
           return;
         }
-        toast.success(
+        notifyInfo(
           t("meals.room.toasts.transferredOwner").replace(
             "{name}",
             dangerModal.member.name,
           ),
+          { kind: "success" },
         );
       } else if (dangerModal.kind === "leave") {
         const res = await leaveRoomAction({ roomId: overview.id });
@@ -150,7 +155,7 @@ export function RoomView({ overview }: Props) {
           setModalError(res.error.message);
           return;
         }
-        toast.success(t("meals.room.toasts.leftRoom"));
+        notifyInfo(t("meals.room.toasts.leftRoom"), { kind: "success" });
       } else if (dangerModal.kind === "delete") {
         const res = await deleteRoomAction({
           roomId: overview.id,
@@ -160,7 +165,7 @@ export function RoomView({ overview }: Props) {
           setModalError(res.error.message);
           return;
         }
-        toast.success(t("meals.room.toasts.deletedRoom"));
+        notifyInfo(t("meals.room.toasts.deletedRoom"), { kind: "deleted" });
       }
 
       setDangerModal(null);
@@ -212,6 +217,7 @@ export function RoomView({ overview }: Props) {
           <p className="text-meta text-ink-secondary">
             {t("meals.room.pageDescription")}
           </p>
+          <FeedbackSlot />
         </div>
 
         {overview ? (
@@ -293,17 +299,13 @@ export function RoomView({ overview }: Props) {
                 ) : null}
               </div>
               <Button
+                aria-busy={isPending}
                 type="submit"
                 requiresOnline
                 disabled={isPending || roomName.trim().length === 0}
                 className="cursor-pointer"
               >
-                {isPending ? (
-                  <Loader2
-                    aria-hidden="true"
-                    className="size-4 animate-spin motion-reduce:animate-none"
-                  />
-                ) : null}
+                {isPending ? <Spinner size={16} /> : null}
                 <span>
                   {isPending
                     ? t("meals.room.creating")
@@ -394,11 +396,7 @@ export function RoomView({ overview }: Props) {
                     }}
                     className="flex-1 cursor-pointer px-4 text-sm"
                   >
-                    <RefreshCw
-                      aria-hidden="true"
-                      className="size-4"
-                      strokeWidth={1.75}
-                    />
+                    <RefreshSpin turns={rotateTurns} className="size-4" />
                     <span>{t("meals.room.rotateInvite")}</span>
                   </Button>
                 </div>

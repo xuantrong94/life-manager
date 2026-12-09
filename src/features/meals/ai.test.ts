@@ -141,7 +141,9 @@ describe("buildDraftPrompt và draftPlan", () => {
     },
   ];
   const GOOD_PLAN = JSON.stringify({
-    slots: [{ date: "2026-11-30", slot: "lunch", recipeIds: ["r1", "r2", "r3"] }],
+    slots: [
+      { date: "2026-11-30", slot: "lunch", recipeIds: ["r1", "r2", "r3"] },
+    ],
   });
 
   it("prompt chỉ chứa khung tuần và trường tối thiểu của công thức", () => {
@@ -165,7 +167,9 @@ describe("buildDraftPrompt và draftPlan", () => {
     const f = fake({ text: GOOD_PLAN, candidates: [{ finishReason: "STOP" }] });
     expect(await draftPlan(SKELETON, RECIPES, () => f.client)).toEqual({
       kind: "ok",
-      slots: [{ date: "2026-11-30", slot: "lunch", recipeIds: ["r1", "r2", "r3"] }],
+      slots: [
+        { date: "2026-11-30", slot: "lunch", recipeIds: ["r1", "r2", "r3"] },
+      ],
     });
   });
 
@@ -189,7 +193,11 @@ describe("buildDraftPrompt và draftPlan", () => {
       ),
     ).toEqual({ kind: "truncated" });
     expect(
-      await draftPlan(SKELETON, RECIPES, () => fake({ text: "not json" }).client),
+      await draftPlan(
+        SKELETON,
+        RECIPES,
+        () => fake({ text: "not json" }).client,
+      ),
     ).toEqual({ kind: "badFormat" });
     expect(
       await draftPlan(
@@ -198,5 +206,31 @@ describe("buildDraftPrompt và draftPlan", () => {
         () => fake(new Error("network")).client,
       ),
     ).toEqual({ kind: "failed" });
+  });
+});
+
+describe("log khi lỗi", () => {
+  it("gợi ý món và bản nháp tuần ghi đúng một dòng, không lộ khóa", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const error = Object.assign(new Error("khoa-gia hết hạn"), { status: 403 });
+    await suggestDishes(INPUT, () => fake(error).client);
+    await draftPlan(
+      buildPlanSkeleton({
+        weekStart: "2026-11-30",
+        mode: "simple_dinner",
+        weekendComplex: true,
+        people: 2,
+        busyDays: [1],
+      }),
+      [],
+      () => fake({ text: "hỏng" }).client,
+    );
+    const records = logged.mock.calls.map((c) => JSON.parse(String(c[1])));
+    expect(records).toMatchObject([
+      { scope: "meals.suggest", kind: "failed", code: 403 },
+      { scope: "meals.plan", kind: "badFormat", reply: "hỏng" },
+    ]);
+    expect(JSON.stringify(logged.mock.calls)).not.toContain("khoa-gia");
+    logged.mockRestore();
   });
 });

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
-import { AppToaster } from "@/components/shared/AppToaster";
 import { OnlineProvider } from "@/components/shared/OnlineProvider";
 import { ThemeScript } from "@/components/shared/ThemeScript";
 import "./globals.css";
@@ -35,10 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeScript />
       </head>
       <body className="min-h-full flex flex-col">
-        <OnlineProvider>
-          {children}
-          <AppToaster />
-        </OnlineProvider>
+        <OnlineProvider>{children}</OnlineProvider>
       </body>
     </html>
   );

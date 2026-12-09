@@ -25,6 +25,7 @@ function SuggestSkeleton() {
         </h1>
         <Skeleton className="h-4 w-80 max-w-full rounded-md" />
       </div>
+      <div aria-hidden="true" className="h-9" />
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <div className="flex flex-col gap-3 rounded-card border border-hairline bg-surface-base p-5 lg:col-span-5">
           <div className="flex flex-wrap gap-2">

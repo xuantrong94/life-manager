@@ -1,15 +1,16 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { Spinner } from "@/components/shared/motion-icons";
 import { Sheet } from "@/components/shared/Sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { joinRoomAction } from "@/features/meals/actions";
 import { t } from "@/lib/i18n/vi";
+import { notifyInfo } from "@/lib/notify";
 
 type Props = {
   open: boolean;
@@ -43,8 +44,9 @@ export function RoomJoinSheet({ open, onOpenChange }: Props) {
         setError(res.error.message);
         return;
       }
-      toast.success(
+      notifyInfo(
         t("meals.room.toasts.joined").replace("{name}", res.data.name),
+        { kind: "success" },
       );
       handleOpenChange(false);
       router.refresh();
@@ -75,18 +77,14 @@ export function RoomJoinSheet({ open, onOpenChange }: Props) {
             {t("common.cancel")}
           </Button>
           <Button
+            aria-busy={isPending}
             type="submit"
             form={formId}
             requiresOnline
             className="flex-1 cursor-pointer"
             disabled={isPending || code.trim().length === 0}
           >
-            {isPending ? (
-              <Loader2
-                aria-hidden="true"
-                className="size-4 animate-spin motion-reduce:animate-none"
-              />
-            ) : null}
+            {isPending ? <Spinner size={16} /> : null}
             <span>
               {isPending ? t("meals.room.joining") : t("meals.room.joinAction")}
             </span>

@@ -1,0 +1,6 @@
+- Câu mà luật hiểu chắc không gọi AI, không trừ lượt.
+- Câu không chắc gọi AI đúng một lần; kết quả qua Zod; tên lạ và số tiền không có trong câu bị bỏ.
+- Thiếu khóa, hết lượt, bị chặn, bị cắt, sai định dạng, lỗi mạng: trả bản nháp theo luật kèm `notice`.
+- Lượt thứ 51 trong 24 giờ không gọi AI; người dùng A không ảnh hưởng và không đọc được lượt của B.
+- Không ghi dữ liệu nghiệp vụ, không log câu nhập hay khóa; không gửi tên, email cho AI.
+- Migration được commit; tài liệu đã sửa khớp bảng mới.

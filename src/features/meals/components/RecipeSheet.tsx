@@ -11,7 +11,6 @@ import {
   CookingPot,
   ImageIcon,
   Info,
-  Loader2,
   Package,
   Plus,
   Salad,
@@ -83,6 +82,7 @@ import {
   RecipeImportPanel,
   useRecipeImport,
 } from "./RecipeImportPanel";
+import { SaveButtonLabel } from "@/components/shared/SaveButtonLabel";
 
 const DISH_ICONS: Record<DishType, LucideIcon> = {
   starch: Wheat,
@@ -832,7 +832,9 @@ export function RecipeSheet({
           ),
         );
       } else {
-        notifyInfo(t(isEdit ? "meals.toasts.saved" : "meals.toasts.added"));
+        notifyInfo(t(isEdit ? "meals.toasts.saved" : "meals.toasts.added"), {
+          kind: isEdit ? "success" : "added",
+        });
       }
       if (!isEdit && onCreated) onCreated(res.data.id);
       else onOpenChange(false);
@@ -991,27 +993,21 @@ export function RecipeSheet({
             />
           ) : (
             <Button
+              aria-busy={pending}
               type="submit"
               form={id("form")}
               requiresOnline
               disabled={pending}
               className="w-full cursor-pointer md:ml-auto md:w-auto md:min-w-44"
             >
-              {pending ? (
-                <Loader2
-                  aria-hidden="true"
-                  className="size-4 animate-spin motion-reduce:animate-none"
-                />
-              ) : null}
-              <span>
-                {pending
-                  ? t(
-                      hasPendingImages
-                        ? "meals.sheet.savingWithImages"
-                        : "meals.sheet.saving",
-                    )
-                  : t("common.save")}
-              </span>
+              <SaveButtonLabel
+                pending={pending}
+                pendingText={t(
+                  hasPendingImages
+                    ? "meals.sheet.savingWithImages"
+                    : "meals.sheet.saving",
+                )}
+              />
             </Button>
           )
         }

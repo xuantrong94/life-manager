@@ -1,0 +1,594 @@
+/*
+ * Thư viện SVG animation vi mô — Life Manager.
+ * Token màu lấy từ globals.css (--accent, --on-accent, --danger, --border-*).
+ * Mọi chuyển động nằm trong @media (prefers-reduced-motion: no-preference):
+ * khi giảm chuyển động, icon hiện ngay trạng thái cuối, không kẹt ở opacity 0.
+ */
+
+
+/* Nằm trong @layer components để utility Tailwind (hidden, fill-*, stroke-*…) vẫn ghi đè được. */
+@layer components {
+  :root {
+    --lm-svg-fast: 150ms; /* màu, nền, mờ dần */
+    --lm-svg-base: 200ms; /* vẽ nét, xoay */
+    --lm-svg-slow: 250ms; /* vòng tiến độ, đồng hồ */
+    --lm-svg-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+    --lm-svg-spin: 800ms; /* chu kỳ Spinner và cung "đang lưu" */
+    --lm-svg-twinkle: 1200ms; /* chu kỳ SparklesBusy khi AI đang chạy */
+  }
+
+  /* ---------- Khung chung ---------- */
+  /* data-static: hiện ngay trạng thái, không chạy chuyển tiếp (ví dụ lần đồng bộ đầu sau khi mount) */
+  .lm-svg[data-static="true"],
+  .lm-svg[data-static="true"] * {
+    transition: none !important;
+  }
+  .lm-svg {
+    display: inline-block;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    vertical-align: middle;
+  }
+
+  /* Nét tự vẽ: đặt --lm-len = độ dài path (hoặc pathLength). Trạng thái cuối mặc định là "đã vẽ". */
+  .lm-svg [data-draw] {
+    stroke-dasharray: var(--lm-len, 100);
+    stroke-dashoffset: 0;
+  }
+  .lm-svg [data-draw][data-hidden="true"] {
+    stroke-dashoffset: var(--lm-len, 100);
+  }
+
+  /* ---------- 1. CheckDraw (ô kiểm SVG độc lập; checkbox shadcn dùng CheckTick bên dưới) ---------- */
+  .lm-svg-check .lm-box {
+    fill: transparent;
+    stroke: var(--border-field);
+    stroke-width: 2;
+  }
+  .lm-svg-check[data-state="on"] .lm-box {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  .lm-svg-check .lm-tick {
+    stroke: var(--on-accent);
+    stroke-width: 2.25;
+  }
+
+  /* CheckTick: nét ✓ của Checkbox shadcn, ẩn/hiện theo data-state của Indicator */
+  .lm-svg-tick .lm-tick {
+    stroke-width: 3;
+    stroke-dasharray: 22;
+    stroke-dashoffset: 22;
+  }
+  [data-state="checked"] > .lm-svg-tick .lm-tick {
+    stroke-dashoffset: 0;
+  }
+
+  /* ---------- 2. ProgressRing (ghi nhận Thói quen) ---------- */
+  .lm-svg-ring .lm-track {
+    stroke: var(--border-hairline);
+  }
+  .lm-svg-ring .lm-fill {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+    transform: rotate(-90deg);
+    transform-origin: 12px 12px;
+  }
+  .lm-svg-ring .lm-tick {
+    stroke: var(--accent);
+  }
+  .lm-svg-ring[data-tone="current"] .lm-fill,
+  .lm-svg-ring[data-tone="current"] .lm-tick {
+    stroke: currentColor;
+  }
+  .lm-svg-ring[data-tone="current"] .lm-track {
+    stroke: currentColor;
+    opacity: 0.25;
+  }
+
+  /* ---------- 3. PaidBadge (trả hóa đơn) ---------- */
+  .lm-svg-paid .lm-badge {
+    fill: var(--surface-base);
+    stroke: var(--border-field);
+  }
+  .lm-svg-paid[data-state="on"] .lm-badge {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+  .lm-svg-paid .lm-tick {
+    stroke: var(--on-accent);
+  }
+
+  /* ---------- 4. GaugeArc (đồng hồ ngân sách) ---------- */
+  .lm-svg-gauge path {
+    stroke-width: 16;
+  }
+  .lm-svg text {
+    stroke: none;
+  }
+  .lm-svg-gauge .lm-track {
+    stroke: var(--border-hairline);
+  }
+  .lm-svg-gauge .lm-value {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+  }
+  .lm-svg-gauge[data-over="true"] .lm-value {
+    stroke: var(--danger);
+  }
+
+  /* ---------- 5. PlusClose (nút + nổi) ---------- */
+  .lm-svg-plus {
+    transform-origin: center;
+  }
+  .lm-svg-plus[data-state="on"] {
+    transform: rotate(135deg);
+  }
+
+  /* ---------- 6. SunMoon ---------- */
+  .lm-svg-sunmoon .lm-sun,
+  .lm-svg-sunmoon .lm-moon {
+    transform-origin: 12px 12px;
+  }
+  .lm-svg-sunmoon .lm-moon,
+  .lm-svg-sunmoon[data-state="on"] .lm-sun {
+    opacity: 0;
+  }
+  .lm-svg-sunmoon .lm-moon {
+    transform: rotate(-90deg) scale(0.6);
+  }
+  .lm-svg-sunmoon[data-state="on"] .lm-sun {
+    transform: rotate(90deg) scale(0.6);
+  }
+  .lm-svg-sunmoon[data-state="on"] .lm-moon {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- 7. SaveStatus (Ghi chú) ---------- */
+  .lm-svg-save .lm-part {
+    opacity: 0;
+  }
+  .lm-svg-save[data-status="saving"] .lm-saving,
+  .lm-svg-save[data-status="saved"] .lm-saved,
+  .lm-svg-save[data-status="offline"] .lm-offline {
+    opacity: 1;
+  }
+  .lm-svg-save .lm-saving {
+    transform-origin: 12px 14.5px;
+  }
+
+  /* ---------- 8. RefreshSpin ---------- */
+  /* Góc xoay đặt inline qua --lm-turn (số vòng × 360deg). */
+  .lm-svg-refresh {
+    transform: rotate(var(--lm-turn, 0deg));
+  }
+
+  /* ---------- 9. ChevronToggle ---------- */
+  .lm-svg-chevron[data-state="on"],
+  [data-state="open"] > .lm-svg-chevron:not([data-state]),
+  [aria-expanded="true"] > .lm-svg-chevron:not([data-state]),
+  [aria-expanded="true"] > * > .lm-svg-chevron:not([data-state]),
+  details[open] > summary .lm-svg-chevron:not([data-state]) {
+    transform: rotate(180deg);
+  }
+
+  /* ---------- 10. PinIcon, EyeIcon ---------- */
+  .lm-svg-pin .lm-head {
+    transform-origin: 12px 9px;
+  }
+  .lm-svg-pin[data-state="on"] .lm-head {
+    transform: rotate(-12deg);
+  }
+  .lm-svg-eye .lm-pupil {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .lm-svg-eye[data-state="on"] .lm-pupil {
+    transform: scale(0);
+  }
+
+  /* ---------- 11. SparklesBusy ---------- */
+  .lm-svg-sparkles .lm-star {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* ---------- 12. Spinner ---------- */
+  .lm-svg-spinner .lm-track {
+    opacity: 0.2;
+  }
+  .lm-svg-spinner .lm-arc {
+    transform-origin: 12px 12px;
+  }
+
+  /* ================= Chuyển động ================= */
+  @media (prefers-reduced-motion: no-preference) {
+    .lm-svg [data-draw] {
+      transition: stroke-dashoffset var(--lm-svg-base) var(--lm-svg-ease);
+    }
+
+    .lm-svg-check .lm-box,
+    .lm-svg-paid .lm-badge {
+      transition:
+        fill var(--lm-svg-fast) var(--lm-svg-ease),
+        stroke var(--lm-svg-fast) var(--lm-svg-ease);
+    }
+
+    .lm-svg-ring .lm-fill {
+      transition: stroke-dashoffset var(--lm-svg-slow) var(--lm-svg-ease);
+    }
+    /* ✓ của vòng vẽ sau khi vòng gần đầy; khi xóa thì xóa ngay */
+    .lm-svg-ring[data-state="on"] .lm-tick {
+      transition-delay: var(--lm-svg-fast);
+    }
+
+    .lm-svg-gauge .lm-value {
+      transition: stroke-dashoffset var(--lm-svg-slow) var(--lm-svg-ease);
+    }
+    .lm-svg-gauge[data-intro="true"] .lm-value {
+      animation: lm-svg-gauge-in var(--lm-svg-slow) var(--lm-svg-ease) backwards;
+    }
+
+    .lm-svg-plus,
+    .lm-svg-chevron,
+    .lm-svg-pin .lm-head {
+      transition: transform var(--lm-svg-base) var(--lm-svg-ease);
+    }
+    .lm-svg-refresh {
+      transition: transform var(--lm-svg-slow) var(--lm-svg-ease);
+    }
+
+    .lm-svg-sunmoon .lm-sun,
+    .lm-svg-sunmoon .lm-moon {
+      transition:
+        transform var(--lm-svg-base) var(--lm-svg-ease),
+        opacity var(--lm-svg-fast) var(--lm-svg-ease);
+    }
+
+    .lm-svg-save .lm-part {
+      transition: opacity var(--lm-svg-fast) var(--lm-svg-ease);
+    }
+    /* Huy hiệu trạng thái mount lại theo từng trạng thái: nét ✓/vạch tự vẽ khi xuất hiện */
+    .lm-svg-save [data-draw]:not([data-hidden="true"]),
+    .lm-svg-paid[data-intro="true"] [data-draw]:not([data-hidden="true"]) {
+      animation: lm-svg-draw-len var(--lm-svg-base) var(--lm-svg-ease) both;
+    }
+    .lm-svg-save[data-status="saving"] .lm-saving {
+      animation: lm-svg-spin var(--lm-svg-spin) linear infinite;
+    }
+
+    .lm-svg-eye .lm-pupil {
+      transition: transform var(--lm-svg-base) var(--lm-svg-ease);
+    }
+
+    .lm-svg-sparkles[data-busy="true"] .lm-star {
+      animation: lm-svg-twinkle var(--lm-svg-twinkle) var(--lm-svg-ease)
+        infinite;
+    }
+    .lm-svg-sparkles[data-busy="true"] .lm-star:nth-child(2) {
+      animation-delay: 200ms;
+    }
+    .lm-svg-sparkles[data-busy="true"] .lm-star:nth-child(3) {
+      animation-delay: 400ms;
+    }
+
+    .lm-svg-spinner .lm-arc {
+      animation: lm-svg-spin var(--lm-svg-spin) linear infinite;
+    }
+
+    @keyframes lm-svg-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @keyframes lm-svg-draw-len {
+      from {
+        stroke-dashoffset: var(--lm-len, 100);
+      }
+    }
+    @keyframes lm-svg-twinkle {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(0.55);
+        opacity: 0.45;
+      }
+    }
+    @keyframes lm-svg-gauge-in {
+      from {
+        stroke-dashoffset: 100;
+      }
+    }
+  }
+
+  /* Chế độ tương phản cao: giữ hình, bỏ màu nền tô */
+  @media (forced-colors: active) {
+    .lm-svg-check[data-state="on"] .lm-box,
+    .lm-svg-paid[data-state="on"] .lm-badge {
+      fill: CanvasText;
+      stroke: CanvasText;
+    }
+    .lm-svg-check .lm-tick,
+    .lm-svg-paid .lm-tick {
+      stroke: Canvas;
+    }
+    .lm-svg-tick .lm-tick {
+      stroke: ButtonText;
+    }
+  }
+
+  /* =====================================================================
+ * PHẢN HỒI THAO TÁC (feat-0092, thay toast Sonner)
+ * Glyph tự vẽ khi mount: path có pathLength=100 và [data-in] (+ --lm-delay).
+ * ===================================================================== */
+  .lm-svg [data-in] {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+
+  /* Màu theo loại phản hồi */
+  .lm-svg-feedback[data-kind="success"],
+  .lm-svg-feedback[data-kind="added"],
+  .lm-svg-feedback[data-kind="updated"],
+  .lm-svg-feedback[data-kind="copied"],
+  .lm-svg-feedback[data-kind="undone"] {
+    color: var(--accent);
+  }
+  .lm-svg-feedback[data-kind="deleted"],
+  .lm-svg-feedback[data-kind="info"] {
+    color: var(--ink-primary);
+  }
+  .lm-svg-feedback[data-kind="error"] {
+    color: var(--danger);
+  }
+  .lm-svg-feedback[data-kind="offline"] {
+    color: var(--ink-secondary);
+  }
+  .lm-svg-feedback .lm-dot {
+    fill: currentColor;
+    stroke: none;
+  }
+  .lm-svg-feedback .lm-lid {
+    transform-origin: 5px 7px;
+  }
+  .lm-svg-feedback .lm-sheet-front {
+    fill: var(--surface-base);
+  }
+
+  /* ---------- InlineFeedback: dòng phản hồi tại chỗ ---------- */
+  .lm-feedback {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 4px 6px 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-base);
+    color: var(--ink-primary);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .lm-feedback[data-kind="error"] {
+    border-color: var(--danger);
+  }
+  .lm-feedback[data-phase="out"] {
+    opacity: 0;
+  }
+  .lm-feedback .lm-fb-text {
+    min-width: 0;
+  }
+  .lm-feedback .lm-fb-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    color: var(--ink-primary);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lm-feedback .lm-fb-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- CountdownRing: thời gian còn lại để Hoàn tác ---------- */
+  .lm-svg-countdown .lm-track {
+    opacity: 0.2;
+  }
+  .lm-svg-countdown .lm-left {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    transform: rotate(-90deg);
+    transform-origin: 12px 12px;
+  }
+
+  /* ---------- FeedbackLabel: nhãn nút đổi theo trạng thái, không đổi bề rộng ---------- */
+  .lm-feedback-label {
+    display: inline-grid;
+    align-items: center;
+  }
+  .lm-feedback-label > .lm-fl-item {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    visibility: hidden;
+  }
+  .lm-feedback-label[data-state="idle"] > [data-for="idle"],
+  .lm-feedback-label[data-state="pending"] > [data-for="pending"],
+  .lm-feedback-label[data-state="success"] > [data-for="success"],
+  .lm-feedback-label[data-state="error"] > [data-for="error"] {
+    visibility: visible;
+  }
+
+  /* ---------- [data-row-state]: hàng danh sách thật (row-feedback-store) ---------- */
+  /* box-shadow inset để lớp nền utility (bg-*) của hàng không ghi đè. */
+  [data-row-state="added"],
+  [data-row-state="updated"] {
+    box-shadow: inset 0 0 0 100vmax
+      color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  /* Vùng chạm nút hành động: 36px dưới 640px, 44px từ 640px (UX-DR12). */
+  @media (min-width: 640px) {
+    .lm-feedback .lm-fb-action {
+      min-height: 44px;
+    }
+  }
+
+  /* Hàng đang xóa thu gọn (và inert trong JSX); xóa lỗi thì hiện lại. */
+  [data-row-state] {
+    max-height: 40rem;
+  }
+  [data-row-state="removing"] {
+    max-height: 0;
+    min-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+    opacity: 0;
+    border-color: transparent;
+    pointer-events: none;
+  }
+
+  /* Khe đã cuộn khuất: phản hồi nổi lên trên tab bar và nút "+" (từ 768px ở dưới giữa). */
+  .lm-feedback-float {
+    position: fixed;
+    left: 50%;
+    bottom: calc(
+      var(--tab-bar-height) + var(--fab-size) + 1.5rem +
+        env(safe-area-inset-bottom)
+    );
+    z-index: 40;
+    width: max-content;
+    max-width: min(calc(100vw - 2rem), 26rem);
+    transform: translateX(-50%);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.12);
+  }
+  @media (min-width: 768px) {
+    .lm-feedback-float {
+      bottom: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lm-svg [data-in] {
+      animation: lm-svg-draw-in var(--lm-svg-base) var(--lm-svg-ease)
+        var(--lm-delay, 0ms) both;
+    }
+    .lm-svg-feedback[data-kind="deleted"] .lm-lid {
+      animation: lm-svg-lid 300ms var(--lm-svg-ease) both;
+    }
+    .lm-svg-feedback[data-kind="copied"] .lm-sheet-front {
+      animation: lm-svg-slide-in var(--lm-svg-base) var(--lm-svg-ease) both;
+    }
+    .lm-svg-feedback .lm-dot {
+      animation: lm-svg-pop var(--lm-svg-fast) var(--lm-svg-ease)
+        var(--lm-delay, 0ms) both;
+    }
+
+    .lm-feedback {
+      transition:
+        opacity var(--lm-svg-fast) var(--lm-svg-ease),
+        transform var(--lm-svg-fast) var(--lm-svg-ease);
+    }
+    .lm-feedback[data-phase="in"] {
+      animation: lm-svg-rise-in var(--lm-svg-base) var(--lm-svg-ease) both;
+    }
+    .lm-feedback[data-phase="out"] {
+      transform: translateY(2px);
+    }
+
+    .lm-svg-countdown .lm-left {
+      animation: lm-svg-countdown var(--lm-duration, 6000ms) linear
+        var(--lm-elapsed, 0ms) both;
+    }
+    .lm-svg-countdown[data-paused="true"] .lm-left {
+      animation-play-state: paused;
+    }
+
+    .lm-feedback-label > .lm-fl-item {
+      transition:
+        opacity var(--lm-svg-fast) var(--lm-svg-ease),
+        visibility 0s linear var(--lm-svg-fast);
+      opacity: 0;
+    }
+    .lm-feedback-label[data-state="idle"] > [data-for="idle"],
+    .lm-feedback-label[data-state="pending"] > [data-for="pending"],
+    .lm-feedback-label[data-state="success"] > [data-for="success"],
+    .lm-feedback-label[data-state="error"] > [data-for="error"] {
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    [data-row-state] {
+      transition:
+        box-shadow var(--lm-svg-slow) var(--lm-svg-ease),
+        opacity var(--lm-svg-base) var(--lm-svg-ease),
+        max-height var(--lm-svg-base) var(--lm-svg-ease),
+        padding var(--lm-svg-base) var(--lm-svg-ease);
+    }
+
+    @keyframes lm-svg-draw-in {
+      from {
+        stroke-dashoffset: 100;
+      }
+    }
+    @keyframes lm-svg-lid {
+      0%,
+      100% {
+        transform: none;
+      }
+      45% {
+        transform: translateY(-1.5px) rotate(-14deg);
+      }
+    }
+    @keyframes lm-svg-slide-in {
+      from {
+        transform: translate(-3px, -3px);
+        opacity: 0;
+      }
+    }
+    @keyframes lm-svg-pop {
+      from {
+        opacity: 0;
+      }
+    }
+    @keyframes lm-svg-rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+    }
+    @keyframes lm-svg-countdown {
+      to {
+        stroke-dashoffset: 100;
+      }
+    }
+  }
+}
+
+/* FeedbackRow (chỉ dùng ở demo thư viện; app dùng [data-row-state]) */
+.FeedbackRow { display: grid; grid-template-rows: 1fr; border-radius: 12px; }
+.FeedbackRow > .lm-row-inner { min-height: 0; overflow: hidden; }
+.FeedbackRow[data-state="added"], .FeedbackRow[data-state="updated"] { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.FeedbackRow[data-state="removing"] { grid-template-rows: 0fr; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .FeedbackRow { transition: background-color 250ms, grid-template-rows 200ms, opacity 200ms; }
+}

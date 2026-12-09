@@ -49,6 +49,7 @@ function DashboardSkeleton() {
         <div className="flex flex-col gap-1.5">
           <Skeleton className="h-8 w-64 max-w-full rounded-md" />
           <Skeleton className="h-4 w-48 max-w-full rounded-md" />
+          <div aria-hidden="true" className="mt-1 h-9" />
         </div>
         <Skeleton className="aspect-[3/1] w-full rounded-card md:w-60" />
       </div>

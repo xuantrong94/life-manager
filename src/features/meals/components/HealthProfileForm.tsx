@@ -9,7 +9,6 @@ import {
   Flame,
   Footprints,
   HeartPulse,
-  Loader2,
   PenLine,
   Trash2,
   User,
@@ -17,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent, useMemo, useRef, useState } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { FormErrorSummary } from "@/components/shared/FormErrorSummary";
 import {
   SegmentedField,
@@ -49,7 +49,8 @@ import { FOCUS_RING_OFFSET } from "@/lib/active-style";
 import { cn } from "@/lib/cn";
 import { toLocalDate } from "@/lib/dates";
 import { t } from "@/lib/i18n/vi";
-import { notifyInfo } from "@/lib/notify";
+import { notifyError, notifyInfo } from "@/lib/notify";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type Mode = TargetSource;
 type Eligibility = "no" | "yes" | null;
@@ -333,7 +334,7 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
     try {
       const res = await saveHealthProfileAction(checked.payload);
       if (!res.ok) {
-        notifyInfo(res.error.message || t("meals.health.toasts.saveFailed"));
+        notifyError(res.error.message || t("meals.health.toasts.saveFailed"));
         return;
       }
       setProfile(res.data);
@@ -351,9 +352,9 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
         setWeightKg(formatInitialDecimal(res.data.weightKg));
         setActivityLevel(res.data.activityLevel);
       }
-      notifyInfo(t("meals.health.toasts.saved"));
+      notifyInfo(t("meals.health.toasts.saved"), { kind: "success" });
     } catch {
-      notifyInfo(t("meals.health.toasts.saveFailed"));
+      notifyError(t("meals.health.toasts.saveFailed"));
     } finally {
       busyRef.current = false;
       setSaving(false);
@@ -367,7 +368,7 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
     try {
       const res = await deleteHealthProfileAction();
       if (!res.ok) {
-        notifyInfo(res.error.message || t("meals.health.toasts.deleteFailed"));
+        notifyError(res.error.message || t("meals.health.toasts.deleteFailed"));
         return;
       }
       setProfile(null);
@@ -380,9 +381,9 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
       setManualKcal("");
       setErrors({});
       setConfirmDelete(false);
-      notifyInfo(t("meals.health.toasts.deleted"));
+      notifyInfo(t("meals.health.toasts.deleted"), { kind: "deleted" });
     } catch {
-      notifyInfo(t("meals.health.toasts.deleteFailed"));
+      notifyError(t("meals.health.toasts.deleteFailed"));
     } finally {
       busyRef.current = false;
       setDeleting(false);
@@ -414,6 +415,7 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
           {t("meals.health.subtitle")}
         </p>
       </header>
+      <FeedbackSlot />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <aside className="lg:col-span-4">
@@ -836,17 +838,13 @@ export function HealthProfileForm({ initialProfile, currentYear }: Props) {
 
                 {showSave ? (
                   <Button
+                    aria-busy={saving}
                     type="submit"
                     requiresOnline
                     disabled={saving}
                     className="w-full cursor-pointer sm:w-auto sm:min-w-40"
                   >
-                    {saving ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="size-4 animate-spin motion-reduce:animate-none"
-                      />
-                    ) : null}
+                    {saving ? <Spinner size={16} /> : null}
                     <span>
                       {saving
                         ? t("meals.health.saving")

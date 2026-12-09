@@ -1,7 +1,8 @@
 "use client";
 
-import { AlertCircle, Info, Link2, Loader2 } from "lucide-react";
+import { AlertCircle, Info, Link2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -189,10 +190,7 @@ export function RecipeImportPanel({
       <div aria-live="polite" className="flex flex-col gap-2">
         {pending ? (
           <div className="flex items-center gap-2.5 rounded-card border border-hairline bg-surface-subtle p-3.5 text-meta text-ink-secondary">
-            <Loader2
-              aria-hidden="true"
-              className="size-4 shrink-0 animate-spin text-accent motion-reduce:animate-none"
-            />
+            <Spinner size={16} className="shrink-0 text-accent" />
             <span>{t("meals.import.loadingStatus")}</span>
           </div>
         ) : null}
@@ -260,7 +258,7 @@ export function RecipeImportFooter({
       <Button
         type="button"
         onClick={() => onOpenExisting(result.duplicate.id)}
-        className="w-full cursor-pointer whitespace-normal"
+        className="RecipeImportFooter w-full cursor-pointer whitespace-normal"
       >
         {t("meals.sheet.openExisting")}
       </Button>
@@ -268,7 +266,7 @@ export function RecipeImportFooter({
   }
   if (result) {
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="RecipeImportFooter flex flex-wrap gap-2">
         {result.status === "fetch_failed" ? (
           <Button
             type="submit"
@@ -288,19 +286,15 @@ export function RecipeImportFooter({
   }
   return (
     <Button
+      aria-busy={pending}
       type="submit"
       form={formId}
       requiresOnline
       disabled={pending}
       aria-disabled={blocked || undefined}
-      className="w-full cursor-pointer"
+      className="RecipeImportFooter w-full cursor-pointer"
     >
-      {pending ? (
-        <Loader2
-          aria-hidden="true"
-          className="size-4 animate-spin motion-reduce:animate-none"
-        />
-      ) : null}
+      {pending ? <Spinner size={16} /> : null}
       <span>{pending ? t("meals.import.loading") : t("meals.import.submit")}</span>
     </Button>
   );

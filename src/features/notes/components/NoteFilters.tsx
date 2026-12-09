@@ -1,6 +1,6 @@
 "use client";
 
-import { LoaderCircle, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   useEffect,
@@ -9,6 +9,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { Spinner } from "@/components/shared/motion-icons";
 import { Chip } from "@/components/shared/Chip";
 import { ChipRow } from "@/components/shared/ChipRow";
 import { FOCUS_RING_OFFSET } from "@/lib/active-style";
@@ -103,10 +104,10 @@ export function NoteFilters({ view, tags }: Props) {
         />
         <div className="absolute inset-y-0 right-1 flex items-center gap-1">
           {pending ? (
-            <LoaderCircle
-              aria-hidden="true"
-              className="size-4 animate-spin text-ink-secondary motion-reduce:animate-none"
-              strokeWidth={1.75}
+            <Spinner
+              size={16}
+              label={t("common.loading")}
+              className="text-ink-secondary"
             />
           ) : null}
           {query ? (

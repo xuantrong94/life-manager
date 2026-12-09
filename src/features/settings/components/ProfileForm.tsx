@@ -43,7 +43,7 @@ export function ProfileForm({ initialName, email }: Props) {
         return { serverError: res.error.message };
       }
       setName(res.data.name);
-      notifyInfo(t("settings.saved"));
+      notifyInfo(t("settings.saved"), { kind: "success" });
       return { savedAt: Date.now() };
     },
     {},
@@ -56,7 +56,11 @@ export function ProfileForm({ initialName, email }: Props) {
   }, [state]);
 
   return (
-    <form action={formAction} noValidate className="flex flex-col gap-3">
+    <form
+      action={formAction}
+      noValidate
+      className="ProfileForm flex flex-col gap-3"
+    >
       {state.fieldError ? (
         <FormErrorSummary
           ref={summaryRef}

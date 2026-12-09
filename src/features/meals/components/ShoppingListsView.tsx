@@ -42,6 +42,7 @@ import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyUndo } from "@/lib/notify";
 import { ScopeSwitch } from "./ScopeSwitch";
 import { ShoppingListSheet } from "./ShoppingListSheet";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 function shortRange(from: string, to: string): string {
   const [, m1, d1] = from.split("-").map(Number);
@@ -90,7 +91,7 @@ export function ShoppingListsView({
         notifyError(res.error.message);
         return;
       }
-      notifyInfo(t("meals.shopping.toasts.renamed"));
+      notifyInfo(t("meals.shopping.toasts.renamed"), { kind: "updated" });
       router.refresh();
     });
   }
@@ -113,7 +114,9 @@ export function ShoppingListsView({
               notifyError(undoRes.error.message);
               return;
             }
-            notifyInfo(t("meals.shopping.toasts.restoredList"));
+            notifyInfo(t("meals.shopping.toasts.restoredList"), {
+              kind: "undone",
+            });
             router.refresh();
           });
         },
@@ -141,6 +144,7 @@ export function ShoppingListsView({
           <h1 className="text-[1.625rem] leading-[1.3] font-semibold tracking-[-0.01em] text-ink-primary">
             {t("meals.shopping.title")}
           </h1>
+          <FeedbackSlot />
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

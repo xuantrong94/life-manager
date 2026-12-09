@@ -140,6 +140,7 @@ export function HabitItemSheet({
       }
       notifyInfo(
         t(item ? "habits.items.toasts.saved" : "habits.items.toasts.added"),
+        { kind: item ? "success" : "added" },
       );
       onOpenChange(false);
     });

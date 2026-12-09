@@ -1,0 +1,6 @@
+- Hàm chung `src/lib/ai-log.ts`: `logAiFailure(entry, env = process.env)` ghi một dòng `console.error` có cấu trúc, tiền tố `[ai]`; không bao giờ ném.
+- Mọi môi trường: `scope` (`assistant.analyze`, `assistant.run`, `assistant.write`, `meals.suggest`, `meals.plan`), `step`, `kind`, tên lỗi, mã (`status` HTTP hoặc `code` của database, lấy cả từ `cause`), `finishReason`/`blockReason`, thời gian chạy (ms).
+- Chỉ khi `NODE_ENV !== "production"`: thông điệp lỗi và `cause`, stack, câu AI trả (cắt 2000 ký tự).
+- Che trước khi ghi: `GEMINI_API_KEY`, chuỗi câu nhập (người gọi truyền vào), phần `params:` của lỗi database, giá trị `source`/`title`/`content` trong JSON câu AI trả.
+- Gắn ở mọi nhánh lỗi: `blocked`, `truncated`, `badFormat`, `failed` trong hai file `ai.ts`; `catch` ngoài và `catch` từng mục của `runCommandAction`; `catch` của `suggestDishesAction` và `draftPlanAction`. `missingKey` và hết lượt không phải lỗi, không ghi.
+- Không đổi kiểu trả về, chữ giao diện, schema hay luồng ghi.

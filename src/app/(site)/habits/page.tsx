@@ -30,7 +30,8 @@ function TodaySkeletonRows() {
               <Skeleton className="my-0.5 h-[0.9375rem] w-2/5 rounded-md" />
             </div>
             <div className="flex flex-wrap justify-between gap-2">
-              <Skeleton className="h-control w-24 rounded-pill" />
+              {/* Nút ghi nhận chính có vòng tiến độ 20px nên rộng hơn nút Ghi chú. */}
+              <Skeleton className="h-control w-32 rounded-pill" />
               <Skeleton className="h-control w-24 rounded-pill" />
             </div>
           </div>
@@ -75,6 +76,7 @@ function HabitsPageSkeleton({ tab }: { tab?: HabitTab }) {
           <Skeleton className="h-control-lg w-[12.375rem] rounded-pill" />
         ) : null}
       </div>
+      <div aria-hidden="true" className="h-9" />
       {tab ? (
         <HabitTabs activeTab={tab} />
       ) : (

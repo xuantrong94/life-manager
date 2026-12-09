@@ -51,6 +51,8 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [docs-0043](epic-0-quy-trinh-va-cong-cu/story-0.7-cap-nhat-ke-hoach-khi-doi-pham-vi/docs-0043-cap-nhat-ke-hoach-cho-thuc-don-moi.md) | docs | done | 6/6 | — | Cập nhật kế hoạch cho Thực đơn mới |
+| [docs-0093](epic-0-quy-trinh-va-cong-cu/story-0.7-cap-nhat-ke-hoach-khi-doi-pham-vi/docs-0093-cap-nhat-ke-hoach-cho-phien-ban-3-o-nhap-thong-min.md) | docs | done | 6/6 | — | Cập nhật kế hoạch cho phiên bản 3: ô nhập thông minh có giọng nói |
+| [docs-0097](epic-0-quy-trinh-va-cong-cu/story-0.7-cap-nhat-ke-hoach-khi-doi-pham-vi/docs-0097-sua-ke-hoach-v3-gui-chu-cho-gemini-va-ghi-thang.md) | docs | done | 5/5 | — | Sửa kế hoạch v3: gửi chữ cho Gemini và ghi thẳng |
 
 ## Epic 1 — Nền tảng và Tài khoản
 
@@ -397,6 +399,8 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0064](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.5-animation-va-phan-hoi-vi-mo/feat-0064-animation-nhe-cho-khung-va-trang-chu-bang-framer-m.md) | feat | done | 11/11 | NFR-2, UX-DR12 | Animation nhẹ cho khung và trang chủ bằng framer-motion và CSS |
+| [feat-0091](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.5-animation-va-phan-hoi-vi-mo/feat-0091-dua-thu-vien-svg-animation-vao-app-12-icon-dong-va.md) | feat | done | 12/12 | NFR-2, UX-DR12 | Đưa thư viện SVG animation vào app: 12 icon động và Spinner chung |
+| [feat-0092](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.5-animation-va-phan-hoi-vi-mo/feat-0092-phan-hoi-tai-cho-co-svg-animation-thay-toast-sonne.md) | feat | done | 12/12 | NFR-2, UX-DR12 | Phản hồi tại chỗ có SVG animation thay toast Sonner |
 
 ### Story 7.6 — Hướng dẫn sử dụng cho người mới
 
@@ -457,3 +461,34 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0077](epic-7-lam-moi-giao-dien-khung-va-trang-chu/story-7.15-co-control-gon-tren-dien-thoai/feat-0077-co-control-gon-36px-tren-dien-thoai.md) | feat | done | 14/14 | AR9, AR10, UX-DR2, UX-DR12 | Cỡ control gọn 36px trên điện thoại |
+
+## Epic 8 — Ô nhập thông minh có giọng nói (phiên bản 3)
+
+### Story 8.1 — Gemini phân tích câu và ghi dữ liệu
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [bug-0102](epic-8-o-nhap-thong-minh/story-8.1-gemini-phan-tich-va-ghi-du-lieu/bug-0102-ghi-log-ro-nguyen-nhan-khi-loi-goi-ai-loi.md) | bug | done | 6/6 | FR-49, NFR-3 | Ghi log rõ nguyên nhân khi lời gọi AI lỗi |
+| [feat-0094](epic-8-o-nhap-thong-minh/story-8.1-bo-phan-tich-cau-theo-luat/feat-0094-bo-phan-tich-cau-theo-luat-cho-o-nhap-thong-minh.md) | feat | cancelled | 0/6 | FR-49, FR-51, AR6, AR8 | Bộ phân tích câu theo luật cho ô nhập thông minh |
+| [feat-0098](epic-8-o-nhap-thong-minh/story-8.1-gemini-phan-tich-va-ghi-du-lieu/feat-0098-gemini-phan-tich-cau-va-ghi-du-lieu.md) | feat | done | 6/6 | FR-49, FR-51, NFR-3, AR4, AR6, AR8 | Gemini phân tích câu và ghi dữ liệu |
+
+### Story 8.2 — Ô nhập và tóm tắt kết quả trong menu Thêm nhanh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0095](epic-8-o-nhap-thong-minh/story-8.2-phan-tich-bang-ai/feat-0095-phan-tich-cau-bang-gemini-khi-luat-khong-chac.md) | feat | cancelled | 0/6 | FR-49, NFR-3, AR4 | Phân tích câu bằng Gemini khi luật không chắc |
+| [feat-0099](epic-8-o-nhap-thong-minh/story-8.2-o-nhap-va-tom-tat-ket-qua/feat-0099-o-nhap-va-tom-tat-ket-qua-trong-menu-them-nhanh.md) | feat | done | 6/6 | FR-49, FR-51, AR10, UX-DR3, UX-DR10, UX-DR11, UX-DR12 | Ô nhập và tóm tắt kết quả trong menu Thêm nhanh |
+| [feat-0103](epic-8-o-nhap-thong-minh/story-8.2-o-nhap-va-tom-tat-ket-qua/feat-0103-muc-trong-tom-tat-ket-qua-chi-mo-trang-danh-sach.md) | feat | done | 4/4 | FR-49 | Mục trong Tóm tắt kết quả chỉ mở trang danh sách |
+
+### Story 8.3 — Micro nhận dạng giọng nói bằng trình duyệt
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0096](epic-8-o-nhap-thong-minh/story-8.3-o-nhap-va-the-xem-truoc/feat-0096-o-nhap-va-the-xem-truoc-trong-menu-them-nhanh.md) | feat | cancelled | 0/6 | FR-49, FR-51, AR10, UX-DR3, UX-DR10, UX-DR11, UX-DR12 | Ô nhập và thẻ xem trước trong menu Thêm nhanh |
+| [feat-0100](epic-8-o-nhap-thong-minh/story-8.3-micro-bang-trinh-duyet/feat-0100-micro-nhan-dang-giong-noi-bang-trinh-duyet.md) | feat | done | 5/5 | FR-50, NFR-3, NFR-8, UX-DR10, UX-DR12 | Micro nhận dạng giọng nói bằng trình duyệt |
+
+### Story 8.4 — Kiểm thử e2e luồng ô nhập thông minh
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0101](epic-8-o-nhap-thong-minh/story-8.4-kiem-thu-e2e/feat-0101-kiem-thu-e2e-luong-o-nhap-thong-minh.md) | feat | done | 4/4 | AR1 | Kiểm thử e2e luồng ô nhập thông minh |

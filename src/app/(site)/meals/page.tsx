@@ -22,6 +22,7 @@ function LibrarySkeleton() {
             {t("meals.title")}
           </h1>
           <Skeleton className="mt-1.5 h-4 w-72 max-w-full rounded-md" />
+          <div aria-hidden="true" className="h-9" />
         </div>
         <Skeleton className="h-control-lg w-44 rounded-pill" />
       </div>

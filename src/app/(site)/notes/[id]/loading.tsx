@@ -14,6 +14,7 @@ export default function NoteDetailLoading() {
         <Skeleton className="h-10 w-36" />
         <Skeleton className="h-9 w-24 rounded-pill" />
       </div>
+      <div aria-hidden="true" className="h-9" />
       <Skeleton className="h-12 w-full rounded-control" />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Skeleton className="h-[360px] w-full rounded-card" />

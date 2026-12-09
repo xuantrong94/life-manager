@@ -67,24 +67,28 @@ export function BillPayHost({ today, data, children }: Props) {
     setLiveMessage(message);
     router.refresh();
 
-    notifyUndo(message, () => {
-      if (!navigator.onLine) {
-        notifyOffline();
-        return;
-      }
-      startTransition(async () => {
-        const undone = await undoBillPaymentAction({
-          paymentId: result.payment.id,
-        });
-        if (!undone.ok) {
-          notifyError(
-            undone.error.message || t("finance.bills.pay.cannotUndoError"),
-          );
+    notifyUndo(
+      message,
+      () => {
+        if (!navigator.onLine) {
+          notifyOffline();
           return;
         }
-        router.refresh();
-      });
-    });
+        startTransition(async () => {
+          const undone = await undoBillPaymentAction({
+            paymentId: result.payment.id,
+          });
+          if (!undone.ok) {
+            notifyError(
+              undone.error.message || t("finance.bills.pay.cannotUndoError"),
+            );
+            return;
+          }
+          router.refresh();
+        });
+      },
+      { kind: "success" },
+    );
   }
 
   return (

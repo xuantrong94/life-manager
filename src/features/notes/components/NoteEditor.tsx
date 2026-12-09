@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  ArrowLeft,
-  CloudCheck,
-  CloudOff,
-  LoaderCircle,
-  Pin,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DiscardDialog } from "@/components/shared/DiscardDialog";
+import { PinIcon, SaveStatus } from "@/components/shared/motion-icons";
 import { useOnline } from "@/components/shared/OnlineProvider";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -39,6 +34,7 @@ import {
 import { NotePreview } from "./NotePreview";
 import { NoteRowMenu } from "./NoteRowMenu";
 import { NoteTagEditor } from "./NoteTagEditor";
+import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 
 type InitialNote = {
   id: string;
@@ -591,11 +587,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
           aria-live="polite"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-surface-subtle px-3 text-sm font-medium text-ink-secondary"
         >
-          <LoaderCircle
-            aria-hidden="true"
-            className="size-4 animate-spin motion-reduce:animate-none"
-            strokeWidth={1.75}
-          />
+          <SaveStatus status="saving" className="size-4" />
           <span>{t("notes.editor.statusSaving")}</span>
         </div>
       );
@@ -608,11 +600,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
           aria-live="polite"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-card-green px-3 text-sm font-medium text-ink-green"
         >
-          <CloudCheck
-            aria-hidden="true"
-            className="size-4"
-            strokeWidth={1.75}
-          />
+          <SaveStatus status="saved" className="size-4" />
           <span>{t("notes.editor.statusSaved")}</span>
         </div>
       );
@@ -629,11 +617,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
               FOCUS_RING_OFFSET,
             )}
           >
-            <CloudOff
-              aria-hidden="true"
-              className="size-4"
-              strokeWidth={1.75}
-            />
+            <SaveStatus status="offline" className="size-4" />
             <span>{t("notes.editor.statusRetryInline")}</span>
           </button>
         </div>
@@ -647,7 +631,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
           aria-live="polite"
           className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-card-pink px-3 text-sm font-medium text-danger"
         >
-          <CloudOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
+          <SaveStatus status="offline" className="size-4" />
           <span>{t("notes.editor.statusUnsaved")}</span>
         </div>
       );
@@ -764,7 +748,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
           {pinned ? (
             <span className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-card-pink px-2 text-sm font-medium text-ink-pink sm:px-3">
-              <Pin aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <PinIcon off={false} className="size-4" />
               <span className="sr-only sm:not-sr-only">
                 {t("notes.pinnedBadge")}
               </span>
@@ -783,6 +767,7 @@ export function NoteEditor({ initialNote, tagSuggestions }: Props) {
       </header>
 
       <div className="mx-auto flex w-full max-w-[1040px] flex-1 flex-col gap-4 px-4 pt-4 pb-8 md:px-0 md:pt-5">
+        <FeedbackSlot />
         {showErrorBar ? (
           <div
             role="alert"

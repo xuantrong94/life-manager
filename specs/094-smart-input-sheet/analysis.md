@@ -1,0 +1,6 @@
+- Rủi ro hồi quy chính: ba biểu mẫu Việc, Sự kiện, Giao dịch phải nhận giá trị điền sẵn; mở từ chỗ khác không được đổi hành vi.
+- `habitLogSchema` không có ngày: Bản ghi thói quen chỉ ghi được cho hôm nay. Câu nêu ngày khác thì thẻ phải nói rõ "ghi cho hôm nay"; không mở rộng action trong task này.
+- Thói quen kiểu `check` ghi bằng `setHabitCheckAction`, hai kiểu còn lại bằng `logHabitAction`.
+- Ghi chú cần id do máy khách sinh (`saveNoteSchema`), giữ nguyên id khi "Thử lại" để không tạo trùng. Việc, Sự kiện, Giao dịch không chống trùng: chặn bấm Lưu hai lần.
+- Sheet đang có hỏi lại khi đóng nhập dở (UX-DR3): còn thẻ chưa lưu cũng tính là nhập dở.
+- Mở biểu mẫu từ thẻ là sheet chồng sheet: lưu xong phải quay lại danh sách thẻ, đánh dấu thẻ đã lưu, trả tiêu điểm đúng chỗ.

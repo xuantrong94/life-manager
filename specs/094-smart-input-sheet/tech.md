@@ -1,0 +1,9 @@
+- Component mới trong `src/features/assistant/components/`: `SmartInput` (ô nhập, nút gửi, ghi chú trạng thái) và `DraftCardList` (thẻ, Bỏ/Sửa/Lưu, Lưu tất cả, sửa Ghi chú và Thói quen trên thẻ). Component shadcn theo quy ước AD-10.
+- `QuickAddSheet`: ô nhập ở trên cùng; có bản nháp thì ẩn 5 lựa chọn; xóa ô hoặc bỏ hết thẻ thì hiện lại. Không tự lấy tiêu điểm vào ô trên điện thoại.
+- Phân tích: gọi `parseCommandAction({ text, defaultDate })` (feat-0095), `defaultDate` từ `resolveQuickAddDate`.
+- Điền sẵn: thêm prop tùy chọn cho `TodoSheet`, `EventSheet`, `TransactionSheet` (không truyền thì hành vi như cũ); phần đổi `QuickDraft` thành giá trị biểu mẫu là hàm thuần `draftToDefaults` trong `src/features/assistant/logic.ts`, có Vitest.
+- Lưu: `createTodoAction`, `createEventAction`, `createTransactionAction`, `logHabitAction` hoặc `setHabitCheckAction`, `saveNoteAction`. Không có action ghi mới.
+- Ví mặc định và danh mục: theo `TransactionSheet` (`pickDefaultWalletId`; Danh mục để trống thì "Còn thiếu"). Dữ liệu từ `useQuickAddData`; đang tải thì chờ như khi mở Giao dịch.
+- Bản ghi thói quen ghi cho hôm nay; câu nêu ngày khác thì thẻ ghi rõ.
+- Mất mạng: `useRequireOnline` chặn gửi và lưu. Lưu hết thẻ: đóng sheet, báo "Đã thêm n mục" tại `FeedbackSlot`.
+- Chuỗi mới ở `src/lib/i18n/vi.ts`; chỉ dùng token màu. Nút micro không thuộc task này (story 8.4).
