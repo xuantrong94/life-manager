@@ -492,3 +492,11 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0101](epic-8-o-nhap-thong-minh/story-8.4-kiem-thu-e2e/feat-0101-kiem-thu-e2e-luong-o-nhap-thong-minh.md) | feat | done | 4/4 | AR1 | Kiểm thử e2e luồng ô nhập thông minh |
+
+## Epic 9 — Thông báo nhắc việc trên điện thoại (phiên bản 3)
+
+### Story 9.1 — Telegram và danh mục loại thông báo
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0104](epic-9-thong-bao-nhac-viec-tren-dien-thoai/story-9.1-telegram-va-danh-muc-loai-thong-bao/feat-0104-thong-bao-nhac-viec-qua-telegram-va-danh-muc-loai-.md) | feat | done | 11/11 | FR-52 | Thông báo nhắc việc qua Telegram và danh mục loại thông báo |

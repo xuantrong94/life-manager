@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — Cài đặt › Thông báo (feat Telegram)</title>
+<style>
+:root{--bg:#fff;--sub:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--line:#eae8e4;--field:#928d85;--acc:#3f7d58;--on:#fff;--danger:#c8423b;--green:#e7f2ea}
+[data-theme=dark]{--bg:#1b1b1a;--sub:#242423;--ink:#f1efeb;--ink2:#a8a39b;--line:#34332f;--field:#77736b;--acc:#7cc096;--on:#10231a;--danger:#e8736c;--green:#1f2e25}
+*{box-sizing:border-box}body{margin:0;background:var(--sub);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.bar{display:flex;gap:8px;padding:8px;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px}
+.bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:999px;cursor:pointer}
+.bar button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.page{max-width:390px;margin:0 auto;background:var(--bg);min-height:100vh;padding:16px}
+a.back{font-size:14px;color:var(--ink2);text-decoration:none}
+h1{font-size:1.625rem;line-height:1.4;margin:4px 0 0}p.sub{margin:0 0 12px;color:var(--ink2)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+h2{font-size:1.125rem;margin:0 0 12px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:36px;border-radius:8px;border:0;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer}
+.link{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:14px;padding:8px 0}
+.hint{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.ok{display:flex;align-items:center;gap:8px;background:var(--green);border-radius:8px;padding:8px 12px;font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row b{display:block;font-weight:600}.row small{color:var(--ink2);font-size:13px}
+.sw{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:var(--field);border:0;cursor:pointer}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:21px}
+.opt{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2)}
+select{height:36px;border:1px solid var(--field);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px}
+.dis{opacity:.5}.skel{height:14px;border-radius:6px;background:var(--line);margin:8px 0}
+.err{color:var(--danger);font-size:14px;margin-top:8px}
+.state{display:none}.state.show{display:block}
+</style></head><body>
+<div class="bar">Trạng thái Telegram:
+<button data-s="none" class="on">Chưa liên kết</button><button data-s="wait">Đang chờ mã</button><button data-s="linked">Đã liên kết</button><button data-s="blocked">Bot bị chặn</button><button data-s="load">Đang tải</button>
+| <button id="th">Sáng/Tối</button></div>
+<div class="page">
+<a class="back" href="#">‹ Cài đặt</a>
+<h1>Thông báo</h1><p class="sub">Nhận nhắc việc ngay trên điện thoại, miễn phí.</p>
+
+<section class="card" aria-labelledby="h-ch"><h2 id="h-ch">Telegram</h2>
+ <div class="state show" data-s="none"><button class="btn">Liên kết Telegram</button><p class="hint">Mở bot, bấm Start. Mỗi tài khoản liên kết một cuộc trò chuyện.</p></div>
+ <div class="state" data-s="wait"><p style="margin:0 0 8px">Đang chờ bạn bấm <b>Start</b> trong Telegram…</p><button class="btn">Mở lại Telegram</button><p class="hint">Mã hết hạn sau 10 phút. <button class="link">Tạo mã mới</button></p></div>
+ <div class="state" data-s="linked"><div class="ok">✓ Đã liên kết với @trong_dev</div><button class="link">Gửi tin thử</button> · <button class="link">Ngắt liên kết</button></div>
+ <div class="state" data-s="blocked"><div class="err" style="margin:0 0 8px">Telegram từ chối gửi tin (bạn đã chặn bot). Đã tạm tắt thông báo.</div><button class="btn">Liên kết lại</button></div>
+ <div class="state" data-s="load"><div class="skel" style="width:40%"></div><div class="skel" style="height:36px"></div></div>
+</section>
+
+<section class="card" aria-labelledby="h-ty"><h2 id="h-ty">Loại thông báo</h2>
+ <div id="types">
+ <div class="row"><div><b>Sự kiện sắp tới</b><small>Nhắc trước giờ bắt đầu</small>
+   <div class="opt">Trước <select><option>5 phút</option><option selected>15 phút</option><option>30 phút</option><option>1 giờ</option></select></div></div>
+   <button class="sw" role="switch" aria-checked="true" aria-label="Sự kiện sắp tới"></button></div>
+ <div class="row"><div><b>Việc đến hạn / quá hạn</b><small>Danh sách Việc hôm nay và quá hạn</small>
+   <div class="opt">Lúc <select><option selected>08:00</option><option>12:00</option><option>18:00</option></select></div></div>
+   <button class="sw" role="switch" aria-checked="true" aria-label="Việc đến hạn"></button></div>
+ <div class="row"><div><b>Thói quen chưa làm</b><small>Cuối ngày nếu chưa ghi nhận</small>
+   <div class="opt dis">Lúc <select disabled><option selected>21:00</option></select></div></div>
+   <button class="sw" role="switch" aria-checked="false" aria-label="Thói quen chưa làm"></button></div>
+ </div>
+ <p class="hint">Mặc định tắt hết. Sẽ có thêm loại mới sau này.</p>
+</section>
+
+<section class="card" aria-labelledby="h-q"><h2 id="h-q">Giờ yên lặng</h2>
+ <div class="row"><div><b>Không gửi vào ban đêm</b><div class="opt">Từ <select><option selected>22:00</option></select> đến <select><option selected>06:30</option></select></div></div>
+   <button class="sw" role="switch" aria-checked="true" aria-label="Giờ yên lặng"></button></div>
+ <p class="hint">Giờ theo múi giờ Việt Nam (UTC+7).</p>
+</section>
+<p class="hint">Mỗi công tắc lưu ngay và hiện "Đã lưu". Nút chính duy nhất của trang là "Liên kết Telegram".</p>
+</div>
+<script>
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'));
+document.querySelectorAll('.bar [data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar [data-s]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.state').forEach(s=>s.classList.toggle('show',s.dataset.s===b.dataset.s))});
+document.getElementById('th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'};
+</script></body></html>

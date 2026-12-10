@@ -1,0 +1,6 @@
+- Bấm Liên kết Telegram và Start trong bot thì trang hiện "Đã liên kết"; mã hết hạn sau 10 phút hoặc đã dùng thì bị từ chối; liên kết lại thay chat cũ; một chat không gắn hai tài khoản.
+- Trang Cài đặt › Thông báo liệt kê ba loại (Sự kiện sắp tới, Việc đến hạn/quá hạn, Thói quen chưa làm), mặc định tắt; bật/tắt và đổi tùy chọn lưu ngay kèm "Đã lưu"; chưa liên kết vẫn bật được và có dòng nhắc.
+- Gọi `/api/cron/notify` đúng `CRON_SECRET`: gửi đúng một tin cho mỗi mốc của loại đã bật, tiêu đề đầy đủ kèm emoji; gọi lại không gửi trùng; trễ ≤ 30 phút vẫn gửi bù, quá thì bỏ; trong giờ yên lặng thì không gửi; sai secret trả 401.
+- Tin của người dùng A không chứa dữ liệu của B; không gửi Thu chi, Ghi chú, sức khỏe.
+- Telegram báo bot bị chặn thì kênh tạm tắt và trang báo rõ; app vẫn dùng bình thường.
+- Giao diện đạt 390/768/1280 sáng và tối, công tắc role=switch có nhãn, thao tác bằng bàn phím, token màu hiện có, chỉ icon lucide.

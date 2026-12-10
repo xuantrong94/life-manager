@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { Bell, ChevronRight, LogOut } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,21 @@ async function SettingsContent() {
         </h2>
         <ThemePicker initialTheme={settings.theme} />
       </section>
+      <Link
+        href="/settings/notifications"
+        className="flex items-center gap-3 rounded-card border border-hairline p-4 transition-colors hover:bg-surface-subtle"
+      >
+        <Bell aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0 text-ink-secondary" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-title text-ink-primary">
+            {t("settings.notificationsLink")}
+          </span>
+          <span className="block text-[0.8125rem] text-ink-secondary">
+            {t("settings.notificationsLinkHint")}
+          </span>
+        </span>
+        <ChevronRight aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0 text-ink-secondary" />
+      </Link>
       <form action={logoutAction}>
         <Button
           type="submit"

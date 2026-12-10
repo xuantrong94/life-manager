@@ -100,7 +100,30 @@ Với bản cập nhật sau này, migrate trước rồi mới đưa mã mới 
 
 Việc kiểm trên Safari iOS và Chrome theo Story 6.11 trong [epics.md](../_bmad-output/planning-artifacts/epics.md) làm riêng.
 
-## 6. Lưu ý
+## 6. Thông báo Telegram (FR-52)
+
+Tính năng cần bạn tự tạo bot và đặt secret; mã nguồn không làm thay. Không dán token vào chat hay commit vào repo.
+
+1. **Tạo bot:** mở Telegram, nhắn @BotFather, gửi `/newbot`, đặt tên và username (kết thúc bằng `bot`). Ghi lại token và username (không có `@`).
+2. **Biến môi trường trên Vercel** (Production), sau đó **deploy lại**:
+   - `TELEGRAM_BOT_TOKEN`: token của bot.
+   - `TELEGRAM_BOT_USERNAME`: username của bot, không có `@`.
+   - `TELEGRAM_WEBHOOK_SECRET`: chuỗi ngẫu nhiên, ví dụ `openssl rand -hex 24`.
+   - `CRON_SECRET`: chuỗi ngẫu nhiên khác.
+3. **Đăng ký webhook** một lần (thay phần trong ngoặc; chạy trên máy của bạn):
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -d "url=https://<địa-chỉ-app>/api/telegram/webhook" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+```
+
+4. **Bộ kích hoạt theo giờ:** Vercel Hobby chỉ cron 1 lần/ngày, nên workflow `.github/workflows/notify.yml` gọi `/api/cron/notify` mỗi 10 phút (GitHub có thể trễ vài phút; hệ thống gửi bù trong 30 phút). Vào repo GitHub › Settings › Secrets and variables › Actions, thêm `APP_URL` (ví dụ `https://ten-app.vercel.app`, không có dấu `/` cuối) và `CRON_SECRET` (cùng giá trị với Vercel). Chạy thử bằng Actions › notify › Run workflow.
+5. **Kiểm tra:** mở Cài đặt › Thông báo, bấm Liên kết Telegram, bấm Start trong bot, bấm Gửi tin thử.
+
+Migration `0031_notifications.sql` thêm ba bảng `notification_*` (chỉ thêm bảng, an toàn với bản đang chạy).
+
+## 7. Lưu ý
 
 - **Đăng ký đang mở:** ai có địa chỉ ứng dụng cũng tạo được tài khoản. Giới hạn tần suất của Better Auth trên môi trường serverless chưa được kiểm tra; không nên dựa vào nó để chặn dò mật khẩu hay tạo tài khoản hàng loạt. Cân nhắc xử lý trước khi chia sẻ địa chỉ rộng rãi.
 - **Cài thư viện lỗi trên Vercel:** dự án dùng pnpm 12 và chưa thử trên Vercel. Kiểm xem `ENABLE_EXPERIMENTAL_COREPACK=1` đã đặt chưa và log đang dùng bản pnpm nào. Vẫn lỗi thì giữ log lại và tạo task mới; đừng tự hạ phiên bản pnpm.

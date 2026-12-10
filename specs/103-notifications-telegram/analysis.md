@@ -1,0 +1,7 @@
+- Chưa có kênh gửi tin ra ngoài app; PRD §6.2 xếp "thông báo nhắc việc" vào v2 và §5 ghi "không PWA". Đã bổ sung PRD (FR-52, FR-53, mục phiên bản 3) và epics.md (Epic 9); không xóa quy ước cũ.
+- Telegram bot miễn phí, push thật trên mobile, không cần service worker nên không đụng "không PWA"; Web Push để task sau (9.2).
+- Vercel Hobby chỉ cron 1 lần/ngày nên dùng GitHub Actions cron (5–15 phút) gọi route có CRON_SECRET; có thể trễ vài phút, bù 30 phút.
+- Cron quét mọi người dùng, trái AD-1 mặc định "lọc user_id": cần truy vấn chéo người dùng nhưng chỉ đọc mục đến hạn và chỉ trong queries.ts, không dùng ở route khác; test cách ly bắt buộc.
+- user_settings đã bỏ múi giờ (chỉ Việt Nam): dùng DEFAULT_TIMEZONE cố định.
+- Rủi ro: tiêu đề Việc/Sự kiện đi qua máy chủ Telegram (người dùng đã chấp nhận); không gửi Thu chi, Ghi chú, sức khỏe. Bot bị chặn thì tạm tắt kênh. Cần người dùng tự tạo bot và secret.
+- Rủi ro: gửi trùng khi hai lần quét chồng nhau; chặn bằng ràng buộc duy nhất trong notification_log (user, loại, id nguồn, mốc).

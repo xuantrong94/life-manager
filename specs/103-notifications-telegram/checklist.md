@@ -1,0 +1,11 @@
+- [ ] Migration và schema ba bảng notification_* (user_id, ràng buộc duy nhất)
+- [ ] catalog.ts và logic.ts thuần (cửa sổ nhắc, giờ yên lặng, bù 30 phút) kèm Vitest
+- [ ] Truy vấn chéo người dùng cho cron trong queries.ts, test DB cách ly hai người dùng
+- [ ] Liên kết Telegram bằng mã một lần, webhook kiểm secret, 1 tài khoản – 1 chat
+- [ ] Route /api/cron/notify kiểm CRON_SECRET, khử trùng bằng notification_log
+- [ ] Trang /settings/notifications đủ 5 trạng thái, công tắc, tùy chọn, giờ yên lặng
+- [ ] Chuỗi vào vi.ts, màu dùng token, chỉ icon lucide
+- [ ] Workflow GitHub Actions cron, .env.example, docs/trien-khai-vercel.md
+- [ ] e2e Playwright với Telegram giả lập (Cốc Cốc), chụp ảnh 390/768/1280 sáng tối
+- [ ] Cập nhật registry (bảng, route, hàm, component) và features FR-52
+- [ ] pnpm test, test:db, tsc, lint đạt

@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Thông báo nhắc việc qua Telegram: liên kết bot, danh mục loại thông báo tự chọn, giờ yên lặng, cron gửi bù 30 phút (FR-52) (feat-0104)
 - Mục trong Tóm tắt kết quả chỉ mở trang danh sách, không bật biểu mẫu Sửa (feat-0103)
 - Kiểm thử e2e ô nhập thông minh với máy chủ Gemini giả và database riêng trên máy (feat-0101)
 - Nút micro cho ô nhập thông minh, nhận dạng giọng nói bằng trình duyệt (feat-0100)

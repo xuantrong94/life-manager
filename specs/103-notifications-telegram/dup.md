@@ -1,0 +1,1 @@
+Không có: thông báo, notification, reminder, cron, telegram, nhắc (tra ngày 2026-12-10; chỉ có từ gần nghĩa ở chuỗi UI, không có chức năng gửi tin). Tái sử dụng hàm sẵn: DEFAULT_TIMEZONE, requireUser, FeedbackSlot, SegmentedField, getSettings (mẫu).

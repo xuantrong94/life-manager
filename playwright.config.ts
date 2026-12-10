@@ -6,6 +6,10 @@ import {
   E2E_DATABASE_URL,
   FAKE_GEMINI_PORT,
   FAKE_GEMINI_URL,
+  E2E_CRON_SECRET,
+  E2E_TELEGRAM_WEBHOOK_SECRET,
+  FAKE_TELEGRAM_PORT,
+  FAKE_TELEGRAM_URL,
 } from "./tests/e2e/env";
 
 // Máy dev không có Chrome: dùng Cốc Cốc (nhân Chromium) nếu có, không thì Chromium của Playwright.
@@ -28,18 +32,29 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: `node tests/e2e/fake-telegram.mjs ${FAKE_TELEGRAM_PORT}`,
+      url: `${FAKE_TELEGRAM_URL}/sent`,
+      reuseExistingServer: false,
+    },
+    {
       // Gọi thẳng bằng node: không phụ thuộc bản pnpm nào đang nằm trong PATH.
       command: `node node_modules/next/dist/bin/next dev -p ${APP_PORT}`,
       url: `${APP_URL}/login`,
       reuseExistingServer: false,
       timeout: 120_000,
       env: {
+        NEXT_DIST_DIR: ".next-e2e",
         DATABASE_URL: E2E_DATABASE_URL,
         BETTER_AUTH_URL: APP_URL,
         BETTER_AUTH_SECRET: "chi-dung-cho-e2e-tren-may-khong-bi-mat",
         BETTER_AUTH_API_KEY: "",
         GEMINI_API_KEY: "khoa-gia-cho-e2e",
         ASSISTANT_GEMINI_BASE_URL: FAKE_GEMINI_URL,
+        TELEGRAM_BOT_TOKEN: "token-gia-cho-e2e",
+        TELEGRAM_BOT_USERNAME: "life_e2e_bot",
+        TELEGRAM_WEBHOOK_SECRET: E2E_TELEGRAM_WEBHOOK_SECRET,
+        TELEGRAM_API_BASE_URL: FAKE_TELEGRAM_URL,
+        CRON_SECRET: E2E_CRON_SECRET,
       },
     },
   ],

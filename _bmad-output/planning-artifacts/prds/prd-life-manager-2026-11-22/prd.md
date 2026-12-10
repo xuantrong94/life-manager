@@ -376,9 +376,20 @@ Nút micro cạnh ô nhập dùng khả năng nhận dạng giọng nói tiếng
 #### FR-51: Nhiều thao tác trong một câu
 Một câu có thể chứa nhiều thao tác ("cafe 30k và mai gọi mẹ"); mỗi thao tác được ghi thành một mục riêng và liệt kê trong Tóm tắt kết quả; "Hoàn tác" áp dụng cho các mục của lần gửi đó. Mục ghi lỗi được báo riêng, không làm mất các mục đã ghi.
 
+#### FR-52: Thông báo nhắc việc qua Telegram
+Người dùng liên kết một cuộc trò chuyện Telegram với tài khoản để nhận nhắc việc trên điện thoại, miễn phí; mỗi tài khoản một cuộc trò chuyện, một cuộc trò chuyện chỉ gắn một tài khoản.
+- Liên kết bằng mã dùng một lần (hết hạn sau 10 phút) mở bot Telegram; có thể gửi tin thử và ngắt liên kết; bot bị chặn thì tạm tắt kênh và báo ở trang Thông báo.
+- Trang Cài đặt › Thông báo liệt kê **danh mục loại thông báo**; người dùng tự bật/tắt từng loại (mặc định tắt) và chỉnh tùy chọn của loại đó. Danh mục mở rộng được: loại mới chỉ cần thêm một mục. Ban đầu có: Sự kiện sắp tới (nhắc trước 5/15/30/60 phút), Việc đến hạn hoặc quá hạn (giờ nhắc), Thói quen chưa làm (giờ cuối ngày).
+- Có giờ yên lặng; mốc lỡ do bộ kích hoạt trễ được gửi bù trong 30 phút, quá thì bỏ; mỗi mốc gửi tối đa một lần.
+- Tin hiện tiêu đề đầy đủ của Việc, Sự kiện; không bao giờ gửi Thu chi, Ghi chú hay dữ liệu sức khỏe.
+- Giờ theo múi giờ Việt Nam. Nếu Telegram hoặc bộ kích hoạt lỗi thì app vẫn dùng bình thường, không gửi gì.
+
+#### FR-53: Thông báo đẩy qua trình duyệt (Web Push)
+Cùng danh mục loại thông báo và giờ yên lặng của FR-52, thêm kênh Web Push để nhận thông báo gốc của trình duyệt trên điện thoại. Cần service worker tối thiểu (chỉ xử lý thông báo, không bộ nhớ đệm trang, không ngoại tuyến); iPhone phải Thêm vào Màn hình chính. Người dùng bật hoặc tắt kênh này riêng trong Cài đặt › Thông báo.
+
 ## 5. Phi mục tiêu (Non-Goals)
 - Không phải nền tảng plugin hay mini-app độc lập; chỉ là một website nhiều khu vực.
-- Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến.
+- Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến. *(Bổ sung phiên bản 3: riêng FR-53 được dùng service worker tối thiểu chỉ để nhận Web Push; vẫn không manifest, không cài đặt app, không ngoại tuyến.)*
 - Không kết nối ngân hàng, không tự đồng bộ giao dịch từ bên ngoài.
 - Không chia sẻ/cộng tác dữ liệu giữa người dùng, trừ Công thức dùng chung và Nấu cùng nhau (FR-2, FR-48).
 - Không tư vấn y tế; AI không tự sáng tác Công thức.
@@ -391,9 +402,11 @@ Tài khoản (FR-1–3); Dashboard (FR-4–7); Lịch (FR-8–12); To-do (FR-13�
 
 **Phiên bản 3 (Epic 8, thêm ngày 2026-12-08):** Ô nhập thông minh có giọng nói (FR-49–51). Không thêm Khu vực mới; chỉ thêm một bảng đếm lượt gọi AI. Ngoài phạm vi: sửa hoặc xóa dữ liệu bằng câu lệnh, hỏi đáp về dữ liệu, trò chuyện nhiều lượt, nghe liên tục hoặc từ đánh thức, hỏi lại hoặc xác nhận trước khi ghi.
 
+**Phiên bản 3 (Epic 9, thêm ngày 2026-12-10):** Thông báo nhắc việc trên điện thoại qua Telegram (FR-52) rồi Web Push (FR-53). Thêm trang con Cài đặt › Thông báo, ba bảng `notification_*` và một route cho bộ kích hoạt ngoài. Ngoài phạm vi: Messenger, Zalo, SMS, email; thông báo cho Thu chi, Ghi chú, Hóa đơn, tóm tắt buổi sáng (để mở rộng danh mục sau); thông báo giữa người dùng.
+
 ### 6.2 Ngoài phạm vi MVP
 - Social, Travel, Writing, Speaking, Wishlist — để v2 nếu cần.
-- Đăng nhập Google, thông báo nhắc việc, nhập dữ liệu từ Notion, chia sẻ ngoài phạm vi FR-48 — v2.
+- Đăng nhập Google, nhập dữ liệu từ Notion, chia sẻ ngoài phạm vi FR-48 — v2.
 - Sửa một lần lặp riêng lẻ của Sự kiện lặp — v2.
 
 ## 7. Cross-Cutting NFR

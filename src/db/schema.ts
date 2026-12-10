@@ -905,3 +905,80 @@ export const assistantAiAttempts = pgTable(
     ),
   ],
 );
+
+/** Kênh nhận thông báo của người dùng (Story 9.1, FR-52): tối đa một dòng mỗi người, một chat chỉ gắn một người. */
+export const notificationChannels = pgTable(
+  "notification_channels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull().default("telegram"),
+    chatId: text("chat_id"),
+    /** SHA-256 của mã liên kết dùng một lần; mã thật chỉ nằm trong liên kết t.me. */
+    linkCodeHash: text("link_code_hash"),
+    linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
+    /** `pending` (chưa có chat), `active`, `blocked` (Telegram từ chối gửi). */
+    status: text("status").notNull().default("pending"),
+    disabledReason: text("disabled_reason"),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("notification_channels_user_kind_unique").on(
+      table.userId,
+      table.kind,
+    ),
+    uniqueIndex("notification_channels_chat_unique").on(
+      table.kind,
+      table.chatId,
+    ),
+    index("notification_channels_code_idx").on(table.linkCodeHash),
+  ],
+);
+
+/** Lựa chọn thông báo theo loại (mặc định tắt) và giờ yên lặng (`type = quiet_hours`) (Story 9.1). */
+export const notificationPrefs = pgTable(
+  "notification_prefs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    enabled: boolean("enabled").notNull().default(false),
+    option: jsonb("option").$type<Record<string, string | number>>(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("notification_prefs_user_type_unique").on(
+      table.userId,
+      table.type,
+    ),
+  ],
+);
+
+/** Nhật ký đã gửi để không gửi trùng: một dòng duy nhất cho mỗi người, loại, nguồn và mốc (Story 9.1). */
+export const notificationLog = pgTable(
+  "notification_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    type: text("type").notNull(),
+    sourceId: text("source_id").notNull(),
+    slot: text("slot").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("notification_log_dedupe_unique").on(
+      table.userId,
+      table.type,
+      table.sourceId,
+      table.slot,
+    ),
+  ],
+);

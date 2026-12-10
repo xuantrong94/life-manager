@@ -1,0 +1,25 @@
+# Bộ kích hoạt thông báo nhắc việc (FR-52): Vercel Hobby chỉ cron 1 lần/ngày nên GitHub gọi route mỗi 10 phút.
+# Cần hai secret của repo: APP_URL (ví dụ https://ten-app.vercel.app, không có dấu / cuối) và CRON_SECRET.
+name: notify
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Gọi /api/cron/notify
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Thiếu secret APP_URL hoặc CRON_SECRET"; exit 1
+          fi
+          curl --fail --silent --show-error --max-time 60 \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/cron/notify"
