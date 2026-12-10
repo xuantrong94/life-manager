@@ -1,8 +1,10 @@
-import { and, eq, gt, isNotNull, ne } from "drizzle-orm";
+import { and, asc, eq, exists, gt, isNotNull, ne, or } from "drizzle-orm";
+import { createHash } from "node:crypto";
 import {
   notificationChannels,
   notificationLog,
   notificationPrefs,
+  pushSubscriptions,
 } from "@/db/schema";
 import { db } from "@/lib/db";
 import { ownedBy } from "@/lib/ownership";
@@ -116,35 +118,92 @@ export async function getPrefsView(userId: string): Promise<PrefsView> {
   return buildPrefsView(rows);
 }
 
-export type Deliverable = { userId: string; chatId: string };
+export type Deliverable = { userId: string; chatId: string | null };
 
 /**
- * Người dùng có kênh đang hoạt động và ít nhất một loại đã bật. Đây là truy vấn chéo người dùng duy nhất
- * của Epic 9, chỉ đọc id và chat để engine gọi các truy vấn có phạm vi người dùng của từng feature.
+ * Người dùng có ít nhất một kênh (Telegram đang hoạt động hoặc thiết bị Web Push) và ít nhất một loại đã bật.
+ * Đây là truy vấn chéo người dùng duy nhất của Epic 9, chỉ đọc id và chat để engine gọi các truy vấn
+ * có phạm vi người dùng của từng feature.
  */
 export async function listDeliverableUsers(): Promise<Deliverable[]> {
-  const rows = await db
-    .selectDistinct({
-      userId: notificationChannels.userId,
-      chatId: notificationChannels.chatId,
-    })
+  const telegram = db
+    .select({ one: notificationChannels.id })
     .from(notificationChannels)
-    .innerJoin(
-      notificationPrefs,
-      and(
-        eq(notificationPrefs.userId, notificationChannels.userId),
-        eq(notificationPrefs.enabled, true),
-        ne(notificationPrefs.type, QUIET_HOURS_TYPE),
-      ),
-    )
     .where(
       and(
+        eq(notificationChannels.userId, notificationPrefs.userId),
         eq(notificationChannels.kind, "telegram"),
         eq(notificationChannels.status, "active"),
         isNotNull(notificationChannels.chatId),
       ),
     );
-  return rows.filter((r): r is Deliverable => r.chatId !== null);
+  const push = db
+    .select({ one: pushSubscriptions.id })
+    .from(pushSubscriptions)
+    .where(eq(pushSubscriptions.userId, notificationPrefs.userId));
+  const users = await db
+    .selectDistinct({ userId: notificationPrefs.userId })
+    .from(notificationPrefs)
+    .where(
+      and(
+        eq(notificationPrefs.enabled, true),
+        ne(notificationPrefs.type, QUIET_HOURS_TYPE),
+        or(exists(telegram), exists(push)),
+      ),
+    );
+  const out: Deliverable[] = [];
+  for (const { userId } of users) {
+    out.push({ userId, chatId: await getActiveChatId(userId) });
+  }
+  return out;
+}
+
+export type PushDevice = { id: string; label: string; createdAt: Date; key: string };
+
+/** Mã ngắn của endpoint để trình duyệt nhận ra thiết bị của mình mà không nhận endpoint thật. */
+export function endpointKey(endpoint: string): string {
+  return createHash("sha256").update(endpoint).digest("hex").slice(0, 16);
+}
+
+/** Thiết bị Web Push của người dùng (chỉ nhãn, ngày và mã ngắn; không trả endpoint hay khóa) (AD-1). */
+export async function listPushDevices(userId: string): Promise<PushDevice[]> {
+  const rows = await db
+    .select({
+      id: pushSubscriptions.id,
+      label: pushSubscriptions.label,
+      createdAt: pushSubscriptions.createdAt,
+      endpoint: pushSubscriptions.endpoint,
+    })
+    .from(pushSubscriptions)
+    .where(ownedBy(pushSubscriptions, userId))
+    .orderBy(asc(pushSubscriptions.createdAt));
+  return rows.map(({ endpoint, ...r }) => ({ ...r, key: endpointKey(endpoint) }));
+}
+
+export type PushTargetRow = { id: string; endpoint: string; p256dh: string; auth: string };
+
+/** Đăng ký đầy đủ để engine gửi tin; chỉ dùng ở máy chủ. */
+export async function listPushTargets(userId: string): Promise<PushTargetRow[]> {
+  return db
+    .select({
+      id: pushSubscriptions.id,
+      endpoint: pushSubscriptions.endpoint,
+      p256dh: pushSubscriptions.p256dh,
+      auth: pushSubscriptions.auth,
+    })
+    .from(pushSubscriptions)
+    .where(ownedBy(pushSubscriptions, userId))
+    .orderBy(asc(pushSubscriptions.createdAt));
+}
+
+/** Xóa đăng ký đã hết hạn (404/410) của đúng người dùng. */
+export async function deletePushTarget(
+  userId: string,
+  id: string,
+): Promise<void> {
+  await db
+    .delete(pushSubscriptions)
+    .where(and(ownedBy(pushSubscriptions, userId), eq(pushSubscriptions.id, id)));
 }
 
 /** Giữ chỗ một lần gửi; trả false nếu đã có (gửi trùng). */
@@ -153,10 +212,11 @@ export async function claimNotification(
   type: string,
   sourceId: string,
   slot: string,
+  channel = "telegram",
 ): Promise<boolean> {
   const rows = await db
     .insert(notificationLog)
-    .values({ userId, type, sourceId, slot })
+    .values({ userId, type, sourceId, slot, channel })
     .onConflictDoNothing()
     .returning({ id: notificationLog.id });
   return rows.length > 0;
@@ -168,6 +228,7 @@ export async function releaseNotification(
   type: string,
   sourceId: string,
   slot: string,
+  channel = "telegram",
 ): Promise<void> {
   await db
     .delete(notificationLog)
@@ -177,6 +238,7 @@ export async function releaseNotification(
         eq(notificationLog.type, type),
         eq(notificationLog.sourceId, sourceId),
         eq(notificationLog.slot, slot),
+        eq(notificationLog.channel, channel),
       ),
     );
 }

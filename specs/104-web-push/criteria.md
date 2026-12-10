@@ -1,0 +1,8 @@
+- `/sw.js` và `/manifest.webmanifest` trả đúng file khi chưa đăng nhập; manifest có `display: standalone` và biểu tượng 192/512.
+- Thẻ "Thông báo trên trình duyệt" hiện đúng 7 trạng thái của mockup; nút Bật bị khóa khi mất mạng; iPhone chưa Thêm vào Màn hình chính thấy 4 bước hướng dẫn.
+- Bấm Bật: trình duyệt hỏi quyền, đăng ký lưu cho đúng người dùng; thiết bị hiện trong danh sách và tắt được từng thiết bị; một tài khoản có nhiều thiết bị.
+- Cron gửi mọi kênh đang bật: Telegram và từng thiết bị Web Push nhận đúng một thông báo cho mỗi mốc; kênh lỗi tạm thời được gửi lại riêng, kênh đã xong không bị gửi trùng.
+- Đăng ký trả 404/410 thì bị xóa; Telegram bị chặn không làm Web Push dừng gửi.
+- Thông báo có tiêu đề theo loại, thân như Telegram, bấm mở trang liên quan; danh mục và giờ yên lặng áp dụng cho cả hai kênh; không gửi Thu chi, Ghi chú, sức khỏe.
+- Tin của người dùng A không tới thiết bị của B; không lộ endpoint hay khóa ra client.
+- Thiếu khóa VAPID thì thẻ báo chưa cấu hình, engine bỏ qua Web Push, Telegram vẫn chạy.

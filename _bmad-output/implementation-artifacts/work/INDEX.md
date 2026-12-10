@@ -500,3 +500,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0104](epic-9-thong-bao-nhac-viec-tren-dien-thoai/story-9.1-telegram-va-danh-muc-loai-thong-bao/feat-0104-thong-bao-nhac-viec-qua-telegram-va-danh-muc-loai-.md) | feat | done | 11/11 | FR-52 | Thông báo nhắc việc qua Telegram và danh mục loại thông báo |
+
+### Story 9.2 — Web Push
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0105](epic-9-thong-bao-nhac-viec-tren-dien-thoai/story-9.2-web-push/feat-0105-web-push-thong-bao-nhac-viec-ngay-tren-trinh-duyet.md) | feat | done | 11/11 | FR-53 | Web Push: thông báo nhắc việc ngay trên trình duyệt và điện thoại |

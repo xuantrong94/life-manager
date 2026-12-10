@@ -122,7 +122,21 @@ export type PlannedNotification = {
   sourceId: string;
   slot: string;
   text: string;
+  /** Tiêu đề thông báo đẩy theo loại. */
+  title: string;
+  /** Trang mở khi bấm vào thông báo đẩy. */
+  url: string;
 };
+
+/** Trang liên quan của từng loại khi bấm vào thông báo đẩy. */
+export const NOTIFICATION_URLS: Record<NotificationType, string> = {
+  event_upcoming: "/calendar",
+  todo_due: "/todo",
+  habit_pending: "/habits",
+};
+
+const titleOf = (type: NotificationType) =>
+  t(`notifications.push.title.${type}` as const);
 
 export type EventInput = {
   id: string;
@@ -153,6 +167,8 @@ export function planEventReminders(
     if (!inCatchUpWindow(nowMin, remindAt)) continue;
     out.push({
       type: "event_upcoming",
+      title: titleOf("event_upcoming"),
+      url: NOTIFICATION_URLS.event_upcoming,
       sourceId: ev.id,
       slot: `${today}T${ev.startTime}`,
       text: t("notifications.message.eventSoon")
@@ -203,6 +219,8 @@ export function planTodoDigest(
   return [
     {
       type: "todo_due",
+      title: titleOf("todo_due"),
+      url: NOTIFICATION_URLS.todo_due,
       sourceId: "digest",
       slot: toLocalDate(now, tz),
       text: blocks.join("\n"),
@@ -222,6 +240,8 @@ export function planHabitDigest(
   return [
     {
       type: "habit_pending",
+      title: titleOf("habit_pending"),
+      url: NOTIFICATION_URLS.habit_pending,
       sourceId: "digest",
       slot: toLocalDate(now, tz),
       text: [
@@ -233,4 +253,35 @@ export function planHabitDigest(
       ].join("\n"),
     },
   ];
+}
+
+/** Nhãn thiết bị ngắn từ User-Agent, ví dụ "Safari trên iPhone"; không nhận ra thì "Trình duyệt". */
+export function deviceLabel(userAgent: string | null | undefined): string {
+  const ua = userAgent ?? "";
+  const browser = /coc_coc/i.test(ua)
+    ? "Cốc Cốc"
+    : /Edg\//.test(ua)
+      ? "Edge"
+      : /Firefox|FxiOS/.test(ua)
+        ? "Firefox"
+        : /Chrome|CriOS/.test(ua)
+          ? "Chrome"
+          : /Safari/.test(ua)
+            ? "Safari"
+            : null;
+  const os = /iPhone/.test(ua)
+    ? "iPhone"
+    : /iPad/.test(ua)
+      ? "iPad"
+      : /Android/.test(ua)
+        ? "Android"
+        : /Windows/.test(ua)
+          ? "Windows"
+          : /Mac OS X|Macintosh/.test(ua)
+            ? "Mac"
+            : /Linux/.test(ua)
+              ? "Linux"
+              : null;
+  if (browser && os) return `${browser} trên ${os}`;
+  return browser ?? os ?? t("notifications.webpush.deviceUnknown");
 }

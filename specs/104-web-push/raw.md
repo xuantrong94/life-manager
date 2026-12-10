@@ -1,0 +1,2 @@
+Task 9.2 (FR-53): Web Push — kênh thông báo thứ hai dùng lại danh mục loại thông báo, giờ yên lặng, nhật ký chống trùng và engine của feat-0104. Gồm service worker tối thiểu, bảng push_subscriptions, khóa VAPID, nút bật/tắt Web Push ở Cài đặt › Thông báo, kênh webpush trong bộ gửi. Trước khi tạo task: bổ sung (không thay thế) mục "Giai đoạn v3 — Thông báo/PWA" vào AGENTS.md và constitution. Ghi chú iPhone: phải Thêm vào Màn hình chính (iOS 16.4+).
+(Sau trao đổi: iPhone cần thêm manifest tối thiểu; AGENTS.md, constitution 1.5.1, PRD, epics đã sửa.)

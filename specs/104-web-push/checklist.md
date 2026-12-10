@@ -1,0 +1,11 @@
+- [ ] Thêm web-push, migration push_subscriptions và cột channel của notification_log
+- [ ] public/sw.js tối thiểu, manifest.ts, biểu tượng 192/512, proxy miễn đăng nhập
+- [ ] webpush.ts (isWebPushConfigured, sendWebPush) và Vitest
+- [ ] Mở rộng PlannedNotification (title, url) và vi.ts
+- [ ] Engine gửi đa kênh, claim theo kênh, xóa đăng ký 404/410
+- [ ] Server Action và truy vấn đăng ký thiết bị, cách ly người dùng
+- [ ] WebPushCard đủ 7 trạng thái, khóa khi mất mạng, token màu, chỉ icon lucide
+- [ ] Test DB (mock web-push) và e2e giao diện, ảnh chụp 390/768/1280 sáng tối
+- [ ] Hướng dẫn VAPID trong docs/trien-khai-vercel.md và .env.example
+- [ ] Cập nhật registry và features FR-53
+- [ ] pnpm test, test:db, tsc, lint đạt

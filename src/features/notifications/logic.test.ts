@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  deviceLabel,
   inCatchUpWindow,
   isQuietNow,
   minutesOfDay,
@@ -107,5 +108,37 @@ describe("planHabitDigest", () => {
     const r = planHabitDigest(["Đọc sách"], at("21:10"), "21:00");
     expect(r[0].type).toBe("habit_pending");
     expect(r[0].text).toContain("Đọc sách");
+  });
+});
+
+describe("deviceLabel", () => {
+  it("nhận ra trình duyệt và hệ điều hành thường gặp", () => {
+    expect(
+      deviceLabel("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"),
+    ).toBe("Safari trên iPhone");
+    expect(
+      deviceLabel("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"),
+    ).toBe("Chrome trên Windows");
+    expect(
+      deviceLabel("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"),
+    ).toBe("Chrome trên Android");
+  });
+  it("không nhận ra thì nhãn mặc định", () => {
+    expect(deviceLabel("")).toBe("Trình duyệt");
+    expect(deviceLabel(null)).toBe("Trình duyệt");
+  });
+});
+
+describe("tiêu đề và trang mở của thông báo đẩy", () => {
+  it("mỗi loại có tiêu đề theo loại và trang liên quan", () => {
+    const ev = planEventReminders(
+      [{ id: "e", title: "Họp", startTime: "14:30", allDay: false, occurrenceStart: "2026-12-10" }],
+      at("14:15"),
+      15,
+    )[0];
+    expect(ev.title).toBe("Sự kiện sắp tới");
+    expect(ev.url).toBe("/calendar");
+    expect(planTodoDigest(["a"], [], at("08:00"), "08:00")[0].url).toBe("/todo");
+    expect(planHabitDigest(["a"], at("21:00"), "21:00")[0].url).toBe("/habits");
   });
 });

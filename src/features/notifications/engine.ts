@@ -13,12 +13,15 @@ import {
 } from "./logic";
 import {
   claimNotification,
+  deletePushTarget,
   getPrefsView,
   listDeliverableUsers,
+  listPushTargets,
   markChannelBlocked,
   releaseNotification,
 } from "./queries";
 import { sendTelegramMessage } from "./telegram";
+import { isWebPushConfigured, sendWebPush } from "./webpush";
 
 export type RunSummary = {
   users: number;
@@ -82,28 +85,59 @@ export async function runNotifications(
         if (!p.enabled) continue;
         planned.push(...(await collectors[p.type](userId, p.option, now, today)));
       }
+      if (planned.length === 0) continue;
+      const pushTargets = isWebPushConfigured()
+        ? await listPushTargets(userId)
+        : [];
+      let telegramOpen = chatId !== null;
+      const goneIds = new Set<string>();
+      // Mỗi kênh (Telegram, từng thiết bị Web Push) giữ chỗ, gửi và hoàn lại riêng nên kênh lỗi
+      // không chặn kênh khác và kênh đã gửi không bị gửi lại.
       for (const item of planned) {
-        const claimed = await claimNotification(
-          userId,
-          item.type,
-          item.sourceId,
-          item.slot,
-        );
-        if (!claimed) {
-          summary.duplicates += 1;
-          continue;
+        if (telegramOpen && chatId) {
+          const claimed = await claimNotification(userId, item.type, item.sourceId, item.slot);
+          if (!claimed) {
+            summary.duplicates += 1;
+          } else {
+            const res = await sendTelegramMessage(chatId, item.text);
+            if (res.ok) {
+              summary.sent += 1;
+            } else {
+              summary.failed += 1;
+              if (res.blocked) {
+                await markChannelBlocked(userId);
+                telegramOpen = false;
+              } else {
+                await releaseNotification(userId, item.type, item.sourceId, item.slot);
+              }
+            }
+          }
         }
-        const res = await sendTelegramMessage(chatId, item.text);
-        if (res.ok) {
-          summary.sent += 1;
-          continue;
+        for (const target of pushTargets) {
+          if (goneIds.has(target.id)) continue;
+          const channel = `webpush:${target.id}`;
+          const claimed = await claimNotification(userId, item.type, item.sourceId, item.slot, channel);
+          if (!claimed) {
+            summary.duplicates += 1;
+            continue;
+          }
+          const res = await sendWebPush(target, {
+            title: item.title,
+            body: item.text,
+            url: item.url,
+          });
+          if (res.ok) {
+            summary.sent += 1;
+            continue;
+          }
+          summary.failed += 1;
+          if (res.gone) {
+            goneIds.add(target.id);
+            await deletePushTarget(userId, target.id);
+          } else {
+            await releaseNotification(userId, item.type, item.sourceId, item.slot, channel);
+          }
         }
-        summary.failed += 1;
-        if (res.blocked) {
-          await markChannelBlocked(userId);
-          break;
-        }
-        await releaseNotification(userId, item.type, item.sourceId, item.slot);
       }
     } catch {
       summary.failed += 1;

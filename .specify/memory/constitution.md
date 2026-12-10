@@ -41,6 +41,7 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 - **AD-8** chuỗi giao diện tách khỏi code (`src/lib/i18n/vi.ts`), định dạng `vi-VN`.
 - **AD-9** lược đồ chỉ đổi qua migration `drizzle-kit generate`.
 - **AD-10** shadcn là bắt buộc cho phần giao diện viết mới; `className` gốc của component mới hoặc được sửa mang tên component. Cả hai có ngoại lệ, xem ARCHITECTURE-SPINE.md.
+- **Giai đoạn v3 — Thông báo/PWA (bổ sung 2026-12-10, không thay AD nào):** Epic 9 cho phép thông báo nhắc việc qua Telegram (FR-52) và Web Push (FR-53). Ngoại lệ duy nhất với "không PWA": một service worker tối thiểu `public/sw.js` chỉ xử lý `push` và `notificationclick`, cùng một web app manifest tối thiểu (`display: standalone`) vì iPhone chỉ nhận thông báo khi trang được Thêm vào Màn hình chính; không bộ nhớ đệm trang, không ngoại tuyến. Mọi kênh dùng chung danh mục loại thông báo, giờ yên lặng và nhật ký chống trùng; không gửi Thu chi, Ghi chú, dữ liệu sức khỏe; route cho bộ kích hoạt ngoài kiểm bí mật chung; khóa riêng VAPID chỉ nằm trong biến môi trường máy chủ.
 - **Quy ước giao diện:** task giao diện phải theo DESIGN.md (mục "Trạng thái active", "Chữ trên tab, chip, nút") và EXPERIENCE.md (mục "Skeleton"), trong `_bmad-output/planning-artifacts/ux-designs/ux-life-manager-2026-11-22/`.
 - Ngôn ngữ: mọi tài liệu và giao diện bằng tiếng Việt có dấu. Không thêm tính năng ngoài phạm vi (Social, Travel, Writing, Speaking, Wishlist) khi chưa được duyệt.
 
@@ -54,4 +55,4 @@ Trước khi tạo hàm, hằng số, route, module, bảng hoặc component, ph
 
 Hiến chương này ưu tiên hơn thói quen cá nhân của agent. Sửa đổi cần Kyle (người dùng) đồng ý, ghi nhật ký và tăng phiên bản. `AGENTS.md` chỉ chứa quy ước tổng quát, bảng tóm tắt agent và con trỏ; mô tả chi tiết từng agent nằm trong `agents/`.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-30
+**Version**: 1.5.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-12-10

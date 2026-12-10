@@ -969,6 +969,8 @@ export const notificationLog = pgTable(
     type: text("type").notNull(),
     sourceId: text("source_id").notNull(),
     slot: text("slot").notNull(),
+    /** `telegram` hoặc `webpush:<id thiết bị>`: mỗi kênh chống trùng và gửi lại riêng (Story 9.2). */
+    channel: text("channel").notNull().default("telegram"),
     sentAt: timestamp("sent_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -979,6 +981,29 @@ export const notificationLog = pgTable(
       table.type,
       table.sourceId,
       table.slot,
+      table.channel,
     ),
+  ],
+);
+
+/** Thiết bị đã đăng ký Web Push của người dùng (Story 9.2, FR-53); endpoint là dữ liệu nhạy cảm, không trả ra client. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("push_subscriptions_endpoint_unique").on(table.endpoint),
+    index("push_subscriptions_user_idx").on(table.userId),
   ],
 );

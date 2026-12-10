@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mockup — Cài đặt › Thông báo › Web Push (FR-53)</title>
+<style>
+:root{--bg:#fff;--sub:#f7f7f5;--ink:#2b2a28;--ink2:#6f6b65;--line:#eae8e4;--field:#928d85;--acc:#3f7d58;--on:#fff;--danger:#c8423b;--green:#e7f2ea;--yellow:#fbf3d8}
+[data-theme=dark]{--bg:#1b1b1a;--sub:#242423;--ink:#f1efeb;--ink2:#a8a39b;--line:#34332f;--field:#77736b;--acc:#7cc096;--on:#10231a;--danger:#e8736c;--green:#1f2e25;--yellow:#332d18}
+*{box-sizing:border-box}body{margin:0;background:var(--sub);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.bar{display:flex;gap:8px;padding:8px;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px}
+.bar button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:999px;cursor:pointer}
+.bar button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.page{max-width:390px;margin:0 auto;background:var(--bg);min-height:100vh;padding:16px}
+a.back{font-size:14px;color:var(--ink2);text-decoration:none}
+h1{font-size:1.625rem;line-height:1.4;margin:4px 0 0}p.sub{margin:0 0 12px;color:var(--ink2)}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+h2{font-size:1.125rem;margin:0 0 12px}
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;height:36px;border-radius:8px;border:0;background:var(--acc);color:var(--on);font-weight:600;cursor:pointer}
+.btn.ghost{background:none;border:1px solid var(--field);color:var(--ink)}
+.link{background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:14px;padding:8px 0}
+.hint{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.ok{display:flex;align-items:center;gap:8px;background:var(--green);border-radius:8px;padding:8px 12px;font-size:14px}
+.warn{background:var(--yellow);border-radius:8px;padding:8px 12px;font-size:14px}
+.err{color:var(--danger);font-size:14px}
+.dev{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.dev small{display:block;color:var(--ink2);font-size:13px}
+.skel{height:14px;border-radius:6px;background:var(--line);margin:8px 0}
+.state{display:none}.state.show{display:block}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row b{display:block}.row small{color:var(--ink2);font-size:13px}
+.sw{position:relative;flex:none;width:44px;height:26px;border-radius:999px;background:var(--acc);border:0}
+.sw::after{content:"";position:absolute;top:3px;left:21px;width:20px;height:20px;border-radius:50%;background:#fff}
+</style></head><body>
+<div class="bar">Trạng thái Web Push:
+<button data-s="off" class="on">Chưa bật</button><button data-s="on">Đã bật</button><button data-s="denied">Bị từ chối quyền</button><button data-s="ios">iPhone chưa thêm vào Màn hình chính</button><button data-s="unsupported">Không hỗ trợ</button><button data-s="nocfg">Chưa cấu hình</button><button data-s="load">Đang tải</button>
+| <button id="th">Sáng/Tối</button></div>
+<div class="page">
+<a class="back" href="#">‹ Cài đặt</a>
+<h1>Thông báo</h1><p class="sub">Nhận nhắc việc ngay trên điện thoại, miễn phí.</p>
+
+<section class="card"><h2>Telegram</h2><div class="ok">✓ Đã liên kết với Telegram</div><button class="link">Gửi tin thử</button> · <button class="link">Ngắt liên kết</button></section>
+
+<section class="card" aria-labelledby="h-wp"><h2 id="h-wp">Thông báo trên trình duyệt</h2>
+ <div class="state show" data-s="off"><button class="btn">Bật thông báo trên thiết bị này</button><p class="hint">Trình duyệt sẽ hỏi quyền gửi thông báo. Không cần cài app.</p></div>
+ <div class="state" data-s="on"><div class="ok">✓ Đã bật trên thiết bị này</div>
+   <button class="link">Gửi tin thử</button> · <button class="link">Tắt trên thiết bị này</button>
+   <p class="hint" style="margin-top:12px">Thiết bị khác đã bật</p>
+   <div class="dev"><div>Safari trên iPhone<small>Đăng ký 02/12/2026</small></div><button class="link">Tắt</button></div>
+   <div class="dev"><div>Chrome trên Windows<small>Đăng ký 28/11/2026</small></div><button class="link">Tắt</button></div></div>
+ <div class="state" data-s="denied"><p class="err" role="alert" style="margin:0">Bạn đã chặn thông báo cho trang này. Mở cài đặt trình duyệt, cho phép Thông báo rồi tải lại trang.</p></div>
+ <div class="state" data-s="ios"><div class="warn"><b>iPhone cần thêm app vào Màn hình chính</b> (iOS 16.4 trở lên). Làm một lần:
+ <ol style="margin:8px 0 0;padding-left:20px"><li>Trong Safari, bấm Chia sẻ.</li><li>Chọn <b>Thêm vào Màn hình chính</b>.</li><li>Mở Life Manager từ biểu tượng mới trên Màn hình chính.</li><li>Vào lại Cài đặt › Thông báo và bấm Bật.</li></ol></div>
+ <p class="hint">Sau đó Life Manager mở toàn màn hình như một app và thông báo hiện với tên và biểu tượng của nó. Vẫn là trang web, không cần App Store.</p></div>
+ <div class="state" data-s="unsupported"><p class="hint" style="margin:0">Trình duyệt này không hỗ trợ thông báo đẩy. Bạn vẫn dùng được Telegram.</p></div>
+ <div class="state" data-s="nocfg"><p class="hint" style="margin:0">Chưa cấu hình khóa VAPID trên máy chủ.</p></div>
+ <div class="state" data-s="load"><div class="skel" style="width:40%"></div><div class="skel" style="height:36px"></div></div>
+</section>
+
+<section class="card"><h2>Loại thông báo</h2>
+ <div class="row" style="border:0;padding-top:0"><div><b>Sự kiện sắp tới</b><small>Nhắc trước giờ bắt đầu</small></div><button class="sw" aria-label="x"></button></div>
+ <div class="row"><div><b>Việc đến hạn / quá hạn</b><small>Danh sách Việc hôm nay và quá hạn</small></div><button class="sw" aria-label="y"></button></div>
+ <p class="hint">Danh mục và giờ yên lặng áp dụng cho mọi kênh (Telegram và trình duyệt).</p>
+</section>
+</div>
+<script>
+document.querySelectorAll('.bar [data-s]').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar [data-s]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.state').forEach(s=>s.classList.toggle('show',s.dataset.s===b.dataset.s))});
+document.getElementById('th').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'};
+</script></body></html>

@@ -1,0 +1,7 @@
+- Android và máy tính nhận Web Push ngay trong trình duyệt; iPhone (iOS 16.4+) chỉ nhận khi trang được Thêm vào Màn hình chính và mở như web app, nên cần manifest `display: standalone` (đã sửa AGENTS.md, constitution 1.5.1, PRD, epics: trước đó ghi "không manifest" là thiếu).
+- proxy.ts chặn mọi đường dẫn khi chưa đăng nhập: `/sw.js`, `/manifest.webmanifest` và biểu tượng phải được miễn, nếu không trình duyệt nhận trang đăng nhập thay vì file.
+- Engine hiện claim một dòng nhật ký rồi gửi Telegram; nhiều kênh cần claim riêng từng kênh (cột `channel`), nếu không một kênh lỗi sẽ chặn kênh kia gửi lại. Migration đổi chỉ mục duy nhất: bảng nhỏ, thêm cột có mặc định `telegram` nên an toàn với bản đang chạy.
+- Khóa riêng VAPID chỉ ở biến môi trường máy chủ; khóa công khai truyền xuống trang từ máy chủ. Thiếu khóa thì thẻ báo "chưa cấu hình" và engine bỏ qua kênh Web Push.
+- Rủi ro: endpoint đăng ký là dữ liệu nhạy cảm (ai biết endpoint và khóa mới gửi được); lưu theo người dùng, chỉ đọc qua queries.ts, không trả về client ngoài nhãn thiết bị. Server Action kiểm endpoint là https.
+- Rủi ro: Playwright không nhận push thật; kiểm gửi bằng mock thư viện, kiểm đăng ký thật làm thủ công.
+- Thêm phụ thuộc `web-push`: cần duyệt `allowBuilds` nếu có script cài đặt.

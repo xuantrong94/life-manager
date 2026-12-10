@@ -344,6 +344,43 @@ export const vi = {
       invalid: "Lựa chọn không hợp lệ",
       linkFailed: "Không tạo được mã liên kết, thử lại",
     },
+    push: {
+      title: {
+        event_upcoming: "Sự kiện sắp tới",
+        todo_due: "Việc đến hạn",
+        habit_pending: "Thói quen chưa làm",
+      },
+      testTitle: "Life Manager",
+      testBody: "Thông báo trên thiết bị này đã hoạt động.",
+    },
+    webpush: {
+      title: "Thông báo trên trình duyệt",
+      enable: "Bật thông báo trên thiết bị này",
+      enableHint: "Trình duyệt sẽ hỏi quyền gửi thông báo. Không cần cài app.",
+      enabled: "Đã bật trên thiết bị này",
+      sendTest: "Gửi tin thử",
+      disableHere: "Tắt trên thiết bị này",
+      otherDevices: "Thiết bị khác đã bật",
+      disable: "Tắt",
+      registeredOn: "Đăng ký {date}",
+      denied:
+        "Bạn đã chặn thông báo cho trang này. Mở cài đặt trình duyệt, cho phép Thông báo rồi tải lại trang.",
+      unsupported:
+        "Trình duyệt này không hỗ trợ thông báo đẩy. Bạn vẫn dùng được Telegram.",
+      notConfigured: "Chưa cấu hình khóa VAPID trên máy chủ.",
+      iosTitle: "iPhone cần thêm app vào Màn hình chính (iOS 16.4 trở lên). Làm một lần:",
+      iosStep1: "Trong Safari, bấm Chia sẻ.",
+      iosStep2: "Chọn Thêm vào Màn hình chính.",
+      iosStep3: "Mở Life Manager từ biểu tượng mới trên Màn hình chính.",
+      iosStep4: "Vào lại Cài đặt › Thông báo và bấm Bật.",
+      iosHint:
+        "Sau đó Life Manager mở toàn màn hình như một app và thông báo hiện với tên và biểu tượng của nó. Vẫn là trang web, không cần App Store.",
+      testSent: "Đã gửi tin thử",
+      testFailed: "Không gửi được tin thử",
+      subscribeFailed: "Không bật được thông báo, thử lại",
+      loading: "Đang kiểm tra thiết bị",
+      deviceUnknown: "Trình duyệt",
+    },
     message: {
       event: "📅 {when}: {title}",
       eventSoon: "📅 {n} phút nữa: {title} ({time})",

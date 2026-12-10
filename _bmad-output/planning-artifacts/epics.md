@@ -602,7 +602,7 @@ Là người dùng, tôi liên kết Telegram và chọn loại tin muốn nhậ
 ### Story 9.2 — Web Push *(FR-53)*
 Là người dùng, tôi nhận thông báo gốc của trình duyệt trên điện thoại. *Bảng/migration: `push_subscriptions`.*
 - **Cho** nút bật Web Push, **khi** người dùng cho phép, **thì** lưu đăng ký và gửi cùng danh mục loại thông báo, giờ yên lặng và nhật ký chống trùng của 9.1.
-- **Cho** service worker, **thì** chỉ xử lý sự kiện nhận tin và bấm vào tin; không lưu đệm trang, không ngoại tuyến.
+- **Cho** service worker và manifest tối thiểu (`display: standalone`), **thì** service worker chỉ xử lý sự kiện nhận tin và bấm vào tin (mở trang liên quan); không lưu đệm trang, không ngoại tuyến.
 - **Cho** trình duyệt không hỗ trợ hoặc từ chối quyền, **thì** ẩn hoặc báo rõ; iPhone nhắc Thêm vào Màn hình chính.
 
 ---

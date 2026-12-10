@@ -4,9 +4,18 @@ import { Suspense } from "react";
 import { FeedbackSlot } from "@/components/shared/FeedbackSlot";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { NotificationTypeList } from "@/features/notifications/components/NotificationTypeList";
+import { WebPushCard } from "@/features/notifications/components/WebPushCard";
 import { TelegramLinkCard } from "@/features/notifications/components/TelegramLinkCard";
-import { getChannelView, getPrefsView } from "@/features/notifications/queries";
+import {
+  getChannelView,
+  getPrefsView,
+  listPushDevices,
+} from "@/features/notifications/queries";
 import { isTelegramConfigured } from "@/features/notifications/telegram";
+import {
+  isWebPushConfigured,
+  vapidPublicKey,
+} from "@/features/notifications/webpush";
 import { requireUser } from "@/lib/auth";
 import { t } from "@/lib/i18n/vi";
 
@@ -29,9 +38,10 @@ function NotificationsSkeleton() {
 
 async function NotificationsContent() {
   const user = await requireUser();
-  const [channel, prefs] = await Promise.all([
+  const [channel, prefs, devices] = await Promise.all([
     getChannelView(user.id),
     getPrefsView(user.id),
+    listPushDevices(user.id),
   ]);
   return (
     <div className="flex flex-col gap-4">
@@ -39,7 +49,12 @@ async function NotificationsContent() {
         channel={channel}
         configured={isTelegramConfigured()}
       />
-      <NotificationTypeList initial={prefs} linked={channel.linked} />
+      <WebPushCard
+        configured={isWebPushConfigured()}
+        publicKey={vapidPublicKey()}
+        devices={devices.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))}
+      />
+      <NotificationTypeList initial={prefs} linked={channel.linked || devices.length > 0} />
     </div>
   );
 }

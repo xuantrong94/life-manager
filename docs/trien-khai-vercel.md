@@ -123,7 +123,28 @@ curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
 
 Migration `0031_notifications.sql` thêm ba bảng `notification_*` (chỉ thêm bảng, an toàn với bản đang chạy).
 
-## 7. Lưu ý
+## 7. Thông báo Web Push (FR-53)
+
+Kênh thứ hai cạnh Telegram: thông báo hiện ngay trên trình duyệt hoặc trên điện thoại. Bạn tự tạo cặp khóa VAPID và đặt biến môi trường; không dán khóa riêng vào chat hay commit.
+
+1. **Tạo khóa VAPID** một lần trên máy của bạn:
+
+```bash
+pnpm dlx web-push generate-vapid-keys
+```
+
+2. **Biến môi trường trên Vercel** (Production), sau đó **deploy lại**:
+   - `VAPID_PUBLIC_KEY`: khóa công khai (Public Key) vừa tạo.
+   - `VAPID_PRIVATE_KEY`: khóa riêng (Private Key), chỉ để trên máy chủ.
+   - `VAPID_SUBJECT`: liên hệ của bạn, dạng `mailto:ban@example.com` hoặc địa chỉ https của app.
+3. **Cron:** dùng chung workflow `notify.yml` của mục 6, không cần thêm gì.
+4. **Android và máy tính:** mở Cài đặt › Thông báo, bấm Bật thông báo trên thiết bị này, cho phép quyền.
+5. **iPhone (iOS 16.4 trở lên):** Safari › Chia sẻ › Thêm vào Màn hình chính, mở Life Manager từ biểu tượng mới rồi bật như trên. Mở trong tab Safari thường sẽ không nhận được thông báo.
+6. **Kiểm tra:** bấm Gửi tin thử ở thẻ Thông báo trên trình duyệt. Thiết bị hết hạn sẽ tự bị xóa.
+
+Migration `0032_web_push.sql` thêm bảng `push_subscriptions`, cột `channel` cho `notification_log` (mặc định `telegram`) và đổi chỉ mục chống trùng; an toàn với bản đang chạy. Service worker `public/sw.js` chỉ nhận thông báo, không lưu đệm trang.
+
+## 8. Lưu ý
 
 - **Đăng ký đang mở:** ai có địa chỉ ứng dụng cũng tạo được tài khoản. Giới hạn tần suất của Better Auth trên môi trường serverless chưa được kiểm tra; không nên dựa vào nó để chặn dò mật khẩu hay tạo tài khoản hàng loạt. Cân nhắc xử lý trước khi chia sẻ địa chỉ rộng rãi.
 - **Cài thư viện lỗi trên Vercel:** dự án dùng pnpm 12 và chưa thử trên Vercel. Kiểm xem `ENABLE_EXPERIMENTAL_COREPACK=1` đã đặt chưa và log đang dùng bản pnpm nào. Vẫn lỗi thì giữ log lại và tạo task mới; đừng tự hạ phiên bản pnpm.

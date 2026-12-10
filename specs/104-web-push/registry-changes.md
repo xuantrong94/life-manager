@@ -1,0 +1,15 @@
++ tbl:push_subscriptions
++ route:/manifest.webmanifest
++ fn:isWebPushConfigured
++ fn:sendWebPush
++ fn:listPushSubscriptions
++ act:savePushSubscriptionAction
++ act:removePushSubscriptionAction
++ act:sendTestPushAction
++ cmp:WebPushCard
+~ fn:runNotifications
+~ fn:listDeliverableUsers
+~ fn:claimNotification
+~ fn:releaseNotification
+~ tbl:notification_log
+~ route:/settings/notifications

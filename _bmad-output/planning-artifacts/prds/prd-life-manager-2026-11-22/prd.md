@@ -385,11 +385,11 @@ Người dùng liên kết một cuộc trò chuyện Telegram với tài khoả
 - Giờ theo múi giờ Việt Nam. Nếu Telegram hoặc bộ kích hoạt lỗi thì app vẫn dùng bình thường, không gửi gì.
 
 #### FR-53: Thông báo đẩy qua trình duyệt (Web Push)
-Cùng danh mục loại thông báo và giờ yên lặng của FR-52, thêm kênh Web Push để nhận thông báo gốc của trình duyệt trên điện thoại. Cần service worker tối thiểu (chỉ xử lý thông báo, không bộ nhớ đệm trang, không ngoại tuyến); iPhone phải Thêm vào Màn hình chính. Người dùng bật hoặc tắt kênh này riêng trong Cài đặt › Thông báo.
+Cùng danh mục loại thông báo và giờ yên lặng của FR-52, thêm kênh Web Push để nhận thông báo gốc của trình duyệt trên điện thoại. Cần service worker tối thiểu (chỉ xử lý thông báo, không bộ nhớ đệm trang, không ngoại tuyến). Android và máy tính nhận thông báo ngay trong trình duyệt; iPhone (iOS 16.4 trở lên) phải Thêm vào Màn hình chính và mở từ biểu tượng đó (trang cần manifest tối thiểu `display: standalone`), khi đó thông báo hiện như của một app. Người dùng bật hoặc tắt kênh này riêng trong Cài đặt › Thông báo.
 
 ## 5. Phi mục tiêu (Non-Goals)
 - Không phải nền tảng plugin hay mini-app độc lập; chỉ là một website nhiều khu vực.
-- Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến. *(Bổ sung phiên bản 3: riêng FR-53 được dùng service worker tối thiểu chỉ để nhận Web Push; vẫn không manifest, không cài đặt app, không ngoại tuyến.)*
+- Không làm ứng dụng gốc iOS/Android, không PWA, không hỗ trợ ngoại tuyến. *(Bổ sung phiên bản 3: riêng FR-53 được dùng service worker tối thiểu chỉ để nhận Web Push và một manifest tối thiểu để iPhone cho phép thông báo; vẫn không bộ nhớ đệm trang, không ngoại tuyến.)*
 - Không kết nối ngân hàng, không tự đồng bộ giao dịch từ bên ngoài.
 - Không chia sẻ/cộng tác dữ liệu giữa người dùng, trừ Công thức dùng chung và Nấu cùng nhau (FR-2, FR-48).
 - Không tư vấn y tế; AI không tự sáng tác Công thức.

@@ -5,6 +5,9 @@
 ## Dự án
 Website tiếng Việt "All in one", nhiều người dùng: Dashboard, Lịch, To-do, Thu chi & hóa đơn, Thói quen (Học tập + Đọc sách), Thực đơn, Ghi chú. Các trang liên thông với nhau; không phải nền tảng plugin, không PWA.
 
+## Giai đoạn v3 — Thông báo/PWA (bổ sung, không thay các quy ước trên)
+Từ 2026-12-10 dự án có Epic 9 (thông báo nhắc việc, FR-52 Telegram, FR-53 Web Push). Quy ước "không PWA" vẫn giữ cho mọi phần khác; riêng Web Push được dùng **một service worker tối thiểu** (`public/sw.js`, chỉ xử lý `push` và `notificationclick`) và **một web app manifest tối thiểu** (`display: standalone`, tên, biểu tượng) vì iPhone chỉ cho nhận thông báo khi trang được Thêm vào Màn hình chính và mở như một web app. Vẫn không bộ nhớ đệm trang, không ngoại tuyến, không nút cài đặt tùy biến. Mọi kênh thông báo dùng chung danh mục loại thông báo, giờ yên lặng và nhật ký chống trùng của `src/features/notifications`; không gửi Thu chi, Ghi chú hay dữ liệu sức khỏe.
+
 ## Ngôn ngữ
 - **Mọi tài liệu sinh ra viết bằng tiếng Việt có dấu** (thuật ngữ kỹ thuật giữ tiếng Anh). Tên file theo chuẩn BMAD giữ tiếng Anh.
 - Giao diện người dùng tiếng Việt; chuỗi văn bản tách khỏi code (`src/lib/i18n/vi.ts`).
