@@ -1,0 +1,9 @@
+- [ ] Thêm loại todo_time và lead 0 vào danh mục (logic.ts, NOTIFICATION_URLS, tiêu đề)
+- [ ] planTodoReminders thuần và planEventReminders nhận lead 0, Vitest đủ ca
+- [ ] Zod và normalizeOption nhận 0
+- [ ] Collector todo_time trong engine, dùng lại truy vấn To-do (không truy vấn chéo)
+- [ ] Thay select gốc bằng shadcn Select trong NotificationTypeList, i18n ở vi.ts
+- [ ] Test DB: nhắc đúng một lần, bỏ Việc xong/xóa, Việc lặp, cách ly, không trùng
+- [ ] Ảnh chụp 390/768/1280 sáng tối vào design/<id>/screens/
+- [ ] Cập nhật registry và features FR-52
+- [ ] pnpm test, test:db, tsc, lint đạt

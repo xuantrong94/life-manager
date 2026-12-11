@@ -506,3 +506,9 @@ _File do script sinh; không sửa tay. Tra cứu: `python3 scripts/work/tasks.p
 | Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
 |---|---|---|---|---|---|
 | [feat-0105](epic-9-thong-bao-nhac-viec-tren-dien-thoai/story-9.2-web-push/feat-0105-web-push-thong-bao-nhac-viec-ngay-tren-trinh-duyet.md) | feat | done | 11/11 | FR-53 | Web Push: thông báo nhắc việc ngay trên trình duyệt và điện thoại |
+
+### Story 9.3 — Việc đến giờ và Sự kiện đúng giờ
+
+| Task | Loại | Trạng thái | Checklist | Yêu cầu | Tiêu đề |
+|---|---|---|---|---|---|
+| [feat-0106](epic-9-thong-bao-nhac-viec-tren-dien-thoai/story-9.3-viec-den-gio/feat-0106-viec-den-gio-va-su-kien-dung-gio-trong-thong-bao-n.md) | feat | done | 9/9 | FR-52 | Việc đến giờ và Sự kiện đúng giờ trong thông báo nhắc việc |

@@ -286,3 +286,57 @@ describe("runNotifications", () => {
     expect(sent.some((s) => s.text.includes("Đọc sách"))).toBe(true);
   });
 });
+
+describe("todo_time — Việc đến giờ", () => {
+  const NOW = new Date("2026-12-10T15:45:00+07:00");
+
+  async function enable(user: TestUser, chat: string, option = 15) {
+    await link(user, chat);
+    asUser(user);
+    await setNotificationPrefAction({ type: "todo_time", enabled: true, option });
+  }
+
+  it("nhắc Việc có giờ đúng một lần, không gửi trùng", async () => {
+    await enable(A, "111");
+    await db.insert(todos).values({
+      userId: A.id,
+      title: "Gọi điện",
+      dueDate: "2026-12-10",
+      dueTime: "16:00",
+    });
+    expect((await runNotifications(NOW)).sent).toBe(1);
+    expect(sent[0].text).toContain("Gọi điện");
+    expect(sent[0].text).toContain("còn 15 phút");
+    const r2 = await runNotifications(new Date(NOW.getTime() + 60_000));
+    expect(r2.sent).toBe(0);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("Việc đã xong, đã xóa hoặc không có giờ thì không nhắc; Việc của B không lọt sang A", async () => {
+    await enable(A, "111");
+    await db.insert(todos).values([
+      { userId: A.id, title: "Đã xong", dueDate: "2026-12-10", dueTime: "16:00", done: true },
+      { userId: A.id, title: "Đã xóa", dueDate: "2026-12-10", dueTime: "16:00", deletedAt: new Date() },
+      { userId: A.id, title: "Không giờ", dueDate: "2026-12-10" },
+      { userId: B.id, title: "Bí mật của B", dueDate: "2026-12-10", dueTime: "16:00" },
+    ]);
+    expect((await runNotifications(NOW)).sent).toBe(0);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("Việc lặp hằng ngày nhắc từng ngày; đúng giờ nhắc ở giờ đó", async () => {
+    await enable(A, "111", 0);
+    await db.insert(todos).values({
+      userId: A.id,
+      title: "Uống thuốc",
+      dueDate: "2026-12-01",
+      dueTime: "16:00",
+      repeat: "daily",
+    });
+    expect((await runNotifications(new Date("2026-12-10T15:59:00+07:00"))).sent).toBe(0);
+    expect((await runNotifications(new Date("2026-12-10T16:02:00+07:00"))).sent).toBe(1);
+    expect((await runNotifications(new Date("2026-12-11T16:02:00+07:00"))).sent).toBe(1);
+    expect(sent.every((s) => s.text.includes("đã đến giờ"))).toBe(true);
+  });
+});
+

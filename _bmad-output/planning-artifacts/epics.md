@@ -80,7 +80,7 @@ inputs:
 | FR-45 | 5.9 | FR-46 | 5.10 |
 | FR-47 | 5.11 | FR-48 | 5.12 |
 | FR-49 | 8.1, 8.2 | FR-50 | 8.3 |
-| FR-51 | 8.1, 8.2 | FR-52 | 9.1 |
+| FR-51 | 8.1, 8.2 | FR-52 | 9.1, 9.3 |
 | FR-53 | 9.2 |  |  |
 
 ## Bản đồ phủ NFR, AR và UX-DR
@@ -589,7 +589,7 @@ Là nhóm phát triển, tôi chắc các luồng nhập nhanh không hỏng khi
 ---
 
 ## Epic 9 — Thông báo nhắc việc trên điện thoại (phiên bản 3)
-**Mục tiêu:** nhận nhắc Sự kiện, Việc và Thói quen ngay trên điện thoại bằng kênh miễn phí, người dùng tự chọn loại tin. **Phụ thuộc:** Epic 1 (Cài đặt), Epic 2 (Lịch, To-do), Epic 4 (Thói quen). **Thứ tự làm:** 9.1 → 9.2. Story 9.2 cần bổ sung (không thay) mục "Giai đoạn v3 — Thông báo/PWA" vào AGENTS.md và constitution trước khi tạo task.
+**Mục tiêu:** nhận nhắc Sự kiện, Việc và Thói quen ngay trên điện thoại bằng kênh miễn phí, người dùng tự chọn loại tin. **Phụ thuộc:** Epic 1 (Cài đặt), Epic 2 (Lịch, To-do), Epic 4 (Thói quen). **Thứ tự làm:** 9.1 → 9.2 → 9.3. Story 9.2 cần bổ sung (không thay) mục "Giai đoạn v3 — Thông báo/PWA" vào AGENTS.md và constitution trước khi tạo task.
 
 ### Story 9.1 — Telegram và danh mục loại thông báo *(FR-52)*
 Là người dùng, tôi liên kết Telegram và chọn loại tin muốn nhận. *Bảng/migration: `notification_channels`, `notification_prefs`, `notification_log`.*
@@ -604,6 +604,12 @@ Là người dùng, tôi nhận thông báo gốc của trình duyệt trên đi
 - **Cho** nút bật Web Push, **khi** người dùng cho phép, **thì** lưu đăng ký và gửi cùng danh mục loại thông báo, giờ yên lặng và nhật ký chống trùng của 9.1.
 - **Cho** service worker và manifest tối thiểu (`display: standalone`), **thì** service worker chỉ xử lý sự kiện nhận tin và bấm vào tin (mở trang liên quan); không lưu đệm trang, không ngoại tuyến.
 - **Cho** trình duyệt không hỗ trợ hoặc từ chối quyền, **thì** ẩn hoặc báo rõ; iPhone nhắc Thêm vào Màn hình chính.
+
+### Story 9.3 — Việc đến giờ và Sự kiện đúng giờ *(FR-52)*
+Là người dùng, tôi được nhắc Việc có giờ đúng lúc (hoặc trước X phút) và Sự kiện đúng giờ bắt đầu. *Không thêm bảng; thêm loại `todo_time` vào danh mục.*
+- **Cho** loại "Việc đến giờ" bật, **khi** Việc có giờ chưa xong (kể cả từng lần lặp) đến mốc trước X phút (0/5/15/30/60), **thì** gửi một tin theo giờ Việt Nam, mỗi kênh một lần; Việc đã tick hoặc đã xóa không nhắc.
+- **Cho** loại "Sự kiện sắp tới", **thì** có thêm lựa chọn "Đúng giờ" (0 phút).
+- **Cho** danh sách Loại thông báo, **thì** ô chọn dùng shadcn Select thay thẻ select gốc.
 
 ---
 

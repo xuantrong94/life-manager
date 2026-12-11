@@ -1,0 +1,8 @@
+- Danh sách Loại thông báo có thêm "Việc đến giờ" (mặc định tắt) với ô "Trước" gồm Đúng giờ, 5, 15, 30 phút, 1 giờ; "Sự kiện sắp tới" có thêm "Đúng giờ".
+- Mọi ô chọn trong danh sách là shadcn Select (không còn thẻ select gốc trong NotificationTypeList), có nhãn, dùng bàn phím được, khóa khi công tắc tắt.
+- Việc có giờ chưa xong nhận đúng một tin cho mỗi kênh trong cửa sổ mốc; Việc đã tick hoặc đã xóa, Việc không giờ không nhận tin theo giờ.
+- Việc lặp được nhắc từng lần theo ngày; giờ tính theo UTC+7.
+- Sự kiện chọn "Đúng giờ" được nhắc đúng giờ bắt đầu, không gửi trùng.
+- Tin tổng hợp "Việc đến hạn / quá hạn" lúc 08:00 giữ nguyên nội dung.
+- Giờ yên lặng và danh mục áp dụng cho loại mới; cách ly giữa các người dùng.
+- Giao diện đúng mockup đã duyệt ở 390/768/1280, sáng và tối.

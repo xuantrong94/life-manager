@@ -108,3 +108,28 @@ test("liên kết Telegram, bật loại thông báo, cron gửi tin và không 
   await page.getByRole("button", { name: "Ngắt liên kết" }).click();
   await expect(page.getByRole("button", { name: "Liên kết Telegram" })).toBeVisible();
 });
+
+test("Việc đến giờ: chọn mốc 'Đúng giờ' bằng shadcn Select và được lưu", async ({ page }) => {
+  const userId = await signUp(page);
+  await page.goto("/settings/notifications");
+  const sw = page.getByRole("switch", { name: "Việc đến giờ" });
+  await sw.click();
+  await expect(sw).toHaveAttribute("aria-checked", "true");
+
+  const trigger = page.getByRole("combobox").nth(3);
+  await expect(trigger).toBeEnabled();
+  await trigger.click();
+  await page.getByRole("option", { name: "Đúng giờ" }).click();
+  await expect(trigger).toHaveText("Đúng giờ");
+
+  await expect
+    .poll(async () => {
+      const [pref] = await sql`
+        select enabled, option from notification_prefs where user_id = ${userId} and type = 'todo_time'`;
+      return pref?.enabled === true ? pref.option : null;
+    })
+    .toEqual({ leadMinutes: 0 });
+
+  await page.reload();
+  await expect(page.getByRole("combobox").nth(3)).toHaveText("Đúng giờ");
+});

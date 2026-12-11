@@ -8,6 +8,7 @@ import {
   planEventReminders,
   planHabitDigest,
   planTodoDigest,
+  planTodoReminders,
 } from "./logic";
 
 // 2026-12-10 08:00 giờ Việt Nam = 01:00 UTC
@@ -140,5 +141,71 @@ describe("tiêu đề và trang mở của thông báo đẩy", () => {
     expect(ev.url).toBe("/calendar");
     expect(planTodoDigest(["a"], [], at("08:00"), "08:00")[0].url).toBe("/todo");
     expect(planHabitDigest(["a"], at("21:00"), "21:00")[0].url).toBe("/habits");
+  });
+});
+
+describe("planEventReminders — Đúng giờ (lead 0)", () => {
+  const ev = {
+    id: "e1",
+    title: "Họp",
+    startTime: "14:30",
+    allDay: false,
+    occurrenceStart: "2026-12-10",
+  };
+  it("không nhắc trước giờ, nhắc từ giờ bắt đầu trong cửa sổ bù", () => {
+    expect(planEventReminders([ev], at("14:29"), 0)).toHaveLength(0);
+    const r = planEventReminders([ev], at("14:30"), 0);
+    expect(r).toHaveLength(1);
+    expect(r[0].text).toContain("Đã đến giờ");
+    expect(planEventReminders([ev], at("14:59"), 0)).toHaveLength(1);
+    expect(planEventReminders([ev], at("15:00"), 0)).toHaveLength(0);
+  });
+});
+
+describe("planTodoReminders", () => {
+  const todo = (over: Partial<{ id: string; dueTime: string | null; done: boolean }> = {}) => ({
+    id: "t1",
+    title: "Gọi điện",
+    dueTime: "16:00",
+    done: false,
+    ...over,
+  });
+  it("nhắc trước X phút, sourceId có ngày, nội dung có số phút còn lại", () => {
+    const r = planTodoReminders([todo()], at("15:45"), 15);
+    expect(r).toHaveLength(1);
+    expect(r[0]).toMatchObject({
+      type: "todo_time",
+      sourceId: "t1:2026-12-10",
+      slot: "2026-12-10T16:00",
+      url: "/todo",
+    });
+    expect(r[0].text).toBe("⏰ Gọi điện (16:00) còn 15 phút");
+  });
+  it("chưa tới mốc thì không nhắc; trễ trong cửa sổ bù vẫn nhắc; hết giờ thì bỏ", () => {
+    expect(planTodoReminders([todo()], at("15:44"), 15)).toHaveLength(0);
+    expect(planTodoReminders([todo()], at("15:58"), 15)).toHaveLength(1);
+    expect(planTodoReminders([todo()], at("16:00"), 15)).toHaveLength(0);
+  });
+  it("đúng giờ (lead 0)", () => {
+    expect(planTodoReminders([todo()], at("15:59"), 0)).toHaveLength(0);
+    const r = planTodoReminders([todo()], at("16:05"), 0);
+    expect(r[0].text).toBe("⏰ Gọi điện (16:00) đã đến giờ");
+    expect(planTodoReminders([todo()], at("16:30"), 0)).toHaveLength(0);
+  });
+  it("bỏ Việc đã xong và Việc không có giờ", () => {
+    expect(planTodoReminders([todo({ done: true })], at("15:50"), 15)).toHaveLength(0);
+    expect(planTodoReminders([todo({ dueTime: null })], at("15:50"), 15)).toHaveLength(0);
+  });
+  it("chấp nhận giờ dạng HH:MM:SS và bỏ qua mốc nhắc trước nửa đêm", () => {
+    expect(planTodoReminders([todo({ dueTime: "16:00:00" })], at("15:50"), 15)).toHaveLength(1);
+    expect(planTodoReminders([todo({ dueTime: "00:05" })], at("00:00"), 15)).toHaveLength(0);
+  });
+});
+
+describe("normalizeOption — todo_time", () => {
+  it("nhận 0 (Đúng giờ), tùy chọn lạ về 15", () => {
+    expect(normalizeOption("todo_time", 0)).toBe(0);
+    expect(normalizeOption("event_upcoming", 0)).toBe(0);
+    expect(normalizeOption("todo_time", 7)).toBe(15);
   });
 });

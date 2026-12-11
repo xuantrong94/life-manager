@@ -329,7 +329,13 @@ export const vi = {
         description: "Cuối ngày nếu chưa ghi nhận",
         optionLabel: "Lúc",
       },
+      todo_time: {
+        label: "Việc đến giờ",
+        description: "Nhắc từng Việc có giờ, trước hoặc đúng giờ",
+        optionLabel: "Trước",
+      },
       leadOption: "{n} phút",
+      leadNow: "Đúng giờ",
       leadHour: "1 giờ",
     },
     quiet: {
@@ -349,6 +355,7 @@ export const vi = {
         event_upcoming: "Sự kiện sắp tới",
         todo_due: "Việc đến hạn",
         habit_pending: "Thói quen chưa làm",
+        todo_time: "Việc đến giờ",
       },
       testTitle: "Life Manager",
       testBody: "Thông báo trên thiết bị này đã hoạt động.",
@@ -384,6 +391,9 @@ export const vi = {
     message: {
       event: "📅 {when}: {title}",
       eventSoon: "📅 {n} phút nữa: {title} ({time})",
+      eventNow: "📅 Đã đến giờ: {title} ({time})",
+      todoSoon: "⏰ {title} ({time}) còn {n} phút",
+      todoNow: "⏰ {title} ({time}) đã đến giờ",
       todoHeadline: "✅ Việc cần làm hôm nay ({n})",
       todoOverdue: "⚠️ Quá hạn ({n})",
       habitHeadline: "🌱 Thói quen chưa ghi nhận hôm nay ({n})",

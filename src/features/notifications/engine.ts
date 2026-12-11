@@ -9,6 +9,7 @@ import {
   isQuietNow,
   planEventReminders,
   planHabitDigest,
+  planTodoReminders,
   planTodoDigest,
 } from "./logic";
 import {
@@ -57,6 +58,11 @@ const collectors: Record<NotificationType, Collector> = {
       now,
       String(option),
     );
+  },
+  todo_time: async (userId, option, now, today) => {
+    // Việc của hôm nay, gồm cả lần lặp hôm nay (trạng thái xong theo từng ngày).
+    const todos = await listTodosForView(userId, { date: today, filter: null }, today);
+    return planTodoReminders(todos, now, Number(option));
   },
   habit_pending: async (userId, option, now, today) => {
     const habits = await listHabitsToday(userId, today);

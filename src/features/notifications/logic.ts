@@ -7,6 +7,7 @@ export const NOTIFICATION_TYPE_IDS = [
   "event_upcoming",
   "todo_due",
   "habit_pending",
+  "todo_time",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPE_IDS)[number];
 
@@ -19,7 +20,7 @@ export const CATCH_UP_MINUTES = 30;
 export const DIGEST_MAX_LINES = 8;
 export const QUIET_DEFAULT = { start: "22:00", end: "06:30" } as const;
 
-export const LEAD_MINUTES_OPTIONS = [5, 15, 30, 60] as const;
+export const LEAD_MINUTES_OPTIONS = [0, 5, 15, 30, 60] as const;
 export const DIGEST_TIME_OPTIONS = {
   todo_due: ["07:00", "08:00", "12:00", "18:00"],
   habit_pending: ["19:00", "20:00", "21:00", "22:00"],
@@ -53,6 +54,12 @@ export const NOTIFICATION_TYPES: readonly NotificationTypeDef[] = [
     optionKey: "time",
     options: DIGEST_TIME_OPTIONS.habit_pending,
     defaultOption: "21:00",
+  },
+  {
+    id: "todo_time",
+    optionKey: "leadMinutes",
+    options: LEAD_MINUTES_OPTIONS,
+    defaultOption: 15,
   },
 ];
 
@@ -133,6 +140,7 @@ export const NOTIFICATION_URLS: Record<NotificationType, string> = {
   event_upcoming: "/calendar",
   todo_due: "/todo",
   habit_pending: "/habits",
+  todo_time: "/todo",
 };
 
 const titleOf = (type: NotificationType) =>
@@ -163,7 +171,9 @@ export function planEventReminders(
     if (ev.allDay || !ev.startTime || ev.occurrenceStart !== today) continue;
     const startMin = hmToMinutes(ev.startTime);
     const remindAt = startMin - leadMinutes;
-    if (remindAt < 0 || nowMin >= startMin) continue;
+    if (remindAt < 0) continue;
+    // Nhắc trước giờ thì không gửi khi đã tới giờ; nhắc đúng giờ (lead 0) gửi từ giờ bắt đầu.
+    if (leadMinutes > 0 && nowMin >= startMin) continue;
     if (!inCatchUpWindow(nowMin, remindAt)) continue;
     out.push({
       type: "event_upcoming",
@@ -171,10 +181,64 @@ export function planEventReminders(
       url: NOTIFICATION_URLS.event_upcoming,
       sourceId: ev.id,
       slot: `${today}T${ev.startTime}`,
-      text: t("notifications.message.eventSoon")
-        .replace("{n}", String(Math.max(1, startMin - nowMin)))
+      text: (leadMinutes === 0
+        ? t("notifications.message.eventNow")
+        : t("notifications.message.eventSoon").replace(
+            "{n}",
+            String(Math.max(1, startMin - nowMin)),
+          )
+      )
         .replace("{title}", ev.title)
         .replace("{time}", ev.startTime),
+    });
+  }
+  return out;
+}
+
+export type TodoReminderInput = {
+  id: string;
+  title: string;
+  dueTime: string | null;
+  done: boolean;
+};
+
+/**
+ * Nhắc Việc có giờ trong ngày `now`: mốc nhắc = giờ − `leadMinutes`; gửi trong cửa sổ bù.
+ * Việc đã xong hoặc không có giờ bị bỏ; Việc lặp truyền vào là lần xuất hiện của hôm nay
+ * nên `sourceId` có ngày để mỗi lần lặp nhắc một lần.
+ */
+export function planTodoReminders(
+  todos: readonly TodoReminderInput[],
+  now: Date,
+  leadMinutes: number,
+  tz: string = DEFAULT_TIMEZONE,
+): PlannedNotification[] {
+  const today = toLocalDate(now, tz);
+  const nowMin = minutesOfDay(now, tz);
+  const out: PlannedNotification[] = [];
+  for (const todo of todos) {
+    if (todo.done || !todo.dueTime || !isValidHm(todo.dueTime.slice(0, 5))) continue;
+    const time = todo.dueTime.slice(0, 5);
+    const dueMin = hmToMinutes(time);
+    const remindAt = dueMin - leadMinutes;
+    if (remindAt < 0) continue;
+    if (leadMinutes > 0 && nowMin >= dueMin) continue;
+    if (!inCatchUpWindow(nowMin, remindAt)) continue;
+    out.push({
+      type: "todo_time",
+      title: titleOf("todo_time"),
+      url: NOTIFICATION_URLS.todo_time,
+      sourceId: `${todo.id}:${today}`,
+      slot: `${today}T${time}`,
+      text: (leadMinutes === 0
+        ? t("notifications.message.todoNow")
+        : t("notifications.message.todoSoon").replace(
+            "{n}",
+            String(Math.max(1, dueMin - nowMin)),
+          )
+      )
+        .replace("{title}", todo.title)
+        .replace("{time}", time),
     });
   }
   return out;

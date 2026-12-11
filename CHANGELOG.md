@@ -5,6 +5,7 @@
 ## [Chưa phát hành]
 
 ### Thêm
+- Nhắc Việc có giờ (Việc đến giờ) và Sự kiện đúng giờ trong thông báo, dùng shadcn Select (feat-0106)
 - Web Push: nhận nhắc việc ngay trên trình duyệt và iPhone, gửi mọi kênh đang bật, nhiều thiết bị mỗi tài khoản (Epic 9, feat-0105) (feat-0105)
 - Thông báo nhắc việc qua Telegram: liên kết bot, danh mục loại thông báo tự chọn, giờ yên lặng, cron gửi bù 30 phút (FR-52) (feat-0104)
 - Mục trong Tóm tắt kết quả chỉ mở trang danh sách, không bật biểu mẫu Sửa (feat-0103)

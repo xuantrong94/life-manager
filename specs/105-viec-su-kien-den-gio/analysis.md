@@ -1,0 +1,8 @@
+- Gốc vấn đề: loại todo_due là tin tổng hợp một lần mỗi ngày (08:00); Việc có giờ 16:00 không có mốc nhắc riêng. Loại mới `todo_time` thêm mốc theo giờ của từng Việc, tin tổng hợp giữ nguyên.
+- Giờ của Việc (`due_date` + `due_time`) là giờ địa phương không múi giờ: tính theo UTC+7 như Sự kiện (không thêm cột múi giờ).
+- Việc lặp: lần xuất hiện trong ngày lấy từ cách mở rộng lần lặp của To-do (tra registry khi làm: dùng lại, không viết lại). `sourceId` của nhật ký phải gồm cả ngày lần lặp để không gửi trùng và không bỏ sót lần sau.
+- Việc đã tick xong hoặc đã xóa mềm không nhắc; với Việc lặp "xong" tính theo lần của ngày đó.
+- Lead 0 phút: cửa sổ bù 30 phút giữ nguyên; nhật ký chống trùng theo (user, type, sourceId, slot, channel) nên một lần nhắc chỉ gửi một lần mỗi kênh.
+- `normalizeOption` và Zod phải nhận 0 là hợp lệ; dữ liệu cũ (option 15 đã lưu) không đổi, không cần migration (type là chuỗi, `notification_prefs` chưa có dòng todo_time thì dùng mặc định tắt).
+- Thay select gốc bằng shadcn Select: kiểm tra `onValueChange` trả chuỗi; giá trị 0 phải là chuỗi "0"; thẻ gốc `<select>` ở IngredientCalorie (Thực đơn) nằm ngoài phạm vi.
+- Rủi ro: hai tin cho cùng một Việc (nhắc theo giờ và tin 08:00) là chủ ý, đã được người dùng chọn.

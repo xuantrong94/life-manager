@@ -2,6 +2,13 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRequireOnline } from "@/components/shared/OnlineProvider";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n/vi";
 import { notifyError, notifyInfo, notifyOffline } from "@/lib/notify";
@@ -20,7 +27,8 @@ const SELECT_CLASS =
 const CARD = "rounded-card border border-hairline p-4";
 
 function optionText(type: NotificationType, value: NotificationOption): string {
-  if (type === "event_upcoming") {
+  if (type === "event_upcoming" || type === "todo_time") {
+    if (value === 0) return t("notifications.types.leadNow");
     return value === 60
       ? t("notifications.types.leadHour")
       : t("notifications.types.leadOption").replace("{n}", String(value));
@@ -116,27 +124,27 @@ export function NotificationTypeList({
                       !p.enabled && "opacity-50",
                     )}
                   >
-                    <label htmlFor={selectId}>
-                      {t(key(p.type, "optionLabel"))}
-                    </label>
-                    <select
-                      id={selectId}
-                      className={SELECT_CLASS}
-                      disabled={!p.enabled}
+                    <span id={selectId}>{t(key(p.type, "optionLabel"))}</span>
+                    <Select
                       value={String(p.option)}
-                      onChange={(e) => {
-                        const raw = e.target.value;
+                      disabled={!p.enabled}
+                      onValueChange={(raw) => {
                         const option =
                           def.optionKey === "leadMinutes" ? Number(raw) : raw;
                         saveType({ ...p, option }, p);
                       }}
                     >
-                      {def.options.map((o) => (
-                        <option key={o} value={String(o)}>
-                          {optionText(p.type, o)}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger aria-labelledby={selectId} size="sm">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {def.options.map((o) => (
+                          <SelectItem key={o} value={String(o)}>
+                            {optionText(p.type, o)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
                 <NotificationSwitch
